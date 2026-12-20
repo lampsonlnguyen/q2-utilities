@@ -26,8 +26,16 @@
 #include <unistd.h>
 
 #define INPUT_SOCKET "/tmp/q2-utilities.input.sock"
-#define ERROR_FILE "/mnt/mmc/.utilities/launch-error.txt"
-#define TASK_FILE "/mnt/mmc/.utilities/tasks.tsv"
+#define Q2_APP_ID "utilities"
+#include "q2_app_dir.h"   /* .utilities, or .q2/apps/utilities on Q2 Pod 2.x */
+/* A path in the app folder that lasts (callers keep the pointer). */
+static const char *kept_path(char buf[512], const char *name) {
+    if (!*buf) snprintf(buf, 512, "%s/%s", q2_app_dir(), name);
+    return buf;
+}
+static char task_file[512], calendar_file[512], calendar_server_file[512];
+#define ERROR_FILE q2_app_path("launch-error.txt")
+#define TASK_FILE kept_path(task_file, "tasks.tsv")
 
 static volatile sig_atomic_t stopping;
 
@@ -194,8 +202,8 @@ int main(int argc, char **argv)
     if (selected == METRONOME) metro_worker_start(argc > 1 ? argv[1] : "plughw:0,0", argc > 2 ? argv[2] : "h");
     #endif
     char calendar_base[512]={0};
-    const char *calendar_cache="/mnt/mmc/.utilities/calendar.json";
-    FILE *calendar_config=fopen("/mnt/mmc/.utilities/calendar-server.txt","r");
+    const char *calendar_cache=kept_path(calendar_file,"calendar.json");
+    FILE *calendar_config=fopen(kept_path(calendar_server_file,"calendar-server.txt"),"r");
     if(calendar_config) {
         if(fgets(calendar_base,sizeof calendar_base,calendar_config)) calendar_base[strcspn(calendar_base,"\r\n")]=0;
         fclose(calendar_config);

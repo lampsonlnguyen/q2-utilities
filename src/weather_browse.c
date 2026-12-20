@@ -23,11 +23,13 @@
 #else
 #define SOCKET_PATH "/tmp/q2-weather.browse.sock"
 #endif
-#define STATE_PATH "/mnt/mmc/.utilities/weather/state"
-#define STATE_TEMP "/mnt/mmc/.utilities/weather/state.tmp"
-#define MANUAL_HOME_PATH "/mnt/mmc/.utilities/weather/manual-home"
-#define UNITS_PATH "/mnt/mmc/.utilities/weather/units"
-#define UNITS_TEMP "/mnt/mmc/.utilities/weather/units.tmp"
+#define Q2_APP_ID "utilities"
+#include "q2_app_dir.h"   /* .utilities, or .q2/apps/utilities on Q2 Pod 2.x */
+#define STATE_PATH q2_app_path("weather/state")
+#define STATE_TEMP q2_app_path("weather/state.tmp")
+#define MANUAL_HOME_PATH q2_app_path("weather/manual-home")
+#define UNITS_PATH q2_app_path("weather/units")
+#define UNITS_TEMP q2_app_path("weather/units.tmp")
 #define CAPS_PATH "/tmp/q2-addon.caps" /* the firmware's card-app words */
 #define WIRE_MAX 8192
 #define ROW_MAX 32768
@@ -155,14 +157,15 @@ static void info(Reply *reply, const char *title, const char *subtitle) {
 /* Import once, without deleting the old card or overwriting new settings.
  * A marker prevents resurrecting a manually cleared home city on restart. */
 static void migrate_weather(void) {
-    const char *marker = "/mnt/mmc/.utilities/weather/.migrated";
+    const char *marker = q2_app_path("weather/.migrated");
     if (access(R(marker), F_OK) == 0) return;
-    const char *old[] = {"/mnt/mmc/.weather/state", "/mnt/mmc/.weather/units",
-                         "/mnt/mmc/.weather/manual-home"};
+    /* Weather, the standalone app, wherever Q2 Pod keeps it */
+    const char *old[] = {q2_other_app_path("weather", "state"), q2_other_app_path("weather", "units"),
+                         q2_other_app_path("weather", "manual-home")};
     const char *dest[] = {STATE_PATH, UNITS_PATH, MANUAL_HOME_PATH};
     const char *temp[] = {STATE_TEMP, UNITS_TEMP,
-                           "/mnt/mmc/.utilities/weather/manual-home.tmp"};
-    (void)mkdir(R("/mnt/mmc/.utilities/weather"), 0755);
+                           q2_app_path("weather/manual-home.tmp")};
+    (void)mkdir(R(q2_app_path("weather")), 0755);
     for (int i = 0; i < 3; i++) {
         if (access(R(dest[i]), F_OK) == 0) continue;
         FILE *in = fopen(R(old[i]), "rb");

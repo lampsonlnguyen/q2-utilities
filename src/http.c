@@ -8,6 +8,8 @@
 #include <string.h>
 #include <time.h>
 #include <errno.h>
+#define Q2_APP_ID "utilities"
+#include "q2_app_dir.h"
 
 /* Link to Q2 Pod's own libcurl; values are from curl/curl.h. */
 void *curl_easy_init(void);
@@ -23,7 +25,7 @@ const char *weather_http_error(void) { return error_text; }
 
 void weather_log(const char *category, const char *detail) {
 #ifndef HOST
-    FILE *f = fopen("/mnt/mmc/.utilities/weather/weather.log", "ab");
+    FILE *f = fopen(q2_app_path("weather/weather.log"), "ab");
 #else
     FILE *f = fopen("build/weather.log", "ab");
 #endif

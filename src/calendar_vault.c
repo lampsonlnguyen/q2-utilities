@@ -7,6 +7,8 @@
 #include <unistd.h>
 #include <string.h>
 #include <errno.h>
+#define Q2_APP_ID "utilities"
+#include "q2_app_dir.h"
 
 static int send_all(int fd,const char *p,size_t n)
 {
@@ -64,7 +66,7 @@ static int retry_request(const char *op,const char *body,char *out,unsigned cap)
     for(int i=0;i<20;++i) {
         int result=request(op,body,out,cap);
         if(result>=0) return result;
-        if(access("/mnt/mmc/.vault/q2-vault",F_OK) || access("/tmp/q2-vault",F_OK)) break;
+        if(access(q2_other_app_path("vault","q2-vault"),F_OK) || access("/tmp/q2-vault",F_OK)) break;
         /* Retry only while the socket is absent; avoid repeated slow requests. */
         if(access("/tmp/q2-vault.sock",F_OK)==0) break;
         usleep(250000);

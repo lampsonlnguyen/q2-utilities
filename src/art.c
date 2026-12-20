@@ -7,7 +7,8 @@
 #include <unistd.h>
 
 #define ART_PATH "/tmp/q2-utilities.art"
-#define SOURCE_PATH "/mnt/mmc/.utilities/weather/icons"
+#define Q2_APP_ID "utilities"
+#include "q2_app_dir.h"   /* .utilities, or .q2/apps/utilities on Q2 Pod 2.x */
 
 const char *weather_art_icon(int wmo) {
     if (wmo == 0) return "sunny";
@@ -68,7 +69,7 @@ void weather_art_init(void) {
 void weather_art_row(const char *uri, const char *context, int wmo) {
 #ifndef HOST
     char source[160], target[160], temp[176], buffer[4096];
-    snprintf(source, sizeof source, SOURCE_PATH "/%s.jpg", weather_art_icon(wmo));
+    snprintf(source, sizeof source, "%s/weather/icons/%s.jpg", q2_app_dir(), weather_art_icon(wmo));
     snprintf(target, sizeof target, ART_PATH "/%08x.jpg", weather_art_key(uri, context));
     if (!access(target, R_OK)) return;
     snprintf(temp, sizeof temp, "%s.tmp", target);

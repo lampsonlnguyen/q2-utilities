@@ -3,9 +3,14 @@
 pid=/tmp/q2-utilities
 if [ "$1" != --service ]; then
     [ -f "$pid" ] && kill -0 "$(cat "$pid")" 2>/dev/null && exit 0
-    dir=$(cd "$(dirname "$0")" && pwd)
+    # Q2 Pod sets Q2_APP_DIR (.<id> or .q2/apps/<id>); older firmware: from $0.
+    if [ -z "${Q2_APP_DIR:-}" ]; then
+        Q2_APP_DIR=$(CDPATH= cd "$(dirname "$0")" && pwd) || exit 1
+    fi
+    export Q2_APP_DIR
+    dir=$Q2_APP_DIR
     # Import only user data; never copy the old launcher or executables.
-    old="$dir/../.utilities-app"
+    old=/mnt/mmc/.utilities-app   # the app's former id, always at the root
     for name in tasks.tsv counters.tsv calendar.json calendar-server.txt alarm-song alarm.mp3 alarm.wav alarm-offset alarm.m3u; do
         if [ -f "$old/$name" ] && [ ! -e "$dir/$name" ]; then
             cp "$old/$name" "$dir/$name" || exit 1

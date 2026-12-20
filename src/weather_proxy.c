@@ -16,6 +16,8 @@
 #include <sys/wait.h>
 #include <time.h>
 #include <unistd.h>
+#define Q2_APP_ID "utilities"
+#include "q2_app_dir.h"
 
 #define WEATHER_SOCK "/tmp/q2-utilities-weather.browse.sock"
 #define WEATHER_BIN "/tmp/q2-utilities-weather.bin"
@@ -25,7 +27,7 @@ static char response[33792];
 static void note(const char *message, int detail)
 {
 #ifndef HOST_TEST
-    FILE *f = fopen("/mnt/mmc/.utilities/weather/weather.log", "a");
+    FILE *f = fopen(q2_app_path("weather/weather.log"), "a");
     if (!f) return;
     fprintf(f, "%ld Worker: %s (%d)\n", (long)time(NULL), message, detail);
     fclose(f);
