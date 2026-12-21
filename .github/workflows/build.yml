@@ -27,9 +27,9 @@ jobs:
       - name: Prepare Q2 sysroot
         if: steps.sysroot.outputs.cache-hit != 'true'
         run: |
-          python3 -m venv "$RUNNER_TEMP/downloader"
-          "$RUNNER_TEMP/downloader/bin/pip" install gdown==5.2.0
-          "$RUNNER_TEMP/downloader/bin/gdown" 1HyST2-QkhUa6BdJP_ljBjkICxd-u8act -O "$RUNNER_TEMP/stock.zip"
+          # mksysroot.sh checks the ZIP's SHA-256 before it uses anything in it.
+          curl -fsSL --retry 2 -o "$RUNNER_TEMP/stock.zip" \
+            "https://drive.usercontent.google.com/download?id=1HyST2-QkhUa6BdJP_ljBjkICxd-u8act&export=download&confirm=t"
           bash tools/mksysroot.sh "$RUNNER_TEMP/stock.zip" "$HOME/.cache/q2/sysroot"
       - name: Test and build
         run: |
