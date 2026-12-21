@@ -3,6 +3,7 @@
 #include <assert.h>
 #include <pthread.h>
 #include <string.h>
+#include <time.h>
 #include "http.h"
 
 static int starts, requests, refuse, outcome = 1;
@@ -17,7 +18,14 @@ static int launch(pthread_t *thread, const pthread_attr_t *attr, void *(*fn)(voi
     return 0;
 }
 static int detach(pthread_t thread) { (void)thread; return 0; }
+static time_t ticks = 1000;
+static int fake_clock(clockid_t id, struct timespec *ts) {
+    assert(id == CLOCK_MONOTONIC); /* the time of day jumps when Wi-Fi comes on */
+    *ts = (struct timespec){ .tv_sec = ticks };
+    return 0;
+}
 static int lookup(const char *query, WeatherGeoResult matches[WEATHER_GEO_MAX]);
+#define clock_gettime fake_clock
 #define pthread_create launch
 #define pthread_detach detach
 #define weather_geocode_many lookup
@@ -59,6 +67,7 @@ static void searched(Reply *r, int bar, char *text, const char *title, const cha
         assert(starts == before + 1 && strstr(r->rows, "Searching") && !strcmp(r->message, "refresh"));
     }
     worker(NULL);
+    ticks += 2; /* Q2 Pod's next look at an open page */
     ask(r, bar, text);
     assert(starts == before + 1 && strstr(r->rows, title) && strstr(r->rows, hint) && !*r->message);
 }
@@ -103,8 +112,26 @@ int main(void) {
         assert(starts == before && strstr(reply.rows, "savecity"));
         outcome = 0;
         searched(&reply, bar, "Osloo", "No place has that name", "Check the spelling");
+        ticks += 1000;
         ask(&reply, bar, "Osloo");
         assert(starts == before + 1 && strstr(reply.rows, "No place has that name"));
+
+        /* The page was left before the failure could be shown: later it is not shown any more. */
+        outcome = -1;
+        ask(&reply, bar, "Bergen");
+        worker(NULL);
+        ticks += 10;
+        outcome = 1;
+        searched(&reply, bar, "Bergen", "savecity", "Bergen");
+        outcome = -1;
+        ask(&reply, bar, "Oslo");
+        worker(NULL);
+        ticks += 10;
+        char *opened[] = { "1", "cities", "1" };
+        before = starts;
+        memset(&reply, 0, sizeof reply);
+        handle(opened, 3, &reply);
+        assert(starts == before && reply.count == 1 && strstr(reply.rows, "Type a place"));
     }
 
     /* Another text's failure is neither shown nor forgotten. */

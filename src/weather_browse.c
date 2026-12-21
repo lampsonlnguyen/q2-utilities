@@ -44,6 +44,7 @@ typedef struct {
     WeatherGeoResult search_matches[WEATHER_GEO_MAX];
     int search_count;
     int search_pending;
+    time_t search_failed; /* uptime of the last lookup that failed */
     int generation, rerun;
     int art; /* the firmware draws row covers */
 } Runtime;
@@ -352,6 +353,13 @@ static void refresh(void) {
     }
 }
 
+/* Unlike the time of day, this does not jump when Wi-Fi comes on. */
+static time_t uptime(void) {
+    struct timespec ts;
+    clock_gettime(CLOCK_MONOTONIC, &ts);
+    return ts.tv_sec;
+}
+
 /* City lookup also runs on a worker: field edits never block Q2 Pod. */
 static void *search_worker(void *unused) {
     (void)unused;
@@ -366,6 +374,7 @@ static void *search_worker(void *unused) {
         pthread_mutex_lock(&state_mutex);
         if (!strcmp(query, rt.search)) {
             rt.search_count = count; /* below 0: the lookup failed */
+            if (count < 0) rt.search_failed = uptime();
             if (count > 0) memcpy(rt.search_matches, matches, (size_t)count * sizeof matches[0]);
             rt.search_pending = 0;
             pthread_mutex_unlock(&state_mutex);
@@ -741,6 +750,10 @@ static void handle(char **args, int count, Reply *r) {
     /* Nested card artwork is disabled pending physical firmware validation. */
     rt.art = 0;
 #endif
+    /* An open page asks every 2 seconds: a failure this old was left unseen, so do not show it now. */
+    pthread_mutex_lock(&state_mutex);
+    if (rt.search_count < 0 && uptime() - rt.search_failed >= 10) rt.search[0] = 0;
+    pthread_mutex_unlock(&state_mutex);
     if (!strcmp(op, "menu")) {
         reopen_refresh();
         page_menu(r);
