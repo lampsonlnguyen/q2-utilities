@@ -116,6 +116,14 @@ build/host/weather-integrated: src/weather_browse.c src/weather.c src/http.c src
 	mkdir -p $(@D)
 	$(CC) $(CFLAGS) -std=gnu11 -DHOST -DWEATHER_INTEGRATED -o $@ src/weather_browse.c src/weather.c src/http.c src/art.c -lcurl -lm -lpthread
 
+.PHONY: check-ringtone-save
+check: check-ringtone-save
+check-ringtone-save: build/host/test_ringtone_save
+	./build/host/test_ringtone_save
+build/host/test_ringtone_save: tests/test_ringtone_save.c src/browse.c src/weather_proxy.c src/weather_proxy.h src/browse.h src/app.h
+	mkdir -p $(@D)
+	$(CC) $(CFLAGS) -std=gnu11 -DHOST_TEST -Isrc -o $@ tests/test_ringtone_save.c src/weather_proxy.c
+
 build/host/utilities-menu: tests/menu_main.c src/browse.c src/weather_proxy.c src/weather_proxy.h src/browse.h src/app.h
 	mkdir -p $(@D)
 	$(CC) $(CFLAGS) -std=gnu11 -DHOST_TEST -Isrc -o $@ tests/menu_main.c src/browse.c src/weather_proxy.c
