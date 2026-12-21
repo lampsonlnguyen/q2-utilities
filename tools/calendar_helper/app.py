@@ -185,12 +185,19 @@ def events_native():
 def disconnect():
     device = credential()
     with lock:
-        refresh = session_pop(device)
+        refresh = session_get(device)
+    if refresh:
+        # Forget the token only once Google has revoked it, so a failed revoke can be retried.
+        try:
+            res = requests.post("https://oauth2.googleapis.com/revoke", data={"token":refresh}, timeout=15)
+        except requests.RequestException:
+            abort(502)
+        # Google answers 400 for a token that is already revoked or expired: nothing is left to revoke.
+        if not res.ok and res.status_code != 400:
+            abort(502)
+    with lock:
+        session_pop(device)
         for code in list(pairs):
             if pairs[code]["device"] == device:
                 del pairs[code]
-    if refresh:
-        res = requests.post("https://oauth2.googleapis.com/revoke", data={"token":refresh}, timeout=15)
-        if not res.ok:
-            abort(502)
     return jsonify(status="disconnected")
