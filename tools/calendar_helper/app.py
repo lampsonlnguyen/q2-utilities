@@ -128,10 +128,23 @@ def events():
         refresh = session_get(device)
     if not refresh:
         abort(401)
-    res = requests.post("https://oauth2.googleapis.com/token", data=dict(client_id=CLIENT, client_secret=SECRET, refresh_token=refresh, grant_type="refresh_token"), timeout=15)
-    if not res.ok:
+    try:
+        res = requests.post("https://oauth2.googleapis.com/token", data=dict(
+            client_id=CLIENT, client_secret=SECRET, refresh_token=refresh,
+            grant_type="refresh_token"), timeout=15)
+        token = res.json()
+    except (requests.RequestException, ValueError):
         abort(502)
-    headers = {"Authorization": "Bearer "+res.json()["access_token"]}
+    if not isinstance(token, dict):
+        abort(502)
+    # Only a rejected refresh grant should send the player to its sign-in path.
+    # Leave session removal and revocation to the explicit disconnect operation.
+    if res.status_code == 400 and token.get("error") == "invalid_grant":
+        abort(401)
+    access = token.get("access_token")
+    if res.status_code != 200 or not isinstance(access, str) or not access.strip():
+        abort(502)
+    headers = {"Authorization": "Bearer "+access}
     now = dt.datetime.now(dt.timezone.utc)
     params = dict(timeMin=(now-dt.timedelta(days=31)).isoformat(), timeMax=(now+dt.timedelta(days=90)).isoformat(), singleEvents="true", orderBy="startTime", maxResults=250, fields="nextPageToken,items(id,summary,start,end,status)")
     result = []

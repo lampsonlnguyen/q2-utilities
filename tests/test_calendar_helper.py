@@ -86,6 +86,43 @@ class HelperTest(unittest.TestCase):
         self.assertEqual(self.client.get("/callback", query_string={"state": "nope", "code": "x"}).status_code, 400)
         self.assertEqual(self.client.get("/callback").status_code, 400)
 
+    def test_refresh_grant_rejection_is_distinct_from_temporary_failure(self):
+        device = self.connect()
+        for path in ("/events", "/events-native"):
+            for failure, expected in (
+                (Reply(400, {"error": "invalid_grant"}), 401),
+                (Reply(400, {"error": "invalid_client"}), 502),
+                (Reply(503, {"error": "invalid_grant"}), 502),
+                (requests.Timeout(), 502),
+                (Reply(200, []), 502),
+                (Reply(200, {"access_token": " "}), 502),
+                (Reply(200, {"access_token": 1}), 502),
+            ):
+                with self.subTest(path=path, failure=failure), \
+                     mock.patch.object(helper.requests, "post", side_effect=[failure]), \
+                     mock.patch.object(helper.requests, "get") as fetch:
+                    reply = self.client.get(path, headers=bearer(device))
+                    self.assertEqual(reply.status_code, expected)
+                    fetch.assert_not_called()
+                    self.assertEqual(helper.session_get(device), "refresh-token")
+
+        with mock.patch.object(helper.requests, "post", return_value=Reply(200, {"access_token": "new"})), \
+             mock.patch.object(helper.requests, "get", return_value=Reply(200, {"items": []})) as fetch:
+            reply = self.client.get("/events-native", headers=bearer(device))
+        self.assertEqual(reply.data, b"Q2CAL/1\n")
+        self.assertEqual(fetch.call_args.kwargs["headers"]["Authorization"], "Bearer new")
+
+    def test_rejected_refresh_allows_an_explicit_disconnect_and_new_pairing(self):
+        old = self.connect()
+        with mock.patch.object(helper.requests, "post", return_value=Reply(400, {"error": "invalid_grant"})):
+            self.assertEqual(self.client.get("/events-native", headers=bearer(old)).status_code, 401)
+        with mock.patch.object(helper.requests, "post", return_value=Reply()) as revoke:
+            self.assertEqual(self.client.post("/disconnect", headers=bearer(old)).status_code, 200)
+            self.assertEqual(revoke.call_args.kwargs["data"], {"token": "refresh-token"})
+        self.assertEqual(self.client.get("/status", headers=bearer(old)).status_code, 401)
+        new = self.connect("replacement")
+        self.assertEqual(helper.session_get(new), "replacement")
+
     def test_every_device_route_needs_a_known_bearer_key(self):
         for method, path in (("get", "/status"), ("get", "/events"), ("get", "/events-native"), ("post", "/disconnect")):
             with self.subTest(path=path):
