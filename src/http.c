@@ -104,7 +104,8 @@ static const char *key_at(const char *json, const char *key) {
     while ((p = strstr(p, token))) {
         p += strlen(token);
         while (isspace((unsigned char)*p)) p++;
-        if (*p++ == ':') {
+        if (*p == ':') {
+            p++;
             while (isspace((unsigned char)*p)) p++;
             return p;
         }
