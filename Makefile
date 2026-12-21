@@ -41,6 +41,14 @@ $(CARD)/q2app: q2app
 	mkdir -p $(@D)
 	cp $< $@
 
+.PHONY: check-calendar-cache
+check: check-calendar-cache
+check-calendar-cache: build/host/test_calendar_cache
+	./build/host/test_calendar_cache
+build/host/test_calendar_cache: tests/test_calendar_cache.c src/calendar_cache.c src/calendar_cache.h
+	mkdir -p $(@D)
+	$(CC) $(CFLAGS) -std=gnu11 -o $@ tests/test_calendar_cache.c src/calendar_cache.c
+
 $(CARD)/run: run
 	mkdir -p $(@D)
 	cp $< $@

@@ -5,9 +5,24 @@
 #include <string.h>
 #include <unistd.h>
 
+/* 1 when the file holds exactly this text. */
+static int holds(const char *path, const char *body, size_t len)
+{
+    FILE *f=fopen(path,"rb");
+    if(!f) return 0;
+    char part[4096];
+    size_t n;
+    while((n=fread(part,1,sizeof part,f))>0 && n<=len && !memcmp(part,body,n)) { body+=n; len-=n; }
+    int same=!n && !len && !ferror(f);
+    fclose(f);
+    return same;
+}
+
 int calendar_cache_write(const char *path, const char *body)
 {
     if (!path || !body || strlen(body)>1024u*1024u) return 0;
+    /* Most syncs bring the events already saved: spare the card the write. */
+    if(holds(path,body,strlen(body))) return 1;
     char tmp[512];
     int n=snprintf(tmp,sizeof tmp,"%s.XXXXXX",path);
     if(n<0 || n>=(int)sizeof tmp) return 0;
