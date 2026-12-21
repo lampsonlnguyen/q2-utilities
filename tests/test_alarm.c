@@ -1,0 +1,573 @@
+/* SPDX-License-Identifier: GPL-3.0-only
+ * The timer's alarm and the Ringtone Editor's pages, on a scratch card: with the app where it always was and where
+ * Q2 Pod moves it (q2app says relocatable=1). Only the encoder, the clock and Weather are stand-ins.
+ */
+#define _GNU_SOURCE
+#include <assert.h>
+#include <dirent.h>
+#include <errno.h>
+#include <limits.h>
+#include <poll.h>
+#include <signal.h>
+#include <stdbool.h>
+#include <stdio.h>
+#include <stdlib.h>
+#include <string.h>
+#include <sys/socket.h>
+#include <sys/stat.h>
+#include <sys/un.h>
+#include <sys/wait.h>
+#include <time.h>
+#include <unistd.h>
+
+#define MUSIC "/mnt/mmc/Music"
+#define SONG MUSIC "/one.mp3"
+
+static char root[PATH_MAX];
+static const char *home;  /* the app's folder */
+static const char *full;  /* writing a file with this in its name finds the card full */
+static const char *at(const char *path)
+{
+    static char ring[4][PATH_MAX + 64];
+    static unsigned next;
+    char *out = ring[next++ % 4];
+    bool card = !strncmp(path, "/mnt/mmc", 8) || !strncmp(path, "/tmp/q2-", 8);
+    snprintf(out, sizeof ring[0], "%s%s", card ? root : "", path);
+    return out;
+}
+static FILE *card_fopen(const char *path, const char *mode)
+{
+    return *mode == 'w' && full && strstr(path, full) ? fopen("/dev/full", mode) : fopen(at(path), mode);
+}
+static int card_rename(const char *from, const char *to) { return rename(at(from), at(to)); }
+static int card_unlink(const char *path) { return unlink(at(path)); }
+static int card_access(const char *path, int mode) { return access(at(path), mode); }
+static int card_stat(const char *path, struct stat *st) { return stat(at(path), st); }
+/* A card gives its names in any order: here sorted, or backwards. */
+static struct dirent **names;
+static int name_count, name_next;
+static bool backwards;
+static DIR *card_opendir(const char *path)
+{
+    DIR *d = opendir(at(path));
+    name_next = 0;
+    if (d) assert((name_count = scandir(at(path), &names, NULL, alphasort)) >= 0);
+    return d;
+}
+static struct dirent *card_readdir(DIR *d)
+{
+    (void)d;
+    if (name_next == name_count) return NULL;
+    ++name_next;
+    return names[backwards ? name_count - name_next : name_next - 1];
+}
+static int card_closedir(DIR *d)
+{
+    while (name_count) free(names[--name_count]);
+    free(names);
+    return closedir(d);
+}
+static char *card_realpath(const char *path, char *out)
+{
+    char real[PATH_MAX];
+    if (!realpath(at(path), real)) return NULL;
+    size_t n = strlen(root);
+    return strcpy(out, strncmp(real, root, n) ? real : real[n] ? real + n : "/");
+}
+
+static int64_t now_ms, tick; /* tick: how much passes between two looks at the clock */
+static int clock_now(clockid_t id, struct timespec *ts)
+{
+    assert(id == CLOCK_MONOTONIC);
+    *ts = (struct timespec){ now_ms / 1000, now_ms % 1000 * 1000000 };
+    now_ms += tick;
+    return 0;
+}
+
+/* The encoder: what it says, how it ends, and which MP3 encoders it was built with. */
+static const char *says = "  Duration: 00:03:20.05, start: 0.0\n";
+static int ends, no_lame, no_shine, hangs, chatty;
+static int fake_ffmpeg(const char *path, char *const args[])
+{
+    const char *out = "", *codec = "";
+    bool raw = false, probe = true;
+    assert(!strcmp(path, "/usr/bin/ffmpeg"));
+    for (int i = 0; args[i]; ++i) {
+        if (!strcmp(args[i], "-c:a")) codec = args[i + 1];
+        if (!strcmp(args[i], "s16le")) raw = true;
+        if (!strcmp(args[i], "-y")) probe = false;
+        out = args[i];
+    }
+    while (hangs) pause();
+    if (probe || ends) fputs(says, stderr);
+    for (int i = 0; i < chatty; ++i) fputs("  lyrics          : la la la la la la la la la la la la la la la la\n", stderr);
+    if (probe) _exit(1);
+    if ((!strcmp(codec, "libmp3lame") && no_lame) || (!strcmp(codec, "libshine") && no_shine)) {
+        fprintf(stderr, "Unknown encoder '%s'\n", codec);
+        _exit(1);
+    }
+    if (!ends && !raw) {
+        FILE *file = fopen(at(out), "w");
+        fprintf(file, "%s, padded to be longer than an empty WAV header, whatever it is", codec);
+        fclose(file);
+    }
+    _exit(ends);
+}
+
+/* The menu's socket, its poll and the two ways accept fails. */
+static int no_bind, accept_error;
+static int menu_bind(int fd, const struct sockaddr *address, socklen_t size)
+{
+    struct sockaddr_un a = *(const struct sockaddr_un *)address;
+    assert(size == sizeof a && !strcmp(a.sun_path, "/tmp/q2-utilities.browse.sock"));
+    if (no_bind) return -1;
+    assert(snprintf(a.sun_path, sizeof a.sun_path, "%s", at("/tmp/q2-utilities.browse.sock")) < (int)sizeof a.sun_path);
+    return bind(fd, (struct sockaddr *)&a, sizeof a);
+}
+static int menu_accept(int fd, struct sockaddr *a, socklen_t *size)
+{
+    if (!accept_error) return accept(fd, a, size);
+    errno = accept_error;
+    accept_error = 0;
+    return -1;
+}
+static int short_wait(int fd, int level, int name, const void *value, socklen_t size)
+{
+    assert(((const struct timeval *)value)->tv_sec == 2);
+    return setsockopt(fd, level, name, &(struct timeval){ .tv_usec = 20000 }, size);
+}
+static int (*step)(int turn);
+static int turn, ticks, weather_stopped;
+static int menu_poll(struct pollfd *p, nfds_t n, int wait)
+{
+    if (wait != 250) return poll(p, n, wait);
+    int asked = step(turn++);
+    if (asked > 0 && !accept_error) assert(poll(p, n, 2000) == 1);
+    return asked;
+}
+static char forwarded[64];
+void weather_browse_reply(int fd, const char *request) { (void)fd; snprintf(forwarded, sizeof forwarded, "%.60s", request); }
+void weather_browse_tick(void) { ++ticks; }
+void weather_browse_stop(void) { ++weather_stopped; }
+
+#define fopen card_fopen
+#define rename card_rename
+#define unlink card_unlink
+#define access card_access
+#define stat(path, st) card_stat(path, st)
+#define opendir card_opendir
+#define readdir card_readdir
+#define closedir card_closedir
+#define realpath card_realpath
+#define execv fake_ffmpeg
+#define clock_gettime clock_now
+#define bind menu_bind
+#define accept menu_accept
+#define setsockopt short_wait
+#define poll menu_poll
+#define HOST_TEST
+#include "../src/browse.c"
+#undef fopen
+#undef unlink
+#undef access
+#undef stat
+#undef opendir
+#undef readdir
+#undef closedir
+#undef poll
+
+static const char *in_app(const char *name)
+{
+    static char ring[4][PATH_SIZE];
+    static unsigned next;
+    char *out = ring[next++ % 4];
+    snprintf(out, PATH_SIZE, "%s/%s", home, name);
+    return out;
+}
+static bool there(const char *path) { return !access(at(path), F_OK); }
+static const char *text(const char *path)
+{
+    static char ring[2][PATH_SIZE * 2];
+    static unsigned next;
+    char *out = ring[next++ % 2];
+    FILE *f = fopen(at(path), "r");
+    out[f ? fread(out, 1, PATH_SIZE * 2 - 1, f) : 0] = 0;
+    if (f) fclose(f);
+    return out;
+}
+static void put_file(const char *path, const char *value)
+{
+    FILE *f = fopen(at(path), "w");
+    assert(f && fputs(value, f) >= 0 && !fclose(f));
+}
+static int files(const char *path)
+{
+    int count = 0;
+    DIR *d = opendir(at(path));
+    if (!d) return -1;
+    for (struct dirent *e; (e = readdir(d));) count += e->d_name[0] != '.';
+    closedir(d);
+    return count;
+}
+/* Q2 Pod was asked to play this file of the app, by the list next to it. */
+static bool rings(const char *name)
+{
+    char list[PATH_SIZE + 2], want[PATH_SIZE + 40];
+    const char *request = text("/tmp/q2-utilities.play");
+    bool asked = *request;
+    if (asked) {
+        snprintf(want, sizeof want, "%lld%09lld %s\n", (long long)(now_ms / 1000), (long long)(now_ms % 1000 * 1000000), in_app("alarm.m3u"));
+        snprintf(list, sizeof list, "%s\n", in_app(name));
+        assert(!strcmp(request, want) && !strcmp(text(in_app("alarm.m3u")), list));
+    }
+    unlink(at("/tmp/q2-utilities.play"));
+    return asked;
+}
+static bool silent(void) { return !there("/tmp/q2-utilities.play"); }
+
+static struct app app;
+static bool edit(const char *song, bool save)
+{
+    memset(&app, 0, sizeof app);
+    assert(ringtone_load(&app, song) && app.clip_duration == 200);
+    app.clip_start = 42;
+    app.clip_length = 12;
+    return ringtone_apply(&app, save);
+}
+/* A ringtone is previewed, saved, found again and played, all in the app's own folder. */
+static void check_folder(void)
+{
+    assert(!ringtone_load(&app, NULL) && !alarm_play());
+    assert(edit(SONG, false) && rings("preview.wav"));
+    assert(edit(SONG, true) && !strncmp(text(in_app("alarm.mp3")), "libmp3lame", 10) && !strcmp(text(in_app("alarm-song")), SONG));
+    memset(&app, 0, sizeof app);
+    assert(ringtone_load(&app, NULL) && !strcmp(app.clip_path, SONG) && !strcmp(app.clip_title, "one.mp3"));
+    assert(app.clip_start == 42 && app.clip_length == 12 && app.clip_status == -1); /* no waveform came */
+    assert(alarm_play() && rings("alarm.mp3"));
+    /* Another song starts from the beginning. */
+    assert(ringtone_load(&app, MUSIC "/two.mp3") && !app.clip_start && app.clip_length == 10);
+    assert(files(home) == 6); /* the program, the clip, its song and start, the preview and the list */
+}
+
+static void check_alarm(void)
+{
+    const char *state = "/tmp/q2-utilities.state", *deadline = "/tmp/q2-utilities.timer";
+    put_file(state, "hold=1\n");
+    alarm_poll();
+    assert(!there(state) && silent());
+
+    now_ms = 1000;
+    alarm_deadline(61000);
+    alarm_poll();
+    assert(!strcmp(text(state), "hold=1\n") && silent()); /* the player stays awake */
+    now_ms = 60999;
+    alarm_poll();
+    assert(there(state) && silent());
+    now_ms = 61000;
+    alarm_poll();
+    assert(rings("alarm.mp3") && !there(state) && !there(deadline));
+    alarm_poll();
+    assert(silent()); /* once */
+
+    alarm_deadline(70000);
+    alarm_poll();
+    alarm_deadline(0); /* paused or cancelled */
+    now_ms = 80000;
+    alarm_poll();
+    assert(silent() && !there(state));
+    now_ms = 81499;
+    alarm_deadline(81500);
+    alarm_poll();
+    assert(silent());
+    now_ms = 81500;
+    alarm_poll();
+    assert(rings("alarm.mp3") && !there(state));
+    static const char *const damaged[] = { "", "soon\n", "0\n", "-5\n" };
+    for (unsigned i = 0; i < sizeof damaged / sizeof *damaged; ++i) {
+        put_file(deadline, damaged[i]);
+        put_file(state, "hold=1\n");
+        alarm_poll();
+        assert(silent() && !there(state) && !there(deadline));
+    }
+
+    /* The card is full or was made read-only: the list of the last time still names the clip. */
+    full = "alarm.m3u";
+    now_ms = 90000;
+    alarm_deadline(90000);
+    alarm_poll();
+    assert(rings("alarm.mp3"));
+    full = NULL;
+    /* But never another sound than the one asked for. */
+    assert(play_path(in_app("preview.wav")) && rings("preview.wav"));
+    full = "alarm.m3u";
+    assert(!alarm_play() && silent());
+    full = NULL;
+
+    /* A ringtone from before MP3 is used until there is a new one. */
+    put_file(in_app("alarm.wav"), "old");
+    assert(alarm_play() && rings("alarm.mp3"));
+    assert(!rename(at(in_app("alarm.mp3")), at("/tmp/q2-aside")) && alarm_play() && rings("alarm.wav"));
+    assert(!unlink(at(in_app("alarm.wav"))) && !alarm_play() && silent());
+    assert(!rename(at("/tmp/q2-aside"), at(in_app("alarm.mp3"))));
+}
+
+/* What the encoder does wrong is said in words, and the ringtone that was there stays. */
+static void check_encoder(void)
+{
+    static const struct { const char *says; int ends; const char *error; } cases[] = {
+        { "Permission denied\n", 1, "Storage permission denied" }, { "No space left on device\n", 1, "SD card full" },
+        { "Invalid data\n", 1, "Audio conversion failed" }, { "", 127, "FFmpeg unavailable" } };
+    const char *probe = says;
+    char before[64];
+    no_lame = 1;
+    assert(edit(SONG, true) && !strncmp(text(in_app("alarm.mp3")), "libshine", 8));
+    snprintf(before, sizeof before, "%.60s", text(in_app("alarm.mp3")));
+    no_shine = 1;
+    assert(!edit(SONG, true) && !strcmp(app.clip_error, "MP3 encoder unavailable"));
+    assert(strstr(text(in_app("ringtone-error.txt")), "libshine"));
+    no_lame = no_shine = 0;
+    assert(ringtone_load(&app, SONG));
+    for (unsigned i = 0; i < sizeof cases / sizeof *cases; ++i) {
+        says = cases[i].says;
+        ends = cases[i].ends;
+        assert(!ringtone_apply(&app, true) && !strcmp(app.clip_error, cases[i].error));
+    }
+    ends = 0;
+    says = probe;
+    hangs = 1;
+    tick = 60000;
+    assert(!ringtone_apply(&app, true) && !strcmp(app.clip_error, "Audio conversion timed out"));
+    hangs = 0;
+    tick = 0;
+    assert(!strncmp(text(in_app("alarm.mp3")), before, 60));
+    /* A song that has more to say than is kept, and one that is too short for a ringtone. */
+    chatty = 400;
+    assert(ringtone_load(&app, SONG) && app.clip_duration == 200);
+    chatty = 0;
+    says = "  Duration: 00:00:04.99, start: 0.0\n";
+    assert(!ringtone_load(&app, SONG));
+    says = probe;
+    assert(edit(SONG, true) && !there(in_app("ringtone-error.txt")));
+}
+
+/* One request to the menu and its whole answer. */
+static const char *asks(const char *request, size_t size)
+{
+    static char out[65536];
+    int pair[2];
+    size_t used = 0;
+    assert(!socketpair(AF_UNIX, SOCK_STREAM, 0, pair) && write(pair[0], request, size) == (ssize_t)size && !shutdown(pair[0], SHUT_WR));
+    reply(pair[1]);
+    close(pair[1]);
+    for (ssize_t n; (n = read(pair[0], out + used, sizeof out - 1 - used)) > 0;) used += (size_t)n;
+    out[used] = 0;
+    close(pair[0]);
+    return out;
+}
+static const char *page(const char *op, const char *folder, const char *cursor)
+{
+    char request[PATH_SIZE * 2];
+    int n = snprintf(request, sizeof request, "Q2SPOT/1\n7\t%s\t%s\t%s\n", op, folder, cursor);
+    return asks(request, (size_t)n);
+}
+static bool is(const char *got, const char *want)
+{
+    if (strcmp(got, want)) fprintf(stderr, "got:\n%s\nexpected:\n%s\n", got, want);
+    return !strcmp(got, want);
+}
+#define OK "Q2SPOT/1\n7\tok\t\t\n"
+#define CHOOSE "list\tfolder\tChoose Song\t\t/mnt/mmc\t\n"
+#define UNAVAILABLE OK "info\t\tFolder unavailable\t\t\t\n"
+
+static void check_menu(void)
+{
+    /* Every tool the menu offers opens. */
+    char menu[4096];
+    int screens = 0;
+    enum screen found = HOME;
+    snprintf(menu, sizeof menu, "%s", page("menu", "", ""));
+    for (char *line = strtok(menu, "\n"); line; line = strtok(NULL, "\n"))
+        if (!strncmp(line, "screen\t", 7)) {
+            line[7 + strcspn(line + 7, "\t")] = 0;
+            assert(menu_screen(line + 7, &found) && found != HOME);
+            ++screens;
+        }
+    assert(screens == 8 && menu_screen("ringtone", &found) && found == RINGTONE && menu_screen("timer", &found) && found == COUNTDOWN);
+    assert(!menu_screen("", &found) && !menu_screen("time", &found) && found == COUNTDOWN);
+    assert(is(page("timer", "", ""), OK "screen\ttimer\tSet Timer\t\t\t\nlist\tsound\tRingtone Editor\t\t\t\n"));
+
+    /* The ringtone's page: saved, saved but its song is gone, cleared. */
+    assert(is(page("sound", "", ""), OK "info\t\tTimer Ringtone\tSaved\t\t\ninfo\t\tSong\tone.mp3\t\t\n" CHOOSE
+        "screen\tringtone\tEdit Ringtone\t\t\t\naction\tpreview\tPreview Ringtone\t\t\t\nlist\tclear\tClear Ringtone\t\t\t\n"));
+    assert(is(page("preview", "", ""), "Q2SPOT/1\n7\tok\tPlaying\t\n") && rings("alarm.mp3"));
+    assert(!rename(at(SONG), at("/tmp/q2-aside")));
+    assert(is(page("sound", "", ""), OK "info\t\tTimer Ringtone\tSaved\t\t\n" CHOOSE
+        "action\tpreview\tPreview Ringtone\t\t\t\nlist\tclear\tClear Ringtone\t\t\t\n"));
+    assert(!rename(at("/tmp/q2-aside"), at(SONG)));
+    assert(is(page("clear", "", ""), OK "info\t\tTimer Ringtone\tSaved\t\t\naction\tclearnow\tClear Ringtone\t\t\t\n") && there(in_app("alarm.mp3")));
+    assert(is(page("clearnow", "", ""), "Q2SPOT/1\n7\tok\tCleared\t\n"));
+    assert(!there(in_app("alarm.mp3")) && !there(in_app("alarm-song")) && !there(in_app("alarm-offset")) && there(SONG));
+    assert(is(page("sound", "", ""), OK "info\t\tTimer Ringtone\tNone\t\t\n" CHOOSE));
+    assert(is(page("clear", "", ""), OK "info\t\tTimer Ringtone\tNone\t\t\n"));
+    assert(is(page("preview", "", ""), "Q2SPOT/1\n7\tok\tNo Ringtone\t\n") && silent());
+
+    /* What is no request gets no answer, or a clear one. */
+    static const char *const wrong[] = { "", "Q2SPOT/2\n7\tmenu\t\t\n", "Q2SPOT/1\nx\tmenu\t\t\n", "Q2SPOT/1\n7\n", "GET / HTTP/1.1\r\n\r\n" };
+    for (unsigned i = 0; i < sizeof wrong / sizeof *wrong; ++i) assert(is(asks(wrong[i], strlen(wrong[i])), ""));
+    static char flood[9000];
+    memset(flood, '7', sizeof flood);
+    memcpy(flood, "Q2SPOT/1\n", 9);
+    assert(strlen(asks(flood, sizeof flood)) < 64); /* read as far as it fits, and not repeated back */
+    assert(is(page("format", "", ""), "Q2SPOT/1\n7\tunsupported\t\t\n"));
+    assert(is(asks("Q2SPOT/1\n7\tfolder", 17), "Q2SPOT/1\n7\tok\tFolder unavailable\t\n"));
+    static const char *const weather[] = { "weather", "wx-now", "search" };
+    for (unsigned i = 0; i < 3; ++i) assert(is(page(weather[i], "a", "b"), "") && strstr(forwarded, weather[i]));
+}
+
+/* Any number of songs, whatever order the card gives them in, 48 a page: none twice, none missing. */
+static void check_songs(void)
+{
+    char path[PATH_SIZE], cursor[64], want[128], got[8192];
+    mkdir(at(MUSIC "/Many"), 0755);
+    for (int i = 0; i < 97; ++i) {
+        snprintf(path, sizeof path, MUSIC "/Many/%02d.mp3", i * 37 % 97);
+        put_file(path, "song");
+    }
+    put_file(MUSIC "/Many/cover.jpg", "no song");
+    put_file(MUSIC "/Many/README", "no song");
+    put_file(MUSIC "/Many/.hidden.mp3", "hidden");
+    for (int look = 0; look < 6; ++look) { /* three pages, for each order */
+        static int songs;
+        int pages = look % 3 + 1;
+        backwards = look > 2;
+        if (pages == 1) songs = cursor[0] = 0;
+        snprintf(got, sizeof got, "%s", page("folder", MUSIC "/Many", cursor));
+        char *line = strtok(got, "\n");
+        assert(line && (line = strtok(NULL, "\n")));
+        snprintf(cursor, sizeof cursor, "%s", strrchr(line, '\t') + 1);
+        for (line = strtok(NULL, "\n"); line; line = strtok(NULL, "\n"), ++songs) {
+            snprintf(want, sizeof want, "screen\tringtone\t%02d.mp3\t\t" MUSIC "/Many/%02d.mp3\t", songs, songs);
+            assert(is(line, want));
+        }
+        assert(songs == (pages < 3 ? 48 * pages : 97) && !strcmp(cursor, pages == 1 ? "47.mp3" : pages == 2 ? "95.mp3" : ""));
+    }
+    for (int i = 95; i < 97; ++i) { /* exactly a page more: no empty third page */
+        snprintf(path, sizeof path, MUSIC "/Many/%02d.mp3", i);
+        assert(!unlink(at(path)));
+    }
+    put_file(MUSIC "/Many/95.mp3", "song");
+    assert(!strncmp(page("folder", MUSIC "/Many", "47.mp3"), OK, strlen(OK)));
+
+    /* Names with the protocol's own characters, both ways. */
+    char codes[] = "%4a%4A%5f%5F%6b%4e%25";
+    assert(decode(codes) && !strcmp(codes, "JJ__kN%"));
+    char escapes[64] = "";
+    FILE *out = fmemopen(escapes, sizeof escapes, "w");
+    escaped(out, "50%\ta\rb\nc");
+    fclose(out);
+    assert(!strcmp(escapes, "50%25%09a%0Db%0Ac"));
+    mkdir(at(MUSIC "/100% Hits"), 0755);
+    put_file(MUSIC "/100% Hits/50%.flac", "song");
+    mkdir(at(MUSIC "/100% Hits/Empty"), 0755);
+    assert(strstr(page("folder", MUSIC, ""), "list\tfolder\t100%25 Hits\t\t" MUSIC "/100%25 Hits\t\n"));
+    assert(is(page("folder", MUSIC "/100%25 Hits", ""), OK "screen\tringtone\t50%25.flac\t\t" MUSIC "/100%25 Hits/50%25.flac\t\n"
+        "list\tfolder\tEmpty\t\t" MUSIC "/100%25 Hits/Empty\t\n"));
+    assert(is(page("folder", MUSIC "/100%25 Hits", "50%25.flac"), OK "list\tfolder\tEmpty\t\t" MUSIC "/100%25 Hits/Empty\t\n"));
+    assert(is(page("folder", "/mnt/mmc/%4d%75%73%69%63/100%25%20Hits/Empty", ""), OK "info\t\tNo Songs\t\t\t\n"));
+    static const char *const undecodable[] = { "/mnt/mmc/%00", "/mnt/mmc/%G1", "/mnt/mmc/%1g", "/mnt/mmc/%4", "/mnt/mmc/%" };
+    for (unsigned i = 0; i < sizeof undecodable / sizeof *undecodable; ++i)
+        assert(is(page("folder", undecodable[i], ""), "Q2SPOT/1\n7\tok\tFolder unavailable\t\n"));
+    assert(is(page("folder", MUSIC, "%zz"), "Q2SPOT/1\n7\tok\tFolder unavailable\t\n"));
+
+    /* Nothing outside the card, and no song that is a link to outside. */
+    assert(!symlink("/etc", at(MUSIC "/100% Hits/etc")) && !symlink("/etc/passwd", at(MUSIC "/100% Hits/passwd.mp3")));
+    static const char *const outside[] = { "/etc", "/mnt/mmc/../../etc", "/mnt/mmc/Music/100%25 Hits/etc", "/mnt/mmc/Music/none", "/mnt/mmc/Music/one.mp3", "" };
+    for (unsigned i = 0; i < sizeof outside / sizeof *outside; ++i) assert(is(page("folder", outside[i], ""), UNAVAILABLE));
+    assert(!strstr(page("folder", MUSIC "/100%25 Hits", ""), "passwd") && !ringtone_load(&app, MUSIC "/100% Hits/passwd.mp3"));
+}
+
+static int phone;
+static void connects(const char *request)
+{
+    struct sockaddr_un a = { .sun_family = AF_UNIX };
+    snprintf(a.sun_path, sizeof a.sun_path, "%s", at("/tmp/q2-utilities.browse.sock"));
+    phone = socket(AF_UNIX, SOCK_STREAM, 0);
+    assert(!connect(phone, (struct sockaddr *)&a, sizeof a));
+    if (request) assert(write(phone, request, strlen(request)) == (ssize_t)strlen(request) && !shutdown(phone, SHUT_WR));
+}
+static int serve(int at_turn)
+{
+    char got[256];
+    switch (at_turn) {
+    case 0: assert(there("/tmp/q2-utilities.state") && silent()); now_ms += 5000; return 0;
+    case 1: assert(rings("alarm.mp3")); connects("Q2SPOT/1\n7\ttimer\t\t\n"); return 1;
+    case 2: got[read(phone, got, sizeof got - 1)] = 0; assert(!strncmp(got, OK, strlen(OK))); close(phone); errno = EINTR; return -1;
+    case 3: connects("Q2SPOT/1\n7\tmenu\t\t\n"); close(phone); return 1;     /* gone before its answer */
+    case 4: connects(NULL); return 1;                                          /* says nothing: not waited for long */
+    case 5: assert(read(phone, got, 1) == 0); close(phone); accept_error = EINTR; return 1;
+    case 6: connects("Q2SPOT/1\n7\ttimer\t\t\n"); return 1;
+    case 7: assert(read(phone, got, sizeof got) > 0); close(phone); assert(ticks == 8); raise(SIGTERM); return 0;
+    }
+    assert(0);
+    return 0;
+}
+static int breaks(int at_turn) { assert(!at_turn); accept_error = EBADF; return 1; }
+/* The menu's service keeps answering and keeps the alarm going, until it is told to stop. */
+static void check_service(void)
+{
+    assert(edit(SONG, true));
+    alarm_deadline(now_ms + 5000);
+    step = serve;
+    assert(menu_serve() == 0 && turn == 8 && weather_stopped == 1 && !there("/tmp/q2-utilities.browse.sock"));
+    stopped = 0;
+    turn = 0;
+    step = breaks;
+    assert(menu_serve() == 0 && turn == 1 && weather_stopped == 2 && !there("/tmp/q2-utilities.browse.sock"));
+    no_bind = 1;
+    assert(menu_serve() == 1);
+    no_bind = 0;
+    char deep[200];
+    memset(deep, 'd', sizeof deep);
+    deep[sizeof deep - 1] = 0;
+    setenv("WEATHER_ROOT", deep, 1);
+    assert(menu_serve() == 1 && turn == 1);
+    unsetenv("WEATHER_ROOT");
+}
+
+static void card(const char *folder)
+{
+    char scratch[] = "/tmp/alarm.XXXXXX", command[PATH_MAX * 4];
+    assert(mkdtemp(scratch) && realpath(scratch, root));
+    home = folder;
+    snprintf(command, sizeof command, "mkdir -p '%s%s' '%s" MUSIC "' '%s/tmp'", root, folder, root, root);
+    assert(!system(command));
+    put_file(SONG, "song");
+    put_file(MUSIC "/two.mp3", "song");
+    put_file(in_app("q2-utilities"), "program");
+    now_ms = 5000;
+    turn = ticks = weather_stopped = stopped = 0;
+    check_folder();
+    check_alarm();
+    check_encoder();
+    check_menu();
+    check_songs();
+    check_service();
+    snprintf(command, sizeof command, "rm -rf '%s'", root);
+    assert(!system(command));
+}
+int main(void)
+{
+    unsetenv("WEATHER_ROOT");
+    pid_t child = fork(); /* the app looks for its folder once */
+    if (!child) {
+        setenv("Q2_APP_DIR", "/mnt/mmc/.q2/apps/utilities", 1);
+        card("/mnt/mmc/.q2/apps/utilities");
+        exit(0);
+    }
+    unsetenv("Q2_APP_DIR");
+    card("/mnt/mmc/.utilities");
+    int status;
+    assert(waitpid(child, &status, 0) == child && !status);
+    puts("Alarm and ringtone page checks passed");
+    return 0;
+}
