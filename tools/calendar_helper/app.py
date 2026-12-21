@@ -83,6 +83,23 @@ def authorize():
         params = dict(client_id=CLIENT, redirect_uri=BASE+"/callback", response_type="code", scope=SCOPES, access_type="offline", prompt="consent", state=p["state"], code_challenge=challenge, code_challenge_method="S256")
     return redirect("https://accounts.google.com/o/oauth2/v2/auth?"+urlencode(params))
 
+def revoke_late_grant(value):
+    """Retire a grant that arrived after its local pairing ended."""
+    try:
+        res = requests.post("https://oauth2.googleapis.com/revoke", data={"token": value},
+                            timeout=15, allow_redirects=False)
+        if res.status_code == 200:
+            return
+        if res.status_code == 400:
+            body = res.json()
+            if isinstance(body, dict) and body.get("error") == "invalid_token":
+                return
+    except (requests.RequestException, ValueError):
+        pass
+    # Never include the token or provider response in the browser error.
+    abort(502, description="Pairing cancelled. Revocation could not be confirmed. "
+                           "Remove this app's access in your Google Account before reconnecting.")
+
 @app.get("/callback")
 def callback():
     state = request.args.get("state", "")
@@ -111,15 +128,26 @@ def callback():
             token = res.json()
         except (requests.RequestException, ValueError):
             abort(502)
-        refresh = token.get("refresh_token") if isinstance(token, dict) else None
-        if not isinstance(refresh, str) or not refresh.strip():
+        if not isinstance(token, dict):
             abort(502)
+        refresh = token.get("refresh_token")
+        if not isinstance(refresh, str) or not refresh.strip():
+            refresh = None
         with lock:
-            # A disconnect or expiry during the request cancels this hand-off.
-            if pairs.get(key) is not pair or pair["expires"] <= time.time():
-                abort(400)
-            session_put(pair["device"], refresh)
-            del pairs[key]
+            late = pairs.get(key) is not pair or pair["expires"] <= time.time()
+            if not late:
+                if not refresh:
+                    abort(502)
+                session_put(pair["device"], refresh)
+                del pairs[key]
+        if late:
+            # Only a cancelled pairing needs cleanup. Never hold the pairing lock
+            # across a provider request or store this grant as a connected device.
+            value = refresh or token.get("access_token")
+            if not isinstance(value, str) or not value.strip():
+                abort(502)
+            revoke_late_grant(value)
+            abort(400, description="Pairing expired or was disconnected. Start a new pairing to connect.")
     finally:
         with lock:
             pair.pop("state", None)  # allow a fresh attempt after cancellation or failure

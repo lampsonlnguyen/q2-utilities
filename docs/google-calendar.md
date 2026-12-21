@@ -5,3 +5,9 @@ Google limited-input OAuth does not support Calendar scopes. Use a browser-based
 References: https://developers.google.com/identity/protocols/oauth2/web-server and https://developers.google.com/identity/protocols/oauth2/limited-input-device
 
 Scope: one Google account, primary calendar only. No calendar list or account switching UI.
+
+## If pairing ends while Google is responding
+
+If you disconnect or pairing expires while the helper is waiting for Google, the Q2 stays disconnected. The helper asks Google to revoke the late refresh token, or the access token if that is all Google returned. [Google's revocation rules](https://developers.google.com/identity/protocols/oauth2/web-server#tokenrevoke) cover the account's grant across the project, so other clients using the same account and Google Cloud project may also need to reconnect.
+
+If the browser says revocation could not be confirmed, remove the app's access in your Google Account before starting a new pairing. The helper makes one revocation request and does not store a late token for a later retry.
