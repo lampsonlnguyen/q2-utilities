@@ -17,6 +17,12 @@ int calendar_pair_begin(const char *base,char *url,unsigned capacity)
     char token[128], *body=NULL;
     int saved=calendar_vault_get(token,sizeof token);
     wipe(token,sizeof token);
+    if(saved==1) {
+        /* Left by a pairing that was never finished, or that the helper no longer knows.
+         * One in use, or one the helper gave no clear answer about, stays. */
+        int state=calendar_pair_status(base);
+        if((state==1 || state==3) && calendar_pair_disconnect(base)==1) saved=0;
+    }
     if(saved!=0) return -1;
     int status=calendar_request(base,"/pair-native",NULL,1,&body);
     int result=-1;
