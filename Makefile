@@ -46,6 +46,14 @@ $(CARD)/run: run
 	cp $< $@
 	chmod 755 $@
 
+.PHONY: check-calendar-reply
+check: check-calendar-reply
+check-calendar-reply: build/host/test_calendar_reply
+	./build/host/test_calendar_reply
+build/host/test_calendar_reply: tests/test_calendar_reply.c src/calendar_http.c src/calendar_http.h
+	mkdir -p $(@D)
+	$(CC) $(CFLAGS) -std=gnu11 -o $@ tests/test_calendar_reply.c
+
 $(ICONS) &: tools/icons.py
 	python3 tools/icons.py $(CARD)
 
