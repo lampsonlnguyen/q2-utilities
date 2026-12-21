@@ -13,6 +13,8 @@ static int fail_ipwho;
 static char requested_url[1024];
 static size_t (*writer)(char *, size_t, size_t, void *);
 static void *write_ctx;
+/* The transport policy of the latest request; -1 means the option was never set. */
+static long verify_peer = -1, verify_host = -1, protocols = -1, redir_protocols = -1, max_redirs = -1;
 
 void *curl_easy_init(void) { return (void *)1; }
 int curl_easy_setopt(void *curl, int option, ...) {
@@ -27,8 +29,14 @@ int curl_easy_setopt(void *curl, int option, ...) {
         write_ctx = va_arg(ap, void *);
     else if (option == 10018 || option == 10065)
         (void)va_arg(ap, const char *);
-    else
-        (void)va_arg(ap, long);
+    else {
+        long value = va_arg(ap, long);
+        if (option == 64) verify_peer = value;           /* CURLOPT_SSL_VERIFYPEER */
+        else if (option == 81) verify_host = value;      /* CURLOPT_SSL_VERIFYHOST */
+        else if (option == 181) protocols = value;       /* CURLOPT_PROTOCOLS */
+        else if (option == 182) redir_protocols = value; /* CURLOPT_REDIR_PROTOCOLS */
+        else if (option == 68) max_redirs = value;       /* CURLOPT_MAXREDIRS */
+    }
     va_end(ap);
     return 0;
 }
@@ -73,6 +81,11 @@ int main(void) {
     assert(rain[0] == -1 && rain[1] == 10);
     assert(!strcmp(dates[6], "2026-11-24") && highs[3] == 23);
     assert(strstr(requested_url, "precipitation_probability_max"));
+    /* Every request verifies the server and may only follow a few redirects, and only to HTTPS
+     * (CURLPROTO_HTTPS is 2): an https:// URL must not be turned into plain http:// by a reply. */
+    assert(verify_peer == 1 && verify_host == 2);
+    assert(protocols == 2 && redir_protocols == 2);
+    assert(max_redirs >= 1 && max_redirs <= 5);
 
     response = "{\"current\":{\"temperature_2m\":18.2,"
                "\"relative_humidity_2m\":65,\"weather_code\":1}}";
