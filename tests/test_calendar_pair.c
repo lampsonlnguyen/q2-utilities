@@ -17,7 +17,7 @@
 
 static char vault[128];                    /* the saved credential, "" for none */
 static int vault_down, keeps, refuses_put; /* unreachable; will not delete; will not save */
-static int status_code, disconnect_code, pair_code;
+static int status_code, events_code, disconnect_code, pair_code;
 static const char *status_body, *pair_body;
 static char asked[128]; /* the requests, in order */
 
@@ -56,6 +56,10 @@ int calendar_request(const char *base, const char *endpoint, const char *token, 
             assert(!post);
             code = status_code;
             text = status_body;
+        } else if (!strcmp(endpoint, "/events-native")) {
+            assert(!post);
+            code = events_code;
+            text = "Q2CAL/1\n";
         } else {
             assert(post && !strcmp(endpoint, "/disconnect"));
             code = disconnect_code;
@@ -72,7 +76,7 @@ static void given(const char *credential, int code, const char *body)
     vault_down = keeps = refuses_put = 0;
     status_code = code;
     status_body = body;
-    disconnect_code = pair_code = 200;
+    events_code = disconnect_code = pair_code = 200;
     pair_body = NEW "\n" LINK "\n";
 }
 static char url[64];
@@ -109,13 +113,21 @@ int main(void)
 
     /* One in use is not. */
     given(OLD, 200, connected);
-    refused("/status ", OLD);
+    refused("/status /events-native ", OLD);
+
+    /* One that Google no longer accepts is: the helper calls it connected, and answers 401 when asked for events. */
+    given(OLD, 200, connected);
+    events_code = 401;
+    connects("/status /events-native /disconnect /pair-native ");
 
     /* Nor is one the helper gave no clear answer about. */
     static const int unclear[] = { 0, 301, 400, 403, 404, 429, 500, 502, 503 };
     for (unsigned i = 0; i < sizeof unclear / sizeof *unclear; ++i) {
         given(OLD, unclear[i], pending);
         refused("/status ", OLD);
+        given(OLD, 200, connected);
+        events_code = unclear[i];
+        refused("/status /events-native ", OLD);
     }
     given(OLD, 200, NULL);
     refused("/status ", OLD);
@@ -128,6 +140,10 @@ int main(void)
         given(OLD, 401, NULL);
         disconnect_code = kept[i];
         refused("/status /disconnect ", OLD);
+        given(OLD, 200, connected);
+        events_code = 401;
+        disconnect_code = kept[i];
+        refused("/status /events-native /disconnect ", OLD);
     }
     given(OLD, 401, NULL);
     keeps = 1;
