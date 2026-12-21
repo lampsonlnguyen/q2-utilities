@@ -1,0 +1,166 @@
+/* SPDX-License-Identifier: MIT
+ * Choosing and removing a city, on a scratch card that can refuse any one step. Runs the actual
+ * page server code; the weather services are replaced, so no request leaves the machine.
+ */
+#include <assert.h>
+#include <errno.h>
+#include <pthread.h>
+#include <stdio.h>
+#include <stdlib.h>
+#include <string.h>
+#include <sys/stat.h>
+#include <time.h>
+#include <unistd.h>
+#include "http.h"
+
+static const char *stuck; /* nothing can be renamed onto, or removed from, a file with this name */
+static int updates;       /* refreshes started */
+
+static int named(const char *path, const char *name) {
+    return name && !strcmp(strrchr(path, '/') + 1, name);
+}
+static int card_rename(const char *from, const char *to) {
+    if (named(to, stuck)) return errno = EIO, -1;
+    return rename(from, to);
+}
+static int card_unlink(const char *path) {
+    if (named(path, stuck)) return errno = EROFS, -1;
+    return unlink(path);
+}
+static int launch(pthread_t *thread, const pthread_attr_t *attr, void *(*fn)(void *), void *arg) {
+    (void)attr, (void)fn, (void)arg;
+    memset(thread, 0, sizeof *thread);
+    ++updates;
+    return 0;
+}
+static int detach(pthread_t thread) { return (void)thread, 0; }
+
+#define rename card_rename
+#define unlink card_unlink
+#define pthread_create launch
+#define pthread_detach detach
+#define main weather_main
+#include "../src/weather_browse.c"
+#undef main
+#undef rename
+#undef unlink
+
+static char said[128]; /* what the player shows */
+static void press(const char *op, const char *arg) {
+    char *args[] = { "1", (char *)op, (char *)arg };
+    Reply reply = { 0 };
+    updates = rt.pending = 0;
+    handle(args, 3, &reply);
+    snprintf(said, sizeof said, "%s", reply.message);
+}
+/* What the next launch finds on the card. */
+static const char *kept(int slot) {
+    static WeatherApp card;
+    char text[2048];
+    FILE *file = fopen(R(STATE_PATH), "rb");
+    size_t n = file ? fread(text, 1, sizeof text - 1, file) : 0;
+    if (file) fclose(file);
+    text[n] = 0;
+    weather_init(&card);
+    if (file) assert(!weather_read(&card, text));
+    return card.locations[slot].name;
+}
+static void refuse(const char *path, int on) { /* a folder in the way of a file to be written */
+    assert(on ? !mkdir(R(path), 0755) : !rmdir(R(path)));
+}
+/* The city shown, the one kept and its forecast are all the ones from before. */
+static void unchanged(int slot, const char *name, int generation) {
+    assert(!strcmp(rt.app.locations[slot].name, name) && !strcmp(kept(slot), name));
+    assert(rt.app.locations[slot].valid && rt.app.locations[slot].temperature_c == 20 + slot);
+    assert(rt.generation == generation && !updates);
+    assert(access(R(STATE_TEMP), F_OK));
+}
+
+int main(void) {
+    char root[] = "/tmp/weather-save.XXXXXX", path[256];
+    static const char *const folders[] = { "/mnt", "/mnt/mmc", "/mnt/mmc/.utilities",
+                                           "/mnt/mmc/.utilities/weather", "/tmp" };
+    assert(mkdtemp(root) && !setenv("WEATHER_ROOT", root, 1));
+    for (unsigned i = 0; i < sizeof folders / sizeof *folders; ++i) {
+        snprintf(path, sizeof path, "%s%s", root, folders[i]);
+        assert(!mkdir(path, 0755));
+    }
+    /* Two places with a forecast, on the card; and a search that found two more. */
+    assert(!weather_set_location(&rt.app, 0, "Hanoi", 21, 105));
+    assert(!weather_set_location(&rt.app, 1, "Lima", -12, -77));
+    for (int i = 0; i < 2; ++i) {
+        rt.app.locations[i].valid = 1;
+        rt.app.locations[i].temperature_c = 20 + i;
+    }
+    save_state();
+    rt.search_matches[0] = (WeatherGeoResult){ .name = "Oslo", .latitude = 59.91, .longitude = 10.75 };
+    rt.search_matches[1] = (WeatherGeoResult){ .name = "Quito", .latitude = -0.18, .longitude = -78.47 };
+    rt.search_count = 2;
+
+    /* The Saved City: refused as the file is opened, then as it is renamed. */
+    for (int i = 0; i < 2; ++i) {
+        if (i) stuck = "state"; else refuse(STATE_TEMP, 1);
+        press("savecity", "1 59.910000 10.750000");
+        if (i) stuck = NULL; else refuse(STATE_TEMP, 0);
+        assert(!strcmp(said, "Can't save that place"));
+        unchanged(1, "Lima", 0);
+    }
+    /* Its removal, refused the same two ways. */
+    for (int i = 0; i < 2; ++i) {
+        if (i) stuck = "state"; else refuse(STATE_TEMP, 1);
+        press("clear", "");
+        if (i) stuck = NULL; else refuse(STATE_TEMP, 0);
+        assert(!strcmp(said, "Can't remove the Saved City"));
+        unchanged(1, "Lima", 0);
+    }
+    /* The Home City is a mark and a place: neither is kept without the other. */
+    for (int i = 0; i < 3; ++i) {
+        if (i == 0) refuse(MANUAL_HOME_PATH, 1);
+        if (i == 1) refuse(STATE_TEMP, 1);
+        if (i == 2) stuck = "state";
+        press("savecity", "0 59.910000 10.750000");
+        if (i == 0) refuse(MANUAL_HOME_PATH, 0);
+        if (i == 1) refuse(STATE_TEMP, 0);
+        stuck = NULL;
+        assert(!strcmp(said, "Can't save that place"));
+        unchanged(0, "Hanoi", 0);
+        assert(!manual_home_enabled()); /* still found by itself */
+    }
+
+    /* The same presses once the card takes them. */
+    press("savecity", "1 59.910000 10.750000");
+    assert(!strcmp(said, "Oslo is your Saved City") && !strcmp(kept(1), "Oslo"));
+    assert(!strcmp(rt.app.locations[1].name, "Oslo") && rt.generation == 1 && updates == 1);
+    press("savecity", "0 59.910000 10.750000");
+    assert(!strcmp(said, "Oslo is your Home City") && !strcmp(kept(0), "Oslo"));
+    assert(manual_home_enabled() && rt.generation == 2 && updates == 1);
+
+    /* Changing a Home City chosen by hand, refused: it stays chosen by hand. */
+    stuck = "state";
+    press("savecity", "0 -0.180000 -78.470000");
+    stuck = NULL;
+    assert(!strcmp(said, "Can't save that place") && !strcmp(kept(0), "Oslo"));
+    assert(!strcmp(rt.app.locations[0].name, "Oslo") && manual_home_enabled() && !updates);
+
+    /* Back to finding it: nothing is promised while the mark cannot be removed. */
+    stuck = "manual-home";
+    press("autohome", "");
+    stuck = NULL;
+    assert(!strcmp(said, "Can't change the Home City") && manual_home_enabled() && !updates);
+    for (int i = 0; i < 2; ++i) { /* the second press finds no mark, which is no failure */
+        press("autohome", "");
+        assert(!strcmp(said, "Finding your location") && !manual_home_enabled() && updates == 1);
+    }
+
+    press("clear", "");
+    assert(!strcmp(said, "Saved City removed") && !*kept(1) && !rt.app.locations[1].used);
+    assert(rt.generation == 3 && !strcmp(kept(0), "Oslo"));
+    /* A place that is no longer among the matches changes nothing. */
+    press("savecity", "1 1.000000 2.000000");
+    assert(!strcmp(said, "Search again: the results changed") && !*kept(1) && !updates);
+
+    snprintf(path, sizeof path, "rm -rf '%s'", root);
+    assert(!system(path));
+    puts("Weather city save checks passed");
+    return 0;
+}
