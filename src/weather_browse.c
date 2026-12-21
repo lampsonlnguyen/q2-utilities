@@ -365,7 +365,7 @@ static void *search_worker(void *unused) {
         int count = weather_geocode_many(query, matches);
         pthread_mutex_lock(&state_mutex);
         if (!strcmp(query, rt.search)) {
-            rt.search_count = count > 0 ? count : 0;
+            rt.search_count = count; /* below 0: the lookup failed */
             if (count > 0) memcpy(rt.search_matches, matches, (size_t)count * sizeof matches[0]);
             rt.search_pending = 0;
             pthread_mutex_unlock(&state_mutex);
@@ -607,6 +607,9 @@ static void result_rows(Reply *r, int slot, const char *query) {
     count = rt.search_count;
     snprintf(said, sizeof said, "%s", rt.search);
     if (count > 0) memcpy(matches, rt.search_matches, (size_t)count * sizeof matches[0]);
+    /* Forget a failed lookup once it is shown, so the same text can be tried again. Not sooner:
+     * Q2 Pod asks for a searching page every 2 seconds, and offline that would never end. */
+    if (count < 0 && (!query || !strcmp(query, said))) rt.search[0] = 0;
     pthread_mutex_unlock(&state_mutex);
     if (!said[0] || (query && strcmp(query, said))) return;
     if (pending) {
@@ -615,8 +618,8 @@ static void result_rows(Reply *r, int slot, const char *query) {
         return;
     }
     if (count <= 0) {
-        info(r, "No place has that name",
-             wifi_link() ? "Check the spelling" : "Turn on Wi-Fi to search");
+        info(r, count < 0 ? "Could not search" : "No place has that name",
+             !wifi_link() ? "Turn on Wi-Fi to search" : count < 0 ? "Try again" : "Check the spelling");
         return;
     }
     for (int i = 0; i < count; ++i) {
