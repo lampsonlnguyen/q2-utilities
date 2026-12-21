@@ -43,7 +43,7 @@ typedef struct {
     char search[80];
     WeatherGeoResult search_matches[WEATHER_GEO_MAX];
     int search_count;
-    int search_pending, search_found, search_generation;
+    int search_pending;
     int generation, rerun;
     int art; /* the firmware draws row covers */
 } Runtime;
@@ -355,36 +355,46 @@ static void refresh(void) {
 /* City lookup also runs on a worker: field edits never block Q2 Pod. */
 static void *search_worker(void *unused) {
     (void)unused;
-    char query[sizeof rt.search];
-    pthread_mutex_lock(&state_mutex);
-    snprintf(query, sizeof query, "%s", rt.search);
-    int generation = rt.search_generation;
-    pthread_mutex_unlock(&state_mutex);
-    WeatherGeoResult matches[WEATHER_GEO_MAX] = { 0 };
-    int count = weather_geocode_many(query, matches);
-    pthread_mutex_lock(&state_mutex);
-    if (generation == rt.search_generation) {
-        rt.search_count = count > 0 ? count : 0;
-        rt.search_found = count > 0;
-        if (count > 0) memcpy(rt.search_matches, matches, (size_t)count * sizeof matches[0]);
-        rt.search_pending = 0;
+    for (;;) {
+        char query[sizeof rt.search];
+        pthread_mutex_lock(&state_mutex);
+        snprintf(query, sizeof query, "%s", rt.search);
+        pthread_mutex_unlock(&state_mutex);
+
+        WeatherGeoResult matches[WEATHER_GEO_MAX] = { 0 };
+        int count = weather_geocode_many(query, matches);
+        pthread_mutex_lock(&state_mutex);
+        if (!strcmp(query, rt.search)) {
+            rt.search_count = count > 0 ? count : 0;
+            if (count > 0) memcpy(rt.search_matches, matches, (size_t)count * sizeof matches[0]);
+            rt.search_pending = 0;
+            pthread_mutex_unlock(&state_mutex);
+            return NULL;
+        }
+        /* The user edited the field in flight. Skip intermediate queries. */
+        pthread_mutex_unlock(&state_mutex);
     }
-    pthread_mutex_unlock(&state_mutex);
-    return NULL;
 }
 
-static void start_search(const char *query) {
+static void start_search_once(const char *query) {
     pthread_mutex_lock(&state_mutex);
+    if (!strcmp(rt.search, query)) {
+        pthread_mutex_unlock(&state_mutex);
+        return;
+    }
     snprintf(rt.search, sizeof rt.search, "%s", query);
-    rt.search_generation++;
-    rt.search_pending = 1;
-    rt.search_found = 0;
     rt.search_count = 0;
+    if (rt.search_pending) {
+        pthread_mutex_unlock(&state_mutex);
+        return;
+    }
+    rt.search_pending = 1;
     pthread_mutex_unlock(&state_mutex);
     pthread_t thread;
     if (pthread_create(&thread, NULL, search_worker, NULL)) {
         pthread_mutex_lock(&state_mutex);
         rt.search_pending = 0;
+        rt.search[0] = 0; /* submitting the same query again can retry */
         pthread_mutex_unlock(&state_mutex);
     } else {
         pthread_detach(thread);
@@ -616,13 +626,6 @@ static void result_rows(Reply *r, int slot, const char *query) {
                  matches[i].region[0] && matches[i].country[0] ? ", " : "", matches[i].country);
         row(r, "action", "savecity", matches[i].name, where, ctx);
     }
-}
-
-static void start_search_once(const char *query) {
-    pthread_mutex_lock(&state_mutex);
-    int same = !strcmp(rt.search, query);
-    pthread_mutex_unlock(&state_mutex);
-    if (!same) start_search(query);
 }
 
 /* Choosing a place for slot 0 (Home City) or 1 (Saved City): a field row whose text Q2 Pod sends
