@@ -22,7 +22,7 @@ except ImportError as error:
 
 ROOT = Path(__file__).resolve().parent.parent
 HELPER = ROOT / "tools/calendar_helper/app.py"
-SAVE = "import runpy, sys; runpy.run_path(sys.argv[1])['session_put']('device', 'refresh-token')"
+SAVE = "import runpy, sys; h = runpy.run_path(sys.argv[1]); h['session_put']('device', 'refresh-token'); print(h['session_get']('device'))"
 
 
 class TokenDatabase(unittest.TestCase):
@@ -47,7 +47,7 @@ class TokenDatabase(unittest.TestCase):
     def test_a_new_database_is_private(self):
         run = self.start(umask=0)
         self.assertEqual((run.returncode, self.mode()), (0, "0o600"), run.stderr)
-        self.assertEqual(self.saved(), ["refresh-token"])
+        self.assertEqual((run.stdout, len(self.saved())), ("refresh-token\n", 1))
 
     def test_an_existing_database_becomes_private_and_keeps_its_sessions(self):
         for mode in (0o644, 0o666, 0o640, 0o604):
@@ -59,7 +59,8 @@ class TokenDatabase(unittest.TestCase):
                 self.db.chmod(mode)
                 run = self.start()
                 self.assertEqual((run.returncode, self.mode()), (0, "0o600"), run.stderr)
-                self.assertEqual(sorted(self.saved()), ["older-token", "refresh-token"])
+                self.assertEqual((run.stdout, len(self.saved())), ("refresh-token\n", 2))
+                self.assertIn("older-token", self.saved())
 
     def test_git_ignores_the_database(self):
         if not (ROOT / ".git").exists():
