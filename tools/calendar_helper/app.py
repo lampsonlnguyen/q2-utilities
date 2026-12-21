@@ -75,7 +75,7 @@ def authorize():
     code = request.args.get("code", "")
     with lock:
         p = pairs.get(code)
-        if not p or p["expires"] < time.time() or "state" in p:
+        if not p or p["expires"] <= time.time() or "state" in p:
             abort(400)
         p["state"] = secrets.token_urlsafe(32)
         p["verifier"] = secrets.token_urlsafe(48)
@@ -87,21 +87,42 @@ def authorize():
 def callback():
     state = request.args.get("state", "")
     auth = request.args.get("code", "")
-    if not state or not auth:
+    if not state:
         abort(400)
     with lock:
-        p = next((p for p in pairs.values() if p.get("state")==state and p["expires"]>time.time()), None)
-        if not p:
+        now = time.time()
+        key = next((k for k, p in pairs.items() if p.get("state") == state
+                    and "verifier" in p and p["expires"] > now), None)
+        if key is None:
             abort(400)
-        del p["state"]
-    res = requests.post("https://oauth2.googleapis.com/token", data=dict(client_id=CLIENT, client_secret=SECRET, code=auth, code_verifier=p["verifier"], redirect_uri=BASE+"/callback", grant_type="authorization_code"), timeout=15)
-    if not res.ok:
-        abort(502)
-    token = res.json()
-    if not token.get("refresh_token"):
-        abort(502)
-    with lock:
-        session_put(p["device"], token["refresh_token"])
+        pair = pairs[key]
+        # Claim this callback once. Keeping state set blocks a second authorization
+        # while the token exchange runs outside the lock.
+        verifier = pair.pop("verifier")
+    try:
+        if not auth or "error" in request.args:
+            abort(400)
+        try:
+            res = requests.post("https://oauth2.googleapis.com/token", data=dict(
+                client_id=CLIENT, client_secret=SECRET, code=auth, code_verifier=verifier,
+                redirect_uri=BASE+"/callback", grant_type="authorization_code"), timeout=15)
+            if res.status_code != 200:
+                abort(502)
+            token = res.json()
+        except (requests.RequestException, ValueError):
+            abort(502)
+        refresh = token.get("refresh_token") if isinstance(token, dict) else None
+        if not isinstance(refresh, str) or not refresh.strip():
+            abort(502)
+        with lock:
+            # A disconnect or expiry during the request cancels this hand-off.
+            if pairs.get(key) is not pair or pair["expires"] <= time.time():
+                abort(400)
+            session_put(pair["device"], refresh)
+            del pairs[key]
+    finally:
+        with lock:
+            pair.pop("state", None)  # allow a fresh attempt after cancellation or failure
     return "Google Calendar connected. Return to your Q2."
 
 def credential():

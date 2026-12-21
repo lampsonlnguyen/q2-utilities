@@ -81,6 +81,73 @@ class HelperTest(unittest.TestCase):
         self.assertEqual(post.call_args.kwargs["data"]["code"], "google-code")
         self.assertEqual(self.client.get("/status", headers=bearer(data["device"])).get_json(), {"status": "connected"})
 
+    def test_cancel_retry_and_finish_pairing_once(self):
+        data = self.client.post("/pair").get_json()
+        url = data["url"]
+
+        def begin():
+            response = self.client.get(url)
+            self.assertEqual(response.status_code, 302)
+            return parse_qs(urlparse(response.location).query)["state"][0]
+
+        cancelled = begin()
+        with mock.patch.object(helper.requests, "post") as post:
+            reply = self.client.get("/callback", query_string={"state": cancelled, "error": "access_denied"})
+            self.assertEqual(reply.status_code, 400)
+            post.assert_not_called()
+        failed = begin()
+        self.assertNotEqual(failed, cancelled)
+        with mock.patch.object(helper.requests, "post", side_effect=requests.Timeout()):
+            reply = self.client.get("/callback", query_string={"state": failed, "code": "first"})
+            self.assertEqual(reply.status_code, 502)
+        state = begin()
+        self.assertNotEqual(state, failed)
+
+        during = []
+
+        def exchange(*args, **kwargs):
+            during.append(self.client.get(url).status_code)
+            return Reply(body={"refresh_token": "saved"})
+
+        with mock.patch.object(helper.requests, "post", side_effect=exchange) as post:
+            reply = self.client.get("/callback", query_string={"state": state, "code": "second"})
+            self.assertEqual(reply.status_code, 200)
+            self.assertEqual(self.client.get(url).status_code, 400)
+            post.assert_called_once()
+        self.assertEqual(during, [400])
+        self.assertEqual(helper.session_get(data["device"]), "saved")
+        self.assertEqual(self.client.get("/status", headers=bearer(data["device"])).get_json(),
+                         {"status": "connected"})
+
+    def test_disconnect_while_pairing_cancels_the_hand_off(self):
+        data = self.client.post("/pair").get_json()
+        response = self.client.get(data["url"])
+        state = parse_qs(urlparse(response.location).query)["state"][0]
+
+        def disconnect(*args, **kwargs):
+            reply = self.client.post("/disconnect", headers=bearer(data["device"]))
+            self.assertEqual(reply.status_code, 200)
+            return Reply(body={"refresh_token": "late"})
+
+        with mock.patch.object(helper.requests, "post", side_effect=disconnect):
+            reply = self.client.get("/callback", query_string={"state": state, "code": "code"})
+        self.assertEqual(reply.status_code, 400)
+        self.assertIsNone(helper.session_get(data["device"]))
+
+    def test_pairing_expiry_during_the_exchange(self):
+        data = self.client.post("/pair").get_json()
+        response = self.client.get(data["url"])
+        state = parse_qs(urlparse(response.location).query)["state"][0]
+
+        def expire(*args, **kwargs):
+            helper.pairs[data["code"]]["expires"] = 0
+            return Reply(body={"refresh_token": "late"})
+
+        with mock.patch.object(helper.requests, "post", side_effect=expire):
+            reply = self.client.get("/callback", query_string={"state": state, "code": "code"})
+        self.assertEqual(reply.status_code, 400)
+        self.assertIsNone(helper.session_get(data["device"]))
+
     def test_unknown_pairing_code_and_state_are_rejected(self):
         self.assertEqual(self.client.get("/authorize", query_string={"code": "nope"}).status_code, 400)
         self.assertEqual(self.client.get("/callback", query_string={"state": "nope", "code": "x"}).status_code, 400)
