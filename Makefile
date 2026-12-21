@@ -11,6 +11,15 @@ WEATHER_ICONS = $(addprefix $(CARD)/weather/icons/,$(addsuffix .jpg,cloudy drizz
 
 all: dist/.utilities.zip
 
+.PHONY: check-ringtone
+check: check-ringtone
+check-ringtone: build/host/test_ringtone_probe
+	./build/host/test_ringtone_probe
+
+build/host/test_ringtone_probe: tests/test_ringtone_probe.c src/browse.c src/browse.h src/app.h src/weather_proxy.c src/weather_proxy.h
+	mkdir -p $(@D)
+	$(CC) $(CFLAGS) -std=gnu11 -DHOST_TEST -Isrc -o $@ tests/test_ringtone_probe.c src/weather_proxy.c
+
 check-sysroot:
 	@test -r "$(SYSROOT)/usr/include/time.h" && \
 		test -r "$(SYSROOT)/usr/include/mipsel-linux-gnu/gnu/stubs-o32_hard_2008.h" && \
