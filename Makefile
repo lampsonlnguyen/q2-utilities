@@ -49,6 +49,14 @@ $(CARD)/run: run
 $(ICONS) &: tools/icons.py
 	python3 tools/icons.py $(CARD)
 
+.PHONY: check-calendar-credential
+check: check-calendar-credential
+check-calendar-credential: build/host/test_calendar_credential
+	./build/host/test_calendar_credential
+build/host/test_calendar_credential: tests/test_calendar_credential.c src/calendar_vault.c src/calendar_vault.h src/calendar_http.c src/calendar_http.h src/q2_app_dir.h
+	mkdir -p $(@D)
+	$(CC) $(CFLAGS) -std=gnu11 -o $@ tests/test_calendar_credential.c
+
 dist/.utilities.zip: $(CARD)/q2-utilities $(CARD)/q2-utilities-weather $(CARD)/q2app $(CARD)/run $(ICONS) $(WEATHER_ICONS)
 	cd dist && rm -f .utilities.zip && zip -q .utilities.zip .utilities/q2app .utilities/q2-utilities .utilities/q2-utilities-weather .utilities/run .utilities/icon.png .utilities/icon-40.png .utilities/pane.png .utilities/weather/icons/*.jpg
 

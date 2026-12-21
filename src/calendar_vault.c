@@ -4,6 +4,7 @@
 #include <sys/socket.h>
 #include <sys/un.h>
 #include <sys/time.h>
+#include <sys/prctl.h>
 #include <unistd.h>
 #include <string.h>
 #include <errno.h>
@@ -22,6 +23,8 @@ static int send_all(int fd,const char *p,size_t n)
 }
 static int request(const char *op,const char *body,char *out,unsigned cap)
 {
+    /* Every Q2 app runs as the same user: keep the others, and core dumps, away from the credential. */
+    prctl(PR_SET_DUMPABLE,0,0,0,0);
     int fd=socket(AF_UNIX,SOCK_STREAM|SOCK_CLOEXEC,0);
     if(fd<0) return -1;
     struct sockaddr_un addr={.sun_family=AF_UNIX,.sun_path="/tmp/q2-vault.sock"};
@@ -29,6 +32,7 @@ static int request(const char *op,const char *body,char *out,unsigned cap)
     struct ucred peer;
     socklen_t len=sizeof peer;
     int result=-1;
+    char reply[512];
     if(setsockopt(fd,SOL_SOCKET,SO_RCVTIMEO,&timeout,sizeof timeout) ||
        setsockopt(fd,SOL_SOCKET,SO_SNDTIMEO,&timeout,sizeof timeout) ||
        connect(fd,(struct sockaddr *)&addr,sizeof addr) ||
@@ -37,7 +41,6 @@ static int request(const char *op,const char *body,char *out,unsigned cap)
     if(!send_all(fd,"Q2VAULT/1\n",10) || !send_all(fd,op,strlen(op)) ||
        !send_all(fd,"\n",1) || (body && !send_all(fd,body,strlen(body))) ||
        shutdown(fd,SHUT_WR)) goto done;
-    char reply[512];
     size_t used=0;
     for(;;) {
         if(used==sizeof reply-1) goto done;
@@ -58,6 +61,7 @@ static int request(const char *op,const char *body,char *out,unsigned cap)
         result=1;
     }
 done:
+    explicit_bzero(reply,sizeof reply);
     close(fd);
     return result;
 }
