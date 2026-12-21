@@ -49,6 +49,7 @@ int weather_refresh(WeatherApp *app, const WeatherBackend *backend, int detect_c
     }
     /* Saved Location is already geocoded. Fetch it directly and first,
      * never depending on a request to an IP-based location service. */
+    WeatherLocation previous_home = app->locations[0];
     for (int pass = 0; pass < Q2_WEATHER_SLOTS; pass++) {
         int i = pass == 0 ? 1 : 0;
         if (i == 0 && detect_current) {
@@ -66,7 +67,10 @@ int weather_refresh(WeatherApp *app, const WeatherBackend *backend, int detect_c
         long timestamp = 0;
         if (backend->get_weather(backend->ctx, l->latitude, l->longitude, &temp, &humidity, &code,
                                  &timestamp)) {
-            /* Retain the previous cached weather, do not claim it is fresh. */
+            /* Detection may have cleared Home before the first fetch for the new city.
+             * Keep the previous forecast under its own name until a replacement arrives. */
+            if (i == 0 && detect_current && (previous_home.valid || previous_home.forecast_valid))
+                *l = previous_home;
             if (result == WEATHER_OK) result = WEATHER_FETCH;
             continue;
         }

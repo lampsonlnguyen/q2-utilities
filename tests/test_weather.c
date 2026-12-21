@@ -57,7 +57,51 @@ static WeatherBackend backend(Fake *f) {
     WeatherBackend b = { f, state, power, online, geo, forecast, forecast_days };
     return b;
 }
+static int fail_new_city(void *p, double a, double b, int *t, int *h, int *c, long *stamp) {
+    int result = forecast(p, a, b, t, h, c, stamp);
+    return a == 33.77 ? -1 : result;
+}
+static void moving_home(void) {
+    WeatherApp app;
+    weather_init(&app);
+    Fake f = { 0 };
+    WeatherBackend b = backend(&f);
+    assert(weather_set_location(&app, 0, "Old home", 10, 20) == WEATHER_OK);
+    assert(weather_set_location(&app, 1, "Saved", 11.94, 108.44) == WEATHER_OK);
+    assert(weather_refresh(&app, &b, 0) == WEATHER_OK);
+    app.locations[0].temperature_c = 7;
+    app.locations[0].days[6].low_c = -4;
+
+    app.locations[1].temperature_c = 5;
+    f = (Fake){ 0 };
+    b.get_weather = fail_new_city;
+    assert(weather_on_open(&app, &b) == WEATHER_FETCH);
+    assert(f.saved_first && f.requests == 2 && !f.on);
+    char state_buf[2048];
+    WeatherApp restored;
+    assert(weather_write(&app, state_buf, sizeof state_buf) > 0);
+    assert(weather_read(&restored, state_buf) == 0);
+    const WeatherLocation *home = &restored.locations[0];
+    assert(!strcmp(home->name, "Old home") && home->latitude == 10 && home->longitude == 20);
+    assert(home->valid && home->temperature_c == 7 && home->updated_at == 1795000000);
+    assert(home->forecast_valid && home->days[6].low_c == -4);
+    assert(!strcmp(restored.locations[1].name, "Saved") && restored.locations[1].valid);
+
+    assert(restored.locations[1].temperature_c == 22);
+    f = (Fake){ 0 };
+    b.get_weather = forecast;
+    assert(weather_on_open(&restored, &b) == WEATHER_OK);
+    assert(!strcmp(home->name, "Approximate City") && home->temperature_c == 22);
+    assert(home->forecast_valid && home->days[6].low_c == 18);
+
+    /* The first ever lookup can still show the detected city while offline. */
+    weather_init(&app);
+    f.fail_weather = 1;
+    assert(weather_on_open(&app, &b) == WEATHER_FETCH);
+    assert(app.locations[0].used && !app.locations[0].valid);
+}
 int main(void) {
+    moving_home();
     WeatherApp app;
     weather_init(&app);
     assert(weather_set_location(&app, 1, "Da Lat", 11.94, 108.44) == 0);
