@@ -73,6 +73,7 @@ check: weather-check build/host/check build/host/test_look build/host/test_world
 	./build/host/test_look
 	./build/host/test_worldclock
 	./build/host/test_extra_tools
+	python3 tests/test_calendar_helper.py
 
 clean:
 	rm -rf build dist
