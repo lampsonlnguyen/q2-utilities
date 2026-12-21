@@ -415,6 +415,7 @@ static void calculate(struct app *app, int key)
             strcpy(app->number, "Out of range");
             return;
         }
+        if (app->total == 0) app->total = 0; /* -2 * 0 is -0.0, which "%g" prints as "-0" */
         snprintf(app->number, sizeof app->number, "%.12g", app->total);
     } else if (key == '=') {
         return;
