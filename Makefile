@@ -85,6 +85,14 @@ src/worldclock_data.inc: tools/gen_worldclock.py
 	python3 $<
 build/q2/worldclock.o build/host/check build/host/test_worldclock: src/worldclock_data.inc
 
+.PHONY: check-ringtone-wave
+check: check-ringtone-wave
+check-ringtone-wave: build/host/test_ringtone_wave
+	./build/host/test_ringtone_wave
+build/host/test_ringtone_wave: tests/test_ringtone_wave.c src/browse.c src/weather_proxy.c src/weather_proxy.h src/browse.h src/app.h
+	mkdir -p $(@D)
+	$(CC) $(CFLAGS) -std=gnu11 -DHOST_TEST -Isrc -o $@ tests/test_ringtone_wave.c src/weather_proxy.c
+
 $(WEATHER_ICONS) &: tools/weather_icons.py
 	mkdir -p $(CARD)/weather/icons
 	python3 tools/weather_icons.py $(CARD)/weather/icons
