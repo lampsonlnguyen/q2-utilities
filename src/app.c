@@ -788,10 +788,16 @@ static void activate(struct app *app, int code, int64_t now, const struct tm *to
     case CALENDAR:
         if(code>100) { app->calendar_day=code-100; app->calendar_page=0; screen(app,CAL_AGENDA); }
         else if(code==2) screen(app,CAL_SETTINGS);
-        else if (code)
-            move_month(app, code);
-        else
-            set_today(app, today);
+        else {
+            int days = days_in_month(app->year, app->month);
+            if (code)
+                move_month(app, code);
+            else
+                set_today(app, today);
+            /* The buttons follow the day cells, so a month of another length moves them: keep the wheel on this one. */
+            if (app->focus >= days)
+                app->focus += days_in_month(app->year, app->month) - days;
+        }
         break;
     case WORLD_CLOCK:
         if (code == app->wc_count) {
