@@ -117,10 +117,22 @@ def main(binary):
         st, msg, rows = ask(sock, "settings")
         assert msg == "refresh"
         assert rows[0][1:4] == ["units", "Temperature", "Celsius"], rows[0]
+        # Force the rename to fail after the temporary file has been written.
+        units = Path(root) / "mnt/mmc/.utilities/weather/units"
+        temp = units.with_name("units.tmp")
+        units.mkdir()
+        assert ask(sock, "units") == ("ok", "Could not save temperature units", [])
+        assert not temp.exists() and ask(sock, "settings")[2][0][3] == "Celsius"
+        units.rmdir()
         assert ask(sock, "units") == ("ok", "", [])
         st, msg, rows = ask(sock, "settings")
         assert rows[0][3] == "Fahrenheit"
-        assert open(f"{root}/mnt/mmc/.utilities/weather/units").read() == "1"
+        assert units.read_bytes() == b"1"
+        # A later open failure must leave the last committed choice in place.
+        temp.mkdir()
+        assert ask(sock, "units") == ("ok", "Could not save temperature units", [])
+        assert units.read_bytes() == b"1" and ask(sock, "settings")[2][0][3] == "Fahrenheit"
+        temp.rmdir()
         st, msg, rows = ask(sock, "menu")
         assert "72°" in rows[1][3], rows[1][3]
 
