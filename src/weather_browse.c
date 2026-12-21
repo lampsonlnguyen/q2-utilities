@@ -805,9 +805,7 @@ static void answer_request(int socket_fd, const char *input) {
         if (!strcmp(fields[1], "weather")) fields[1] = "menu";
         else if (!strncmp(fields[1], "wx-", 3)) fields[1] += 3;
 #endif
-        weather_log("Browse request", fields[1]);
         handle(fields, fields_count, &reply);
-        weather_log("Browse reply", fields[1]);
     }
     else
         snprintf(reply.status, sizeof reply.status, "bad");
