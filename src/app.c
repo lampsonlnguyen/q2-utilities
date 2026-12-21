@@ -766,12 +766,14 @@ static void activate(struct app *app, int code, int64_t now, const struct tm *to
             app->running = !app->running;
             app->started = now;
         } else if (code == 1 && app->running) {
+            int64_t total = elapsed(app, now);
             memmove(app->laps + 1, app->laps, (LAP_LIMIT - 1) * sizeof app->laps[0]);
-            app->laps[0] = elapsed(app, now);
+            app->laps[0] = total - app->lap_mark;
+            app->lap_mark = total;
             ++app->lap_count;
         } else if (code == 2) {
             app->running = false;
-            app->elapsed = app->lap_count = 0;
+            app->elapsed = app->lap_mark = app->lap_count = 0;
         }
         break;
     case CAL_AGENDA:
@@ -2284,13 +2286,10 @@ static void draw_stopwatch(struct app *app,uint32_t *pixels,unsigned stride,cons
         int lastx=0,lasty=0;
         unsigned count=app->lap_count<LAP_LIMIT?app->lap_count:LAP_LIMIT;
         int64_t max=1;
+        for(unsigned i=0;i<count;i++)
+            if(app->laps[i]>max) max=app->laps[i];
         for(unsigned i=0;i<count;i++) {
-            int64_t v=app->laps[i]-(i+1<count?app->laps[i+1]:0);
-            if(v>max) max=v;
-        }
-        for(unsigned i=0;i<count;i++) {
-            int64_t v=app->laps[i]-(i+1<count?app->laps[i+1]:0);
-            int x=46+(int)i*92,y=240-(int)(v*30/max);
+            int x=46+(int)i*92,y=240-(int)(app->laps[i]*30/max);
             if(lastx) stroke(pixels,stride,lastx,lasty,x,y,2,LOOK.lit);
             disc(pixels,stride,x,y,3,LOOK.lit);
             lastx=x;lasty=y;
@@ -2300,8 +2299,7 @@ static void draw_stopwatch(struct app *app,uint32_t *pixels,unsigned stride,cons
         unsigned count=app->lap_count<LAP_LIMIT?app->lap_count:LAP_LIMIT;
         for(unsigned i=0;i<count;i++) {
             char lap[48],num[32];
-            int64_t v=app->laps[i]-(i+1<count?app->laps[i+1]:0);
-            format_elapsed(num,sizeof num,v);
+            format_elapsed(num,sizeof num,app->laps[i]);
             snprintf(lap,sizeof lap,"Lap %u",app->lap_count-i);
             int y=126+(int)i*30;
             fill(pixels,stride,20,y,335,1,LOOK.rest);

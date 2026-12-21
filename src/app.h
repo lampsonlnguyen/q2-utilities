@@ -31,7 +31,7 @@ struct app {
     bool confirm_act;
     int stopwatch_mode;
     bool running;
-    int64_t started, elapsed, laps[LAP_LIMIT];
+    int64_t started, elapsed, laps[LAP_LIMIT], lap_mark; /* laps[]: newest first, each the time since the lap before */
     unsigned lap_count;
     int calendar_request, calendar_status, calendar_day, calendar_page;
     unsigned calendar_counts[32];
