@@ -102,6 +102,48 @@ class HelperTest(unittest.TestCase):
         self.assertEqual((reply.status_code, reply.get_json()), (200, {"status": "disconnected"}))
         post.assert_not_called()
 
+    def test_native_pages_stop_at_the_utf8_budget_without_a_partial_response(self):
+        device = self.connect()
+        event = {"summary": "Café", "start": {"date": "2026-12-24"}, "end": {"date": "2026-12-25"}}
+        line = "2026-12-24\t2026-12-24\tAll day\tCafé\n".encode()
+        expected = b"Q2CAL/1\n" + line * 2
+        first = Reply(body={"items": [event], "nextPageToken": "more"})
+        second = Reply(body={"items": [event]})
+        with mock.patch.object(helper.requests, "post", return_value=Reply(body={"access_token": "at"})):
+            with mock.patch.object(helper, "NATIVE_LIMIT", len(expected), create=True), \
+                 mock.patch.object(helper.requests, "get", side_effect=[first, second]) as get:
+                reply = self.client.get("/events-native", headers=bearer(device))
+                self.assertEqual((reply.status_code, reply.data), (200, expected))
+                self.assertEqual(get.call_args.kwargs["params"]["pageToken"], "more")
+            with mock.patch.object(helper, "NATIVE_LIMIT", len(expected) - 1, create=True), \
+                 mock.patch.object(helper.requests, "get", side_effect=[first, first, second]) as get:
+                reply = self.client.get("/events-native", headers=bearer(device))
+                self.assertEqual(reply.status_code, 413)
+                self.assertNotIn(line, reply.data)
+                self.assertEqual(get.call_count, 2)
+
+    def test_calendar_pages_keep_valid_neighbors_and_fail_as_a_unit(self):
+        device = self.connect()
+        valid = {"summary": "A", "start": {"date": "2026-12-24"}, "end": {"date": "2026-12-25"}}
+        items = [valid, None, {"start": None}, {"end": []}, dict(valid, summary=7)]
+        first = Reply(body={"items": items, "nextPageToken": "more"})
+        second = Reply(body={"items": [dict(valid, summary="B")]})
+        with mock.patch.object(helper.requests, "post", return_value=Reply(body={"access_token": "at"})):
+            with mock.patch.object(helper.requests, "get", side_effect=[first, second]):
+                reply = self.client.get("/events-native", headers=bearer(device))
+                self.assertEqual(reply.status_code, 200)
+                self.assertEqual([row.split(b"\t")[-1] for row in reply.data.splitlines()],
+                                 [b"Q2CAL/1", b"A", b"(Untitled)", b"B"])
+            with mock.patch.object(helper.requests, "get", side_effect=[first, second]):
+                reply = self.client.get("/events", headers=bearer(device))
+                self.assertEqual(reply.get_json()["events"], items + second.json()["items"])
+            for failure in (requests.Timeout(), Reply(body={"items": {}}), Reply(503),
+                            Reply(body={"nextPageToken": []})):
+                with mock.patch.object(helper.requests, "get", side_effect=[first, failure]):
+                    reply = self.client.get("/events-native", headers=bearer(device))
+                    self.assertEqual(reply.status_code, 502)
+                    self.assertNotIn(b"Q2CAL/1", reply.data)
+
     def test_events_native_conversion(self):
         device = self.connect()
         items = [
