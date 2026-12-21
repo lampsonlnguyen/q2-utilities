@@ -183,6 +183,28 @@ static void worldclock(void)
     struct app reloaded;
     app_init(&reloaded, app.task_path);
     assert(reloaded.wc_count == 1 && reloaded.wc_saved[0] == city);
+
+    /* Refuse a second save. The first city stays put and Centre can retry the same pick. */
+    app.focus = app.wc_count;
+    send("k u 218", 0);
+    assert(app.screen == WC_MAP);
+    app.wc_map = (app.wc_map + 1) % WC_MAP_COUNT;
+    int second = WC_MAP_ORDER[app.wc_map];
+    assert(second != city);
+    const char *saved_path = app.task_path;
+    app.task_path = "/nonexistent/tasks.tsv";
+    send("k u 218", 0);
+    app.task_path = saved_path;
+    assert(app.screen == WORLD_CLOCK && app.wc_save_failed);
+    assert(app.wc_count == 1 && app.wc_saved[0] == city && app.focus == 1);
+    app_init(&reloaded, saved_path);
+    assert(reloaded.wc_count == 1 && reloaded.wc_saved[0] == city);
+    send("k u 218", 0);
+    assert(app.screen == WC_MAP && WC_MAP_ORDER[app.wc_map] == second);
+    send("k u 218", 0);
+    assert(app.screen == WORLD_CLOCK && !app.wc_save_failed && app.focus == 1);
+    app_init(&reloaded, saved_path);
+    assert(reloaded.wc_count == 2 && reloaded.wc_saved[0] == city && reloaded.wc_saved[1] == second);
     char path[512];
     snprintf(path, sizeof path, "%s.clocks", app.task_path);
     assert(unlink(path) == 0);
