@@ -281,8 +281,9 @@ static int fallback_geocode(const char *encoded, WeatherGeoResult results[WEATHE
     int count = 0;
     while ((p = strchr(p, '{')) && count < WEATHER_GEO_MAX) {
         const char *end = strchr(p, '}');
-        if (!end || end - p >= 4096) return -1;
         char object[4096], display[1024], lat_text[40], lon_text[40];
+        /* The copy and its terminator must fit: end - p excludes the closing brace. */
+        if (!end || (size_t)(end - p) + 1 >= sizeof object) return -1;
         size_t length = (size_t)(end - p + 1);
         memcpy(object, p, length);
         object[length] = 0;

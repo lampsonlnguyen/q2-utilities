@@ -4,6 +4,7 @@
 #include <assert.h>
 #include <stdarg.h>
 #include <stdio.h>
+#include <stdlib.h>
 #include <string.h>
 
 static const char *response;
@@ -128,6 +129,33 @@ int main(void) {
     assert(strstr(requested_url, "nominatim.openstreetmap.org"));
     assert(!strcmp(osm[0].name, "Westminster"));
     fail_open_meteo = 0;
+
+    /* Each Nominatim result object is copied into a 4096-byte buffer with its terminator: the
+     * largest object that fits (4095 bytes, braces included) is read, and a 4096-byte one is
+     * refused instead of being terminated one byte past the buffer. */
+    static const char head[] =
+        "{\"display_name\":\"Boundary Town, Test\",\"lat\":\"10\",\"lon\":\"20\",\"pad\":\"";
+    for (size_t size = 4095; size <= 4096; ++size) {
+        char *body = malloc(size + 3);
+        assert(body);
+        size_t head_length = strlen(head);
+        body[0] = '[';
+        memcpy(body + 1, head, head_length);
+        memset(body + 1 + head_length, 'A', size - head_length - 2);
+        memcpy(body + size - 1, "\"}", 2);
+        body[size + 1] = ']';
+        body[size + 2] = 0;
+        response = body;
+        fail_open_meteo = 1;
+        int found = weather_geocode_many("Boundary", osm);
+        fail_open_meteo = 0;
+        if (size == 4095)
+            assert(found == 1 && !strcmp(osm[0].name, "Boundary Town"));
+        else
+            assert(found == -1);
+        free(body);
+        response = NULL;
+    }
 
     /* Multiple same-name cities must remain distinct. */
     WeatherGeoResult cities[WEATHER_GEO_MAX] = { 0 };
