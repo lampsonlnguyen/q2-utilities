@@ -18,6 +18,8 @@ if not BASE.startswith("https://"):
 SCOPES = "https://www.googleapis.com/auth/calendar.events.readonly"
 pairs = {}
 DB = os.environ.get('CALENDAR_DB', 'calendar-sessions.sqlite3')
+if os.path.exists(DB):
+    os.chmod(DB, 0o600)  # Google refresh tokens: the umask below only covers a file made from here on
 os.umask(0o077)
 with sqlite3.connect(DB) as db:
     db.execute('CREATE TABLE IF NOT EXISTS sessions (device TEXT PRIMARY KEY, refresh TEXT NOT NULL)')

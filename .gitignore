@@ -19,3 +19,6 @@ bin-release/
 
 /build/
 /dist/
+
+# The calendar helper's Google refresh tokens
+*.sqlite3*

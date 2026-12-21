@@ -18,7 +18,7 @@ jobs:
       - name: Install build tools
         run: |
           sudo apt-get update
-          sudo apt-get install -y clang lld make gcc python3 python3-venv python3-pil zip unzip file squashfs-tools curl binutils libasound2-dev libcurl4-openssl-dev
+          sudo apt-get install -y clang lld make gcc python3 python3-venv python3-pil python3-flask python3-requests zip unzip file squashfs-tools curl binutils libasound2-dev libcurl4-openssl-dev
       - uses: actions/cache@v5
         id: sysroot
         with:

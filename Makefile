@@ -112,6 +112,11 @@ build/q2/weather_browse.o build/q2/weather.o build/q2/http.o build/q2/art.o: pri
 build/q2/weather_browse.o build/q2/weather.o build/q2/http.o build/q2/art.o: src/weather.h src/http.h src/art.h
 build/q2/weather_proxy.o build/q2/browse.o: src/weather_proxy.h
 
+.PHONY: token-database-check
+token-database-check:
+	python3 tests/test_token_database.py
+check: token-database-check
+
 build/host/weather-integrated: src/weather_browse.c src/weather.c src/http.c src/art.c src/weather.h src/http.h src/art.h
 	mkdir -p $(@D)
 	$(CC) $(CFLAGS) -std=gnu11 -DHOST -DWEATHER_INTEGRATED -o $@ src/weather_browse.c src/weather.c src/http.c src/art.c -lcurl -lm -lpthread
