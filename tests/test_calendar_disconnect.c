@@ -89,14 +89,14 @@ static int look(char *names, size_t size)
     free(list);
     return private;
 }
-/* A real save, killed after the text is written and before it takes the cache's name. */
+/* A real save of changed events, killed after the text is written and before it takes the cache's name. */
 static void interrupted_save(void)
 {
     pid_t child = fork();
     assert(child >= 0);
     if (!child) {
         cut = 1;
-        calendar_cache_write(cache, EVENTS);
+        calendar_cache_write(cache, EVENTS "2026-01-03\t2026-01-03\tAll day\tMoved\n");
         _exit(0);
     }
     int status;
