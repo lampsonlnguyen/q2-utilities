@@ -4,7 +4,7 @@ Q2_LD ?= ld.lld
 CFLAGS ?= -O2 -Wall -Wextra -Werror
 Q2_FLAGS = --target=mipsel-linux-gnu --sysroot="$(SYSROOT)" -march=mips32r2 -mabi=32 -mfp64 -mnan=2008 -mabs=2008
 WEATHER_OBJECTS = build/q2/weather_browse.o build/q2/weather.o build/q2/http.o build/q2/art.o build/q2/crt-q2.o
-Q2_OBJECTS = build/q2/weather_proxy.o build/q2/app.o build/q2/platform_q2.o build/q2/browse.o build/q2/crt-q2.o build/q2/look.o build/q2/worldclock.o build/q2/extra_tools.o build/q2/metronome_audio.o build/q2/calendar_vault.o build/q2/calendar_cache.o build/q2/calendar_http.o build/q2/calendar_pair.o build/q2/calendar_sync.o
+Q2_OBJECTS = build/q2/weather_proxy.o build/q2/app.o build/q2/platform_q2.o build/q2/browse.o build/q2/crt-q2.o build/q2/look.o build/q2/worldclock.o build/q2/extra_tools.o build/q2/metronome_audio.o build/q2/calendar_vault.o build/q2/calendar_cache.o build/q2/calendar_view.o build/q2/calendar_http.o build/q2/calendar_pair.o build/q2/calendar_sync.o
 CARD = dist/.utilities
 ICONS = $(CARD)/icon.png $(CARD)/icon-40.png $(CARD)/pane.png
 WEATHER_ICONS = $(addprefix $(CARD)/weather/icons/,$(addsuffix .jpg,cloudy drizzle fog overcast partly rain showers snow snowshowers sunny thunder))
@@ -52,9 +52,9 @@ $(ICONS) &: tools/icons.py
 dist/.utilities.zip: $(CARD)/q2-utilities $(CARD)/q2-utilities-weather $(CARD)/q2app $(CARD)/run $(ICONS) $(WEATHER_ICONS)
 	cd dist && rm -f .utilities.zip && zip -q .utilities.zip .utilities/q2app .utilities/q2-utilities .utilities/q2-utilities-weather .utilities/run .utilities/icon.png .utilities/icon-40.png .utilities/pane.png .utilities/weather/icons/*.jpg
 
-build/host/check: tests/check.c src/app.c src/look.c src/worldclock.c src/extra_tools.c src/app.h src/look.h src/worldclock.h src/extra_tools.h src/font.h
+build/host/check: tests/check.c src/calendar_view.c src/app.c src/look.c src/worldclock.c src/extra_tools.c src/app.h src/look.h src/worldclock.h src/extra_tools.h src/font.h
 	mkdir -p $(@D)
-	$(CC) $(CPPFLAGS) $(CFLAGS) -std=gnu11 -Isrc -o $@ tests/check.c src/app.c src/look.c src/worldclock.c src/extra_tools.c
+	$(CC) $(CPPFLAGS) $(CFLAGS) -std=gnu11 -Isrc -o $@ tests/check.c src/calendar_view.c src/app.c src/look.c src/worldclock.c src/extra_tools.c
 
 build/host/test_look: tests/test_look.c src/look.c src/look.h
 	mkdir -p $(@D)

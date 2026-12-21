@@ -75,6 +75,7 @@ void app_theme(const char *config, const char *card, const char *popup, int hour
 /* The time as Q2 Pod writes it, in 12 or 24 hours. */
 void app_time(char *text, size_t size, int hour, int min);
 void app_init(struct app *app, const char *task_path);
+void calendar_load_view(struct app *app, const char *path);
 void app_open_calendar(struct app *app, const struct tm *today);
 void app_input(struct app *app, const char *message, int64_t now, const struct tm *today);
 /* Draw an opaque frame into a portrait framebuffer. Stride is in pixels.
