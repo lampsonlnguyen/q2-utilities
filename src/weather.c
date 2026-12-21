@@ -62,6 +62,22 @@ int weather_refresh(WeatherApp *app, const WeatherBackend *backend, int detect_c
         }
         WeatherLocation *l = &app->locations[i];
         if (!l->used) continue;
+        /* Saved City ran first. Only share a complete result from this pass:
+         * after a failure Home still gets its own attempt. Keep both labels. */
+        const WeatherLocation *saved = &app->locations[1];
+        if (i == 0 && result == WEATHER_OK && saved->used &&
+            l->latitude == saved->latitude && l->longitude == saved->longitude) {
+            l->temperature_c = saved->temperature_c;
+            l->humidity = saved->humidity;
+            l->weather_code = saved->weather_code;
+            l->updated_at = saved->updated_at;
+            l->valid = 1;
+            if (backend->get_forecast) {
+                memcpy(l->days, saved->days, sizeof l->days);
+                l->forecast_valid = 1;
+            }
+            continue;
+        }
         int temp = 0, humidity = 0, code = 0;
         long timestamp = 0;
         if (backend->get_weather(backend->ctx, l->latitude, l->longitude, &temp, &humidity, &code,
