@@ -101,6 +101,11 @@ build/host/test_http: src/http.c tests/test_http.c
 build/host/test_art: src/art.c tests/test_art.c
 	mkdir -p $(@D)
 	$(CC) $(CFLAGS) -std=gnu11 -DHOST -o $@ $^
+.PHONY: pairing-limit-check
+pairing-limit-check:
+	python3 tests/test_pairing_limit.py
+check: pairing-limit-check
+
 weather-check: build/host/weather-pages build/host/weather-integrated build/host/utilities-menu build/host/test_weather build/host/test_http build/host/test_art
 	./build/host/test_weather
 	./build/host/test_http

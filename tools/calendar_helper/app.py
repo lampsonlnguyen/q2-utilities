@@ -48,6 +48,8 @@ def no_cache(response):
     response.headers["Referrer-Policy"] = "no-referrer"
     return response
 
+PAIR_LIMIT = 10000  # a few MB; filling it within one person's pairing is left to the proxy's rate limit
+
 @app.post("/pair")
 def pair():
     with lock:
@@ -55,8 +57,9 @@ def pair():
         for key in list(pairs):
             if pairs[key]["expires"] < now:
                 del pairs[key]
-        if len(pairs) >= 100:
-            abort(429)
+        # /pair is open to anyone, so a full table must not refuse the next player: the oldest makes room.
+        if len(pairs) >= PAIR_LIMIT:
+            del pairs[next(iter(pairs))]
         code = secrets.token_urlsafe(9)
         device = secrets.token_urlsafe(32)
         pairs[code] = dict(device=device, expires=now+600)
