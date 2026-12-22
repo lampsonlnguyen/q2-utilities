@@ -515,6 +515,23 @@ static void check_edges(void)
         tap(buttons[i].x, buttons[i].y);
         assert(app.clip_focus == buttons[i].focus && app.clip_request == buttons[i].request && app.clip_edit == (buttons[i].focus < 3) && clip(20, 10));
     }
+    /* A button counts when the finger goes down and up on it: not when it slides there from another, or from beside them. */
+    static const struct { int x, y; } places[] = { { 187, 220 }, { 60, 220 }, { 300, 220 }, { 90, 280 }, { 290, 280 }, { 187, 240 }, { 187, 40 } };
+    for (int from = 0; from < 7; ++from)
+        for (int to = 0; to < 7; ++to) {
+            bool pressed = from == to && to < 5;
+            open_tool(RINGTONE);
+            clip_at(20, 10, 120);
+            app.clip_focus = 3;
+            touch('d', places[from].x, places[from].y); touch('m', 187, 310); touch('u', places[to].x, places[to].y);
+            assert(app.clip_focus == (pressed ? to : 3) && app.clip_edit == (pressed && to < 3) && app.clip_request == (pressed && to > 2 ? to - 2 : 0) && clip(20, 10));
+        }
+    open_tool(RINGTONE);
+    clip_at(20, 10, 120);
+    tap(places[3].x, places[3].y);
+    app.clip_request = 0;
+    touch('u', places[3].x, places[3].y); /* a press is used once */
+    assert(!app.clip_request);
     static const struct { int x, y, held; } handles[] = { { 72, 84, 0 }, { 72, 85, 1 }, { 72, 202, 1 }, { 72, 203, 0 }, { 63, 140, 3 }, { 64, 140, 1 }, { 80, 140, 1 }, { 81, 140, 3 }, { 92, 140, 3 }, { 93, 140, 2 }, { 109, 140, 2 }, { 110, 140, 3 } };
     for (unsigned i = 0; i < sizeof handles / sizeof *handles; ++i) {
         clip_at(20, 10, 120);
