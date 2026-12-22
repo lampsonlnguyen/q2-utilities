@@ -91,10 +91,12 @@ static int input_bind(int fd, const struct sockaddr *address, socklen_t size)
 }
 #define SUM "/tmp/q2-utilities.sum" /* what was typed when Q2 Pod closed the tool */
 #define TASK "/tmp/q2-utilities.task"
+#define CLIP "/tmp/q2-utilities.clip"
+#define TOOLS "/tmp/q2-utilities.converter /tmp/q2-utilities.engineering /tmp/q2-utilities.date /tmp/q2-utilities.binary " CLIP
 static int input_unlink(const char *path)
 {
     if (strncmp(path, "/tmp/", 5)) return unlink(path);
-    if (!strcmp(path, SUM) || !strcmp(path, TASK)) return unlink(path);
+    if (!strcmp(path, SUM) || !strcmp(path, TASK) || strstr(TOOLS, path)) return unlink(path);
     ++unlinked;
     return 0;
 }
@@ -160,14 +162,22 @@ bool menu_screen(const char *uri, enum screen *out)
     static const struct { const char *uri; enum screen screen; } known[] = {
         { "timer", COUNTDOWN }, { "stopwatch", STOPWATCH }, { "calendar", CALENDAR }, { "metronome", METRONOME },
         { "ringtone", RINGTONE }, { "converter", CONVERTER }, { "pomodoro", POMODORO }, { "currency", CURRENCY },
-        { "calculator", CALCULATOR }, { "todo", TODO } };
+        { "calculator", CALCULATOR }, { "todo", TODO }, { "engineering", ENGINEERING }, { "date", DATE_CALC }, { "binary", BINARY } };
     for (unsigned i = 0; i < sizeof known / sizeof *known; ++i)
         if (!strcmp(uri, known[i].uri)) { *out = known[i].screen; return true; }
     return false;
 }
 int menu_serve(void) { ++served; return 7; }
 void alarm_deadline(int64_t due) { ++alarms; alarm_due = due; }
-bool ringtone_load(struct app *app, const char *context) { ++loads; app->clip_duration = 60; app->clip_length = 20; return context != NULL; }
+static int song_seconds = 60;
+bool ringtone_load(struct app *app, const char *context)
+{
+    ++loads;
+    app->clip_duration = song_seconds;
+    app->clip_length = 20;
+    snprintf(app->clip_path, sizeof app->clip_path, "%s", context ? context : "");
+    return context != NULL;
+}
 bool ringtone_apply(struct app *app, bool save) { assert(app->clip_status == 2 && app->clip_request == 1 + save); ++applies; return apply_ok; }
 int metro_worker_start(const char *device, const char *volume) { ++metro_starts; snprintf(metro_device, sizeof metro_device, "%s %s", device, volume); return 1; }
 void metro_worker_update(const MetronomeState *state) { metro_bpm = state->bpm; }
@@ -892,6 +902,86 @@ static const char *find_list(int at, int wait)
     assert(shown->screen == TODO && !*shown->draft);
     return "k u 170";
 }
+/* The tools with values of their own, and the selection in the Ringtone Editor. */
+static ExtraTools set;
+static int from, length; /* the selection expected, or to make */
+static const char *set_values(int at, int wait)
+{
+    (void)at; (void)wait;
+    for (int card = 0; card < 3; ++card) {
+        extra_adjust(&shown->extra, TOOL_CONVERTER, card, 2);
+        extra_adjust(&shown->extra, TOOL_ENGINEERING, card, 3);
+        extra_adjust(&shown->extra, TOOL_DATE, card, -4);
+    }
+    extra_action(&shown->extra, TOOL_BINARY, BIN_BASE, now_ms, NULL);
+    extra_action(&shown->extra, TOOL_BINARY, 9, now_ms, NULL);
+    set = shown->extra;
+    shown->clip_start = from;
+    shown->clip_length = length;
+    raise(SIGTERM);
+    return INTERRUPTED;
+}
+static const char *find_values(int at, int wait)
+{
+    (void)at; (void)wait;
+    const ExtraTools *now = &shown->extra;
+    if (shown->screen == CONVERTER) assert(!memcmp(&now->converter, &set.converter, sizeof set.converter));
+    else if (shown->screen == ENGINEERING) assert(!memcmp(&now->engineering, &set.engineering, sizeof set.engineering));
+    else if (shown->screen == DATE_CALC) assert(!memcmp(&now->date, &set.date, sizeof set.date));
+    else assert(shown->screen == BINARY && now->binary.base == 10 && now->binary.value == 9);
+    return "k u 170";
+}
+static const char *find_nothing_set(int at, int wait)
+{
+    (void)at; (void)wait;
+    assert(!shown->extra.converter.kind && shown->extra.engineering.at[0][0] == 48 && !shown->extra.date.months && shown->extra.binary.base == 2);
+    return "k u 170";
+}
+static const char *find_clip(int at, int wait)
+{
+    (void)at; (void)wait;
+    assert(shown->screen == RINGTONE && shown->clip_start == from && shown->clip_length == length && !shown->clip_request);
+    return "k u 170";
+}
+static void close_and_open(const char *song, int seconds, int start, int size)
+{
+    setenv("Q2_CONTEXT", "/mnt/mmc/Music/A song.mp3", 1);
+    song_seconds = 60;
+    from = 25;
+    length = 30;
+    assert(run("ringtone", set_values) == 0);
+    setenv("Q2_CONTEXT", song, 1);
+    song_seconds = seconds;
+    from = start;
+    length = size;
+    assert(run("ringtone", find_clip) == 0);
+    from = 0;
+    length = 20;
+    assert(run("ringtone", find_clip) == 0); /* once */
+}
+static void check_values(void)
+{
+    static const char *const tools[] = { "converter", "engineering", "date", "binary" };
+    for (unsigned i = 0; i < 4; ++i) {
+        assert(run(tools[i], set_values) == 0);
+        assert(run(tools[i], find_values) == 0); /* and Return leaves nothing behind */
+        assert(run(tools[i], find_nothing_set) == 0);
+    }
+    close_and_open("/mnt/mmc/Music/A song.mp3", 60, 25, 30);
+    close_and_open("/mnt/mmc/Music/A song.mp3", 55, 25, 30);
+    close_and_open("/mnt/mmc/Music/A song.mp3", 54, 0, 20); /* another file by now */
+    close_and_open("/mnt/mmc/Music/A song.mp3 2", 60, 0, 20);
+    static const char *const damaged[] = { "25 30 /mnt/mmc/Music/A song.mp3", "25 4 /mnt/mmc/Music/A song.mp3\n", "25 31 /mnt/mmc/Music/A song.mp3\n",
+                                           "-1 30 /mnt/mmc/Music/A song.mp3\n", "31 30 /mnt/mmc/Music/A song.mp3\n", "25 30\n", "25\n", "\n" };
+    setenv("Q2_CONTEXT", "/mnt/mmc/Music/A song.mp3", 1);
+    song_seconds = 60;
+    for (unsigned i = 0; i < sizeof damaged / sizeof *damaged; ++i) {
+        FILE *f = fopen(CLIP, "w");
+        assert(f && fputs(damaged[i], f) >= 0 && !fclose(f));
+        assert(run("ringtone", find_clip) == 0 && access(CLIP, F_OK));
+    }
+    unsetenv("Q2_CONTEXT");
+}
 static void check_typed(void)
 {
     remove(SUM);
@@ -933,6 +1023,7 @@ int main(void)
     check_calendar();
     check_currency();
     check_typed();
+    check_values();
     puts("Main loop checks passed");
     return 0;
 }
