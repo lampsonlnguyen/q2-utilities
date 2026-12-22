@@ -30,6 +30,7 @@
 #include "metronome_audio.h"
 
 #define ROOT "build/host/main-loop"
+#define PAUSED ROOT "/paused" /* what is left of a paused timer */
 static unsigned line; /* pixels a row, of which HEIGHT are shown */
 
 /* The screen: two pages in a file, and what the driver was asked. */
@@ -91,6 +92,7 @@ static int input_bind(int fd, const struct sockaddr *address, socklen_t size)
 }
 static int input_unlink(const char *path)
 {
+    if (!strcmp(path, "/tmp/q2-utilities.paused")) return unlink(PAUSED);
     if (strncmp(path, "/tmp/", 5)) return unlink(path);
     ++unlinked;
     return 0;
@@ -127,6 +129,7 @@ static FILE *settings_open(const char *path, const char *how)
     if (!strcmp(path, LOOK_CONFIG)) ++settings_read;
     if (!strcmp(path, STOPWATCH_KEPT ".new")) ++stopwatch_writes;
     if (!strcmp(path, "/tmp/q2-utilities.timer")) path = ROOT "/timer"; /* when the pending alarm rings */
+    if (!strcmp(path, "/tmp/q2-utilities.paused")) path = PAUSED;
     return fopen(path, how);
 }
 static int no_dumps(int option, unsigned long a, unsigned long b, unsigned long c, unsigned long d)
@@ -478,6 +481,72 @@ static void check_pending_alarm(void)
         assert(run("timer", no_alarm) == 0 && !alarms);
     }
 }
+/* A paused timer waits for its owner, who may look at another tool, or whose page Q2 Pod may close. */
+static int64_t left;
+static void still_paused(void)
+{
+    const CountdownState *t = &shown->extra.countdown;
+    assert(!t->running && shown->timer_started && !shown->timer_alarm && t->remaining_ms == left && t->preset_ms == 600000);
+}
+static const char *pause_and_leave(int at, int wait)
+{
+    (void)wait;
+    if (!at) return set_and_leave(0, 0);
+    if (at == 1) { now_ms += 1250; return "k u 218"; }
+    left = 600000 - 1250;
+    still_paused();
+    return "k u 170";
+}
+static const char *look_at_pause(int at, int wait)
+{
+    static const char *const harmless[] = { "w 40", "w -40", "t d 187 10", "t u 187 10" };
+    still_paused();
+    if (at < 4) return harmless[at];
+    assert(at == 4 && wait == 1000 && !alarms);
+    raise(SIGTERM);
+    return INTERRUPTED;
+}
+static const char *go_on(int at, int wait)
+{
+    (void)wait;
+    if (!at) { still_paused(); assert(shown->focus == 4); return "k u 218"; }
+    assert(shown->extra.countdown.running && alarms == 1 && alarm_due == now_ms + left);
+    return "k u 170";
+}
+static const char *cancel_pause(int at, int wait)
+{
+    (void)wait;
+    if (!at) { still_paused(); return "t d 95 245"; }
+    if (at == 1) return "t u 95 245";
+    assert(!shown->timer_started && shown->extra.countdown.remaining_ms == 600000);
+    return "k u 170";
+}
+static const char *short_pause(int at, int wait)
+{
+    (void)at; (void)wait;
+    assert(shown->timer_started && shown->extra.countdown.remaining_ms == 5000 && shown->extra.countdown.preset_ms == 6000);
+    return "k u 170";
+}
+static void check_pause(void)
+{
+    put("timer", "");
+    assert(run("timer", pause_and_leave) == 0 && turn == 3);
+    now_ms += 7200000;
+    assert(run("timer", look_at_pause) == 0 && turn == 5);
+    assert(run("timer", go_on) == 0 && turn == 2);
+    assert(run("timer", no_alarm) == 0); /* it rang long ago: the pause does not come back */
+    assert(run("timer", pause_and_leave) == 0 && run("timer", cancel_pause) == 0 && turn == 3);
+    assert(run("timer", no_alarm) == 0);
+    static const char *const damaged[] = { "", "soon\n", "5000\n", "5000 6000", "5000 6000 1\n", "0 6000\n", "-5 6000\n",
+                                           "7000 6000\n", "5000 6500\n", "5000 86400000\n", "5000 9223372036854775807\n" };
+    for (unsigned i = 0; i < sizeof damaged / sizeof *damaged; ++i) {
+        put("paused", damaged[i]);
+        assert(run("timer", no_alarm) == 0 && !alarms);
+    }
+    put("paused", "5000 6000\n"); /* a whole one, so the others are refused for what is wrong with them */
+    assert(run("timer", short_pause) == 0 && turn == 1);
+    remove(PAUSED);
+}
 static const char *use_stopwatch(int at, int wait)
 {
     if (at == 0) { assert(wait == 1000); return "k u 218"; }
@@ -631,6 +700,7 @@ static void check_tools(void)
 {
     assert(run("timer", use_timer) == 0 && turn == 7 && alarms == 3);
     check_pending_alarm();
+    check_pause();
     assert(run("stopwatch", use_stopwatch) == 0 && turn == 3);
     remove(STOPWATCH_KEPT);
     remove(SOUND);
