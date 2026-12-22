@@ -94,8 +94,9 @@ static int input_bind(int fd, const struct sockaddr *address, socklen_t size)
 #define TASK "/tmp/q2-utilities.task"
 #define CLIP "/tmp/q2-utilities.clip"
 #define MAP "/tmp/q2-utilities.map"
+#define SET "/tmp/q2-utilities.set"
 #define TOOLS "/tmp/q2-utilities.converter /tmp/q2-utilities.engineering /tmp/q2-utilities.date /tmp/q2-utilities.binary " \
-              "/tmp/q2-utilities.metronome /tmp/q2-utilities.random /tmp/q2-utilities.amount " MAP " " CLIP
+              "/tmp/q2-utilities.metronome /tmp/q2-utilities.random /tmp/q2-utilities.amount " MAP " " CLIP " " SET
 static int input_unlink(const char *path)
 {
     if (strncmp(path, "/tmp/", 5)) return unlink(path);
@@ -1026,6 +1027,61 @@ static void check_values(void)
     }
     unsetenv("Q2_CONTEXT");
 }
+/* The time set in Timer, for as long as nothing is started. */
+static int64_t set_to; /* expected, in milliseconds */
+static const char *set_time(int at, int wait)
+{
+    static const char *const swipes[] = { "t d 70 100", "t u 70 113", "t d 187 100", "t u 187 172", "t d 304 100", "t u 304 113" };
+    (void)wait;
+    if (at < 6) return swipes[at]; /* each field back from 00:05:00, past its end */
+    assert(shown->extra.countdown.remaining_ms == 86399000 && !shown->timer_started); /* the longest there is */
+    raise(SIGTERM);
+    return INTERRUPTED;
+}
+static const char *set_and_return(int at, int wait) { return at < 6 ? set_time(at, wait) : "k u 170"; }
+static const char *end_at_alarm(int at, int wait)
+{
+    if (!at) return set_and_leave(at, wait);
+    if (at == 1) { now_ms = alarm_due - wait; return NULL; }
+    assert(shown->timer_alarm);
+    raise(SIGTERM);
+    return INTERRUPTED;
+}
+static const char *find_time(int at, int wait)
+{
+    const CountdownState *t = &shown->extra.countdown;
+    (void)wait;
+    if (at) { assert(t->running && alarms == 1 && alarm_due == now_ms + set_to); return "k u 170"; }
+    assert(t->remaining_ms == set_to && t->preset_ms == set_to && !t->running && !shown->timer_started && !shown->timer_alarm);
+    shown->focus = 4;
+    return set_to ? "k u 218" : "k u 170"; /* Start does nothing at 00:00:00 */
+}
+static void check_set_time(void)
+{
+    static const char *const damaged[] = { "\n", "-1\n", "86400\n", "90.5\n", "90 5\n", "soon\n", "90", "99999999999999999999\n" };
+    assert(!rename(ROOT "/timer", ROOT "/timer.before")); /* no alarm is pending */
+    set_to = 86399000;
+    assert(run("timer", set_time) == 0 && !alarms && run("timer", find_time) == 0 && turn == 2);
+    set_to = 300000;
+    assert(run("timer", find_time) == 0); /* once */
+    assert(run("timer", set_and_return) == 0 && run("timer", find_time) == 0);
+    assert(run("timer", set_and_end) == 0 && access(SET, F_OK) && run("timer", end_at_alarm) == 0 && access(SET, F_OK));
+    char text[32];
+    assert(run("timer", set_time) == 0);
+    rings_at = now_ms + 600000;
+    snprintf(text, sizeof text, "%lld\n", (long long)rings_at);
+    put("timer", text);
+    assert(run("timer", cancel_alarm) == 0 && turn == 3 && access(SET, F_OK)); /* the alarm goes on, and the time is used up */
+    remove(ROOT "/timer");
+    for (unsigned i = 0; i <= sizeof damaged / sizeof *damaged; ++i) {
+        bool whole = i == sizeof damaged / sizeof *damaged;
+        FILE *f = fopen(SET, "w");
+        assert(f && fputs(whole ? "0\n" : damaged[i], f) >= 0 && !fclose(f));
+        set_to = whole ? 0 : 300000;
+        assert(run("timer", find_time) == 0 && access(SET, F_OK));
+    }
+    assert(!rename(ROOT "/timer.before", ROOT "/timer"));
+}
 static void check_typed(void)
 {
     remove(SUM);
@@ -1068,6 +1124,7 @@ int main(void)
     check_currency();
     check_typed();
     check_values();
+    check_set_time();
     check_map();
     puts("Main loop checks passed");
     return 0;
