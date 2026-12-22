@@ -6,5 +6,5 @@
 bool currency_fetch_start(const char *cache, const char *log);
 /* Done and failed are said once; out gets the rates when done. */
 enum currency_fetch currency_fetch_poll(CurrencyRates *out);
-void currency_fetch_stop(void); /* gives up a request under way */
+void currency_fetch_stop(void); /* before the process ends: gives up a request under way, and leaves one that hangs */
 #endif

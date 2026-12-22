@@ -502,11 +502,7 @@ int main(int argc, char **argv)
             }
         }
     }
-#ifdef METRO_AUDIO
-    metro_worker_stop();
-#endif
-    calendar_sync_stop();
-    currency_fetch_stop();
+    /* Before the workers: Q2 Pod gives a tool three seconds to close, and they may need most of them. */
     if (selected == COUNTDOWN)
         timer_keep_pause(&app);
     if (selected == CURRENCY && (pair_from != app.currency.keys.from || pair_to != app.currency.keys.to))
@@ -514,6 +510,11 @@ int main(int argc, char **argv)
     result = (stopping || app.quit) ? 0 : 1;
     if (stopping)
         typed_keep(&app, selected);
+#ifdef METRO_AUDIO
+    metro_worker_stop();
+#endif
+    calendar_sync_stop();
+    currency_fetch_stop();
     if (visible != front) {
         var.yoffset = front;
         ioctl(fb, FBIOPAN_DISPLAY, &var);
@@ -524,5 +525,6 @@ unmap:
     munmap(memory, fix.smem_len);
 close_fb:
     close(fb);
-    return result ? launch_error(error) : 0;
+    /* Not through exit(): its handlers may clean up what a request that was left behind still uses. */
+    _exit(result ? launch_error(error) : 0);
 }
