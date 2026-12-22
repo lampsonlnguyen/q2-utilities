@@ -306,6 +306,7 @@ static int fallback_geocode(const char *encoded, WeatherGeoResult results[WEATHE
             lat < -90 || lat > 90 || lon < -180 || lon > 180)
             continue;
         WeatherGeoResult *item = &results[count++];
+        *item = (WeatherGeoResult){ 0 }; /* Nominatim has no country: keep nothing from an earlier fill. */
         size_t name_length = strcspn(display, ",");
         if (name_length >= sizeof item->name) name_length = sizeof item->name - 1;
         memcpy(item->name, display, name_length);

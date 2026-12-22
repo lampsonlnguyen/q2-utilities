@@ -133,6 +133,16 @@ int main(void) {
     assert(strstr(requested_url, "ipapi.co/json/"));
     fail_ipwho = 0;
 
+    /* A fallback result is complete in itself: nothing an earlier use left in the array (a partly
+     * parsed Open-Meteo reply fills it before failing) may survive in a field Nominatim has no value for. */
+    response = "[{\"display_name\":\"Elsewhere, Region\",\"lat\":\"10\",\"lon\":\"20\"}]";
+    fail_open_meteo = 1;
+    WeatherGeoResult stale[WEATHER_GEO_MAX] = { 0 };
+    snprintf(stale[0].country, sizeof stale[0].country, "Leftover");
+    assert(weather_geocode_many("Elsewhere", stale) == 1);
+    assert(!strcmp(stale[0].name, "Elsewhere") && !stale[0].country[0]);
+    fail_open_meteo = 0;
+
     /* City search remains available when Open-Meteo geocoding fails. */
     response = "[{\"display_name\":\"Westminster, California, United States\","
                "\"lat\":\"33.759\",\"lon\":\"-117.987\"}]";
