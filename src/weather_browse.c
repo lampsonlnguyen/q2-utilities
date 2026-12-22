@@ -202,10 +202,17 @@ static int load_state(void) {
 
 /* 1 when the card has the state, 0 when it still has the one before. */
 static int save_state(void) {
-    char buf[2048];
+    char buf[2048], card[sizeof buf];
     int n = weather_write(&rt.app, buf, sizeof buf);
     if (n < 0) return 0;
-    FILE *f = fopen(R(STATE_TEMP), "wb");
+    /* Most refreshes that fail change nothing: spare the card the same bytes again. */
+    FILE *f = fopen(R(STATE_PATH), "rb");
+    if (f) {
+        size_t have = fread(card, 1, sizeof card, f);
+        fclose(f);
+        if (have == (size_t)n && !memcmp(card, buf, have)) return 1;
+    }
+    f = fopen(R(STATE_TEMP), "wb");
     if (!f) return 0;
     int ok = fwrite(buf, 1, (size_t)n, f) == (size_t)n && !fflush(f) && !fsync(fileno(f));
     if (fclose(f)) ok = 0;

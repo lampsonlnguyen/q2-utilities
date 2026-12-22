@@ -12,9 +12,12 @@
 #include <time.h>
 #include <unistd.h>
 #include "http.h"
+#include "weather.h"
 
 static const char *stuck; /* nothing can be renamed onto, or removed from, a file with this name */
 static int updates;       /* refreshes started */
+static int writes;        /* times the card was asked to take a new state */
+static int news;          /* what the next refresh finds: a temperature, or 0 for no answer */
 
 static int named(const char *path, const char *name) {
     return name && !strcmp(strrchr(path, '/') + 1, name);
@@ -27,6 +30,16 @@ static int card_unlink(const char *path) {
     if (named(path, stuck)) return errno = EROFS, -1;
     return unlink(path);
 }
+static FILE *card_fopen(const char *path, const char *mode) {
+    writes += *mode == 'w' && named(path, "state.tmp");
+    return fopen(path, mode);
+}
+static int look_up(WeatherApp *app, const WeatherBackend *services, int detect) {
+    (void)services, (void)detect;
+    if (!news) return WEATHER_FETCH;
+    app->locations[0].temperature_c = news;
+    return WEATHER_OK;
+}
 static int launch(pthread_t *thread, const pthread_attr_t *attr, void *(*fn)(void *), void *arg) {
     (void)attr, (void)fn, (void)arg;
     memset(thread, 0, sizeof *thread);
@@ -35,6 +48,8 @@ static int launch(pthread_t *thread, const pthread_attr_t *attr, void *(*fn)(voi
 }
 static int detach(pthread_t thread) { return (void)thread, 0; }
 
+#define fopen card_fopen
+#define weather_refresh look_up
 #define rename card_rename
 #define unlink card_unlink
 #define pthread_create launch
@@ -42,6 +57,7 @@ static int detach(pthread_t thread) { return (void)thread, 0; }
 #define main weather_main
 #include "../src/weather_browse.c"
 #undef main
+#undef fopen
 #undef rename
 #undef unlink
 
@@ -64,6 +80,20 @@ static const char *kept(int slot) {
     weather_init(&card);
     if (file) assert(!weather_read(&card, text));
     return card.locations[slot].name;
+}
+/* One whole refresh, and how often it wrote to the card. */
+static int refreshed(int temperature) {
+    news = temperature;
+    writes = 0;
+    rt.pending = 1;
+    refresh_worker(NULL);
+    assert(!rt.pending && rt.error == (temperature ? WEATHER_OK : WEATHER_FETCH));
+    return writes;
+}
+static void damage(const char *mode, long at, const char *text) {
+    FILE *file = fopen(R(STATE_PATH), mode);
+    assert(file && !fseek(file, at, SEEK_SET));
+    assert(fputs(text, file) >= 0 && !fclose(file));
 }
 static void refuse(const char *path, int on) { /* a folder in the way of a file to be written */
     assert(on ? !mkdir(R(path), 0755) : !rmdir(R(path)));
@@ -158,6 +188,30 @@ int main(void) {
     /* A place that is no longer among the matches changes nothing. */
     press("savecity", "1 1.000000 2.000000");
     assert(!strcmp(said, "Search again: the results changed") && !*kept(1) && !updates);
+
+    /* A refresh writes to the card only when the card would be any different for it. */
+    for (int i = 0; i < 3; ++i) assert(!refreshed(0)); /* no answer, and the retries after it */
+    assert(refreshed(31) == 1 && !refreshed(31) && !refreshed(0));
+    assert(refreshed(32) == 1);
+    /* What counts is what is on the card, not what was last sent there. */
+    stuck = "state";
+    assert(refreshed(33) == 1);
+    stuck = NULL;
+    assert(refreshed(0) == 1 && !refreshed(0)); /* refused before: written now, once */
+    assert(!unlink(R(STATE_PATH)));
+    assert(refreshed(0) == 1 && !strcmp(kept(0), "Oslo"));
+    damage("r+", 0, "Q2W1"); /* as long as before, with other contents */
+    assert(refreshed(0) == 1);
+    damage("a", 0, "0|0|-|0|0|0|0\n"); /* the same, with more after it */
+    assert(refreshed(0) == 1);
+    assert(!truncate(R(STATE_PATH), 40)); /* the same, cut short */
+    assert(refreshed(0) == 1 && !refreshed(0) && !strcmp(kept(0), "Oslo"));
+    /* A choice the card already has is a success without a write. */
+    press("savecity", "0 59.910000 10.750000");
+    assert(!strcmp(said, "Oslo is your Home City"));
+    writes = 0;
+    press("savecity", "0 59.910000 10.750000");
+    assert(!strcmp(said, "Oslo is your Home City") && !writes && updates == 1);
 
     snprintf(path, sizeof path, "rm -rf '%s'", root);
     assert(!system(path));
