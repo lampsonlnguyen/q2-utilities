@@ -95,6 +95,15 @@ $(WEATHER_ICONS) &: tools/weather_icons.py
 	mkdir -p $(CARD)/weather/icons
 	python3 tools/weather_icons.py $(CARD)/weather/icons
 
+.PHONY: check-weather-search
+check: check-weather-search
+check-weather-search: build/host/test_weather_search
+	./build/host/test_weather_search
+
+build/host/test_weather_search: tests/test_weather_search.c src/weather_browse.c src/weather.c src/http.c src/art.c src/weather.h src/http.h src/art.h
+	mkdir -p $(@D)
+	$(CC) $(CFLAGS) -std=gnu11 -DHOST -Isrc -o $@ tests/test_weather_search.c src/weather.c src/http.c src/art.c -lcurl -lm -lpthread
+
 build/host/weather-pages: src/weather_browse.c src/weather.c src/http.c src/art.c src/weather.h src/http.h src/art.h
 	mkdir -p $(@D)
 	$(CC) $(CFLAGS) -std=gnu11 -DHOST -o $@ src/weather_browse.c src/weather.c src/http.c src/art.c -lcurl -lm -lpthread
