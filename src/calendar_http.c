@@ -15,6 +15,8 @@ static size_t receive(char *p, size_t size, size_t count, void *opaque)
     if (!next) return 0;
     r->data = next;
     memcpy(next+r->size,p,n);
+    /* Callers read text: a NUL in one event's title would hide every event after it. */
+    for(size_t i=0;i<n;++i) if(!next[r->size+i]) next[r->size+i]=' ';
     r->size += n;
     next[r->size]=0;
     return n;
