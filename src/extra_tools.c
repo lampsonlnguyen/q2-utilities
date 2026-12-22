@@ -442,6 +442,7 @@ static void converter_adjust(ConverterState *s,int card,int steps) {
         *unit=around(*unit+steps,categories[s->kind].count);
     }
 }
+static const int date_limit[]={1200,999,9999}; /* months, weeks, days */
 void extra_adjust(ExtraTools *s,ToolKind kind,int card,int steps) {
     if(kind==TOOL_CONVERTER) converter_adjust(&s->converter,card,steps);
     else if(kind==TOOL_POMODORO) pomodoro_adjust(&s->pomo,card,steps);
@@ -449,12 +450,54 @@ void extra_adjust(ExtraTools *s,ToolKind kind,int card,int steps) {
     else if(kind==TOOL_RANDOM) s->random.hi=bounded(s->random.hi+steps,s->random.lo,RANDOM_LIMIT);
     else if(kind==TOOL_DATE) {
         int *value=card==0?&s->date.months:card==1?&s->date.weeks:&s->date.days;
-        int limit=card==0?1200:card==1?999:9999;
-        *value=bounded(*value+steps,-limit,limit);
+        *value=bounded(*value+steps,-date_limit[card],date_limit[card]);
     } else if(kind==TOOL_ENGINEERING) {
         EngineeringState *e=&s->engineering;
         e->at[e->mode][card]=bounded(e->at[e->mode][card]+steps,0,scales[e->mode][card].last);
     }
+}
+bool extra_write(const ExtraTools *s,ToolKind kind,char *text,size_t size) {
+    const ConverterState *c=&s->converter;
+    const EngineeringState *e=&s->engineering;
+    const BinaryState *b=&s->binary;
+    if(kind==TOOL_CONVERTER) snprintf(text,size,"%d %d %d %d %s\n",c->kind,c->from,c->to,c->fresh,c->entry);
+    else if(kind==TOOL_ENGINEERING) snprintf(text,size,"%d %d %d %d\n",e->mode,e->at[e->mode][0],e->at[e->mode][1],e->at[e->mode][2]);
+    else if(kind==TOOL_DATE) snprintf(text,size,"%d %d %d\n",s->date.months,s->date.weeks,s->date.days);
+    else if(kind==TOOL_BINARY && !b->error) snprintf(text,size,"%d %u %u %d %d %d\n",b->base,b->value,b->held,b->op,b->operand,b->fresh);
+    else return false;
+    return true;
+}
+static bool within(const int *value,const int *last,int count) {
+    for(int i=0;i<count;i++) if(value[i]<0 || value[i]>last[i]) return false;
+    return true;
+}
+bool extra_read(ExtraTools *s,ToolKind kind,const char *text) {
+    int v[6];
+    char entry[18],more,*end;
+    if(kind==TOOL_CONVERTER) {
+        if(sscanf(text,"%d %d %d %d %17s %c",&v[0],&v[1],&v[2],&v[3],entry,&more)!=5 || v[0]<0 || v[0]>=CATEGORY_COUNT) return false;
+        int last=categories[v[0]].count-1;
+        if(!within(v+1,(const int[]){last,last,1},3) || strlen(entry)>16 || entry[strspn(entry,"-.0123456789")]) return false;
+        strtod(entry,&end);
+        if(end==entry || *end) return false;
+        s->converter=(ConverterState){.kind=v[0],.from=v[1],.to=v[2],.fresh=v[3]};
+        strcpy(s->converter.entry,entry);
+    } else if(kind==TOOL_ENGINEERING) {
+        if(sscanf(text,"%d %d %d %d %c",&v[0],&v[1],&v[2],&v[3],&more)!=4 || v[0]<0 || v[0]>=ENG_MODES) return false;
+        for(int i=0;i<3;i++) if(v[1+i]<0 || v[1+i]>scales[v[0]][i].last) return false;
+        s->engineering.mode=v[0];
+        memcpy(s->engineering.at[v[0]],v+1,sizeof s->engineering.at[0]);
+    } else if(kind==TOOL_DATE) {
+        if(sscanf(text,"%d %d %d %c",&v[0],&v[1],&v[2],&more)!=3) return false;
+        for(int i=0;i<3;i++) if(v[i]<-date_limit[i] || v[i]>date_limit[i]) return false;
+        s->date=(DateState){v[0],v[1],v[2]};
+    } else if(kind==TOOL_BINARY) {
+        if(sscanf(text,"%d %d %d %d %d %d %c",&v[0],&v[1],&v[2],&v[3],&v[4],&v[5],&more)!=6 ||
+           (v[0]!=2 && v[0]!=10 && v[0]!=16) || !within(v+1,(const int[]){0xffff,0xffff,BIN_DIV,1,1},5) ||
+           (v[3] && (v[3]<BIN_AND || (v[3]>BIN_XOR && v[3]<BIN_ADD)))) return false;
+        s->binary=(BinaryState){.base=v[0],.value=(unsigned)v[1],.held=(unsigned)v[2],.op=v[3],.operand=v[4],.fresh=v[5]};
+    } else return false;
+    return true;
 }
 void extra_action(ExtraTools *s,ToolKind kind,int code,int64_t now,const struct tm *today) {
     extra_tick(s,now);

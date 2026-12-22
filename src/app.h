@@ -92,7 +92,8 @@ void app_open_tool(struct app *app, enum screen tool);
 void stopwatch_write(const struct app *app, char *text, size_t size);
 bool stopwatch_read(struct app *app, const char *text, int64_t now);
 void app_open_calendar(struct app *app, const struct tm *today);
-/* What was typed in the Calculator or a new task, as a line of text; false when there is nothing to keep. A damaged line is refused. */
+/* What was typed in the Calculator or a new task, set in a tool or selected in the Ringtone Editor, as a line of text; false
+ * when there is nothing to keep. A damaged line is refused. */
 bool typed_write(const struct app *app, char *text, size_t size);
 void typed_read(struct app *app, char *text);
 void app_input(struct app *app, const char *message, int64_t now, const struct tm *today);

@@ -1302,8 +1302,10 @@ bool typed_write(const struct app *app, char *text, size_t size)
         snprintf(text, size, "%s\n", app->draft);
     else if (app->screen == CALCULATOR && !app->error && (app->op || strcmp(app->number, "0")))
         snprintf(text, size, "%.17g %c %d %s\n", app->total, app->op ? app->op : '=', app->entering, app->number);
+    else if (app->screen == RINGTONE)
+        snprintf(text, size, "%d %d %s\n", app->clip_start, app->clip_length, app->clip_path);
     else
-        return false;
+        return tool_screen(app) && extra_write(&app->extra, tool_kind(app), text, size);
     return true;
 }
 
@@ -1333,7 +1335,15 @@ void typed_read(struct app *app, char *text)
         app->op = op == '=' ? 0 : op;
         app->entering = entering;
         strcpy(app->number, number);
-    }
+    } else if (app->screen == RINGTONE) { /* for the same song only, and as long as it has this part */
+        int start, clip, path = 0;
+        if (sscanf(text, "%d %d %n", &start, &clip, &path) == 2 && path && !strcmp(text + path, app->clip_path) &&
+            clip >= 5 && clip <= 30 && start >= 0 && start <= app->clip_duration - clip) {
+            app->clip_start = start;
+            app->clip_length = clip;
+        }
+    } else if (tool_screen(app) && extra_read(&app->extra, tool_kind(app), text) && app->screen == BINARY)
+        tool_focus(app, 1); /* another base has other keys */
 }
 static void tool_action(struct app *app,const struct button *item,int64_t now,const struct tm *today)
 {
