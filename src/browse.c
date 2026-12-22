@@ -147,6 +147,7 @@ static const char *base(const char *p)
 /* The stock Q2 ships ffmpeg 4.2; use argv, never a shell command. */
 static int ffmpeg(char *const args[], char *log, size_t size)
 {
+    if(log && size) log[0]=0;
     int pipefd[2];
     if(pipe(pipefd)) return -1;
     pid_t child=fork();
@@ -171,7 +172,7 @@ static int ffmpeg(char *const args[], char *log, size_t size)
         if(poll(&p,1,100)>0) {
             char buf[512];
             ssize_t n=read(pipefd[0],buf,sizeof buf);
-            if(n>0 && log && used<size-1) {
+            if(n>0 && log && size && used<size-1) {
                 size_t copy=(size_t)n<size-1-used?(size_t)n:size-1-used;
                 memcpy(log+used,buf,copy); used+=copy;
             }
@@ -181,7 +182,7 @@ static int ffmpeg(char *const args[], char *log, size_t size)
             /* Drain remaining diagnostics after exit; duration can be in the tail. */
             char tail[512]; ssize_t n;
             while((n=read(pipefd[0],tail,sizeof tail))>0) {
-                if(log && used<size-1) {
+                if(log && size && used<size-1) {
                     size_t copy=(size_t)n<size-1-used?(size_t)n:size-1-used;
                     memcpy(log+used,tail,copy); used+=copy;
                 }
@@ -198,11 +199,35 @@ static int song_length(const char *path)
 {
     char log[8192];
     char *args[]={"ffmpeg","-nostdin","-hide_banner","-i",(char *)path,NULL};
-    ffmpeg(args,log,sizeof log);
-    const char *d=strstr(log,"Duration: ");
-    int h,m; double s;
-    if(!d||q2_sscanf(d+10,"%d:%d:%lf",&h,&m,&s)!=3) return 0;
-    return h*3600+m*60+(int)s;
+    /* Probing without an output file normally exits nonzero. A launch failure
+     * or timeout, however, leaves no reliable duration. */
+    if(ffmpeg(args,log,sizeof log)<0) return 0;
+    /* Match the demuxer line, not a filename or a tag containing "Duration: ". */
+    const char *p=log;
+    const char prefix[]="  Duration: ";
+    while(strncmp(p,prefix,sizeof prefix-1)) {
+        p=strchr(p,'\n');
+        if(!p) return 0;
+        ++p;
+    }
+    p+=sizeof prefix-1;
+    int parts[3];
+    for(int i=0;i<3;++i) {
+        if(strspn(p,"0123456789")!=2) return 0;
+        parts[i]=(p[0]-'0')*10+p[1]-'0';
+        p+=2;
+        if(i<2 && *p++!=':') return 0;
+    }
+    if(parts[1]>=60 || parts[2]>=60) return 0;
+    if(*p=='.') {
+        ++p;
+        size_t digits=strspn(p,"0123456789");
+        if(!digits) return 0;
+        p+=digits;
+    }
+    if(*p && *p!=',' && *p!='\r' && *p!='\n') return 0;
+    int seconds=parts[0]*3600+parts[1]*60+parts[2];
+    return seconds<=86400 ? seconds : 0;
 }
 static bool make_clip(const char *song,int start,int length,const char *dest,bool mp3,char *error,size_t error_size)
 {
