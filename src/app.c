@@ -1307,7 +1307,7 @@ bool typed_write(const struct app *app, char *text, size_t size)
         snprintf(text, size, "%s\n", app->draft);
     else if (app->screen == CALCULATOR && !app->error && (app->op || strcmp(app->number, "0")))
         snprintf(text, size, "%.17g %c %d %s\n", app->total, app->op ? app->op : '=', app->entering, app->number);
-    else if (app->screen == RINGTONE)
+    else if (app->screen == RINGTONE && app->clip_duration)
         snprintf(text, size, "%d %d %s\n", app->clip_start, app->clip_length, app->clip_path);
     else if (app->screen == WC_MAP)
         snprintf(text, size, "%s\n", WC_CITIES[WC_MAP_ORDER[app->wc_map]].code);

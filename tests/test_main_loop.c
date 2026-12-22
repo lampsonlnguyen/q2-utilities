@@ -195,6 +195,8 @@ bool menu_screen(const char *uri, enum screen *out)
         if (!strcmp(uri, known[i].uri)) { *out = known[i].screen; return true; }
     return false;
 }
+static volatile sig_atomic_t told; /* the signal that a ringtone being saved knows of */
+void browse_stop(int sig) { told = sig; }
 int menu_serve(void) { ++served; return 7; }
 void alarm_deadline(int64_t due) { ++alarms; alarm_due = due; }
 static int song_seconds = 60;
@@ -919,12 +921,24 @@ static const char *use_clip(int at, int wait)
     raise(SIGINT);
     return INTERRUPTED;
 }
+static const char *save_and_close(int at, int wait)
+{
+    (void)wait;
+    assert(!at && !told);
+    shown->clip_request = 2;
+    raise(SIGTERM); /* Q2 Pod closes the editor as it saves */
+    assert(told == SIGTERM);
+    return "w 0";
+}
 static void check_ringtone(void)
 {
     apply_ok = 1;
     assert(run("ringtone", use_clip) == 0 && applies == 2 && turn == 3);
     apply_ok = 0;
     assert(run("ringtone", use_clip) == 0 && applies == 2 && turn == 4);
+    told = 0;
+    assert(run("ringtone", save_and_close) == 0 && applies == 1 && turn == 1);
+    assert(!remove(CLIP)); /* the selection waits for the next time */
 }
 
 static bool lists(int day, int page, unsigned count, const char *first)
@@ -1262,6 +1276,7 @@ static const char *find_clip(int at, int wait)
     assert(shown->screen == RINGTONE && shown->clip_start == from && shown->clip_length == length && !shown->clip_request);
     return "k u 170";
 }
+static const char *close_unopened(int at, int wait) { (void)at; (void)wait; raise(SIGTERM); return INTERRUPTED; }
 /* World Clock's map, which is not the tool's first page. */
 static int city; /* in the map's order, -1 for the list of cities */
 static const char *look_at_map(int at, int wait)
@@ -1300,6 +1315,8 @@ static void close_and_open(const char *song, int seconds, int start, int size)
     from = 25;
     length = 30;
     assert(run("ringtone", set_values) == 0);
+    song_seconds = 0;
+    assert(run("ringtone", close_unopened) == 0); /* closed while it opens the song: the selection waits on */
     setenv("Q2_CONTEXT", song, 1);
     song_seconds = seconds;
     from = start;

@@ -38,7 +38,7 @@ extern int q2_fscanf(FILE *, const char *, ...) __asm__("__isoc99_fscanf")
 
 #define SOCK "/tmp/q2-utilities.browse.sock"
 static volatile sig_atomic_t stopped;
-static void stop_menu(int sig) { (void)sig; stopped = 1; }
+void browse_stop(int sig) { (void)sig; stopped = 1; }
 
 static const struct { const char *uri, *title; enum screen screen; } tools[] = {
     {"stopwatch", "Stopwatch", STOPWATCH},
@@ -183,9 +183,15 @@ static int ffmpeg(char *const args[], char *log, size_t size)
     struct timespec begin, current;
     clock_gettime(CLOCK_MONOTONIC,&begin);
     bool exited=false;
-    while(!stopped) {
+    for(;;) {
         clock_gettime(CLOCK_MONOTONIC,&current);
         if(current.tv_sec-begin.tv_sec>=120) break;
+        if(stopped) {
+            /* Q2 Pod kills a tool three seconds after it asks it to close: two for what is nearly done, however many runs that takes. */
+            static struct timespec closing;
+            if(!closing.tv_sec) closing=current;
+            if((current.tv_sec-closing.tv_sec)*1000+(current.tv_nsec-closing.tv_nsec)/1000000>=2000) break;
+        }
         struct pollfd p={.fd=pipefd[0],.events=POLLIN};
         if(poll(&p,1,100)>0) {
             char buf[512];
@@ -618,7 +624,7 @@ static void reply(int fd)
 
 int menu_serve(void)
 {
-    struct sigaction sa = { .sa_handler = stop_menu };
+    struct sigaction sa = { .sa_handler = browse_stop };
     sigemptyset(&sa.sa_mask);
     sigaction(SIGTERM, &sa, NULL);
     sigaction(SIGINT, &sa, NULL);

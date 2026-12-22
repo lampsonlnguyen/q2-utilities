@@ -43,7 +43,7 @@ static volatile sig_atomic_t stopping;
 
 static void stop(int sig)
 {
-    (void)sig;
+    browse_stop(sig); /* a ringtone that is being saved */
     stopping = 1;
 }
 
@@ -261,7 +261,7 @@ static void typed_keep(const struct app *app, enum screen tool)
 static void typed_take(struct app *app, enum screen tool)
 {
     char text[sizeof app->clip_path + 64];
-    if (!typed_file(tool))
+    if (!typed_file(tool) || (tool == RINGTONE && !app->clip_duration)) /* a song that was not opened: its selection waits on */
         return;
     read_text(typed_file(tool), text, sizeof text);
     if (*text)
