@@ -114,12 +114,13 @@ static bool alarm_rang(char song[SONG_SIZE])
 
 #ifdef METRO_AUDIO
 /* With audio=2 in q2app, Q2 Pod hands the sound to a tool that writes "game" here, and answers in the file with where it
- * goes: a device and, unless that is the jack, a volume. "music" gives it back, and what was playing plays on. */
+ * goes: a device and, unless that is the jack, a volume. "music" gives it back, and what was playing plays on. "game" once
+ * more gets the answer of that moment: asked for when the device is busy or gone, or a "v" says that something changed. */
 #define SOUND_FILE "/tmp/q2-utilities.audio"
 enum sound { MUSIC, ASKED, HELD };
 static void metro_sound(struct app *app, enum sound *sound, bool wanted)
 {
-    if (*sound == MUSIC && wanted) {
+    if (wanted && (*sound == MUSIC || (*sound == HELD && !metro_worker_alive()))) {
         write_text(SOUND_FILE, "game");
         *sound = ASKED;
     } else if (*sound == ASKED) { /* "music" has to wait too: the answer would replace it */
@@ -135,9 +136,10 @@ static void metro_sound(struct app *app, enum sound *sound, bool wanted)
             *volume++ = '\0';
         *sound = HELD;
         /* Opening it takes a moment: the pendulum starts again with the first click. */
-        if (metro_worker_start(device, volume ? volume : "h") && app->extra.metro.running)
+        if (wanted && metro_worker_start(device, volume ? volume : "h") && app->extra.metro.running)
             app->extra.metro.start_ms = monotonic_ms();
-    } else if (*sound == HELD && !wanted) {
+    }
+    if (*sound == HELD && !wanted) { /* at once: an alarm may be waiting */
         metro_worker_stop();
         write_text(SOUND_FILE, "music");
         *sound = MUSIC;
@@ -471,6 +473,15 @@ int main(int argc, char **argv)
         if (events > 0 && (poll_input.revents & POLLIN)) {
             char msg[64];
             ssize_t n = recv(sock, msg, sizeof msg - 1, MSG_DONTWAIT);
+#ifdef METRO_AUDIO
+            if (n > 0 && *msg == 'v') { /* not input: the output or its volume is another now */
+                if (sound != MUSIC) { /* or it would take the sound back from an alarm */
+                    write_text(SOUND_FILE, "game");
+                    sound = ASKED;
+                }
+                continue;
+            }
+#endif
             if (n > 0) {
                 touched = now;
                 bool was_running=app.extra.countdown.running, was_alarm=app.timer_alarm;
