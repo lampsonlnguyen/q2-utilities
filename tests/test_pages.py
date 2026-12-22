@@ -60,10 +60,12 @@ def wifi_blame(binary):
     operstate = f"{root}/sys/class/net/wlan0/operstate"
     sock = f"{root}/tmp/q2-weather.browse.sock"
     env = dict(os.environ, WEATHER_ROOT=root, WEATHER_NO_NET="1", TZ="UTC")
+    log = Path(root) / "build/weather.log"
+    log.parent.mkdir()
     for state, want in (("up\n", "Couldn't reach the weather service"),
                         ("down\n", "Turn on Wi-Fi to get the weather")):
         open(operstate, "w").write(state)
-        app = subprocess.Popen([binary], env=env)
+        app = subprocess.Popen([os.path.abspath(binary)], env=env, cwd=root)
         try:
             for _ in range(100):
                 if os.path.exists(sock):
@@ -76,6 +78,7 @@ def wifi_blame(binary):
         finally:
             app.terminate()
             app.wait(timeout=5)
+    assert log.read_bytes().count(b"Weather worker started") == 2
 
 
 def main(binary):
@@ -88,7 +91,11 @@ def main(binary):
     open(f"{root}/tmp/q2-addon.caps", "w").write("playlist progress pages art field fieldtext\n")
     sock = f"{root}/tmp/q2-weather.browse.sock"
     env = dict(os.environ, WEATHER_ROOT=root, WEATHER_NO_NET="1", TZ="UTC")
-    app = subprocess.Popen([binary], env=env)
+    # HOST writes diagnostics under its working directory. Start with a nearly full old log.
+    log = Path(root) / "build/weather.log"
+    log.parent.mkdir()
+    log.write_bytes(b"x" * 65530)
+    app = subprocess.Popen([os.path.abspath(binary)], env=env, cwd=root)
     try:
         for _ in range(100):
             if os.path.exists(sock):
@@ -128,6 +135,9 @@ def main(binary):
         assert rows[0][:2] == ["field", "cities"] and rows[0][4] == "1", rows[0]
 
         assert ask(sock, "nonsense")[0] == "unsupported"
+        diagnostics = log.read_bytes()
+        assert len(diagnostics) <= 65536 and b"Weather worker started" in diagnostics
+        assert b"Browse request" not in diagnostics and b"Browse reply" not in diagnostics
     finally:
         app.terminate()
         app.wait(timeout=5)
@@ -192,7 +202,9 @@ def integration(menu_binary, helper_binary):
         sock = f"{root}/tmp/q2-utilities.browse.sock"
         env = dict(os.environ, WEATHER_ROOT=root, WEATHER_HELPER=str(helper),
                    WEATHER_NO_NET="1", TZ="UTC")
-        app = subprocess.Popen([menu_binary], env=env)
+        log = base / "build/weather.log"
+        log.parent.mkdir()
+        app = subprocess.Popen([os.path.abspath(menu_binary)], env=env, cwd=root)
         try:
             for _ in range(100):
                 if os.path.exists(sock):
@@ -216,6 +228,10 @@ def integration(menu_binary, helper_binary):
             assert firmware_ask(sock, "wx-units")[0] == "ok"
             assert firmware_ask(sock, "wx-settings")[2][0][3] == "Fahrenheit"
             assert firmware_ask(sock, "wx-cities", "1")[2][0][1] == "wx-cities"
+            diagnostics = log.read_bytes()
+            assert b"Weather worker started" in diagnostics
+            assert b"request received" not in diagnostics and b"reply sent" not in diagnostics
+            log.write_bytes(b"x" * 65536)
             # Remove executable, kill the worker, and verify the parent
             # handles both an abnormal exit and a failed restart.
             children = Path(f"/proc/{app.pid}/task/{app.pid}/children")
@@ -228,6 +244,8 @@ def integration(menu_binary, helper_binary):
                     break
                 time.sleep(0.05)
             assert firmware_ask(sock, "weather")[0] == "error"
+            diagnostics = log.read_bytes()
+            assert len(diagnostics) <= 65536 and b"no complete Weather reply" in diagnostics
             assert firmware_ask(sock, "menu")[0] == "ok" and app.poll() is None
             shutil.copy2(helper_binary, helper)
             assert firmware_ask(sock, "weather")[0] == "ok"

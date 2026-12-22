@@ -18,6 +18,7 @@
 #include <unistd.h>
 #define Q2_APP_ID "utilities"
 #include "q2_app_dir.h"
+#include "weather_log.h"
 
 #define WEATHER_SOCK "/tmp/q2-utilities-weather.browse.sock"
 #define WEATHER_BIN "/tmp/q2-utilities-weather.bin"
@@ -26,14 +27,9 @@ static char response[33792];
 
 static void note(const char *message, int detail)
 {
-#ifndef HOST_TEST
-    FILE *f = fopen(q2_app_path("weather/weather.log"), "a");
-    if (!f) return;
-    fprintf(f, "%ld Worker: %s (%d)\n", (long)time(NULL), message, detail);
-    fclose(f);
-#else
-    (void)message; (void)detail;
-#endif
+    char detail_text[96];
+    snprintf(detail_text, sizeof detail_text, "%s (%d)", message, detail);
+    weather_write_log("Worker", detail_text);
 }
 
 static const char *socket_path(void)
@@ -150,7 +146,6 @@ static int send_bytes(int fd, const char *data, size_t size)
 
 void weather_browse_reply(int client, const char *request)
 {
-    note("request received", 0);
     int fd = open_weather(client);
     if (fd >= 0) {
         size_t used = 0;
@@ -162,7 +157,7 @@ void weather_browse_reply(int client, const char *request)
                     close(fd);
                     if (used > 9 && !memcmp(response, "Q2SPOT/1\n", 9)) {
                         int sent = send_bytes(client, response, used);
-                        note(sent ? "reply send failed" : "reply sent", (int)used);
+                        if (sent) note("reply send failed", (int)used);
                         return;
                     }
                     fd = -1;
