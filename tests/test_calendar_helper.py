@@ -5,6 +5,7 @@ Needs Flask and requests (tools/calendar_helper/requirements.txt) and skips clea
 Google is never contacted: requests.post and requests.get are replaced in every test."""
 from contextlib import closing
 import importlib.util
+import io
 import os
 import sqlite3
 import sys
@@ -358,6 +359,41 @@ class HelperTest(unittest.TestCase):
             self.assertEqual(self.client.post("/disconnect", headers=bearer(device)).get_json(), {"status": "disconnected"})
         self.assertEqual(post.call_args.kwargs["data"], {"token": "refresh-1"})
         self.assertEqual(self.client.get("/status", headers=bearer(device)).status_code, 401)
+
+    def test_no_request_to_google_follows_a_redirect(self):
+        """These requests carry the client secret, codes and tokens. requests' own redirect code runs; only the wire is replaced."""
+        def send(adapter, request, **kwargs):
+            url = urlparse(request.url)
+            asked.append(url.hostname)
+            reply = requests.Response()
+            reply.status_code, reply.url, reply.request = 200, request.url, request
+            reply.raw = io.BytesIO(b'{"access_token": "at", "refresh_token": "another", "items": []}')
+            if url.path == moved:
+                reply.status_code, reply.headers["Location"] = status, "https://elsewhere.test/"
+            return reply
+
+        def sign_in(device):
+            data = self.client.post("/pair").get_json()
+            google = self.client.get("/authorize", query_string={"code": data["code"]}).location
+            return self.client.get("/callback", query_string={"state": parse_qs(urlparse(google).query)["state"][0], "code": "c"})
+
+        def events(device):
+            return self.client.get("/events-native", headers=bearer(device))
+
+        def disconnect(device):
+            return self.client.post("/disconnect", headers=bearer(device))
+
+        for status in (302, 307, 308):
+            for moved, ask in (("/token", sign_in), ("/token", events), ("/calendar/v3/calendars/primary/events", events),
+                               ("/revoke", disconnect)):
+                with self.subTest(status=status, moved=moved, ask=ask.__name__):
+                    device, asked = self.connect(), []
+                    with mock.patch.object(requests.adapters.HTTPAdapter, "send", send):
+                        reply = ask(device)
+                    self.assertTrue(asked)
+                    self.assertNotIn("elsewhere.test", asked)
+                    self.assertEqual(reply.status_code, 502)
+                    self.assertEqual(helper.session_get(device), "refresh-token")
 
     def test_a_token_google_no_longer_knows_is_forgotten(self):
         # Google answers 400 to revoking a token that is already revoked or expired: nothing is left to revoke.
