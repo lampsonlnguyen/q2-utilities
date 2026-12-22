@@ -385,8 +385,8 @@ static void check_times(void)
     utc = 1709208000;
 }
 
-/* The list's rows on New Year's Eve, at a month's end and on a leap day, worked out by hand. The weekday is asked for only
- * where there is no mark: beside one, room is short. */
+/* The list's rows on New Year's Eve, at a month's end and on a leap day, worked out by hand. Beside a mark the weekday
+ * is shown only where there is room for it. */
 static void check_rows(void)
 {
     static const struct { const char *city; time_t at; int year, month, day; const char *time, *date, *zone, *mark; } known[] = {
@@ -395,8 +395,10 @@ static void check_rows(void)
         { "Denver", 1798763400, 2026, 12, 31, "17:30", "Thu 31 Dec", "UTC-7" DOT "Day", NULL },
         { "Chicago", 1798763400, 2027, 1, 1, "18:30", "31 Dec", "UTC-6" DOT "Night", "-1 Day" }, /* the same moment, seen from Tokyo */
         { "Tokyo", 1798763400, 2027, 1, 1, "09:30", "Fri 1 Jan", "UTC+9" DOT "Day", NULL },
-        { "Tokyo", 1801450800, 2027, 1, 31, "12:00", "1 Feb", "UTC+9" DOT "Day", "+1 Day" },
+        { "Tokyo", 1801450800, 2027, 1, 31, "12:00", "Mon 1 Feb", "UTC+9" DOT "Day", "+1 Day" },
         { "Tokyo", 1835483400, 2028, 2, 29, "09:30", "1 Mar", "UTC+9" DOT "Day", "+1 Day" },
+        { "Sydney", 1797946200, 2026, 12, 22, "00:30", "23 Dec", "UTC+11 DST" DOT "Night", "+1 Day" }, /* the longest kind of row */
+        { "Los Angeles", 1779859800, 2026, 5, 27, "22:30", "26 May", "UTC-7 DST" DOT "Night", "-1 Day" },
         { "Los Angeles", 1835483400, 2028, 2, 29, "16:30", "Tue 29 Feb", "UTC-8" DOT "Day", NULL },
     };
     for (unsigned i = 0; i < sizeof known / sizeof *known; ++i) {
