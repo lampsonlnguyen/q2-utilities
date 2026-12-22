@@ -88,6 +88,9 @@ void app_init(struct app *app, const char *task_path);
 void calendar_load_view(struct app *app, const char *path);
 /* Open a tool from the menu, on its main button. */
 void app_open_tool(struct app *app, enum screen tool);
+/* The stopwatch outlives the app: what a file keeps of it, and that read back (false: not one of ours). */
+void stopwatch_write(const struct app *app, char *text, size_t size);
+bool stopwatch_read(struct app *app, const char *text, int64_t now);
 void app_open_calendar(struct app *app, const struct tm *today);
 void app_input(struct app *app, const char *message, int64_t now, const struct tm *today);
 /* Draw an opaque frame into a portrait framebuffer. Stride is in pixels.

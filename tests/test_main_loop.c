@@ -120,10 +120,12 @@ static int new_socket(int domain, int type, int protocol)
     return no_bind == 2 ? -1 : socket(domain, type, protocol);
 }
 /* The player's settings, read when the app starts and at every full hour (a theme may follow the hour). */
-static int settings_read;
+#define STOPWATCH_KEPT "/tmp/q2-utilities.stopwatch"
+static int settings_read, stopwatch_writes;
 static FILE *settings_open(const char *path, const char *how)
 {
     if (!strcmp(path, LOOK_CONFIG)) ++settings_read;
+    if (!strcmp(path, STOPWATCH_KEPT ".new")) ++stopwatch_writes;
     if (!strcmp(path, "/tmp/q2-utilities.timer")) path = ROOT "/timer"; /* when the pending alarm rings */
     return fopen(path, how);
 }
@@ -545,12 +547,92 @@ static const char *find_break(int at, int wait)
     assert(shown->extra.pomo.phase == 1 && shown->extra.pomo.sessions == 1 && shown->extra.pomo.running);
     return "k u 170";
 }
+/* So does the stopwatch, with its laps: running, paused and set back. */
+static int64_t first_start, stopped_at;
+static const char *start_laps(int at, int wait)
+{
+    (void)wait;
+    switch (at) {
+    case 0: assert(!shown->running && !shown->elapsed && !shown->lap_count); first_start = now_ms; return "k u 218";
+    case 1: assert(shown->running); now_ms += 61000; return "t d 60 280"; /* Lap */
+    case 2: return "t u 60 280";
+    case 3: assert(shown->lap_count == 1 && shown->laps[0] == 61000); now_ms += 5000; return "t d 60 280";
+    case 4: return "t u 60 280";
+    }
+    assert(at == 5 && shown->lap_count == 2);
+    raise(SIGTERM);
+    return INTERRUPTED;
+}
+static bool two_laps(void) { return shown->lap_count == 2 && shown->laps[0] == 5000 && shown->laps[1] == 61000 && shown->lap_mark == 66000; }
+static const char *find_running(int at, int wait)
+{
+    if (at == 0) { assert(wait == 50 && shown->running && two_laps() && shown->elapsed + now_ms - shown->started == now_ms - first_start); return "k u 218"; }
+    assert(!shown->running);
+    stopped_at = shown->elapsed;
+    assert(stopped_at == now_ms - first_start);
+    return "k u 170";
+}
+static const char *find_paused(int at, int wait)
+{
+    (void)wait;
+    if (at == 0) { assert(!shown->running && two_laps() && shown->elapsed == stopped_at); return "k u 218"; }
+    if (at == 1) { assert(shown->running); now_ms += 1000; return "k u 218"; }
+    if (at == 2) { assert(!shown->running && shown->elapsed == stopped_at + 1000); return "t d 60 280"; } /* Reset */
+    if (at == 3) return "t u 60 280";
+    assert(!shown->elapsed && !shown->lap_count);
+    return at == 4 ? "k u 218" : "k u 170"; /* started again: the old laps are gone */
+}
+static const char *find_again(int at, int wait)
+{
+    (void)wait;
+    assert(!at && shown->running && !shown->elapsed && !shown->lap_count && now_ms - shown->started == 700);
+    return "k u 170";
+}
+static const char *find_nothing(int at, int wait)
+{
+    (void)wait;
+    assert(!at && !shown->running && !shown->elapsed && !shown->lap_count);
+    return "k u 170";
+}
+static void check_stopwatch(void)
+{
+    remove(STOPWATCH_KEPT);
+    assert(run("stopwatch", leave) == 0 && !stopwatch_writes);
+    assert(run("stopwatch", start_laps) == 0 && !access(STOPWATCH_KEPT, F_OK));
+    assert(stopwatch_writes == 3); /* Start and two laps */
+    now_ms += 600000;
+    assert(run("stopwatch", find_running) == 0 && turn == 2);
+    now_ms += 3600000;
+    assert(run("stopwatch", find_paused) == 0 && turn == 6);
+    now_ms += 700;
+    int writes = stopwatch_writes;
+    assert(run("stopwatch", find_again) == 0);
+    assert(stopwatch_writes == writes); /* looking at the time changes nothing */
+    int64_t later = now_ms;
+    now_ms = 1000; /* the clock starts again: what is left is not from now */
+    assert(run("stopwatch", find_nothing) == 0);
+    now_ms = later;
+    remove(STOPWATCH_KEPT);
+    /* Only what this app can have written is taken. */
+    static const char *const broken[] = { "", "1 5000 0 0 0 0 0 0", "2 5000 0 0 0 0 0 0 0", "-1 5000 0 0 0 0 0 0 0", "1 9001 0 0 0 0 0 0 0",
+        "1 -1 0 0 0 0 0 0 0", "0 5000 9001 0 0 0 0 0 0", "0 5000 -1 0 0 0 0 0 0", "0 5000 0 9001 0 0 0 0 0", "0 5000 0 -1 0 0 0 0 0",
+        "0 5000 0 0 4 9001 0 0 0", "0 5000 0 0 4 0 0 0 -1", "0 5000 0 0 4 0 0 0 0 1", "0 5000 0 0 4 0 0 0 0x\n", "Pomodoro",
+        "1 8000 0 5000 1 5000 0 0 0", /* the next lap would be negative */
+        "0 5000 1000 1001 1 1001 0 0 0", "1 5000 5001 0 0 0 0 0 0",
+        "1 5000 0 0 -1 0 0 0 0", "1 5000 0 0 4294967296 0 0 0 0", "1 5000 0 0 999999999999999999999 0 0 0 0",
+        "1 5000 0 1000 2 500 499 0 0", "1 5000 0 1000 5 500 499 1 1" };
+    struct app kept = { .elapsed = 77 };
+    for (size_t i = 0; i < sizeof broken / sizeof *broken; ++i) assert(!stopwatch_read(&kept, broken[i], 9000) && kept.elapsed == 77 && !kept.running);
+    /* With five laps the oldest split has dropped off the list. */
+    assert(stopwatch_read(&kept, "1 9000 9000 9000 5 8000 1 2 3\n", 9000) && kept.running && kept.elapsed == 9000 && kept.lap_count == 5 && kept.laps[3] == 3);
+}
 /* How long it sleeps, and that a tool opened from Q2 Pod's menu closes back to it. */
 static void check_tools(void)
 {
     assert(run("timer", use_timer) == 0 && turn == 7 && alarms == 3);
     check_pending_alarm();
     assert(run("stopwatch", use_stopwatch) == 0 && turn == 3);
+    remove(STOPWATCH_KEPT);
     remove(SOUND);
     remove(IN_USE);
     write_there(SONG, "1000 alarm.m3u\n"); /* an earlier alarm */
@@ -904,6 +986,7 @@ int main(void)
     wall = 1797849000; /* 2026-12-21 10:30 */
     check_screens();
     check_pages();
+    check_stopwatch();
     check_tools();
     check_left_alone();
     check_ringtone();

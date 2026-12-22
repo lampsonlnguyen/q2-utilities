@@ -6,6 +6,7 @@
 
 #include <errno.h>
 #include <float.h>
+#include <limits.h>
 #include <math.h>
 #include <stdio.h>
 #include <stdlib.h>
@@ -313,6 +314,46 @@ static bool save_tasks(const struct app *app)
 static int64_t elapsed(const struct app *app, int64_t now)
 {
     return app->elapsed + (app->running ? now - app->started : 0);
+}
+
+void stopwatch_write(const struct app *app, char *text, size_t size)
+{
+    const int64_t *lap = app->laps;
+    snprintf(text, size, "%d %lld %lld %lld %u %lld %lld %lld %lld\n", app->running, (long long)app->started,
+             (long long)app->elapsed, (long long)app->lap_mark, app->lap_count,
+             (long long)lap[0], (long long)lap[1], (long long)lap[2], (long long)lap[3]);
+}
+bool stopwatch_read(struct app *app, const char *text, int64_t now)
+{
+    enum { RUNNING, STARTED, ELAPSED, MARK, COUNT, LAPS };
+    int64_t value[LAPS + LAP_LIMIT];
+    for (int i = 0; i < LAPS + LAP_LIMIT; ++i) {
+        if (i && *text++ != ' ') return false;
+        if (*text < '0' || *text > '9') return false;
+        char *end;
+        errno = 0;
+        value[i] = strtoll(text, &end, 10);
+        if (errno) return false;
+        text = end;
+    }
+    if ((*text && strcmp(text, "\n")) || value[RUNNING] > 1 || value[COUNT] >= UINT_MAX ||
+        value[STARTED] > now || value[ELAPSED] > value[STARTED])
+        return false;
+    /* The next split starts at the last mark. Only older laps can be missing from the sum. */
+    int64_t left = value[MARK];
+    if (left > value[ELAPSED] + (value[RUNNING] ? now - value[STARTED] : 0)) return false;
+    for (int i = 0; i < LAP_LIMIT; ++i) {
+        if (value[LAPS + i] > left || (i >= value[COUNT] && value[LAPS + i])) return false;
+        left -= value[LAPS + i];
+    }
+    if (value[COUNT] <= LAP_LIMIT && left) return false;
+    app->running = value[RUNNING];
+    app->started = value[STARTED];
+    app->elapsed = value[ELAPSED];
+    app->lap_mark = value[MARK];
+    app->lap_count = value[COUNT];
+    memcpy(app->laps, value + LAPS, sizeof app->laps);
+    return true;
 }
 
 /* MM:SS.t under an hour, H:MM:SS.t after, so the readout stays short
@@ -889,7 +930,8 @@ static void activate(struct app *app, int code, int64_t now, const struct tm *to
             ++app->lap_count;
         } else if (code == 2) {
             app->running = false;
-            app->elapsed = app->lap_mark = app->lap_count = 0;
+            app->started = app->elapsed = app->lap_mark = app->lap_count = 0;
+            memset(app->laps, 0, sizeof app->laps);
         }
         break;
     case CAL_AGENDA:
