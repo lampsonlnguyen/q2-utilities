@@ -388,9 +388,9 @@ int main(int argc, char **argv)
         }
         metro_worker_update(&app.extra.metro);
 #endif
-        /* What runs is in use, as are a paused timer and a Calendar link that is being opened elsewhere. */
+        /* What runs is in use, as is a Calendar link that is being opened elsewhere. A paused timer waits without its page. */
         if (now >= next_seen && ((app.screen == STOPWATCH && app.running) || app.extra.pomo.running ||
-                                 (app.timer_started && !app.timer_alarm) || app.calendar_status == CAL_SYNC_PENDING)) {
+                                 app.extra.countdown.running || app.calendar_status == CAL_SYNC_PENDING)) {
             write_text(SEEN_FILE, "1");
             next_seen = now + IDLE_MS / 2;
         }
