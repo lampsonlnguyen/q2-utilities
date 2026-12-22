@@ -228,14 +228,28 @@ static void timer_resume(struct app *app, int64_t now)
     app->focus=4;
 }
 
-/* Q2 Pod closes a tool left alone for two minutes. What was typed by then waits in RAM for the tool's next page. */
+/* Q2 Pod closes a tool left alone for two minutes. What was typed or set by then waits in RAM for the tool's next page. */
 static const char *typed_file(enum screen tool)
 {
-    return tool == CALCULATOR ? "/tmp/q2-utilities.sum" : tool == TODO ? "/tmp/q2-utilities.task" : NULL;
+    switch (tool) {
+    case CALCULATOR: return "/tmp/q2-utilities.sum";
+    case TODO: return "/tmp/q2-utilities.task";
+    case CONVERTER: return "/tmp/q2-utilities.converter";
+    case ENGINEERING: return "/tmp/q2-utilities.engineering";
+    case DATE_CALC: return "/tmp/q2-utilities.date";
+    case BINARY: return "/tmp/q2-utilities.binary";
+    case METRONOME: return "/tmp/q2-utilities.metronome";
+    case RANDOMIZER: return "/tmp/q2-utilities.random";
+    case CURRENCY: return "/tmp/q2-utilities.amount"; /* the two currencies are on the card */
+    case WORLD_CLOCK: return "/tmp/q2-utilities.map";
+    case RINGTONE: return "/tmp/q2-utilities.clip";
+    case COUNTDOWN: return "/tmp/q2-utilities.set"; /* only a time that is not started */
+    default: return NULL;
+    }
 }
 static void typed_keep(const struct app *app, enum screen tool)
 {
-    char text[TASK_LENGTH + 64];
+    char text[sizeof app->clip_path + 64]; /* the longest line has a song's path */
     FILE *file = typed_file(tool) && typed_write(app, text, sizeof text) ? fopen(typed_file(tool), "w") : NULL;
     if (file) {
         fputs(text, file);
@@ -244,7 +258,7 @@ static void typed_keep(const struct app *app, enum screen tool)
 }
 static void typed_take(struct app *app, enum screen tool)
 {
-    char text[TASK_LENGTH + 64];
+    char text[sizeof app->clip_path + 64];
     if (!typed_file(tool))
         return;
     read_text(typed_file(tool), text, sizeof text);

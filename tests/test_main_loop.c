@@ -28,6 +28,7 @@
 #include "currency_fetch.h"
 #include "look.h"
 #include "metronome_audio.h"
+#include "worldclock.h"
 
 #define ROOT "build/host/main-loop"
 #define PAUSED ROOT "/paused" /* what is left of a paused timer */
@@ -92,11 +93,16 @@ static int input_bind(int fd, const struct sockaddr *address, socklen_t size)
 }
 #define SUM "/tmp/q2-utilities.sum" /* what was typed when Q2 Pod closed the tool */
 #define TASK "/tmp/q2-utilities.task"
+#define CLIP "/tmp/q2-utilities.clip"
+#define MAP "/tmp/q2-utilities.map"
+#define SET "/tmp/q2-utilities.set"
+#define TOOLS "/tmp/q2-utilities.converter /tmp/q2-utilities.engineering /tmp/q2-utilities.date /tmp/q2-utilities.binary " \
+              "/tmp/q2-utilities.metronome /tmp/q2-utilities.random /tmp/q2-utilities.amount " MAP " " CLIP " " SET
 static int input_unlink(const char *path)
 {
     if (!strcmp(path, "/tmp/q2-utilities.paused")) return unlink(PAUSED);
     if (strncmp(path, "/tmp/", 5)) return unlink(path);
-    if (!strcmp(path, SUM) || !strcmp(path, TASK)) return unlink(path);
+    if (!strcmp(path, SUM) || !strcmp(path, TASK) || strstr(TOOLS, path)) return unlink(path);
     ++unlinked;
     return 0;
 }
@@ -182,14 +188,23 @@ bool menu_screen(const char *uri, enum screen *out)
     static const struct { const char *uri; enum screen screen; } known[] = {
         { "timer", COUNTDOWN }, { "stopwatch", STOPWATCH }, { "calendar", CALENDAR }, { "metronome", METRONOME },
         { "ringtone", RINGTONE }, { "converter", CONVERTER }, { "pomodoro", POMODORO }, { "currency", CURRENCY },
-        { "calculator", CALCULATOR }, { "todo", TODO } };
+        { "calculator", CALCULATOR }, { "todo", TODO }, { "engineering", ENGINEERING }, { "date", DATE_CALC }, { "binary", BINARY },
+        { "random", RANDOMIZER }, { "world-clock", WORLD_CLOCK } };
     for (unsigned i = 0; i < sizeof known / sizeof *known; ++i)
         if (!strcmp(uri, known[i].uri)) { *out = known[i].screen; return true; }
     return false;
 }
 int menu_serve(void) { ++served; return 7; }
 void alarm_deadline(int64_t due) { ++alarms; alarm_due = due; }
-bool ringtone_load(struct app *app, const char *context) { ++loads; app->clip_duration = 60; app->clip_length = 20; return context != NULL; }
+static int song_seconds = 60;
+bool ringtone_load(struct app *app, const char *context)
+{
+    ++loads;
+    app->clip_duration = song_seconds;
+    app->clip_length = 20;
+    snprintf(app->clip_path, sizeof app->clip_path, "%s", context ? context : "");
+    return context != NULL;
+}
 bool ringtone_apply(struct app *app, bool save) { assert(app->clip_status == 2 && app->clip_request == 1 + save); ++applies; return apply_ok; }
 int metro_worker_start(const char *device, const char *volume) { ++metro_starts; snprintf(metro_device, sizeof metro_device, "%s %s", device, volume); return 1; }
 void metro_worker_update(const MetronomeState *state) { metro_bpm = state->bpm; metro_since = state->start_ms; }
@@ -1113,6 +1128,181 @@ static const char *find_list(int at, int wait)
     assert(shown->screen == TODO && !*shown->draft);
     return "k u 170";
 }
+/* The tools with values of their own, and the selection in the Ringtone Editor. */
+static ExtraTools set;
+static int from, length; /* the selection expected, or to make */
+static const char *set_values(int at, int wait)
+{
+    (void)at; (void)wait;
+    for (int card = 0; card < 3; ++card) {
+        extra_adjust(&shown->extra, TOOL_CONVERTER, card, 2);
+        extra_adjust(&shown->extra, TOOL_ENGINEERING, card, 3);
+        extra_adjust(&shown->extra, TOOL_DATE, card, -4);
+    }
+    extra_action(&shown->extra, TOOL_BINARY, BIN_BASE, now_ms, NULL);
+    extra_action(&shown->extra, TOOL_BINARY, 9, now_ms, NULL);
+    extra_action(&shown->extra, TOOL_METRONOME, 4, now_ms, NULL);
+    extra_adjust(&shown->extra, TOOL_RANDOM, 1, 23);
+    extra_action(&shown->extra, TOOL_RANDOM, 0, now_ms, NULL);
+    strcpy(shown->currency.keys.entry, "1250.5");
+    shown->currency.keys.fresh = false;
+    set = shown->extra;
+    shown->clip_start = from;
+    shown->clip_length = length;
+    raise(SIGTERM);
+    return INTERRUPTED;
+}
+static const char *find_values(int at, int wait)
+{
+    (void)at; (void)wait;
+    const ExtraTools *now = &shown->extra;
+    if (shown->screen == CONVERTER) assert(!memcmp(&now->converter, &set.converter, sizeof set.converter));
+    else if (shown->screen == ENGINEERING) assert(!memcmp(&now->engineering, &set.engineering, sizeof set.engineering));
+    else if (shown->screen == DATE_CALC) assert(!memcmp(&now->date, &set.date, sizeof set.date));
+    else if (shown->screen == METRONOME) assert(now->metro.bpm == 130 && !now->metro.running);
+    else if (shown->screen == RANDOMIZER) assert(now->random.hi == 123 && now->random.result == set.random.result && now->random.before_count == 1);
+    else if (shown->screen == CURRENCY) assert(!strcmp(shown->currency.keys.entry, "1250.5") && !shown->currency.keys.fresh);
+    else assert(shown->screen == BINARY && now->binary.base == 10 && now->binary.value == 9);
+    return "k u 170";
+}
+static const char *find_nothing_set(int at, int wait)
+{
+    (void)at; (void)wait;
+    assert(!shown->extra.converter.kind && shown->extra.engineering.at[0][0] == 48 && !shown->extra.date.months && shown->extra.binary.base == 2);
+    assert(shown->extra.metro.bpm == 120 && shown->extra.random.hi == 100 && !strcmp(shown->currency.keys.entry, "1"));
+    return "k u 170";
+}
+static const char *find_clip(int at, int wait)
+{
+    (void)at; (void)wait;
+    assert(shown->screen == RINGTONE && shown->clip_start == from && shown->clip_length == length && !shown->clip_request);
+    return "k u 170";
+}
+/* World Clock's map, which is not the tool's first page. */
+static int city; /* in the map's order, -1 for the list of cities */
+static const char *look_at_map(int at, int wait)
+{
+    (void)at; (void)wait;
+    shown->screen = WC_MAP;
+    shown->wc_map = city;
+    raise(SIGTERM);
+    return INTERRUPTED;
+}
+static const char *find_map(int at, int wait)
+{
+    (void)wait;
+    if (city >= 0 && !at) { assert(shown->screen == WC_MAP && shown->wc_map == city); return "k u 170"; }
+    assert(shown->screen == WORLD_CLOCK); /* Return leads from the map to the list, as ever */
+    return "k u 170";
+}
+static void check_map(void)
+{
+    static const char *const damaged[] = { "", "\n", "XXX\n", "TY\n", "TYO 1\n", "tyo\n", "TYO" };
+    for (city = 0; city < WC_MAP_COUNT; city += WC_MAP_COUNT - 1)
+        assert(run("world-clock", look_at_map) == 0 && run("world-clock", find_map) == 0);
+    city = -1;
+    assert(run("world-clock", find_map) == 0); /* once */
+    for (unsigned i = 0; i < sizeof damaged / sizeof *damaged; ++i) {
+        FILE *f = fopen(MAP, "w");
+        assert(f && fputs(damaged[i], f) >= 0 && !fclose(f));
+        assert(run("world-clock", find_map) == 0);
+    }
+    remove(MAP);
+}
+static void close_and_open(const char *song, int seconds, int start, int size)
+{
+    setenv("Q2_CONTEXT", "/mnt/mmc/Music/A song.mp3", 1);
+    song_seconds = 60;
+    from = 25;
+    length = 30;
+    assert(run("ringtone", set_values) == 0);
+    setenv("Q2_CONTEXT", song, 1);
+    song_seconds = seconds;
+    from = start;
+    length = size;
+    assert(run("ringtone", find_clip) == 0);
+    from = 0;
+    length = 20;
+    assert(run("ringtone", find_clip) == 0); /* once */
+}
+static void check_values(void)
+{
+    static const char *const tools[] = { "converter", "engineering", "date", "binary", "metronome", "random", "currency" };
+    for (unsigned i = 0; i < sizeof tools / sizeof *tools; ++i) {
+        assert(run(tools[i], set_values) == 0);
+        assert(run(tools[i], find_values) == 0); /* and Return leaves nothing behind */
+        assert(run(tools[i], find_nothing_set) == 0);
+    }
+    close_and_open("/mnt/mmc/Music/A song.mp3", 60, 25, 30);
+    close_and_open("/mnt/mmc/Music/A song.mp3", 55, 25, 30);
+    close_and_open("/mnt/mmc/Music/A song.mp3", 54, 0, 20); /* another file by now */
+    close_and_open("/mnt/mmc/Music/A song.mp3 2", 60, 0, 20);
+    static const char *const damaged[] = { "25 30 /mnt/mmc/Music/A song.mp3", "25 4 /mnt/mmc/Music/A song.mp3\n", "25 31 /mnt/mmc/Music/A song.mp3\n",
+                                           "-1 30 /mnt/mmc/Music/A song.mp3\n", "31 30 /mnt/mmc/Music/A song.mp3\n", "25 30\n", "25\n", "\n" };
+    setenv("Q2_CONTEXT", "/mnt/mmc/Music/A song.mp3", 1);
+    song_seconds = 60;
+    for (unsigned i = 0; i < sizeof damaged / sizeof *damaged; ++i) {
+        FILE *f = fopen(CLIP, "w");
+        assert(f && fputs(damaged[i], f) >= 0 && !fclose(f));
+        assert(run("ringtone", find_clip) == 0 && access(CLIP, F_OK));
+    }
+    unsetenv("Q2_CONTEXT");
+}
+/* The time set in Timer, for as long as nothing is started. */
+static int64_t set_to; /* expected, in milliseconds */
+static const char *set_time(int at, int wait)
+{
+    static const char *const swipes[] = { "t d 70 100", "t u 70 113", "t d 187 100", "t u 187 172", "t d 304 100", "t u 304 113" };
+    (void)wait;
+    if (at < 6) return swipes[at]; /* each field back from 00:05:00, past its end */
+    assert(shown->extra.countdown.remaining_ms == 86399000 && !shown->timer_started); /* the longest there is */
+    raise(SIGTERM);
+    return INTERRUPTED;
+}
+static const char *set_and_return(int at, int wait) { return at < 6 ? set_time(at, wait) : "k u 170"; }
+static const char *end_at_alarm(int at, int wait)
+{
+    if (!at) return set_and_leave(at, wait);
+    if (at == 1) { now_ms = alarm_due - wait; return NULL; }
+    assert(shown->timer_alarm);
+    raise(SIGTERM);
+    return INTERRUPTED;
+}
+static const char *find_time(int at, int wait)
+{
+    const CountdownState *t = &shown->extra.countdown;
+    (void)wait;
+    if (at) { assert(t->running && alarms == 1 && alarm_due == now_ms + set_to); return "k u 170"; }
+    assert(t->remaining_ms == set_to && t->preset_ms == set_to && !t->running && !shown->timer_started && !shown->timer_alarm);
+    shown->focus = 4;
+    return set_to ? "k u 218" : "k u 170"; /* Start does nothing at 00:00:00 */
+}
+static void check_set_time(void)
+{
+    static const char *const damaged[] = { "\n", "-1\n", "86400\n", "90.5\n", "90 5\n", "soon\n", "90", "99999999999999999999\n" };
+    assert(!rename(ROOT "/timer", ROOT "/timer.before")); /* no alarm is pending */
+    set_to = 86399000;
+    assert(run("timer", set_time) == 0 && !alarms && run("timer", find_time) == 0 && turn == 2);
+    set_to = 300000;
+    assert(run("timer", find_time) == 0); /* once */
+    assert(run("timer", set_and_return) == 0 && run("timer", find_time) == 0);
+    assert(run("timer", set_and_end) == 0 && access(SET, F_OK) && run("timer", end_at_alarm) == 0 && access(SET, F_OK));
+    char text[32];
+    assert(run("timer", set_time) == 0);
+    rings_at = now_ms + 600000;
+    snprintf(text, sizeof text, "%lld\n", (long long)rings_at);
+    put("timer", text);
+    assert(run("timer", cancel_alarm) == 0 && turn == 3 && access(SET, F_OK)); /* the alarm goes on, and the time is used up */
+    remove(ROOT "/timer");
+    for (unsigned i = 0; i <= sizeof damaged / sizeof *damaged; ++i) {
+        bool whole = i == sizeof damaged / sizeof *damaged;
+        FILE *f = fopen(SET, "w");
+        assert(f && fputs(whole ? "0\n" : damaged[i], f) >= 0 && !fclose(f));
+        set_to = whole ? 0 : 300000;
+        assert(run("timer", find_time) == 0 && access(SET, F_OK));
+    }
+    assert(!rename(ROOT "/timer.before", ROOT "/timer"));
+}
 static void check_typed(void)
 {
     remove(SUM);
@@ -1155,6 +1345,9 @@ int main(void)
     check_calendar();
     check_currency();
     check_typed();
+    check_values();
+    check_set_time();
+    check_map();
     puts("Main loop checks passed");
     return 0;
 }

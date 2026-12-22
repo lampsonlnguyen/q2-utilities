@@ -527,7 +527,7 @@ static ToolKind tool_kind(const struct app *app)
 {
     return app->screen==POMODORO?TOOL_POMODORO:app->screen==RANDOMIZER?TOOL_RANDOM:app->screen==DATE_CALC?TOOL_DATE:
            app->screen==ENGINEERING?TOOL_ENGINEERING:app->screen==BINARY?TOOL_BINARY:
-           app->screen==CONVERTER?TOOL_CONVERTER:TOOL_COUNTER;
+           app->screen==CONVERTER?TOOL_CONVERTER:app->screen==METRONOME?TOOL_METRONOME:TOOL_COUNTER;
 }
 static bool number_pad(const struct app *app) { return app->screen==CONVERTER || app->screen==CURRENCY; }
 static bool is_card(const struct button *item) { return item->code>=CARD; }
@@ -1302,8 +1302,16 @@ bool typed_write(const struct app *app, char *text, size_t size)
         snprintf(text, size, "%s\n", app->draft);
     else if (app->screen == CALCULATOR && !app->error && (app->op || strcmp(app->number, "0")))
         snprintf(text, size, "%.17g %c %d %s\n", app->total, app->op ? app->op : '=', app->entering, app->number);
+    else if (app->screen == RINGTONE)
+        snprintf(text, size, "%d %d %s\n", app->clip_start, app->clip_length, app->clip_path);
+    else if (app->screen == WC_MAP)
+        snprintf(text, size, "%s\n", WC_CITIES[WC_MAP_ORDER[app->wc_map]].code);
+    else if (app->screen == CURRENCY)
+        snprintf(text, size, "%d %s\n", app->currency.keys.fresh, app->currency.keys.entry);
+    else if (app->screen == COUNTDOWN && !app->extra.countdown.running && !app->timer_started && !app->timer_alarm)
+        snprintf(text, size, "%d\n", (int)(app->extra.countdown.remaining_ms / 1000));
     else
-        return false;
+        return extra_write(&app->extra, tool_kind(app), text, size);
     return true;
 }
 
@@ -1333,7 +1341,28 @@ void typed_read(struct app *app, char *text)
         app->op = op == '=' ? 0 : op;
         app->entering = entering;
         strcpy(app->number, number);
-    }
+    } else if (app->screen == RINGTONE) { /* for the same song only, and as long as it has this part */
+        int start, clip, path = 0;
+        if (sscanf(text, "%d %d %n", &start, &clip, &path) == 2 && path && !strcmp(text + path, app->clip_path) &&
+            clip >= 5 && clip <= 30 && start >= 0 && start <= app->clip_duration - clip) {
+            app->clip_start = start;
+            app->clip_length = clip;
+        }
+    } else if (app->screen == WORLD_CLOCK) {
+        for (int i = 0; i < WC_MAP_COUNT; ++i)
+            if (!strcmp(text, WC_CITIES[WC_MAP_ORDER[i]].code)) {
+                screen(app, WC_MAP);
+                app->wc_map = i;
+            }
+    } else if (app->screen == CURRENCY)
+        converter_read(&app->currency.keys, text);
+    else if (app->screen == COUNTDOWN) { /* whole seconds up to 23:59:59, as the pickers have */
+        char *end;
+        long seconds = strtol(text, &end, 10);
+        if (end != text && !*end && seconds >= 0 && seconds <= 86399 && !app->timer_started && !app->extra.countdown.running)
+            app->extra.countdown.remaining_ms = app->extra.countdown.preset_ms = seconds * INT64_C(1000);
+    } else if (extra_read(&app->extra, tool_kind(app), text) && app->screen == BINARY)
+        tool_focus(app, 1); /* another base has other keys */
 }
 static void tool_action(struct app *app,const struct button *item,int64_t now,const struct tm *today)
 {
