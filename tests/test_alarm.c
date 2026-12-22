@@ -362,7 +362,7 @@ static void check_encoder(void)
     hangs = 0;
     tick = 0;
     assert(!strncmp(text(in_app("alarm.mp3")), before, 60));
-    /* A song that has more to say than is kept, and one that is too short for a ringtone. */
+    /* A song with long lyrics, and one that is too short for a ringtone. */
     chatty = 400;
     assert(ringtone_load(&app, SONG) && app.clip_duration == 200);
     chatty = 0;
