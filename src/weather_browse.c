@@ -44,6 +44,7 @@ typedef struct {
     WeatherGeoResult search_matches[WEATHER_GEO_MAX];
     int search_count;
     int search_pending;
+    time_t search_failed; /* uptime of the last lookup that failed */
     int generation, rerun;
     int art; /* the firmware draws row covers */
 } Runtime;
@@ -362,6 +363,13 @@ static void refresh(void) {
     }
 }
 
+/* Unlike the time of day, this does not jump when Wi-Fi comes on. */
+static time_t uptime(void) {
+    struct timespec ts;
+    clock_gettime(CLOCK_MONOTONIC, &ts);
+    return ts.tv_sec;
+}
+
 /* City lookup also runs on a worker: field edits never block Q2 Pod. */
 static void *search_worker(void *unused) {
     (void)unused;
@@ -375,7 +383,8 @@ static void *search_worker(void *unused) {
         int count = weather_geocode_many(query, matches);
         pthread_mutex_lock(&state_mutex);
         if (!strcmp(query, rt.search)) {
-            rt.search_count = count > 0 ? count : 0;
+            rt.search_count = count; /* below 0: the lookup failed */
+            if (count < 0) rt.search_failed = uptime();
             if (count > 0) memcpy(rt.search_matches, matches, (size_t)count * sizeof matches[0]);
             rt.search_pending = 0;
             pthread_mutex_unlock(&state_mutex);
@@ -619,6 +628,9 @@ static void result_rows(Reply *r, int slot, const char *query) {
     count = rt.search_count;
     snprintf(said, sizeof said, "%s", rt.search);
     if (count > 0) memcpy(matches, rt.search_matches, (size_t)count * sizeof matches[0]);
+    /* Forget a failed lookup once it is shown, so the same text can be tried again. Not sooner:
+     * Q2 Pod asks for a searching page every 2 seconds, and offline that would never end. */
+    if (count < 0 && (!query || !strcmp(query, said))) rt.search[0] = 0;
     pthread_mutex_unlock(&state_mutex);
     if (!said[0] || (query && strcmp(query, said))) return;
     if (pending) {
@@ -627,8 +639,8 @@ static void result_rows(Reply *r, int slot, const char *query) {
         return;
     }
     if (count <= 0) {
-        info(r, "No place has that name",
-             wifi_link() ? "Check the spelling" : "Turn on Wi-Fi to search");
+        info(r, count < 0 ? "Could not search" : "No place has that name",
+             !wifi_link() ? "Turn on Wi-Fi to search" : count < 0 ? "Try again" : "Check the spelling");
         return;
     }
     for (int i = 0; i < count; ++i) {
@@ -755,6 +767,10 @@ static void handle(char **args, int count, Reply *r) {
     /* Nested card artwork is disabled pending physical firmware validation. */
     rt.art = 0;
 #endif
+    /* An open page asks every 2 seconds: a failure this old was left unseen, so do not show it now. */
+    pthread_mutex_lock(&state_mutex);
+    if (rt.search_count < 0 && uptime() - rt.search_failed >= 10) rt.search[0] = 0;
+    pthread_mutex_unlock(&state_mutex);
     if (!strcmp(op, "menu")) {
         reopen_refresh();
         page_menu(r);
