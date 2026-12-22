@@ -279,11 +279,14 @@ static bool make_clip(const char *song,int start,int length,const char *dest,boo
         result=ffmpeg(args,log,sizeof log);
     } while(result!=0 && strstr(log,"Unknown encoder") && ++i<3);
     if(mp3) *mp3=i<2;
-    if(result==0 && !file_info(temp,&mode,&size) && S_ISREG(mode) && size>44 && (!mp3||flushed(temp)) && !rename(temp,dest)) return true;
+    /* Beyond the end of a damaged song FFmpeg succeeds and writes a header only. A second of sound is the least. */
+    bool made=result==0 && !file_info(temp,&mode,&size) && S_ISREG(mode), sound=made && size>=(i<2?12000:88200);
+    if(sound && (!mp3||flushed(temp)) && !rename(temp,dest)) return true;
     if(error&&error_size) {
         const char *reason=strstr(log,"Permission denied")?"Storage permission denied":
             strstr(log,"No space left")?"SD card full":
             result==127?"FFmpeg unavailable":result<0?"Audio conversion timed out":
+            made&&!sound?"No sound in this part of the song":
             result==0?"Cannot save audio file":"Audio conversion failed";
         snprintf(error,error_size,"%s",reason);
         put(ERROR_LOG,log);
