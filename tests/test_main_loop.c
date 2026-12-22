@@ -1,0 +1,479 @@
+/* SPDX-License-Identifier: GPL-3.0-only
+ * The app's main() from start to exit, on a stand-in screen, clock, input socket and Calendar worker. What it draws,
+ * how it reacts to input and when it wakes up are the app's own code.
+ */
+#define _GNU_SOURCE
+#include <assert.h>
+#include <dirent.h>
+#include <errno.h>
+#include <fcntl.h>
+#include <linux/fb.h>
+#include <poll.h>
+#include <signal.h>
+#include <stdarg.h>
+#include <stdio.h>
+#include <stdlib.h>
+#include <string.h>
+#include <sys/ioctl.h>
+#include <sys/mman.h>
+#include <sys/prctl.h>
+#include <sys/socket.h>
+#include <sys/stat.h>
+#include <sys/un.h>
+#include <time.h>
+#include <unistd.h>
+#include "app.h"
+#include "browse.h"
+#include "calendar_sync.h"
+#include "look.h"
+#include "metronome_audio.h"
+
+#define ROOT "build/host/main-loop"
+static unsigned line; /* pixels a row, of which HEIGHT are shown */
+
+/* The screen: two pages in a file, and what the driver was asked. */
+static struct fb_var_screeninfo mode;
+static struct fb_fix_screeninfo memory_info;
+static int no_screen /* below 0: it opens, but cannot be mapped */, no_settings, no_pan, no_bind, pans, private;
+static int screen_open(const char *path, int flags, ...)
+{
+    assert(!strcmp(path, "/dev/fb0") && (flags & O_CLOEXEC));
+    if (no_screen > 0) return -1;
+    int fd = memfd_create("screen", MFD_CLOEXEC);
+    assert(fd >= 0 && !ftruncate(fd, memory_info.smem_len));
+    return fd;
+}
+static int screen_ioctl(int fd, unsigned long request, void *out)
+{
+    (void)fd;
+    if (request == FBIOGET_VSCREENINFO) memcpy(out, &mode, sizeof mode);
+    else if (request == FBIOGET_FSCREENINFO) memcpy(out, &memory_info, sizeof memory_info);
+    else {
+        assert(request == FBIOPAN_DISPLAY);
+        if (no_pan) return -1;
+        ++pans;
+        mode.yoffset = ((struct fb_var_screeninfo *)out)->yoffset;
+        return 0;
+    }
+    return no_settings ? -1 : 0;
+}
+static uint32_t *screen, *drawn;
+static void *screen_map(void *at, size_t size, int protection, int flags, int fd, off_t offset)
+{
+    return screen = no_screen < 0 ? MAP_FAILED : mmap(at, size, protection, flags, fd, offset);
+}
+
+/* Time passes only while the app waits. */
+static int64_t now_ms;
+static time_t wall;
+static int now(clockid_t id, struct timespec *ts)
+{
+    assert(id == CLOCK_MONOTONIC);
+    *ts = (struct timespec){ now_ms / 1000, now_ms % 1000 * 1000000 };
+    return 0;
+}
+static time_t today(time_t *out) { return out ? *out = wall : wall; }
+
+/* The input socket. step() plays the user: a message, NULL to let the wait run out, or one of these. */
+#define HANGUP "hangup"
+#define INTERRUPTED "interrupted"
+#define BROKEN "broken"
+static const char *(*step)(int turn, int wait);
+static const char *message;
+static int turn, unlinked;
+static struct app *shown;
+static int input_bind(int fd, const struct sockaddr *address, socklen_t size)
+{
+    (void)fd; (void)size;
+    assert(!strcmp(((const struct sockaddr_un *)address)->sun_path, "/tmp/q2-utilities.input.sock"));
+    return no_bind ? -1 : 0;
+}
+static int input_unlink(const char *path)
+{
+    if (strncmp(path, "/tmp/", 5)) return unlink(path);
+    ++unlinked;
+    return 0;
+}
+static int input_poll(struct pollfd *p, nfds_t n, int wait)
+{
+    assert(n == 1 && p->events == POLLIN && wait > 0);
+    assert(drawn == screen + mode.yoffset * line); /* what was drawn last is what is on the screen */
+    message = step(turn++, wait);
+    p->revents = 0;
+    if (!message) { now_ms += wait; return 0; }
+    if (message == (const char *)INTERRUPTED) { errno = EINTR; return -1; }
+    if (message == (const char *)BROKEN) { errno = EBADF; return -1; }
+    p->revents = message == (const char *)HANGUP ? POLLHUP : POLLIN;
+    return 1;
+}
+static ssize_t input_recv(int fd, void *out, size_t size, int flags)
+{
+    (void)fd;
+    assert(flags == MSG_DONTWAIT);
+    if (strlen(message) < size) size = strlen(message);
+    memcpy(out, message, size); /* no terminator, as from the socket */
+    return (ssize_t)size;
+}
+static int new_socket(int domain, int type, int protocol)
+{
+    return no_bind == 2 ? -1 : socket(domain, type, protocol);
+}
+/* The player's settings, read when the app starts and at every full hour (a theme may follow the hour). */
+static int settings_read;
+static FILE *settings_open(const char *path, const char *how)
+{
+    if (!strcmp(path, LOOK_CONFIG)) ++settings_read;
+    return fopen(path, how);
+}
+static int no_dumps(int option, unsigned long a, unsigned long b, unsigned long c, unsigned long d)
+{
+    (void)b; (void)c; (void)d;
+    if (option == PR_SET_DUMPABLE && !a) ++private;
+    return 0;
+}
+static void draw(struct app *app, uint32_t *pixels, unsigned stride, int64_t at, time_t utc, const struct tm *day)
+{
+    shown = app;
+    assert(stride == line && at == now_ms && utc == wall);
+    drawn = pixels;
+    /* Never into the page that is on the screen, while there are two. */
+    if (memory_info.smem_len >= 2 * WIDTH * line * 4 && !no_pan && app->clip_status != 2)
+        assert(pixels == screen + (mode.yoffset ? 0 : WIDTH) * line);
+    app_draw(app, pixels, stride, at, utc, day);
+}
+
+/* The parts of the app next to the main loop. */
+static int alarms, loads, applies, apply_ok, metro_starts, metro_stops, metro_bpm, served;
+static int64_t alarm_due;
+static char metro_device[32];
+bool menu_screen(const char *uri, enum screen *out)
+{
+    static const struct { const char *uri; enum screen screen; } known[] = {
+        { "timer", COUNTDOWN }, { "stopwatch", STOPWATCH }, { "calendar", CALENDAR }, { "metronome", METRONOME },
+        { "ringtone", RINGTONE }, { "converter", CONVERTER } };
+    for (unsigned i = 0; i < sizeof known / sizeof *known; ++i)
+        if (!strcmp(uri, known[i].uri)) { *out = known[i].screen; return true; }
+    return false;
+}
+int menu_serve(void) { ++served; return 7; }
+void alarm_deadline(int64_t due) { ++alarms; alarm_due = due; }
+bool ringtone_load(struct app *app, const char *context) { ++loads; app->clip_duration = 60; app->clip_length = 20; return context != NULL; }
+bool ringtone_apply(struct app *app, bool save) { assert(app->clip_status == 2 && app->clip_request == 1 + save); ++applies; return apply_ok; }
+int metro_worker_start(const char *device, const char *volume) { ++metro_starts; snprintf(metro_device, sizeof metro_device, "%s %s", device, volume); return 1; }
+void metro_worker_update(const MetronomeState *state) { metro_bpm = state->bpm; }
+void metro_worker_stop(void) { ++metro_stops; }
+
+/* The Calendar worker: every operation asked for, and how it ends. */
+static char asked[64];
+static enum calendar_sync_result outcome;
+static int stopped;
+int calendar_operation_start(enum calendar_operation op, const char *base, const char *cache)
+{
+    assert(!strcmp(base, "https://helper.example") && !strcmp(cache, ROOT "/calendar.json"));
+    strcat(asked, op == CAL_OP_PAIR ? "P" : op == CAL_OP_STATUS ? "?" : op == CAL_OP_SYNC ? "S" : "D");
+    outcome = CAL_SYNC_BUSY;
+    return 1;
+}
+int calendar_sync_start(const char *base, const char *cache) { return calendar_operation_start(CAL_OP_SYNC, base, cache); }
+enum calendar_sync_result calendar_sync_poll(void) { return outcome; }
+const char *calendar_pairing_url(void) { return "https://helper.example/authorize?code=abc"; }
+void calendar_sync_stop(void) { ++stopped; }
+
+#define open screen_open
+#define ioctl screen_ioctl
+#define mmap screen_map
+#define clock_gettime now
+#define time today
+#define fopen settings_open
+#define socket new_socket
+#define bind input_bind
+#define unlink input_unlink
+#define poll input_poll
+#define recv input_recv
+#define prctl no_dumps
+#define app_draw draw
+#define METRO_AUDIO
+#define main app_main
+#include "../src/platform_q2.c"
+#undef main
+#undef open
+#undef unlink
+#undef time
+#undef fopen
+
+static int open_files(void)
+{
+    int n = 0;
+    DIR *d = opendir("/proc/self/fd");
+    while (readdir(d)) ++n;
+    closedir(d);
+    return n;
+}
+static void put(const char *name, const char *text)
+{
+    char path[128];
+    snprintf(path, sizeof path, ROOT "/%s", name);
+    FILE *f = fopen(path, "w");
+    assert(f && fputs(text, f) >= 0 && !fclose(f));
+}
+static const char *reported(void)
+{
+    static char text[128];
+    FILE *f = fopen(ROOT "/launch-error.txt", "r");
+    text[f ? fread(text, 1, sizeof text - 1, f) : 0] = 0;
+    if (f) fclose(f);
+    return text;
+}
+static void healthy(void)
+{
+    mode = (struct fb_var_screeninfo){ .xres = HEIGHT, .yres = WIDTH, .yres_virtual = 2 * WIDTH, .bits_per_pixel = 32, .red.offset = 16 };
+    memory_info = (struct fb_fix_screeninfo){ .line_length = line * 4, .smem_len = 2 * WIDTH * line * 4 };
+    no_screen = no_settings = no_pan = no_bind = 0;
+}
+/* Runs the app and gives back its exit code. Whatever happens, it lets go of everything it took. */
+static char *argv[] = { "q2-utilities", "hw:7", "40", NULL };
+static int run_with(int argc, const char *uri, const char *(*user)(int, int))
+{
+    if (uri) setenv("Q2_URI", uri, 1); else unsetenv("Q2_URI");
+    step = user;
+    turn = pans = unlinked = alarms = loads = applies = metro_starts = metro_stops = stopped = private = settings_read = 0;
+    asked[0] = 0;
+    outcome = CAL_SYNC_IDLE;
+    stopping = 0;
+    int files = open_files(), code = app_main(argc, argv);
+    assert(open_files() == files);
+    return code;
+}
+static int run(const char *uri, const char *(*user)(int, int)) { return run_with(1, uri, user); }
+static const char *nobody(int at, int wait) { (void)at; (void)wait; assert(!"the app should not have started"); return NULL; }
+static const char *leave(int at, int wait) { (void)at; (void)wait; return "k u 170"; }
+
+static void refuses(const char *why)
+{
+    assert(run(NULL, nobody) == 1);
+    if (strcmp(reported(), why)) { fprintf(stderr, "reported: %s", reported()); assert(!"the reported reason"); }
+    healthy();
+}
+
+/* A screen it cannot use is reported and left alone. */
+static void check_screens(void)
+{
+    static const char unusable[] = "Unsupported framebuffer dimensions or pixel format\n";
+    healthy(); no_screen = 1; refuses("Could not open /dev/fb0\n");
+    no_settings = 1; refuses("Could not read framebuffer settings\n");
+    mode.xres = WIDTH; refuses(unusable);
+    mode.yres = HEIGHT; refuses(unusable);
+    mode.xoffset = 1; refuses(unusable);
+    mode.bits_per_pixel = 16; refuses(unusable);
+    mode.red.offset = 0; refuses(unusable);
+    memory_info.line_length = line * 4 + 2; refuses(unusable);
+    memory_info.line_length = HEIGHT * 4 - 4; refuses(unusable);
+    memory_info.smem_len = (WIDTH - 1) * line * 4; refuses(unusable);
+    mode.yres_virtual = WIDTH - 1; refuses(unusable);
+    mode.yoffset = WIDTH + 1; refuses(unusable); /* the page on the screen would end past the memory */
+    no_screen = -1; refuses("Could not map the framebuffer\n");
+    no_bind = 1; refuses("Could not bind the Q2 Pod input socket\n");
+    no_bind = 2; refuses("Could not bind the Q2 Pod input socket\n");
+    assert(run("no-such-tool", nobody) == 1);
+}
+
+static int fatal;
+static const char *few_turns(int at, int wait)
+{
+    assert(wait == 1000);
+    if (at == 1) return INTERRUPTED; /* a signal is no reason to stop */
+    if (at < 4) return NULL;
+    if (fatal == 1) return HANGUP;
+    if (fatal == 2) return BROKEN;
+    raise(SIGTERM);
+    return INTERRUPTED;
+}
+static const char *until_noon(int at, int wait)
+{
+    (void)wait;
+    static const time_t clocks[] = { 1797850799, 1797850800, 1797854400, 1797854401 }; /* 10:59:59, 11:00, 12:00 */
+    wall = clocks[at];
+    if (at < 3) return "a message that is far longer than any the app knows, and longer than it keeps, so the rest of it is lost";
+    wall = 1797849000;
+    return "k u 170";
+}
+/* Drawing alternates between two pages, and the page Q2 Pod had on the screen is put back. */
+static void check_pages(void)
+{
+    for (int before = 0; before < 2; ++before)
+        for (fatal = 0; fatal < 3; ++fatal) {
+            line = HEIGHT + 8 * (unsigned)before;
+            healthy();
+            mode.yoffset = before * WIDTH;
+            assert(run(NULL, few_turns) == (fatal != 0) && turn == 5 && pans == 5 + 1 && stopped == 1 && unlinked == 2);
+            assert(mode.yoffset == (unsigned)before * WIDTH);
+            assert(!strcmp(reported(), fatal ? "Q2 Pod input socket stopped responding\n" : ""));
+        }
+    fatal = 0;
+    /* With one page, one that is not at a page's start, or a driver that will not switch, it draws where the screen is. */
+    healthy(); memory_info.smem_len = WIDTH * line * 4;
+    assert(run(NULL, few_turns) == 0 && !pans);
+    healthy(); mode.yoffset = 5;
+    no_pan = 1;
+    assert(run(NULL, few_turns) == 0 && mode.yoffset == 5);
+    healthy(); no_pan = 1;
+    assert(run(NULL, few_turns) == 0 && !pans && !mode.yoffset);
+    healthy();
+    assert(run(NULL, leave) == 0 && turn == 1 && settings_read == 1);
+    assert(run(NULL, until_noon) == 0 && turn == 4 && settings_read == 3);
+    char *menu[] = { "q2-utilities", "--menu", NULL };
+    assert(app_main(2, menu) == 7 && served == 1);
+}
+
+static const char *use_timer(int at, int wait)
+{
+    CountdownState *t = &shown->extra.countdown;
+    switch (at) {
+    case 0: assert(wait == 1000 && !alarms); t->remaining_ms = t->preset_ms = 90500; shown->focus = 4; return "k u 218";
+    case 1: assert(t->running && alarms == 1 && alarm_due == now_ms + 90500 && wait == 500); return NULL; /* to the next whole second */
+    case 2: assert(wait == 1000); now_ms += 250; return "w 0"; /* nothing: the alarm is not set again */
+    case 3: assert(wait == 750 && alarms == 1); return "k u 218";
+    case 4: assert(!t->running && alarms == 2 && alarm_due == 0 && wait == 1000); return "k u 218";
+    case 5: assert(t->running && alarms == 3 && alarm_due == t->due_ms); now_ms = t->due_ms + 5; return "w 0";
+    case 6: assert(wait == 1000 || wait == 1); return "k u 170";
+    default: assert(at < 12); return "k u 170";
+    }
+}
+static const char *use_stopwatch(int at, int wait)
+{
+    if (at == 0) { assert(wait == 1000); return "k u 218"; }
+    if (at == 1) { assert(wait == 50 && shown->running); return NULL; }
+    return "k u 170";
+}
+static const char *use_metronome(int at, int wait)
+{
+    if (at == 0) { assert(wait == 1000 && metro_bpm == 0 + shown->extra.metro.bpm); shown->extra.metro.running = true; shown->extra.metro.bpm = 77; return "w 0"; }
+    if (at == 1) { assert(wait == 40); return NULL; }
+    assert(metro_bpm == shown->extra.metro.bpm);
+    return "k u 170";
+}
+/* How long it sleeps, and that a tool opened from Q2 Pod's menu closes back to it. */
+static void check_tools(void)
+{
+    assert(run("timer", use_timer) == 0 && turn == 7);
+    assert(run("stopwatch", use_stopwatch) == 0 && turn == 3);
+    assert(run_with(3, "metronome", use_metronome) == 0 && metro_starts == 1 && metro_stops == 1 && !strcmp(metro_device, "hw:7 40"));
+    assert(run_with(2, "metronome", use_metronome) == 0 && !strcmp(metro_device, "hw:7 h"));
+    assert(run("metronome", use_metronome) == 0 && !strcmp(metro_device, "plughw:0,0 h"));
+    assert(run("converter", leave) == 0 && turn == 1 && metro_stops == 1 && !metro_starts);
+}
+
+static const char *use_clip(int at, int wait)
+{
+    (void)wait;
+    if (at == 0) { assert(loads == 1 && shown->screen == RINGTONE); return "w 0"; }
+    assert(at > 1 || !applies);
+    if (!--at) { shown->clip_request = 1; return "w 0"; }
+    if (at == 1) { assert(applies == 1 && !shown->clip_request && shown->clip_status == (apply_ok ? 1 : -1)); shown->clip_request = 2; return "w 0"; }
+    assert(!apply_ok && applies == 2 && shown->clip_status == -1 && !shown->quit); /* not saved: the editor stays open */
+    raise(SIGINT);
+    return INTERRUPTED;
+}
+static void check_ringtone(void)
+{
+    apply_ok = 1;
+    assert(run("ringtone", use_clip) == 0 && applies == 2 && turn == 3);
+    apply_ok = 0;
+    assert(run("ringtone", use_clip) == 0 && applies == 2 && turn == 4);
+}
+
+static int64_t since;
+static const char *use_calendar(int at, int wait)
+{
+    (void)wait;
+    switch (at) {
+    case 0: /* opened with today's events; the first sync starts by itself */
+        assert(private == 1 && shown->screen == CALENDAR && shown->year == 2026 && shown->month == 11 && shown->calendar_counts[21] == 1);
+        assert(!strcmp(asked, "S"));
+        outcome = CAL_SYNC_AUTH;
+        return "w 0";
+    case 1: /* not connected: it does not keep asking */
+        assert(shown->calendar_status == CAL_SYNC_AUTH);
+        now_ms += 3600000;
+        return NULL;
+    case 2: assert(!strcmp(asked, "S")); shown->screen = CAL_SETTINGS; shown->calendar_request = 1; return "w 0";
+    case 3: assert(!strcmp(asked, "SP") && shown->calendar_status == CAL_SYNC_BUSY); outcome = CAL_SYNC_PENDING; since = now_ms; return "w 0";
+    case 4: assert(!strcmp(shown->calendar_url, "https://helper.example/authorize?code=abc") && !strcmp(asked, "SP")); now_ms = since + 4999; return "w 0";
+    case 5: assert(!strcmp(asked, "SP")); now_ms = since + 5000; return "w 0"; /* the phone may be done: look every 5 seconds */
+    case 6: assert(!strcmp(asked, "SP?")); outcome = CAL_SYNC_PENDING; since = now_ms; return "w 0";
+    case 7: assert(!strcmp(asked, "SP?")); now_ms = since + 5000; return "w 0";
+    case 8: assert(!strcmp(asked, "SP??")); outcome = CAL_SYNC_CONNECTED; return "w 0";
+    case 9: /* connected: the link goes, and the events come */
+        assert(!strcmp(asked, "SP??S") && !shown->calendar_url[0]);
+        put("calendar.json", "Q2CAL/1\n2026-12-21\t2026-12-22\tAll day\tFair\n2026-12-22\t2026-12-22\t09:00-10:00\tDentist\n");
+        outcome = CAL_SYNC_OK;
+        since = now_ms;
+        return "w 0";
+    case 10:
+        assert(shown->calendar_status == CAL_SYNC_OK && !strncmp(shown->calendar_last, "Last Synced: 12/21 ", 19) && strlen(shown->calendar_last) > 22);
+        shown->calendar_last[0] = 0;
+        now_ms = since + 899999;
+        return "w 0";
+    case 11: /* said once; the new events are on the page; the next sync after 15 minutes */
+        assert(!strcmp(asked, "SP??S") && !shown->calendar_last[0] && shown->calendar_counts[21] == 1 && shown->calendar_counts[22] == 2);
+        now_ms = since + 900000;
+        return "w 0";
+    case 12: assert(!strcmp(asked, "SP??SS")); outcome = CAL_SYNC_ERROR; return "w 0";
+    case 13: assert(shown->calendar_status == CAL_SYNC_ERROR && !shown->calendar_last[0] && !strcmp(asked, "SP??SS")); shown->calendar_request = 3; since = now_ms; return "w 0";
+    case 14: assert(!strcmp(asked, "SP??SSS")); outcome = CAL_SYNC_ERROR; now_ms = since + 899999; return "w 0";
+    case 15: assert(!strcmp(asked, "SP??SSS")); now_ms = since + 900000; return "w 0"; /* also 15 minutes after one asked for */
+    case 16: assert(!strcmp(asked, "SP??SSSS")); outcome = CAL_SYNC_ERROR; now_ms += 899999; return "w 0";
+    case 17: assert(!strcmp(asked, "SP??SSSS")); now_ms += 1; return "w 0";
+    case 18: assert(!strcmp(asked, "SP??SSSSS")); shown->calendar_request = 5; return "w 0";
+    case 19: assert(!strcmp(asked, "SP??SSSSS") && shown->calendar_request == 5); outcome = CAL_SYNC_OK; strcpy(shown->calendar_url, "old"); return "w 0"; /* one at a time */
+    case 20: assert(!strcmp(asked, "SP??SSSSSD") && !shown->calendar_url[0]); outcome = CAL_SYNC_AUTH; shown->calendar_request = 2; strcpy(shown->calendar_url, "old"); return "w 0";
+    case 21: assert(!strcmp(asked, "SP??SSSSSD?") && !shown->calendar_url[0]); outcome = CAL_SYNC_ERROR; shown->calendar_auto = false; return "w 0";
+    /* The events are read again for another year, month, day or page, and only then. */
+    case 22: return "w 0";
+    case 23: case 25: case 27: case 29: case 31:
+        shown->calendar_counts[0] = 99;
+        if (at == 25) ++shown->year;
+        if (at == 27) shown->month = 0;
+        if (at == 29) ++shown->calendar_day;
+        if (at == 31) ++shown->calendar_page;
+        return "w 0";
+    case 24: assert(shown->calendar_counts[0] == 99); return "w 0";
+    case 26: case 28: case 30: assert(!shown->calendar_counts[0]); return "w 0";
+    case 32: assert(!shown->calendar_counts[0] && !strcmp(asked, "SP??SSSSSD?")); raise(SIGTERM); return INTERRUPTED;
+    }
+    assert(0);
+    return NULL;
+}
+static const char *no_server(int at, int wait)
+{
+    (void)wait;
+    if (at == 0) { assert(!asked[0] && shown->calendar_status == CAL_SYNC_IDLE); shown->calendar_request = 1; return "w 0"; }
+    assert(!asked[0] && shown->calendar_status == CAL_SYNC_ERROR);
+    raise(SIGTERM);
+    return INTERRUPTED;
+}
+static void check_calendar(void)
+{
+    put("calendar.json", "Q2CAL/1\n2026-12-21\t2026-12-21\t09:00-10:00\tDentist\n");
+    assert(run("calendar", no_server) == 0 && stopped == 1);
+    put("calendar-server.txt", "https://helper.example\r\n");
+    assert(run("calendar", use_calendar) == 0 && turn == 33 && stopped == 1);
+}
+
+int main(void)
+{
+    assert(!system("rm -rf " ROOT " && mkdir -p " ROOT));
+    put("q2-utilities", ""); /* what makes it the app's folder */
+    setenv("Q2_APP_DIR", ROOT, 1);
+    setenv("TZ", "UTC", 1);
+    line = HEIGHT + 8;
+    now_ms = 5000;
+    wall = 1797849000; /* 2026-12-21 10:30 */
+    check_screens();
+    check_pages();
+    check_tools();
+    check_ringtone();
+    check_calendar();
+    puts("Main loop checks passed");
+    return 0;
+}

@@ -140,6 +140,15 @@ check-release:
 	python3 tests/test_release_workflow.py
 
 
+.PHONY: check-main-loop
+check: check-main-loop
+check-main-loop: build/host/test_main_loop
+	./build/host/test_main_loop
+MAIN_LOOP = src/app.c src/look.c src/worldclock.c src/extra_tools.c $(wildcard src/calendar_view.c)
+build/host/test_main_loop: tests/test_main_loop.c src/platform_q2.c $(MAIN_LOOP) src/app.h src/look.h src/browse.h src/calendar_sync.h src/q2_app_dir.h src/worldclock_data.inc
+	mkdir -p $(@D)
+	$(CC) $(CPPFLAGS) $(CFLAGS) -std=gnu11 -Isrc -o $@ tests/test_main_loop.c $(MAIN_LOOP) -lm
+
 # Generate offline IANA data before compiling either host or device.
 src/worldclock_data.inc: tools/gen_worldclock.py
 	python3 $<
