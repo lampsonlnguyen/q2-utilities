@@ -228,6 +228,20 @@ static void check_forecast(void)
     body[OPEN_METEO] = NOW("-0.5", "63.4", "3") WEEK("[0,10,null,30,40,50,100]");
     assert(forecast() == 0 && !strcmp(asked, "4") && temp == -1 && humidity == 63 && code == 3 && updated > 0);
     assert(!strcmp(dates[6], "2026-12-27") && high[6] == 8 && low[6] == -8 && rain[2] == -1 && rain[6] == 100 && codes[5] == 61);
+    /* It was asked for this very place, and for a week that starts with the day it is there. */
+    assert(strstr(url, "latitude=59.9") && strstr(url, "longitude=10.75") && strstr(url, "forecast_days=7") && strstr(url, "timezone=auto"));
+    /* As it is really sent, each part has its units first, under the same names. */
+    body[OPEN_METEO] = "{\"latitude\":48.853382,\"longitude\":2.355208,\"generationtime_ms\":0.3336668014526367,\"utc_offset_seconds\":3600,\"timezone\":\"Europe/Paris\",\"timezone_abbreviation\":\"GMT+1\",\"elevation\":43.0,"
+        "\"current_units\":{\"time\":\"iso8601\",\"interval\":\"seconds\",\"temperature_2m\":\"\xc2\xb0" "C\",\"relative_humidity_2m\":\"%\",\"weather_code\":\"wmo code\"},"
+        "\"current\":{\"time\":\"2026-12-22T04:15\",\"interval\":900,\"temperature_2m\":7.8,\"relative_humidity_2m\":93,\"weather_code\":61},"
+        "\"daily_units\":{\"time\":\"iso8601\",\"temperature_2m_max\":\"\xc2\xb0" "C\",\"temperature_2m_min\":\"\xc2\xb0" "C\",\"precipitation_probability_max\":\"%\",\"weather_code\":\"wmo code\"},"
+        "\"daily\":{\"time\":[\"2026-12-22\",\"2026-12-23\",\"2026-12-24\",\"2026-12-25\",\"2026-12-26\",\"2026-12-27\",\"2026-12-28\"],\"temperature_2m_max\":[9.4,10.6,10.0,11.9,10.6,8.4,8.7],"
+        "\"temperature_2m_min\":[5.9,5.5,5.8,8.3,7.6,3.5,1.7],\"precipitation_probability_max\":[100,25,5,1,30,35,12],\"weather_code\":[63,61,3,3,61,61,45]}}";
+    assert(forecast() == 0 && !strcmp(asked, "4") && temp == 8 && humidity == 93 && code == 61);
+    assert(!strcmp(dates[0], "2026-12-22") && high[6] == 9 && low[6] == 2 && rain[0] == 100 && codes[6] == 45);
+    /* A clear sky is code 0, and 0 and 100 are values like any other. */
+    body[OPEN_METEO] = NOW("0", "100", "0") WEEK("[100,0,null,0,0,0,0]");
+    assert(forecast() == 0 && !strcmp(asked, "4") && temp == 0 && humidity == 100 && code == 0 && rain[0] == 100 && rain[1] == 0);
     /* Without usable chances of rain, the week is still shown. */
     body[OPEN_METEO] = NOW("5", "0", "99") WEEK("[0,10,20,30,40,50,\"?\"]");
     assert(forecast() == 0 && !strcmp(asked, "4") && high[0] == 1 && rain[0] == -1 && rain[6] == -1);
