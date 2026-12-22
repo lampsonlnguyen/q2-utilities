@@ -1,0 +1,137 @@
+#!/usr/bin/env python3
+"""Tests for tools/calendar_helper/app.py: pairing, the OAuth hand-off, event conversion and disconnect.
+
+Needs Flask and requests (tools/calendar_helper/requirements.txt) and skips cleanly without them.
+Google is never contacted: requests.post and requests.get are replaced in every test."""
+import importlib.util
+import os
+import sqlite3
+import sys
+import tempfile
+import unittest
+from pathlib import Path
+from unittest import mock
+from urllib.parse import parse_qs, urlparse
+
+try:
+    import flask  # noqa: F401
+    import requests
+except ImportError as error:
+    print(f"SKIPPED test_calendar_helper: {error}")
+    sys.exit(0)
+
+ROOT = Path(__file__).resolve().parent.parent
+TMP = tempfile.TemporaryDirectory()
+os.environ.update(
+    GOOGLE_CLIENT_ID="client-id",
+    GOOGLE_CLIENT_SECRET="client-secret",
+    PUBLIC_BASE_URL="https://helper.test",
+    CALENDAR_DB=os.path.join(TMP.name, "sessions.sqlite3"),
+)
+spec = importlib.util.spec_from_file_location("calendar_helper_app", ROOT / "tools/calendar_helper/app.py")
+helper = importlib.util.module_from_spec(spec)
+spec.loader.exec_module(helper)
+
+
+class Reply:
+    """Just enough of requests.Response for the helper."""
+
+    def __init__(self, status=200, body=None):
+        self.status_code, self.ok, self._body = status, status < 400, body if body is not None else {}
+
+    def json(self):
+        return self._body
+
+
+def bearer(device):
+    return {"Authorization": "Bearer " + device}
+
+
+class HelperTest(unittest.TestCase):
+    def setUp(self):
+        helper.pairs.clear()
+        with sqlite3.connect(helper.DB) as db:
+            db.execute("DELETE FROM sessions")
+        self.client = helper.app.test_client()
+
+    def connect(self, refresh="refresh-token"):
+        """Pair a device and finish the OAuth hand-off; returns the device credential."""
+        data = self.client.post("/pair").get_json()
+        redirect = self.client.get("/authorize", query_string={"code": data["code"]})
+        self.assertEqual(redirect.status_code, 302)
+        state = parse_qs(urlparse(redirect.headers["Location"]).query)["state"][0]
+        with mock.patch.object(helper.requests, "post", return_value=Reply(200, {"refresh_token": refresh})):
+            done = self.client.get("/callback", query_string={"state": state, "code": "google-code"})
+        self.assertEqual(done.status_code, 200)
+        return data["device"]
+
+    def test_pair_then_connect(self):
+        data = self.client.post("/pair").get_json()
+        self.assertEqual(data["url"], "https://helper.test/authorize?code=" + data["code"])
+        self.assertEqual(self.client.get("/status", headers=bearer(data["device"])).get_json(), {"status": "pending"})
+        redirect = self.client.get("/authorize", query_string={"code": data["code"]})
+        query = parse_qs(urlparse(redirect.headers["Location"]).query)
+        self.assertTrue(redirect.headers["Location"].startswith("https://accounts.google.com/"))
+        self.assertEqual(query["code_challenge_method"], ["S256"])
+        self.assertEqual(query["scope"], [helper.SCOPES])
+        state = query["state"][0]
+        with mock.patch.object(helper.requests, "post", return_value=Reply(200, {"refresh_token": "r"})) as post:
+            done = self.client.get("/callback", query_string={"state": state, "code": "google-code"})
+        self.assertEqual(done.status_code, 200)
+        self.assertEqual(post.call_args.kwargs["data"]["code"], "google-code")
+        self.assertEqual(self.client.get("/status", headers=bearer(data["device"])).get_json(), {"status": "connected"})
+
+    def test_unknown_pairing_code_and_state_are_rejected(self):
+        self.assertEqual(self.client.get("/authorize", query_string={"code": "nope"}).status_code, 400)
+        self.assertEqual(self.client.get("/callback", query_string={"state": "nope", "code": "x"}).status_code, 400)
+        self.assertEqual(self.client.get("/callback").status_code, 400)
+
+    def test_every_device_route_needs_a_known_bearer_key(self):
+        for method, path in (("get", "/status"), ("get", "/events"), ("get", "/events-native"), ("post", "/disconnect")):
+            with self.subTest(path=path):
+                call = getattr(self.client, method)
+                self.assertEqual(call(path).status_code, 401)
+                self.assertEqual(call(path, headers={"Authorization": "Basic x"}).status_code, 401)
+        for method, path in (("get", "/status"), ("get", "/events"), ("get", "/events-native")):
+            with self.subTest(path=path):
+                self.assertEqual(getattr(self.client, method)(path, headers=bearer("unknown-device")).status_code, 401)
+
+    def test_disconnecting_an_unknown_device_is_a_no_op(self):
+        with mock.patch.object(helper.requests, "post") as post:
+            reply = self.client.post("/disconnect", headers=bearer("unknown-device"))
+        self.assertEqual((reply.status_code, reply.get_json()), (200, {"status": "disconnected"}))
+        post.assert_not_called()
+
+    def test_events_native_conversion(self):
+        device = self.connect()
+        items = [
+            {"summary": "  Holiday  ", "start": {"date": "2026-12-24"}, "end": {"date": "2026-12-26"}},
+            {"summary": "Stand-up", "start": {"dateTime": "2026-12-21T09:00:00Z"}, "end": {"dateTime": "2026-12-21T09:30:00Z"}},
+            {"summary": "Cancelled", "status": "cancelled", "start": {"date": "2026-12-22"}, "end": {"date": "2026-12-23"}},
+            {"start": {"date": "2026-12-27"}, "end": {"date": "2026-12-28"}},
+            {"summary": "No end", "start": {"date": "2026-12-29"}},
+        ]
+        with mock.patch.object(helper.requests, "post", return_value=Reply(200, {"access_token": "at"})), \
+             mock.patch.object(helper.requests, "get", return_value=Reply(200, {"items": items})):
+            reply = self.client.get("/events-native", headers=bearer(device))
+        self.assertEqual(reply.status_code, 200)
+        self.assertEqual(
+            reply.get_data(as_text=True),
+            "Q2CAL/1\n"
+            "2026-12-24\t2026-12-25\tAll day\tHoliday\n"
+            "2026-12-21\t2026-12-21\t09:00-09:30\tStand-up\n"
+            "2026-12-27\t2026-12-27\tAll day\t(Untitled)\n",
+        )
+
+    def test_disconnect_revokes_and_forgets_the_session(self):
+        device = self.connect("refresh-1")
+        with mock.patch.object(helper.requests, "post", return_value=Reply(200)) as post:
+            reply = self.client.post("/disconnect", headers=bearer(device))
+        self.assertEqual(reply.get_json(), {"status": "disconnected"})
+        self.assertEqual(post.call_args.args[0], "https://oauth2.googleapis.com/revoke")
+        self.assertEqual(post.call_args.kwargs["data"], {"token": "refresh-1"})
+        self.assertEqual(self.client.get("/status", headers=bearer(device)).status_code, 401)
+
+
+if __name__ == "__main__":
+    unittest.main(verbosity=1)
