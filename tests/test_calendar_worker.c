@@ -86,11 +86,18 @@ static int status_code, events_code, pair_code, disconnect_code;
 static const char *status_body, *events_body, *pair_body;
 static char asked[128];
 static pthread_mutex_t gate = PTHREAD_MUTEX_INITIALIZER;
+int calendar_cancelled; /* calendar_http.c's */
+static int hangs_ms; /* how long the network hangs, unless the app gives up */
 int calendar_request(const char *base, const char *endpoint, const char *token, int post, char **body)
 {
     int pair = !strcmp(endpoint, "/pair-native");
     pthread_mutex_lock(&gate);
     pthread_mutex_unlock(&gate);
+    *body = NULL;
+    for (int ms = 0; ms < hangs_ms; ms += 10) {
+        if (__atomic_load_n(&calendar_cancelled, __ATOMIC_ACQUIRE)) return 0;
+        nanosleep(&(struct timespec){ .tv_nsec = 10000000 }, NULL);
+    }
     assert(!strcmp(base, BASE) && post == (pair || !strcmp(endpoint, "/disconnect")));
     assert(pair ? !token : !strcmp(token, vault));
     strcat(strcat(asked, endpoint), " ");
@@ -275,13 +282,30 @@ static void check_start(void)
     pthread_mutex_unlock(&gate);
     assert(ended() == CAL_SYNC_OK && !strcmp(asked, "/events-native ") && holds_only(NEW));
 
-    /* Leaving the app waits for what is running, so the list is never cut off. */
+    /* Leaving the app waits for what is nearly done, so a quick look brings the new list too. */
     given(DEVICE);
     assert(calendar_sync_start(BASE, CACHE));
     calendar_sync_stop();
     assert(holds_only(NEW) && !curl_users && !active);
     calendar_sync_stop();
     assert(ended() == CAL_SYNC_OK);
+
+    /* It does not wait for a network that hangs: the old list and the pairing stay. */
+    given(DEVICE);
+    hangs_ms = 6000;
+    assert(calendar_sync_start(BASE, CACHE));
+    calendar_sync_stop();
+    assert(holds_only(OLD) && !strcmp(vault, DEVICE) && !curl_users && !active);
+    /* The next one is not given up. */
+    hangs_ms = 0;
+    assert(does(CAL_OP_SYNC, "/events-native ") == CAL_SYNC_OK && holds_only(NEW));
+    /* Disconnect is finished, however long it takes: the owner asked for it. */
+    given(DEVICE);
+    hangs_ms = 2500;
+    assert(calendar_operation_start(CAL_OP_DISCONNECT, BASE, CACHE));
+    calendar_sync_stop();
+    hangs_ms = 0;
+    assert(!*vault && holds_only(NULL) && !curl_users && !active);
 }
 
 int main(void)
