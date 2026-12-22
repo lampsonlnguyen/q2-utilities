@@ -15,7 +15,7 @@ Open **Library → Utilities** to access the following tools.
 | Calculator | Add, subtract, multiply, and divide with decimal input. Operations are evaluated in entry order. **C** clears the calculator and **Del** erases the last digit. |
 | Metronome | Classic Wittner-style pyramid, swinging pendulum, 30–300 BPM, tap tempo, adjustable beats per bar, and toggleable audio clicks. |
 | Timer | Set a countdown, start or pause, and cancel; supports a saved alarm ringtone. |
-| Unit Converter | Eleven offline categories, independent From/To selectors, signed decimal keypad, Swap, and instant results. |
+| Unit Converter | More than 200 units in 25 categories, offline: turn the wheel to the category and units, type on the keypad, and read the result as you type. |
 | Weather | Current conditions, seven-day forecasts, home and saved city, Celsius/Fahrenheit, offline cache and manual refresh. |
 | Ringtone Editor | Browse music on the SD card, choose a clip, preview and save an alarm ringtone. |
 | Pomodoro | Focus and break lengths, a ring that runs down, and a dot for each focus done. A running session continues if Q2 Pod closes the tool; it is kept in RAM, until the Q2 restarts. It makes no sound. |
@@ -44,11 +44,12 @@ Actual app renderer output captured in the desktop host test environment.
 
 <p align="center">
   <img src="docs/screenshots/binary-calculator.png" alt="Binary Calculator" width="240">
+  <img src="docs/screenshots/unit-converter.png" alt="Unit Converter" width="240">
   <img src="docs/screenshots/engineering.png" alt="Engineering" width="240">
-  <img src="docs/screenshots/event-counter.png" alt="Event Counter" width="240">
 </p>
 
 <p align="center">
+  <img src="docs/screenshots/event-counter.png" alt="Event Counter" width="240">
   <img src="docs/screenshots/random-generator.png" alt="Random Generator" width="240">
 </p>
 <!-- q2-readme-screenshots:end -->
@@ -153,20 +154,34 @@ Utilities incorporates the Q2 Weather engine directly, including current conditi
 
 ## Unit Converter
 
-Open **Utilities → Unit Converter**. Select Category, cycle **From** and **To** independently, or use **Swap** to reverse the selected units. Enter a signed decimal using the keypad; results update immediately. **Clear** resets the input, **Del** removes the last character, and **+/-** toggles the sign. Use touch or clickwheel and Centre; Return exits to Utilities.
+Open **Utilities → Unit Converter**. The category, **From** and **To** are cards: press Centre on one, turn the wheel, and press Centre again; a finger can drag one up or down. The lists go round. Type the number on the keypad and the result follows. **Swap** exchanges the units, **AC** clears, **Del** removes the last character, and **+/−** changes the sign.
 
-| Category | Supported units |
+| Category | Units |
 | --- | --- |
-| Length | km, mi, m, cm, mm, in, ft, yd, nmi |
-| Mass | kg, lb, g, mg, oz, t, st |
-| Temperature | Celsius, Fahrenheit, Kelvin |
-| Speed | km/h, mph, m/s, knots |
-| Area | m², ft², cm², km², ha, acre, in², mi² |
-| Volume | L, mL, US gal/cup/fl oz/tbsp/tsp, Imperial gal/fl oz |
-| Time | ms, s, min, h, day, week |
-| Data | B, kB, KiB, MB, MiB, GB, GiB, TB, TiB |
-| Pressure | Pa, kPa, psi, bar, atm, mmHg |
-| Energy | J, kJ, kcal, Wh, kWh |
-| Power | W, kW, hp |
+| Length | Kilometers, Miles, Meters, Feet, Centimeters, Inches, Millimeters, Yards, Nautical Miles, Micrometers, Nanometers, Mils, Points, Fathoms, Furlongs, Astronomical Units, Light-Years, Parsecs |
+| Mass | Kilograms, Pounds, Grams, Ounces, Milligrams, Micrograms, Metric Tons, US Tons, UK Tons, Stones, Carats, Grains, Troy Ounces |
+| Temperature | Celsius, Fahrenheit, Kelvin, Rankine |
+| Volume | Liters, US Gallons, Milliliters, US Fluid Ounces, US Cups, US Pints, US Quarts, US Tablespoons, US Teaspoons, Metric Cups, UK Gallons, UK Quarts, UK Pints, UK Fluid Ounces, Cubic Meters, Cubic Centimeters, Cubic Feet, Cubic Inches, Cubic Yards, Oil Barrels |
+| Area | Square Meters, Square Feet, Square Kilometers, Square Miles, Hectares, Acres, Square Yards, Square Centimeters, Square Inches, Square Millimeters |
+| Speed | Kilometers/Hour, Miles/Hour, Meters/Second, Feet/Second, Knots, Centimeters/Second, Speed of Light |
+| Time | Hours, Minutes, Seconds, Milliseconds, Microseconds, Nanoseconds, Days, Weeks, Average Months, Average Years, Decades, Centuries |
+| Data | Megabytes, Mebibytes, Bits, Bytes, Kilobits, Kilobytes, Kibibytes, Megabits, Gigabits, Gigabytes, Gibibytes, Terabytes, Tebibytes, Petabytes, Pebibytes |
+| Data Rate | Megabits/Second, Megabytes/Second, Bits/Second, Kilobits/Second, Kilobytes/Second, Mebibytes/Second, Gigabits/Second, Gigabytes/Second |
+| Energy | Kilojoules, Kilocalories, Joules, Calories, Megajoules, Watt-Hours, Kilowatt-Hours, BTU, US Therms, Foot-Pounds, Electronvolts |
+| Power | Kilowatts, Horsepower, Watts, Milliwatts, Megawatts, Metric Horsepower, BTU/Hour, Foot-Pounds/Second, Cooling Tons |
+| Pressure | Bar, Pounds/Sq Inch, Pascals, Hectopascals, Kilopascals, Megapascals, Millibars, Atmospheres, Torr, mm of Mercury, Inches of Mercury, Inches of Water |
+| Force | Newtons, Pounds-Force, Kilonewtons, Kilograms-Force, Grams-Force, Ounces-Force, Kips, Dynes |
+| Torque | Newton-Meters, Pound-Feet, Pound-Inches, Ounce-Inches, Kilogram-Meters, Kilogram-Centimeters |
+| Fuel Economy | US Miles/Gallon, Liters/100 km, UK Miles/Gallon, Kilometers/Liter |
+| Angle | Degrees, Radians, Milliradians, Gradians, Arcminutes, Arcseconds, Turns |
+| Frequency | Hertz, Turns/Minute (RPM), Beats/Minute (BPM), Kilohertz, Megahertz, Gigahertz, Radians/Second |
+| Flow | Liters/Minute, US Gallons/Minute, Liters/Second, Milliliters/Minute, Cubic Meters/Hour, Cubic Feet/Minute |
+| Density | Kilograms/Cubic m, Pounds/Cubic Foot, Grams/Cubic cm, Pounds/Cubic Inch, Pounds/US Gallon |
+| Acceleration | Meters/Second Sq, Standard Gravity, Feet/Second Sq, Gals |
+| Electric Charge | Milliamp-Hours, Coulombs, Amp-Hours |
+| Light | Lux, Foot-Candles, Phots |
+| Brightness | Nits, Foot-Lamberts, Lamberts |
+| Magnetic Field | Teslas, Gauss, Milliteslas, Microteslas |
+| Radiation Dose | Millisieverts, Millirem, Sieverts, Microsieverts, Rem |
 
-Conversions run entirely offline using fixed factors and affine temperature conversions. Temperatures below absolute zero are rejected. Data units distinguish decimal and binary prefixes; US and Imperial volume units are labeled separately. Currency conversion is not included.
+Conversions run entirely offline, to nine figures. Temperatures below absolute zero are refused, and so is a fuel economy of zero or less. Units marked US and UK differ, as do decimal data units (megabytes) and binary ones (mebibytes). Calories are thermochemical (4.184 J), and average months and years are the Gregorian calendar's. Currency conversion is not included.

@@ -539,6 +539,33 @@ static void check_cards(void)
     does(CENTRE_PRESS);
     assert(!app.confirm && !t->counter.values[1] && t->counter.values[0] == 2);
 
+    /* Unit Converter: the wheel chooses, the keypad types. */
+    app_open_tool(&app, CONVERTER);
+    assert(shows("Length") && shows("10") && shows("Kilometers") && shows("6.21371192") && shows("Miles"));
+    turn(2);
+    does(CENTRE_PRESS); /* To */
+    turn(1);
+    assert(shows("Meters") && shows("10000"));
+    turn(-2);
+    assert(shows("Kilometers") && t->converter.to == 0);
+    turn(-1);
+    assert(shows("Parsecs")); /* the list goes round */
+    tap_at(57, 156); /* 7 */
+    assert(!app.tool_edit && !strcmp(t->converter.entry, "7"));
+    tap_at(318, 267); /* Swap */
+    assert(!strcmp(converter_unit(&t->converter, false), "Parsecs"));
+    app_open_tool(&app, CONVERTER);
+    app.extra.converter.kind = 0;
+    does(CENTRE_PRESS); /* the category */
+    turn(2);
+    assert(shows("Temperature") && shows("Celsius") && shows("Fahrenheit"));
+    tap_at(318, 193); /* AC */
+    assert(shows("32"));
+    strcpy(app.extra.converter.entry, "-300");
+    assert(shows("Below absolute zero"));
+    does(RETURN_PRESS);
+    assert(app.screen == HOME);
+
     app_open_tool(&app, BINARY);
     does(CENTRE_PRESS); /* on 1 */
     tap_at(60, 200);
@@ -707,6 +734,7 @@ static void check_anything(void)
             assert(x->pomo.work_minutes >= 1 && x->pomo.work_minutes <= 99 && x->pomo.break_minutes >= 1 && x->pomo.break_minutes <= 60);
             assert(x->pomo.remaining_ms >= 0 && x->pomo.remaining_ms <= 99 * 60000);
             assert(x->random.lo >= 0 && x->random.lo <= x->random.hi && x->random.hi <= RANDOM_LIMIT);
+            assert(x->converter.kind >= 0 && *converter_unit(&x->converter, false) && *converter_unit(&x->converter, true));
             assert(x->binary.value <= 0xffff && x->counter.selected >= 0 && x->counter.selected < 4 && app.focus >= 0);
             if (i % 64 == 0) draw();
         }

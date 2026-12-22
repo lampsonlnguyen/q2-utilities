@@ -606,10 +606,10 @@ static void expanded_utilities(void)
         app_open_tool(&app,types[i]);
         app_draw(&app,pixels,HEIGHT,9000,UTC,&today);
         if(app.screen==CONVERTER) {
-            tap(320,214,10000); /* Clear */
-            tap(50,246,10001); /* 1 */
-            tap(140,278,10002); /* decimal */
-            tap(140,214,10003); /* 5 */
+            tap(318,193,10000); /* AC */
+            tap(57,230,10001); /* 1 */
+            tap(231,267,10002); /* decimal */
+            tap(144,193,10003); /* 5 */
             assert(!strcmp(app.extra.converter.entry,"1.5"));
         }
         if(app.screen==EVENT_COUNTER) {

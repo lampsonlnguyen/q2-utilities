@@ -86,7 +86,9 @@ typedef struct {
 
 const char *converter_category(const ConverterState *s);
 const char *converter_unit(const ConverterState *s, bool target);
+/* False when the number cannot be: converter_limit() says why. */
 bool converter_result(const ConverterState *s, double *out);
+const char *converter_limit(const ConverterState *s);
 void extra_init(ExtraTools *tools, const char *task_path);
 void extra_enter(ExtraTools *tools, ToolKind kind, int64_t now);
 void extra_tick(ExtraTools *tools, int64_t now);
@@ -109,7 +111,7 @@ int metro_scale_y(int bpm, int pivot_y); /* y of a tempo mark on the face */
  * screen point is pivot + dist * (sx, -cy). No libm. */
 void metro_rod_dir(double angle_deg, double *sx, double *cy);
 /* Turn a value the wheel sets: Pomodoro's focus and break, Random's ends, Date's months, weeks and days,
- * Engineering's fields. */
+ * Engineering's fields, the converter's category, From and To. */
 void extra_adjust(ExtraTools *tools, ToolKind kind, int card, int steps);
 /* A session outlives the app: what a file keeps of it, and that read back (false: not one of ours). */
 void pomodoro_write(const PomodoroState *s, char *text, size_t size);

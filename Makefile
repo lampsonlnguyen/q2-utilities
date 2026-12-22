@@ -38,7 +38,7 @@ build/host/test_calendar_worker: tests/test_calendar_worker.c src/calendar_sync.
 	mkdir -p $(@D)
 	$(CC) $(CFLAGS) -std=gnu11 -Isrc -o $@ tests/test_calendar_worker.c -lpthread
 
-build/q2/%.o: src/%.c src/app.h src/font.h src/look.h src/worldclock.h src/extra_tools.h src/browse.h | check-sysroot
+build/q2/%.o: src/%.c src/app.h src/font.h src/look.h src/worldclock.h src/extra_tools.h src/converter_units.h src/browse.h | check-sysroot
 	mkdir -p $(@D)
 	$(Q2_CC) $(Q2_FLAGS) $(CFLAGS) -DMETRO_AUDIO $(WEATHER_CPPFLAGS) -std=gnu11 -c $< -o $@
 
@@ -46,7 +46,7 @@ build/q2/%.o: src/%.c src/app.h src/font.h src/look.h src/worldclock.h src/extra
 check: check-metronome-audio
 check-metronome-audio: build/host/test_metronome_audio
 	./build/host/test_metronome_audio
-build/host/test_metronome_audio: tests/test_metronome_audio.c src/metronome_audio.c src/metronome_audio.h src/extra_tools.c src/extra_tools.h
+build/host/test_metronome_audio: tests/test_metronome_audio.c src/metronome_audio.c src/metronome_audio.h src/extra_tools.c src/extra_tools.h src/converter_units.h
 	mkdir -p $(@D)
 	$(CC) $(CFLAGS) -std=gnu11 -Isrc -o $@ tests/test_metronome_audio.c src/extra_tools.c -lm -lpthread
 
@@ -117,11 +117,11 @@ build/host/test_calendar_credential: tests/test_calendar_credential.c src/calend
 dist/.utilities.zip: $(CARD)/q2-utilities $(CARD)/q2-utilities-weather $(CARD)/q2app $(CARD)/run $(ICONS) $(WEATHER_ICONS)
 	cd dist && rm -f .utilities.zip && zip -q .utilities.zip .utilities/q2app .utilities/q2-utilities .utilities/q2-utilities-weather .utilities/run .utilities/icon.png .utilities/icon-40.png .utilities/pane.png .utilities/weather/icons/*.jpg
 
-build/host/check: tests/check.c src/calendar_view.c src/app.c src/look.c src/worldclock.c src/extra_tools.c src/app.h src/look.h src/worldclock.h src/extra_tools.h src/font.h
+build/host/check: tests/check.c src/calendar_view.c src/app.c src/look.c src/worldclock.c src/extra_tools.c src/app.h src/look.h src/worldclock.h src/extra_tools.h src/converter_units.h src/font.h
 	mkdir -p $(@D)
 	$(CC) $(CPPFLAGS) $(CFLAGS) -std=gnu11 -Isrc -o $@ tests/check.c src/calendar_view.c src/app.c src/look.c src/worldclock.c src/extra_tools.c
 
-build/host/test_app_logic: tests/test_app_logic.c src/app.c src/look.c src/worldclock.c src/extra_tools.c src/app.h src/look.h src/worldclock.h src/extra_tools.h src/font.h
+build/host/test_app_logic: tests/test_app_logic.c src/app.c src/look.c src/worldclock.c src/extra_tools.c src/app.h src/look.h src/worldclock.h src/extra_tools.h src/converter_units.h src/font.h
 	mkdir -p $(@D)
 	$(CC) $(CPPFLAGS) $(CFLAGS) -std=gnu11 -Isrc -o $@ tests/test_app_logic.c src/look.c src/worldclock.c src/extra_tools.c
 
@@ -129,7 +129,7 @@ build/host/test_app_logic: tests/test_app_logic.c src/app.c src/look.c src/world
 check: check-tool-screens
 check-tool-screens: build/host/test_tool_screens
 	./build/host/test_tool_screens
-build/host/test_tool_screens: tests/test_tool_screens.c src/app.c src/look.c src/worldclock.c src/extra_tools.c src/app.h src/look.h src/worldclock.h src/extra_tools.h src/font.h src/worldclock_data.inc
+build/host/test_tool_screens: tests/test_tool_screens.c src/app.c src/look.c src/worldclock.c src/extra_tools.c src/app.h src/look.h src/worldclock.h src/extra_tools.h src/converter_units.h src/font.h src/worldclock_data.inc
 	mkdir -p $(@D)
 	$(CC) $(CPPFLAGS) $(CFLAGS) -std=gnu11 -Isrc -o $@ tests/test_tool_screens.c src/look.c src/worldclock.c src/extra_tools.c -lm
 
@@ -157,7 +157,7 @@ build/host/test_calendar_pair: tests/test_calendar_pair.c src/calendar_pair.c sr
 	mkdir -p $(@D)
 	$(CC) $(CFLAGS) -std=gnu11 -Isrc -o $@ tests/test_calendar_pair.c src/calendar_pair.c
 
-build/host/test_extra_tools: tests/test_extra_tools.c src/extra_tools.c src/extra_tools.h
+build/host/test_extra_tools: tests/test_extra_tools.c src/extra_tools.c src/extra_tools.h src/converter_units.h
 	mkdir -p $(@D)
 	$(CC) $(CPPFLAGS) $(CFLAGS) -std=gnu11 -Isrc -o $@ tests/test_extra_tools.c src/extra_tools.c
 
@@ -184,7 +184,7 @@ clean:
 check: check-card-failures
 check-card-failures: build/host/test_card_failures
 	./build/host/test_card_failures
-build/host/test_card_failures: tests/test_card_failures.c src/app.c src/look.c src/worldclock.c src/extra_tools.c src/app.h src/look.h src/worldclock.h src/extra_tools.h src/font.h src/worldclock_data.inc
+build/host/test_card_failures: tests/test_card_failures.c src/app.c src/look.c src/worldclock.c src/extra_tools.c src/app.h src/look.h src/worldclock.h src/extra_tools.h src/converter_units.h src/font.h src/worldclock_data.inc
 	mkdir -p $(@D)
 	$(CC) $(CPPFLAGS) $(CFLAGS) -std=gnu11 -Isrc -o $@ tests/test_card_failures.c src/look.c src/worldclock.c src/extra_tools.c -lm
 

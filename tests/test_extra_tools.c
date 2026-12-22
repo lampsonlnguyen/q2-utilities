@@ -15,86 +15,135 @@ static void press(ExtraTools *s,ToolKind kind,int code,int times,int64_t now) {
     while(times--) extra_action(s,kind,code,now,NULL);
 }
 
-/* Turns the From (2) or To (3) button until it shows the unit. */
-static void pick(ExtraTools *s,int button,const char *unit) {
-    for(int i=0;i<20 && strcmp(converter_unit(&s->converter,button==3),unit);++i)
-        press(s,TOOL_CONVERTER,button,1,0);
-    assert(!strcmp(converter_unit(&s->converter,button==3),unit));
+/* Turns the category (0), From (1) or To (2) card until it shows the name. */
+static void pick(ExtraTools *s,int card,const char *name) {
+    for(int i=0;i<40 && strcmp(card?converter_unit(&s->converter,card==2):converter_category(&s->converter),name);++i)
+        extra_adjust(s,TOOL_CONVERTER,card,1);
+    assert(!strcmp(card?converter_unit(&s->converter,card==2):converter_category(&s->converter),name));
 }
 static void test_units(void) {
     /* Known facts, not the factors in the code: every unit appears in at least one. */
     static const struct { const char *category,*value,*from; double result; const char *to; } facts[]={
-        {"Length","1","km",1000,"m"},{"Length","1","mi",5280,"ft"},{"Length","1","ft",12,"in"},{"Length","1","yd",3,"ft"},
-        {"Length","1","in",2.54,"cm"},{"Length","1","cm",10,"mm"},{"Length","1","m",100,"cm"},{"Length","1","nmi",1.852,"km"},
-        {"Mass","1","kg",1000,"g"},{"Mass","1","g",1000,"mg"},{"Mass","1","lb",16,"oz"},{"Mass","1","lb",453.59237,"g"},
-        {"Mass","1","st",14,"lb"},{"Mass","1","t",1000,"kg"},
-        {"Temperature","0","C",32,"F"},{"Temperature","100","C",212,"F"},{"Temperature","-40","F",-40,"C"},{"Temperature","0","C",273.15,"K"},
-        {"Temperature","-459.67","F",0,"K"},{"Temperature","0","K",-273.15,"C"},{"Temperature","98.6","F",37,"C"},
-        {"Speed","36","km/h",10,"m/s"},{"Speed","1","mph",1.609344,"km/h"},{"Speed","1","knot",1.852,"km/h"},
-        {"Area","1","m2",10000,"cm2"},{"Area","1","ft2",144,"in2"},{"Area","1","acre",43560,"ft2"},{"Area","1","mi2",640,"acre"},
-        {"Area","1","km2",100,"ha"},{"Area","1","ha",10000,"m2"},{"Area","1","in2",6.4516,"cm2"},
-        {"Volume","1","L",1000,"mL"},{"Volume","1","US gal",16,"US cup"},{"Volume","1","US gal",231*2.54*2.54*2.54/1000,"L"},
-        {"Volume","1","US cup",8,"US fl oz"},{"Volume","1","US fl oz",2,"US tbsp"},{"Volume","1","US tbsp",3,"US tsp"},
-        {"Volume","1","Imp gal",160,"Imp fl oz"},{"Volume","1","Imp gal",4.54609,"L"},
-        {"Time","1","week",7,"day"},{"Time","1","day",24,"h"},{"Time","1","h",60,"min"},{"Time","1","min",60,"s"},{"Time","1","s",1000,"ms"},
-        {"Data","1","kB",1000,"B"},{"Data","1","MB",1000,"kB"},{"Data","1","GB",1000,"MB"},{"Data","1","TB",1000,"GB"},
-        {"Data","1","KiB",1024,"B"},{"Data","1","MiB",1024,"KiB"},{"Data","1","GiB",1024,"MiB"},{"Data","1","TiB",1024,"GiB"},
-        {"Pressure","1","kPa",1000,"Pa"},{"Pressure","1","bar",100,"kPa"},{"Pressure","1","atm",101.325,"kPa"},
-        {"Pressure","1","mmHg",133.322387415,"Pa"},{"Pressure","1","psi",6894.757293168,"Pa"},
-        {"Energy","1","kJ",1000,"J"},{"Energy","1","kcal",4184,"J"},{"Energy","1","Wh",3600,"J"},{"Energy","1","kWh",1000,"Wh"},
-        {"Power","1","kW",1000,"W"},{"Power","1","hp",745.699871582,"W"},
+        {"Length","1","Kilometers",1000,"Meters"},{"Length","1","Miles",1760,"Yards"},{"Length","1","Miles",1.609344,"Kilometers"},
+        {"Length","1","Feet",12,"Inches"},{"Length","1","Yards",3,"Feet"},{"Length","1","Inches",2.54,"Centimeters"},{"Length","1","Centimeters",10,"Millimeters"},
+        {"Length","1","Nautical Miles",1852,"Meters"},{"Length","1","Millimeters",1000,"Micrometers"},{"Length","1","Micrometers",1000,"Nanometers"},
+        {"Length","1","Inches",1000,"Mils"},{"Length","1","Inches",72,"Points"},{"Length","1","Fathoms",6,"Feet"},{"Length","1","Miles",8,"Furlongs"},
+        {"Length","1","Astronomical Units",149597870.7,"Kilometers"},{"Length","1","Light-Years",9460730472580.8,"Kilometers"},
+        {"Length","1","Parsecs",3.261563777167,"Light-Years"},{"Length","1","Nanometers",1.0570008340246e-25,"Light-Years"},
+        {"Mass","1","Kilograms",1000,"Grams"},{"Mass","1","Grams",1000,"Milligrams"},{"Mass","1","Milligrams",1000,"Micrograms"},{"Mass","1","Pounds",16,"Ounces"},
+        {"Mass","1","Pounds",453.59237,"Grams"},{"Mass","1","Metric Tons",1000,"Kilograms"},{"Mass","1","US Tons",907.18474,"Kilograms"},
+        {"Mass","1","UK Tons",1016.0469088,"Kilograms"},{"Mass","1","Stones",14,"Pounds"},{"Mass","5","Carats",1,"Grams"},{"Mass","1","Pounds",7000,"Grains"},
+        {"Mass","1","Troy Ounces",31.1034768,"Grams"},
+        {"Temperature","0","Celsius",32,"Fahrenheit"},{"Temperature","100","Celsius",212,"Fahrenheit"},{"Temperature","-40","Fahrenheit",-40,"Celsius"},
+        {"Temperature","32","Fahrenheit",0,"Celsius"},{"Temperature","0","Celsius",273.15,"Kelvin"},{"Temperature","-459.67","Fahrenheit",0,"Kelvin"},
+        {"Temperature","98.6","Fahrenheit",37,"Celsius"},{"Temperature","491.67","Rankine",0,"Celsius"},{"Temperature","0","Fahrenheit",459.67,"Rankine"},
+        {"Volume","1","Liters",1000,"Milliliters"},{"Volume","1","US Gallons",3.785411784,"Liters"},{"Volume","1","US Gallons",4,"US Quarts"},{"Volume","1","US Quarts",2,"US Pints"},
+        {"Volume","1","US Pints",2,"US Cups"},{"Volume","1","US Cups",8,"US Fluid Ounces"},{"Volume","1","US Fluid Ounces",2,"US Tablespoons"},{"Volume","1","US Tablespoons",3,"US Teaspoons"},
+        {"Volume","1","Metric Cups",250,"Milliliters"},{"Volume","1","UK Gallons",4.54609,"Liters"},{"Volume","1","UK Gallons",4,"UK Quarts"},{"Volume","1","UK Quarts",2,"UK Pints"},
+        {"Volume","1","UK Pints",20,"UK Fluid Ounces"},{"Volume","1","Cubic Meters",1000,"Liters"},{"Volume","1","Milliliters",1,"Cubic Centimeters"},{"Volume","1","Cubic Inches",16.387064,"Cubic Centimeters"},
+        {"Volume","1","Cubic Feet",28.316846592,"Liters"},{"Volume","1","Cubic Yards",27,"Cubic Feet"},{"Volume","1","Oil Barrels",42,"US Gallons"},{"Volume","1","US Gallons",231,"Cubic Inches"},
+        {"Area","1","Square Meters",10000,"Square Centimeters"},{"Area","1","Square Feet",144,"Square Inches"},{"Area","1","Acres",43560,"Square Feet"},{"Area","1","Square Miles",640,"Acres"},
+        {"Area","1","Square Kilometers",100,"Hectares"},{"Area","1","Hectares",10000,"Square Meters"},{"Area","1","Square Yards",9,"Square Feet"},{"Area","1","Square Centimeters",100,"Square Millimeters"},
+        {"Area","1","Square Inches",6.4516,"Square Centimeters"},
+        {"Speed","36","Kilometers/Hour",10,"Meters/Second"},{"Speed","1","Miles/Hour",1.609344,"Kilometers/Hour"},{"Speed","15","Miles/Hour",22,"Feet/Second"},{"Speed","1","Knots",1.852,"Kilometers/Hour"},
+        {"Speed","1","Meters/Second",100,"Centimeters/Second"},{"Speed","1","Speed of Light",299792458,"Meters/Second"},
+        {"Time","1","Hours",60,"Minutes"},{"Time","1","Minutes",60,"Seconds"},{"Time","1","Seconds",1000,"Milliseconds"},{"Time","1","Milliseconds",1000,"Microseconds"},{"Time","1","Microseconds",1000,"Nanoseconds"},
+        {"Time","1","Days",24,"Hours"},{"Time","1","Weeks",7,"Days"},{"Time","1","Average Years",12,"Average Months"},{"Time","400","Average Years",146097,"Days"},{"Time","1","Decades",10,"Average Years"},{"Time","1","Centuries",10,"Decades"},
+        {"Data","1","Bytes",8,"Bits"},{"Data","1","Kilobits",1000,"Bits"},{"Data","1","Kilobytes",1000,"Bytes"},{"Data","1","Kibibytes",1024,"Bytes"},{"Data","1","Megabits",1000,"Kilobits"},{"Data","1","Gigabits",1000,"Megabits"},
+        {"Data","1","Megabytes",1000,"Kilobytes"},{"Data","1","Mebibytes",1024,"Kibibytes"},{"Data","1","Gigabytes",1000,"Megabytes"},{"Data","1","Gibibytes",1024,"Mebibytes"},{"Data","1","Terabytes",1000,"Gigabytes"},
+        {"Data","1","Tebibytes",1024,"Gibibytes"},{"Data","1","Petabytes",1000,"Terabytes"},{"Data","1","Pebibytes",1024,"Tebibytes"},
+        {"Data Rate","100","Megabits/Second",12.5,"Megabytes/Second"},{"Data Rate","1","Kilobits/Second",1000,"Bits/Second"},{"Data Rate","1","Kilobytes/Second",8,"Kilobits/Second"},{"Data Rate","1","Mebibytes/Second",1.048576,"Megabytes/Second"},
+        {"Data Rate","1","Gigabits/Second",1000,"Megabits/Second"},{"Data Rate","1","Gigabytes/Second",8,"Gigabits/Second"},
+        {"Energy","1","Kilocalories",4.184,"Kilojoules"},{"Energy","1","Kilocalories",1000,"Calories"},{"Energy","1","Kilojoules",1000,"Joules"},{"Energy","1","Kilowatt-Hours",3.6,"Megajoules"},{"Energy","1","Kilowatt-Hours",1000,"Watt-Hours"},
+        {"Energy","1","BTU",1055.05585262,"Joules"},{"Energy","1","US Therms",105.4804,"Megajoules"},{"Energy","1","BTU",778.169262266,"Foot-Pounds"},{"Energy","1","Electronvolts",1.602176634e-19,"Joules"},{"Energy","1","Electronvolts",4.45049065e-26,"Kilowatt-Hours"},
+        {"Power","1","Horsepower",745.699871582,"Watts"},{"Power","1","Horsepower",550,"Foot-Pounds/Second"},{"Power","1","Kilowatts",1000,"Watts"},{"Power","1","Watts",1000,"Milliwatts"},{"Power","1","Megawatts",1000,"Kilowatts"},
+        {"Power","1","Metric Horsepower",735.49875,"Watts"},{"Power","1","Cooling Tons",12000,"BTU/Hour"},{"Power","1","Watts",3.41214163313,"BTU/Hour"},
+        {"Pressure","1","Bar",100,"Kilopascals"},{"Pressure","1","Pounds/Sq Inch",6894.757293168,"Pascals"},{"Pressure","1","Hectopascals",1,"Millibars"},{"Pressure","1","Megapascals",10,"Bar"},{"Pressure","1","Atmospheres",1013.25,"Hectopascals"},
+        {"Pressure","1","Atmospheres",760,"Torr"},{"Pressure","1","mm of Mercury",133.322387415,"Pascals"},{"Pressure","1","Inches of Mercury",25.4,"mm of Mercury"},{"Pressure","1","Inches of Water",249.08891,"Pascals"},
+        {"Force","1","Pounds-Force",4.4482216152605,"Newtons"},{"Force","1","Pounds-Force",16,"Ounces-Force"},{"Force","1","Kilonewtons",1000,"Newtons"},{"Force","1","Kilograms-Force",9.80665,"Newtons"},{"Force","1","Kilograms-Force",1000,"Grams-Force"},
+        {"Force","1","Kips",1000,"Pounds-Force"},{"Force","1","Newtons",100000,"Dynes"},
+        {"Torque","1","Pound-Feet",1.3558179483314,"Newton-Meters"},{"Torque","1","Pound-Feet",12,"Pound-Inches"},{"Torque","1","Pound-Inches",16,"Ounce-Inches"},{"Torque","1","Kilogram-Meters",100,"Kilogram-Centimeters"},{"Torque","1","Kilogram-Meters",9.80665,"Newton-Meters"},
+        {"Fuel Economy","30","US Miles/Gallon",7.84048611111,"Liters/100 km"},{"Fuel Economy","5","Liters/100 km",20,"Kilometers/Liter"},{"Fuel Economy","235.214583333333","US Miles/Gallon",1,"Liters/100 km"},{"Fuel Economy","1","US Miles/Gallon",1.20094992550485,"UK Miles/Gallon"},
+        {"Angle","180","Degrees",3.14159265358979,"Radians"},{"Angle","1","Radians",1000,"Milliradians"},{"Angle","1","Turns",400,"Gradians"},{"Angle","1","Turns",360,"Degrees"},{"Angle","1","Degrees",60,"Arcminutes"},{"Angle","1","Arcminutes",60,"Arcseconds"},
+        {"Frequency","1","Hertz",60,"Turns/Minute (RPM)"},{"Frequency","120","Beats/Minute (BPM)",2,"Hertz"},{"Frequency","1","Kilohertz",1000,"Hertz"},{"Frequency","1","Megahertz",1000,"Kilohertz"},{"Frequency","1","Gigahertz",1000,"Megahertz"},{"Frequency","1","Hertz",6.28318530717959,"Radians/Second"},
+        {"Flow","1","US Gallons/Minute",3.785411784,"Liters/Minute"},{"Flow","1","Liters/Second",60,"Liters/Minute"},{"Flow","1","Liters/Minute",1000,"Milliliters/Minute"},{"Flow","3.6","Cubic Meters/Hour",1,"Liters/Second"},{"Flow","1","Cubic Feet/Minute",28.316846592,"Liters/Minute"},
+        {"Density","1","Grams/Cubic cm",1000,"Kilograms/Cubic m"},{"Density","1","Pounds/Cubic Foot",16.01846337396,"Kilograms/Cubic m"},{"Density","1","Pounds/Cubic Inch",1728,"Pounds/Cubic Foot"},{"Density","1","Pounds/Cubic Inch",231,"Pounds/US Gallon"},
+        {"Acceleration","1","Standard Gravity",9.80665,"Meters/Second Sq"},{"Acceleration","1","Meters/Second Sq",100,"Gals"},{"Acceleration","1","Feet/Second Sq",.3048,"Meters/Second Sq"},
+        {"Electric Charge","1","Amp-Hours",1000,"Milliamp-Hours"},{"Electric Charge","1","Amp-Hours",3600,"Coulombs"},
+        {"Light","1","Foot-Candles",10.7639104167097,"Lux"},{"Light","1","Phots",10000,"Lux"},
+        {"Brightness","1","Foot-Lamberts",3.42625909963539,"Nits"},{"Brightness","1","Lamberts",3183.09886183791,"Nits"},
+        {"Magnetic Field","1","Teslas",10000,"Gauss"},{"Magnetic Field","1","Teslas",1000,"Milliteslas"},{"Magnetic Field","1","Gauss",100,"Microteslas"},
+        {"Radiation Dose","1","Sieverts",100,"Rem"},{"Radiation Dose","1","Rem",1000,"Millirem"},{"Radiation Dose","1","Millisieverts",1000,"Microsieverts"},{"Radiation Dose","1","Sieverts",1000,"Millisieverts"},
     };
+    enum { CATEGORIES=25 };
     ExtraTools s;
     extra_init(&s,NULL);
-    char seen[11][20][12]={{{0}}};
+    static char seen[CATEGORIES][32][24];
     for(size_t i=0;i<sizeof facts/sizeof facts[0];++i) {
-        for(int k=0;k<11 && strcmp(converter_category(&s.converter),facts[i].category);++k) {
-            press(&s,TOOL_CONVERTER,0,1,0);
-            assert(s.converter.from==0 && s.converter.to==1);
-        }
-        assert(!strcmp(converter_category(&s.converter),facts[i].category));
-        pick(&s,2,facts[i].from);
-        pick(&s,3,facts[i].to);
+        pick(&s,0,facts[i].category);
+        pick(&s,1,facts[i].from);
+        pick(&s,2,facts[i].to);
         strcpy(seen[s.converter.kind][s.converter.from],facts[i].from);
         strcpy(seen[s.converter.kind][s.converter.to],facts[i].to);
         strcpy(s.converter.entry,facts[i].value);
-        double there,back,want=facts[i].result,allow=(want<0?-want:want)*1e-9+1e-9;
-        assert(converter_result(&s.converter,&there) && there>want-allow && there<want+allow);
+        /* As the screen has it, nine figures; around zero, temperatures only. */
+        double there,back,want=facts[i].result,allow=want==0?1e-9:(want<0?-want:want)*1e-9;
+        if(!converter_result(&s.converter,&there) || there<want-allow || there>want+allow) {
+            fprintf(stderr,"%s %s: %.15g %s, not %.15g\n",facts[i].value,facts[i].from,there,facts[i].to,want);
+            assert(0);
+        }
         press(&s,TOOL_CONVERTER,1,1,0); /* swap, and convert the answer back */
         assert(!strcmp(converter_unit(&s.converter,true),facts[i].from));
         snprintf(s.converter.entry,sizeof s.converter.entry,"%.15g",there);
         double start=strtod(facts[i].value,NULL);
         assert(converter_result(&s.converter,&back) && back>start-1e-9 && back<start+1e-9);
     }
-    /* No unit is missing above: going round each list meets only units that were used. */
-    for(int k=0;k<11;++k) {
+    /* No unit is missing above: going round each list, either way, meets only units that were used. */
+    int units=0;
+    for(int k=0;k<CATEGORIES;++k) {
+        assert(s.converter.kind<CATEGORIES);
         int first=s.converter.from=0,count=0;
         do {
-            assert(!strcmp(seen[s.converter.kind][s.converter.from],converter_unit(&s.converter,false)));
-            press(&s,TOOL_CONVERTER,2,1,0);
-        } while(s.converter.from!=first && ++count<20);
-        assert(count<20);
-        press(&s,TOOL_CONVERTER,0,1,0);
+            const char *name=converter_unit(&s.converter,false);
+            if(strcmp(seen[s.converter.kind][s.converter.from],name)) { fprintf(stderr,"no fact: %s\n",name); assert(0); }
+            extra_adjust(&s,TOOL_CONVERTER,1,1);
+            ++units;
+        } while(s.converter.from!=first && ++count<32);
+        assert(count<32);
+        extra_adjust(&s,TOOL_CONVERTER,1,-1);
+        assert(s.converter.from==count);
+        int kind=s.converter.kind;
+        extra_adjust(&s,TOOL_CONVERTER,0,-1);
+        extra_adjust(&s,TOOL_CONVERTER,0,1);
+        assert(s.converter.kind==kind && s.converter.from==0 && s.converter.to==1);
+        extra_adjust(&s,TOOL_CONVERTER,0,1);
     }
+    printf("Converter: %d categories, %d units\n",CATEGORIES,units);
     /* Nothing is colder than absolute zero. */
-    static const struct { const char *unit,*coldest,*impossible; } cold[]={{"C","-273.15","-273.16"},{"F","-459.67","-459.68"},{"K","0","-0.01"}};
-    while(strcmp(converter_category(&s.converter),"Temperature")) press(&s,TOOL_CONVERTER,0,1,0);
-    char a[96],b[96],c[96];
-    for(int i=0;i<3;++i) {
-        double kelvin;
-        pick(&s,2,cold[i].unit);
-        pick(&s,3,"K");
+    static const struct { const char *unit,*coldest,*impossible; } cold[]={{"Celsius","-273.15","-273.16"},{"Fahrenheit","-459.67","-459.68"},{"Kelvin","0","-0.01"},{"Rankine","0","-0.01"}};
+    double result;
+    pick(&s,0,"Temperature");
+    for(int i=0;i<4;++i) {
+        pick(&s,1,cold[i].unit);
+        pick(&s,2,"Kelvin");
         strcpy(s.converter.entry,cold[i].coldest);
-        assert(converter_result(&s.converter,&kelvin) && kelvin>-1e-9 && kelvin<1e-9);
+        assert(converter_result(&s.converter,&result) && result>-1e-9 && result<1e-9);
         strcpy(s.converter.entry,cold[i].impossible);
-        assert(!converter_result(&s.converter,&kelvin));
-        show(&s,TOOL_CONVERTER,0,NULL,a,b,c);
-        assert(!strcmp(b,"Invalid temperature") && !strcmp(c,"Temperature"));
+        assert(!converter_result(&s.converter,&result) && !strcmp(converter_limit(&s.converter),"Below absolute zero"));
+    }
+    /* No way takes nothing, or less. */
+    pick(&s,0,"Fuel Economy");
+    for(int i=0;i<4;++i) {
+        extra_adjust(&s,TOOL_CONVERTER,1,1);
+        strcpy(s.converter.entry,"0");
+        assert(!converter_result(&s.converter,&result) && !strcmp(converter_limit(&s.converter),"Must be above 0"));
+        strcpy(s.converter.entry,"-1");
+        assert(!converter_result(&s.converter,&result));
     }
     strcpy(s.converter.entry,"");
-    assert(!converter_result(&s.converter,&(double){0}));
+    assert(!converter_result(&s.converter,&result));
     strcpy(s.converter.entry,"1x");
-    assert(!converter_result(&s.converter,&(double){0}));
+    assert(!converter_result(&s.converter,&result));
 }
 
 /* 0-9 and . are digits, n changes the sign, c clears, d deletes. */
@@ -493,7 +542,7 @@ static void test_counters(void) {
 }
 
 static void test_labels(void) {
-    static const int buttons[TOOL_COUNT]={[TOOL_METRONOME]=8,[TOOL_CONVERTER]=18,[TOOL_COUNTDOWN]=6};
+    static const int buttons[TOOL_COUNT]={[TOOL_METRONOME]=8,[TOOL_COUNTDOWN]=6};
     ExtraTools s;
     extra_init(&s,NULL);
     for(int kind=0;kind<TOOL_COUNT;++kind) {
@@ -615,35 +664,6 @@ int main(void) {
     assert(sx==0.0 && cy>0.99 && cy<1.01);
     metro_rod_dir(90.0,&sx,&cy);
     assert(sx>0.99 && sx<1.01 && cy>-0.01 && cy<0.01);
-
-    show(&s,TOOL_CONVERTER,0,&leap,a,b,c);
-    assert(strstr(a,"km") && strstr(b,"mi"));
-    extra_action(&s,TOOL_CONVERTER,0,0,&leap);
-    show(&s,TOOL_CONVERTER,0,&leap,a,b,c);
-    assert(strstr(a,"kg") && strstr(b,"lb"));
-    /* Decimal keypad, selectable units, swap, and affine temperatures. */
-    extra_action(&s,TOOL_CONVERTER,16,0,&leap);
-    extra_action(&s,TOOL_CONVERTER,5,0,&leap);
-    extra_action(&s,TOOL_CONVERTER,14,0,&leap);
-    extra_action(&s,TOOL_CONVERTER,9,0,&leap);
-    assert(!strcmp(s.converter.entry,"1.5"));
-    double result;
-    assert(converter_result(&s.converter,&result) && result>3.3069 && result<3.3070);
-    extra_action(&s,TOOL_CONVERTER,0,0,&leap);
-    strcpy(s.converter.entry,"-40");
-    assert(converter_result(&s.converter,&result) && result>-40.000001 && result<-39.999999);
-    extra_action(&s,TOOL_CONVERTER,3,0,&leap);
-    assert(converter_result(&s.converter,&result) && result>233.14999 && result<233.15001);
-    strcpy(s.converter.entry,"-274");
-    assert(!converter_result(&s.converter,&result));
-    extra_action(&s,TOOL_CONVERTER,1,0,&leap);
-    strcpy(s.converter.entry,"273.15");
-    assert(converter_result(&s.converter,&result) && result==0);
-    s.converter.kind=5;s.converter.from=1;s.converter.to=0;
-    strcpy(s.converter.entry,"1");
-    assert(converter_result(&s.converter,&result) && result>3.78541 && result<3.78542);
-    s.converter.kind=7;s.converter.from=1;s.converter.to=0;
-    assert(converter_result(&s.converter,&result) && result>1.048575 && result<1.048577);
 
     extra_action(&s,TOOL_COUNTER,0,0,&leap);
     extra_action(&s,TOOL_COUNTER,0,0,&leap);
