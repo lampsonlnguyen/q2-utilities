@@ -70,6 +70,7 @@ bool menu_screen(const char *uri, enum screen *out)
 #define PREVIEW q2_app_path("preview.wav")
 #define OFFSET q2_app_path("alarm-offset")
 #define QUEUE q2_app_path("alarm.m3u")
+#define PREVIEW_QUEUE q2_app_path("preview.m3u")
 #define ERROR_LOG q2_app_path("ringtone-error.txt")
 #define PLAY "/tmp/q2-utilities.play"
 #define STATE "/tmp/q2-utilities.state"
@@ -290,16 +291,20 @@ static bool line_is(const char *path,const char *line)
     fclose(f);
     return same;
 }
-static bool play_path(const char *song)
+/* Written only when it changes: on a full card the alarm still rings. */
+static bool list_song(const char *queue,const char *song)
 {
-    char line[128],list[PATH_SIZE+2];
-    if(access(song,R_OK)) return false;
+    char list[PATH_SIZE+2];
     if(snprintf(list,sizeof list,"%s\n",song)>=(int)sizeof list) return false;
-    /* Written only when it changes: on a full card the alarm still rings. */
-    if(!line_is(QUEUE,list)&&!put(QUEUE,list)) return false;
+    return line_is(queue,list)||put(queue,list);
+}
+static bool play_path(const char *song,const char *queue)
+{
+    char line[PATH_SIZE+32];
+    if(access(song,R_OK)||!list_song(queue,song)) return false;
     struct timespec ts;
     clock_gettime(CLOCK_MONOTONIC,&ts);
-    snprintf(line,sizeof line,"%ld%09ld %s\n",(long)ts.tv_sec,ts.tv_nsec,QUEUE);
+    snprintf(line,sizeof line,"%ld%09ld %s\n",(long)ts.tv_sec,ts.tv_nsec,queue);
     return put(PLAY,line);
 }
 
@@ -356,7 +361,7 @@ bool ringtone_apply(struct app *app,bool save)
        app->clip_length>30||app->clip_start>app->clip_duration-app->clip_length) return false;
     if(!save) {
         if(!make_clip(app->clip_path,app->clip_start,app->clip_length,PREVIEW,false,app->clip_error,sizeof app->clip_error)) return false;
-        if(play_path(PREVIEW)) return true;
+        if(play_path(PREVIEW,PREVIEW_QUEUE)) return true;
         snprintf(app->clip_error,sizeof app->clip_error,"Cannot request playback");
         return false;
     }
@@ -365,7 +370,7 @@ bool ringtone_apply(struct app *app,bool save)
     const char *candidate=q2_app_path("alarm.pending.mp3");
     if(!make_clip(app->clip_path,app->clip_start,app->clip_length,candidate,true,app->clip_error,sizeof app->clip_error)) return false;
     snprintf(value,sizeof value,"%d %d",app->clip_start,app->clip_length);
-    if(!stage(SONG_FILE,app->clip_path,song)||!stage(OFFSET,value,offset)||rename(candidate,CLIP)) {
+    if(!stage(SONG_FILE,app->clip_path,song)||!stage(OFFSET,value,offset)||!list_song(QUEUE,CLIP)||rename(candidate,CLIP)) {
         unlink(song); unlink(offset); unlink(candidate);
         snprintf(app->clip_error,sizeof app->clip_error,"Cannot save ringtone on SD card");
         return false;
@@ -380,8 +385,8 @@ bool ringtone_apply(struct app *app,bool save)
 }
 bool alarm_play(void)
 {
-    if(access(CLIP,R_OK)==0) return play_path(CLIP);
-    if(access(OLD_CLIP,R_OK)==0) return play_path(OLD_CLIP);
+    if(access(CLIP,R_OK)==0) return play_path(CLIP,QUEUE);
+    if(access(OLD_CLIP,R_OK)==0) return play_path(OLD_CLIP,QUEUE);
     return false;
 }
 void alarm_deadline(int64_t due)

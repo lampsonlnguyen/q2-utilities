@@ -137,7 +137,10 @@ static void saved(const char *song, int start, int length)
     assert(selected_song(value, sizeof value) && !strcmp(value, song));
     int seconds;
     assert(saved_offset(&seconds) == start && seconds == length);
-    assert(files() == 3);
+    text("/mnt/mmc/.utilities/alarm.m3u", value, sizeof value);
+    snprintf(want, sizeof want, "%s\n", CLIP);
+    assert(!strcmp(value, want)); /* ready for the alarm, which may find the card full */
+    assert(files() == 4);
 }
 
 int main(void)
@@ -153,10 +156,13 @@ int main(void)
     write_file(TWO, "two");
 
     /* The very first save, refused: still no ringtone, and nothing left behind. */
-    full = "alarm-offset";
-    assert(!save(ONE, 3, 10) && !strcmp(app.clip_error, "Cannot save ringtone on SD card"));
-    assert(!ringtone_saved() && files() == 0);
-    full = NULL;
+    static const char *const first[] = { "alarm-offset", "alarm.m3u" };
+    for (unsigned i = 0; i < 3; ++i) {
+        *(i < 2 ? &full : &stuck) = first[i < 2 ? i : 1];
+        assert(!save(ONE, 3, 10) && !strcmp(app.clip_error, "Cannot save ringtone on SD card"));
+        assert(!ringtone_saved() && files() == 0);
+        full = stuck = NULL;
+    }
     assert(save(ONE, 3, 10) && !app.clip_error[0]);
     saved(ONE, 3, 10);
 
@@ -189,13 +195,13 @@ int main(void)
     text(CLIP, value, sizeof value);
     assert(!strncmp(value, TWO " 40 25,", sizeof TWO " 40 25," - 1));
     assert(!selected_song(value, sizeof value));
-    assert(saved_offset(&seconds) == 40 && seconds == 25 && files() == 2);
+    assert(saved_offset(&seconds) == 40 && seconds == 25 && files() == 3);
     stuck = "alarm-offset";
     assert(save(ONE, 7, 12));
     text(CLIP, value, sizeof value);
     assert(!strncmp(value, ONE " 7 12,", sizeof ONE " 7 12," - 1));
     assert(selected_song(value, sizeof value) && !strcmp(value, ONE));
-    assert(saved_offset(&seconds) == 0 && seconds == 10 && files() == 2);
+    assert(saved_offset(&seconds) == 0 && seconds == 10 && files() == 3);
     stuck = NULL;
 
     /* The next save repairs it, and a WAV from an old version goes only when a save succeeds. */
@@ -211,10 +217,10 @@ int main(void)
     app.clip_start = 0;
     app.clip_length = 5;
     assert(ringtone_apply(&app, false));
-    assert(!unlink(at(PREVIEW)) && !unlink(at(QUEUE)));
+    assert(!unlink(at(PREVIEW)) && !unlink(at("/mnt/mmc/.utilities/preview.m3u")));
     saved(TWO, 40, 25);
     for (int i = 0; i < 2; ++i) {
-        *(i ? &full : &stuck) = "alarm.m3u";
+        *(i ? &full : &stuck) = "preview.m3u";
         assert(!ringtone_apply(&app, false) && !strcmp(app.clip_error, "Cannot request playback"));
         stuck = full = NULL;
         assert(!unlink(at(PREVIEW)));
