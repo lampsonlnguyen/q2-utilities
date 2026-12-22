@@ -255,6 +255,13 @@ static void healthy(void)
     memory_info = (struct fb_fix_screeninfo){ .line_length = line * 4, .smem_len = 2 * WIDTH * line * 4 };
     no_screen = no_settings = no_pan = no_bind = 0;
 }
+/* A program does not start on a clean stack: what main() leaves unset holds this, not the zeros it may find by luck. */
+static __attribute__((noinline)) void leftovers(void)
+{
+    char stack[65536];
+    memset(stack, 'x', sizeof stack);
+    __asm__ volatile("" : : "r"(stack) : "memory"); /* keeps the compiler from leaving it out */
+}
 /* Runs the app and gives back its exit code. Whatever happens, it lets go of everything it took. */
 static char *argv[] = { "q2-utilities", "hw:7", "40", NULL };
 static int run_with(int argc, const char *uri, const char *(*user)(int, int))
@@ -265,7 +272,9 @@ static int run_with(int argc, const char *uri, const char *(*user)(int, int))
     asked[0] = 0;
     outcome = CAL_SYNC_IDLE;
     stopping = 0;
-    int files = open_files(), code = app_main(argc, argv);
+    int files = open_files();
+    leftovers();
+    int code = app_main(argc, argv);
     assert(open_files() == files);
     return code;
 }
