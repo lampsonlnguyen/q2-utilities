@@ -107,7 +107,7 @@ class TokenEncryption(unittest.TestCase):
 
     def test_disconnect_revokes_the_real_token(self):
         for name, save in (("encrypted", self.helper.session_put), ("saved before", self.save_unencrypted)):
-            with self.subTest(name), mock.patch.object(self.helper.requests, "post") as google:
+            with self.subTest(name), mock.patch.object(self.helper.requests, "post", return_value=mock.Mock(status_code=200)) as google:
                 save("credential", TOKEN)
                 reply = self.helper.app.test_client().post("/disconnect", headers={"Authorization": "Bearer credential"})
                 self.assertEqual(reply.status_code, 200)
