@@ -527,7 +527,7 @@ static ToolKind tool_kind(const struct app *app)
 {
     return app->screen==POMODORO?TOOL_POMODORO:app->screen==RANDOMIZER?TOOL_RANDOM:app->screen==DATE_CALC?TOOL_DATE:
            app->screen==ENGINEERING?TOOL_ENGINEERING:app->screen==BINARY?TOOL_BINARY:
-           app->screen==CONVERTER?TOOL_CONVERTER:TOOL_COUNTER;
+           app->screen==CONVERTER?TOOL_CONVERTER:app->screen==METRONOME?TOOL_METRONOME:TOOL_COUNTER;
 }
 static bool number_pad(const struct app *app) { return app->screen==CONVERTER || app->screen==CURRENCY; }
 static bool is_card(const struct button *item) { return item->code>=CARD; }
@@ -1304,8 +1304,12 @@ bool typed_write(const struct app *app, char *text, size_t size)
         snprintf(text, size, "%.17g %c %d %s\n", app->total, app->op ? app->op : '=', app->entering, app->number);
     else if (app->screen == RINGTONE)
         snprintf(text, size, "%d %d %s\n", app->clip_start, app->clip_length, app->clip_path);
+    else if (app->screen == WC_MAP)
+        snprintf(text, size, "%s\n", WC_CITIES[WC_MAP_ORDER[app->wc_map]].code);
+    else if (app->screen == CURRENCY)
+        snprintf(text, size, "%d %s\n", app->currency.keys.fresh, app->currency.keys.entry);
     else
-        return tool_screen(app) && extra_write(&app->extra, tool_kind(app), text, size);
+        return extra_write(&app->extra, tool_kind(app), text, size);
     return true;
 }
 
@@ -1342,7 +1346,15 @@ void typed_read(struct app *app, char *text)
             app->clip_start = start;
             app->clip_length = clip;
         }
-    } else if (tool_screen(app) && extra_read(&app->extra, tool_kind(app), text) && app->screen == BINARY)
+    } else if (app->screen == WORLD_CLOCK) {
+        for (int i = 0; i < WC_MAP_COUNT; ++i)
+            if (!strcmp(text, WC_CITIES[WC_MAP_ORDER[i]].code)) {
+                screen(app, WC_MAP);
+                app->wc_map = i;
+            }
+    } else if (app->screen == CURRENCY)
+        converter_read(&app->currency.keys, text);
+    else if (extra_read(&app->extra, tool_kind(app), text) && app->screen == BINARY)
         tool_focus(app, 1); /* another base has other keys */
 }
 static void tool_action(struct app *app,const struct button *item,int64_t now,const struct tm *today)

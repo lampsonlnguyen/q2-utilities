@@ -460,40 +460,69 @@ bool extra_write(const ExtraTools *s,ToolKind kind,char *text,size_t size) {
     const ConverterState *c=&s->converter;
     const EngineeringState *e=&s->engineering;
     const BinaryState *b=&s->binary;
+    const RandomState *r=&s->random;
     if(kind==TOOL_CONVERTER) snprintf(text,size,"%d %d %d %d %s\n",c->kind,c->from,c->to,c->fresh,c->entry);
     else if(kind==TOOL_ENGINEERING) snprintf(text,size,"%d %d %d %d\n",e->mode,e->at[e->mode][0],e->at[e->mode][1],e->at[e->mode][2]);
     else if(kind==TOOL_DATE) snprintf(text,size,"%d %d %d\n",s->date.months,s->date.weeks,s->date.days);
+    else if(kind==TOOL_METRONOME) snprintf(text,size,"%d %d %d\n",s->metro.bpm,s->metro.beats_per_bar,s->metro.muted);
+    else if(kind==TOOL_RANDOM)
+        snprintf(text,size,"%d %d %d %d %d %d %d %d %d %d %d %d %d %d %d\n",r->kind,r->lo,r->hi,r->result,r->dice,r->face[0],r->face[1],
+                 r->heads,r->heads_count,r->tails_count,r->before_count,r->before[0],r->before[1],r->before[2],r->before[3]);
     else if(kind==TOOL_BINARY && !b->error) snprintf(text,size,"%d %u %u %d %d %d\n",b->base,b->value,b->held,b->op,b->operand,b->fresh);
     else return false;
     return true;
 }
-static bool within(const int *value,const int *last,int count) {
-    for(int i=0;i<count;i++) if(value[i]<0 || value[i]>last[i]) return false;
+/* Exactly so many whole numbers, each from 0 to its last (NULL: any). */
+static bool numbers(const char *text,int *value,const int *last,int count) {
+    for(int i=0;i<count;i++) {
+        char *end;
+        long n=strtol(text,&end,10);
+        if(end==text || n!=(int)n || (last && (n<0 || n>last[i]))) return false;
+        value[i]=(int)n;text=end;
+    }
+    return !*text;
+}
+bool converter_read(ConverterState *s,const char *text) {
+    int fresh,at=0;
+    char *end;
+    if(sscanf(text,"%d %n",&fresh,&at)!=1 || !at || fresh<0 || fresh>1) return false;
+    text+=at;
+    size_t length=strlen(text);
+    if(!length || length>16 || text[strspn(text,"-.0123456789")]) return false;
+    strtod(text,&end);
+    if(*end) return false;
+    s->fresh=fresh;
+    strcpy(s->entry,text);
     return true;
 }
 bool extra_read(ExtraTools *s,ToolKind kind,const char *text) {
-    int v[6];
-    char entry[18],more,*end;
+    int v[15],at=0;
     if(kind==TOOL_CONVERTER) {
-        if(sscanf(text,"%d %d %d %d %17s %c",&v[0],&v[1],&v[2],&v[3],entry,&more)!=5 || v[0]<0 || v[0]>=CATEGORY_COUNT) return false;
-        int last=categories[v[0]].count-1;
-        if(!within(v+1,(const int[]){last,last,1},3) || strlen(entry)>16 || entry[strspn(entry,"-.0123456789")]) return false;
-        strtod(entry,&end);
-        if(end==entry || *end) return false;
-        s->converter=(ConverterState){.kind=v[0],.from=v[1],.to=v[2],.fresh=v[3]};
-        strcpy(s->converter.entry,entry);
+        ConverterState c={0};
+        if(sscanf(text,"%d %d %d %n",&c.kind,&c.from,&c.to,&at)!=3 || !at || c.kind<0 || c.kind>=CATEGORY_COUNT ||
+           c.from<0 || c.from>=categories[c.kind].count || c.to<0 || c.to>=categories[c.kind].count ||
+           !converter_read(&c,text+at)) return false;
+        s->converter=c;
     } else if(kind==TOOL_ENGINEERING) {
-        if(sscanf(text,"%d %d %d %d %c",&v[0],&v[1],&v[2],&v[3],&more)!=4 || v[0]<0 || v[0]>=ENG_MODES) return false;
+        if(!numbers(text,v,NULL,4) || v[0]<0 || v[0]>=ENG_MODES) return false;
         for(int i=0;i<3;i++) if(v[1+i]<0 || v[1+i]>scales[v[0]][i].last) return false;
         s->engineering.mode=v[0];
         memcpy(s->engineering.at[v[0]],v+1,sizeof s->engineering.at[0]);
     } else if(kind==TOOL_DATE) {
-        if(sscanf(text,"%d %d %d %c",&v[0],&v[1],&v[2],&more)!=3) return false;
+        if(!numbers(text,v,NULL,3)) return false;
         for(int i=0;i<3;i++) if(v[i]<-date_limit[i] || v[i]>date_limit[i]) return false;
         s->date=(DateState){v[0],v[1],v[2]};
+    } else if(kind==TOOL_METRONOME) {
+        if(!numbers(text,v,(const int[]){300,6,1},3) || v[0]<30 || (v[1]!=3 && v[1]!=4 && v[1]!=6)) return false;
+        s->metro.bpm=v[0];s->metro.beats_per_bar=v[1];s->metro.muted=v[2];
+    } else if(kind==TOOL_RANDOM) {
+        static const int last[15]={RANDOM_KINDS-1,RANDOM_LIMIT,RANDOM_LIMIT,RANDOM_LIMIT,2,6,6,1,COUNTER_LIMIT,COUNTER_LIMIT,4,
+                                   RANDOM_LIMIT,RANDOM_LIMIT,RANDOM_LIMIT,RANDOM_LIMIT};
+        if(!numbers(text,v,last,15) || v[1]>v[2] || !v[4] || !v[5] || !v[6]) return false;
+        s->random=(RandomState){.seed=s->random.seed,.kind=v[0],.lo=v[1],.hi=v[2],.result=v[3],.dice=v[4],.face={v[5],v[6]},.heads=v[7],
+                                .heads_count=v[8],.tails_count=v[9],.before_count=v[10],.before={v[11],v[12],v[13],v[14]}};
     } else if(kind==TOOL_BINARY) {
-        if(sscanf(text,"%d %d %d %d %d %d %c",&v[0],&v[1],&v[2],&v[3],&v[4],&v[5],&more)!=6 ||
-           (v[0]!=2 && v[0]!=10 && v[0]!=16) || !within(v+1,(const int[]){0xffff,0xffff,BIN_DIV,1,1},5) ||
+        if(!numbers(text,v,(const int[]){16,0xffff,0xffff,BIN_DIV,1,1},6) || (v[0]!=2 && v[0]!=10 && v[0]!=16) ||
            (v[3] && (v[3]<BIN_AND || (v[3]>BIN_XOR && v[3]<BIN_ADD)))) return false;
         s->binary=(BinaryState){.base=v[0],.value=(unsigned)v[1],.held=(unsigned)v[2],.op=v[3],.operand=v[4],.fresh=v[5]};
     } else return false;

@@ -156,6 +156,10 @@ static const char *typed_file(enum screen tool)
     case ENGINEERING: return "/tmp/q2-utilities.engineering";
     case DATE_CALC: return "/tmp/q2-utilities.date";
     case BINARY: return "/tmp/q2-utilities.binary";
+    case METRONOME: return "/tmp/q2-utilities.metronome";
+    case RANDOMIZER: return "/tmp/q2-utilities.random";
+    case CURRENCY: return "/tmp/q2-utilities.amount"; /* the two currencies are on the card */
+    case WORLD_CLOCK: return "/tmp/q2-utilities.map";
     case RINGTONE: return "/tmp/q2-utilities.clip";
     default: return NULL;
     }
