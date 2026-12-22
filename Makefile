@@ -254,6 +254,14 @@ pairing-limit-check:
 	python3 tests/test_pairing_limit.py
 check: pairing-limit-check
 
+.PHONY: calendar-with-helper-check
+check: calendar-with-helper-check
+calendar-with-helper-check: build/host/calendar-player
+	python3 tests/test_calendar_with_helper.py build/host/calendar-player
+build/host/calendar-player: tests/calendar_player.c src/calendar_http.c src/calendar_cache.c src/calendar_pair.c src/calendar_sync.c
+	mkdir -p $(@D)
+	$(CC) $(CFLAGS) -std=gnu11 -o $@ tests/calendar_player.c -lcurl -lpthread
+
 weather-check: build/host/weather-pages build/host/weather-integrated build/host/utilities-menu build/host/test_weather build/host/test_http build/host/test_art
 	./build/host/test_weather
 	./build/host/test_http
