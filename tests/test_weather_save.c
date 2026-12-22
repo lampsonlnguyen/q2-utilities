@@ -14,6 +14,7 @@
 #include "http.h"
 #include "weather.h"
 
+static const char *hidden; /* a file with this name cannot be looked for */
 static const char *stuck; /* nothing can be renamed onto, or removed from, a file with this name */
 static int updates;       /* refreshes started */
 static int writes;        /* times the card was asked to take a new state */
@@ -30,16 +31,17 @@ static int card_unlink(const char *path) {
     if (named(path, stuck)) return errno = EROFS, -1;
     return unlink(path);
 }
+static enum { READABLE, CLOSED, BROKEN } card; /* whether the cities can be opened, and then read */
 static FILE *card_fopen(const char *path, const char *mode) {
+    if (card && *mode == 'r' && named(path, "state")) return card == CLOSED ? (errno = EIO, NULL) : fopen("/", mode);
     writes += *mode == 'w' && named(path, "state.tmp");
     return fopen(path, mode);
 }
-static int look_up(WeatherApp *app, const WeatherBackend *services, int detect) {
-    (void)services, (void)detect;
-    if (!news) return WEATHER_FETCH;
-    app->locations[0].temperature_c = news;
-    return WEATHER_OK;
+static int card_access(const char *path, int mode) {
+    if (named(path, hidden)) return errno = EIO, -1;
+    return access(path, mode);
 }
+static int look_up(WeatherApp *app, const WeatherBackend *services, int detect);
 static int launch(pthread_t *thread, const pthread_attr_t *attr, void *(*fn)(void *), void *arg) {
     (void)attr, (void)fn, (void)arg;
     memset(thread, 0, sizeof *thread);
@@ -51,6 +53,7 @@ static int detach(pthread_t thread) { return (void)thread, 0; }
 #define fopen card_fopen
 #define weather_refresh look_up
 #define rename card_rename
+#define access card_access
 #define unlink card_unlink
 #define pthread_create launch
 #define pthread_detach detach
@@ -59,7 +62,16 @@ static int detach(pthread_t thread) { return (void)thread, 0; }
 #undef main
 #undef fopen
 #undef rename
+#undef access
 #undef unlink
+
+static int look_up(WeatherApp *app, const WeatherBackend *services, int detect) {
+    (void)services, (void)detect;
+    assert((rt.error == WEATHER_CARD) == !!rt.unread); /* the pages show what is read now, not only after the update */
+    if (!news) return WEATHER_FETCH;
+    app->locations[0].temperature_c = news;
+    return WEATHER_OK;
+}
 
 static char said[128]; /* what the player shows */
 static void press(const char *op, const char *arg) {
@@ -71,15 +83,15 @@ static void press(const char *op, const char *arg) {
 }
 /* What the next launch finds on the card. */
 static const char *kept(int slot) {
-    static WeatherApp card;
+    static WeatherApp saved;
     char text[2048];
     FILE *file = fopen(R(STATE_PATH), "rb");
     size_t n = file ? fread(text, 1, sizeof text - 1, file) : 0;
     if (file) fclose(file);
     text[n] = 0;
-    weather_init(&card);
-    if (file) assert(!weather_read(&card, text));
-    return card.locations[slot].name;
+    weather_init(&saved);
+    if (file) assert(!weather_read(&saved, text));
+    return saved.locations[slot].name;
 }
 /* The next launch: all it knows is on the card. */
 static void relaunch(void) {
@@ -186,6 +198,10 @@ int main(void) {
         press("autohome", "");
         assert(!strcmp(said, "Finding your location") && !manual_home_enabled() && updates == 1);
     }
+    /* A mark that cannot be looked for may be there: its city is not replaced by the one found. */
+    hidden = "manual-home";
+    assert(manual_home_enabled());
+    hidden = NULL;
 
     press("clear", "");
     assert(!strcmp(said, "Saved City removed") && !*kept(1) && !rt.app.locations[1].used);
@@ -228,6 +244,49 @@ int main(void) {
     press("savecity", "1 35.021070 135.753850");
     relaunch();
     for (int i = 0; i < 2; ++i) assert(!strcmp(rt.app.locations[i].name, rt.search_matches[i].name));
+
+    /* Cities that cannot be opened or read are still on the card after a refresh and after a press, and the pages say so.
+     * The first refresh that can read them brings them back. */
+    for (card = CLOSED; card <= BROKEN; ++card) {
+        Reply page = { 0 };
+        weather_init(&rt.app);
+        assert(load_state() == -1);
+        news = 25;
+        writes = 0;
+        rt.pending = 1;
+        refresh_worker(NULL);
+        assert(rt.error == WEATHER_CARD);
+        page_menu(&page);
+        assert(strstr(page.rows, "\tHome City\tNot Loaded\t") && strstr(page.rows, "\tSaved City\tNot Loaded\t") && !strstr(page.rows, "Add a City"));
+        page = (Reply){ 0 };
+        page_settings(&page);
+        assert(strstr(page.rows, "\tCities not loaded\t") && strstr(page.rows, "\tHome City\tNot Loaded\t") && strstr(page.rows, "\tSaved City\tNot Loaded\t"));
+        press("savecity", "1 -23.547500 -46.636110");
+        assert(!strcmp(said, "Can't save that place") && !writes && !updates);
+        for (int i = 0; i < 2; ++i) assert(!strcmp(kept(i), rt.search_matches[i].name));
+        int now = card;
+        card = READABLE;
+        assert(refreshed(25 + now) == 1);
+        for (int i = 0; i < 2; ++i) assert(!strcmp(rt.app.locations[i].name, rt.search_matches[i].name) && !strcmp(kept(i), rt.search_matches[i].name));
+        card = now;
+    }
+    card = READABLE;
+    /* Nor does what is left of the standalone app take the place of anything newer that cannot be looked for. */
+    snprintf(path, sizeof path, "mkdir '%s/mnt/mmc/.weather'", root);
+    assert(!system(path));
+    for (int i = 0; i < 2; ++i) {
+        snprintf(path, sizeof path, "%s/mnt/mmc/.weather/%s", root, i ? "manual-home" : "state");
+        FILE *file = fopen(path, "w");
+        assert(file && fputs("Q2W1\n0|1|Lima|-12|-77|0|0|0|0|0\n1|0|-|0|0|0|0|0|0|0\n", file) >= 0 && !fclose(file));
+    }
+    assert(!unlink(R(MANUAL_HOME_PATH)));
+    hidden = ".migrated";
+    assert(!load_state() && !manual_home_enabled());
+    assert(!unlink(R(q2_app_path("weather/.migrated"))));
+    hidden = "state";
+    assert(!load_state());
+    hidden = NULL;
+    for (int i = 0; i < 2; ++i) assert(!strcmp(kept(i), rt.search_matches[i].name));
 
     /* So is ordinary weather: a clear sky (code 0) at 0 degrees, and 100 % or 0 % of what is counted in percent.
      * And a thunderstorm with hail, the highest code (99); an answer without the humidity is kept as 0. */

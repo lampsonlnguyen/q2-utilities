@@ -42,7 +42,8 @@ enum {
     WEATHER_RADIO = -2,
     WEATHER_OFFLINE = -3,
     WEATHER_GEO = -4,
-    WEATHER_FETCH = -5
+    WEATHER_FETCH = -5,
+    WEATHER_CARD = -6 /* the saved cities could not be read */
 };
 void weather_init(WeatherApp *);
 int weather_set_location(WeatherApp *, int slot, const char *name, double lat, double lon);
