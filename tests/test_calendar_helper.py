@@ -4,6 +4,7 @@
 Needs Flask and requests (tools/calendar_helper/requirements.txt) and skips cleanly without them.
 Google is never contacted: requests.post and requests.get are replaced in every test."""
 from contextlib import closing
+import datetime as dt
 import importlib.util
 import io
 import os
@@ -313,11 +314,49 @@ class HelperTest(unittest.TestCase):
                 reply = self.client.get("/events", headers=bearer(device))
                 self.assertEqual(reply.get_json()["events"], items + second.json()["items"])
             for failure in (requests.Timeout(), Reply(body={"items": {}}), Reply(503),
+                            Reply(403, {"error": {"errors": [{"reason": "rateLimitExceeded"}]}}),
                             Reply(body={"nextPageToken": []})):
                 with mock.patch.object(helper.requests, "get", side_effect=[first, failure]):
                     reply = self.client.get("/events-native", headers=bearer(device))
                     self.assertEqual(reply.status_code, 502)
                     self.assertNotIn(b"Q2CAL/1", reply.data)
+            with mock.patch.object(helper.requests, "get", return_value=first):  # there is always one more page
+                self.assertEqual(self.client.get("/events-native", headers=bearer(device)).status_code, 413)
+
+    def test_a_list_of_several_pages_arrives_whole_and_in_order(self):
+        device = self.connect()
+        now, hour = dt.datetime.now(dt.timezone.utc), dt.timedelta(hours=1)
+        starts = [now + n * hour for n in range(-60 * 24, 200 * 24, 5)]
+
+        def google(url, *, params, **kwargs):
+            """Answers as Google's reference for events.list says."""
+            low, high = (dt.datetime.fromisoformat(params[name]) for name in ("timeMin", "timeMax"))
+            by_start = params.get("orderBy") == "startTime"
+            if not low.tzinfo or not high.tzinfo or by_start and params.get("singleEvents") != "true":
+                return Reply(400)
+            events = [{"summary": str(n), "start": {"dateTime": start.isoformat()}, "end": {"dateTime": (start + hour).isoformat()}}
+                      for n, start in enumerate(starts) if start + hour > low and start < high]
+            if not by_start:
+                events.reverse()
+            size = min(int(params.get("maxResults", 250)), 250)
+            pages = [events[n:n + size] for n in range(0, len(events), size)]
+            pages.insert(1, [])  # a page may be empty although more follow
+            page, fields = int(params.get("pageToken", 0)), params.get("fields", "items,nextPageToken")
+            body = {"items": pages[page]}
+            if page + 1 < len(pages):
+                body["nextPageToken"] = str(page + 1)
+            if "items(" in fields:
+                body["items"] = [{name: event[name] for name in event if name in fields} for event in pages[page]]
+            return Reply(body={name: body[name] for name in body if name in fields})
+
+        with mock.patch.object(helper.requests, "post", return_value=Reply(body={"access_token": "at"})), \
+             mock.patch.object(helper.requests, "get", side_effect=google):
+            reply = self.client.get("/events-native", headers=bearer(device))
+        self.assertEqual(reply.status_code, 200)
+        numbers = [int(row.split("\t")[3]) for row in reply.get_data(as_text=True).splitlines()[1:]]
+        self.assertEqual(numbers, list(range(numbers[0], numbers[-1] + 1)))
+        self.assertLess(starts[numbers[0]], now - dt.timedelta(days=30))
+        self.assertGreater(starts[numbers[-1]], now + dt.timedelta(days=89))
 
     def test_events_native_conversion(self):
         device = self.connect()
@@ -339,6 +378,26 @@ class HelperTest(unittest.TestCase):
             "2026-12-21\t2026-12-21\t09:00-09:30\tStand-up\n"
             "2026-12-27\t2026-12-27\tAll day\t(Untitled)\n",
         )
+
+    def test_timed_events_keep_their_own_days_and_hours_on_one_line_each(self):
+        device = self.connect()
+        items, expected = [], "Q2CAL/1\n"
+        # Google gives the times in the calendar's own time zone; an event that ends at midnight is not on the next day.
+        for start, end, line in (
+            ("2026-12-22T06:30:00+07:00", "2026-12-22T07:30:00+07:00", "2026-12-22\t2026-12-22\t06:30-07:30"),
+            ("2026-12-21T20:00:00-05:00", "2026-12-21T21:00:00-05:00", "2026-12-21\t2026-12-21\t20:00-21:00"),
+            ("2026-12-21T21:00:00+01:00", "2026-12-22T00:00:00+01:00", "2026-12-21\t2026-12-21\t21:00-00:00"),
+            ("2026-12-21T00:00:00+01:00", "2026-12-21T00:00:00+01:00", "2026-12-21\t2026-12-21\t00:00-00:00"),
+            # The clocks go back in the night to 25 October.
+            ("2026-10-24T23:00:00+02:00", "2026-10-25T03:30:00+01:00", "2026-10-24\t2026-10-25\t23:00-03:30"),
+            ("2026-10-23T18:00:00+02:00", "2026-10-26T00:00:00+01:00", "2026-10-23\t2026-10-25\t18:00-00:00"),
+        ):
+            items.append({"summary": "Dentist\t2nd floor\r\nBring card", "start": {"dateTime": start}, "end": {"dateTime": end}})
+            expected += line + "\tDentist 2nd floor Bring card\n"
+        with mock.patch.object(helper.requests, "post", return_value=Reply(body={"access_token": "at"})), \
+             mock.patch.object(helper.requests, "get", return_value=Reply(body={"items": items})):
+            reply = self.client.get("/events-native", headers=bearer(device))
+        self.assertEqual((reply.status_code, reply.get_data(as_text=True)), (200, expected))
 
     def test_disconnect_revokes_and_forgets_the_session(self):
         device = self.connect("refresh-1")
