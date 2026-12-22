@@ -1,0 +1,120 @@
+#!/usr/bin/env python3
+"""The launcher, run: what it brings along from .utilities-app, the app's folder up to 2.1.8.
+
+Starts the script itself, with the card and /tmp in a scratch folder and small scripts in place of the two programs."""
+import os
+import signal
+import subprocess
+import tempfile
+import time
+import unittest
+from pathlib import Path
+
+RUN = (Path(__file__).resolve().parent.parent / "run").read_text(encoding="utf-8")
+PROGRAM = '#!/bin/sh\n: > "$STARTED"\nexec sleep 60\n'
+CUT_CP = '#!/bin/sh\ncase $1 in */alarm.mp3) echo half > "$2"; exit 1;; esac\nPATH=${PATH#*:}\nexec cp "$@"\n'
+# All that 2.1.8 kept for its owner
+SAVED = {name: f"old {name}\n" for name in (
+    "tasks.tsv", "tasks.tsv.clocks", "counters.tsv", "calendar.json", "calendar-server.txt", "alarm-song", "alarm.mp3",
+    "alarm.wav", "alarm-offset", "alarm.m3u", "weather/state", "weather/units", "weather/manual-home", "weather/.migrated")}
+
+
+def put(folder, files):
+    for name, text in files.items():
+        (folder / name).parent.mkdir(parents=True, exist_ok=True)
+        (folder / name).write_text(text)
+
+
+def files(folder):
+    return {path.relative_to(folder).as_posix(): path.read_text() for path in folder.rglob("*") if path.is_file()}
+
+
+class Launcher(unittest.TestCase):
+    def setUp(self):
+        folder = tempfile.TemporaryDirectory()
+        self.addCleanup(folder.cleanup)
+        self.dir = Path(folder.name)
+        self.card, self.tmp = self.dir / "card", self.dir / "tmp"
+        self.tmp.mkdir()
+        self.old = self.card / ".utilities-app"
+        put(self.old, {**SAVED, "run": "old launcher", "q2-utilities": "old program", "q2-utilities-app": "older program"})
+        self.install(".utilities")
+
+    def install(self, folder):
+        self.app = self.card / folder
+        self.assertTrue("/tmp" in RUN and "/mnt/mmc" in RUN)
+        # /tmp first: the scratch folder is usually in it.
+        run = RUN.replace("/tmp", str(self.tmp)).replace("/mnt/mmc", str(self.card))
+        self.shipped = {"run": run, "q2-utilities": PROGRAM, "q2-utilities-weather": PROGRAM}
+        put(self.app, self.shipped)
+
+    def wait(self, done):
+        end = time.monotonic() + 30
+        while not done():
+            self.assertLess(time.monotonic(), end)
+            time.sleep(.01)
+
+    def launch(self, **env):
+        """Opens Utilities and stops it, as USB storage does. True when it came up."""
+        started, pid = self.dir / "started", self.tmp / "q2-utilities"
+        env = {**os.environ, "Q2_APP_DIR": "", "STARTED": str(started), **env}
+        if subprocess.run(["/bin/sh", str(self.app / "run")], env=env, timeout=60).returncode:
+            return False
+        self.wait(started.exists)
+        os.kill(int(pid.read_text()), signal.SIGTERM)
+        self.wait(lambda: not any(self.tmp.iterdir()))
+        started.unlink()
+        return True
+
+    def check(self, expected):
+        now = files(self.app)
+        self.assertEqual({name: now.get(name) for name in expected if now.get(name) != expected[name]}, {})
+
+    def test_everything_saved_comes_along(self):
+        old = files(self.old)
+        for folder, given in ((".utilities", False), (".q2/apps/utilities", True)):  # older firmware gives no Q2_APP_DIR
+            with self.subTest(folder=folder):
+                self.install(folder)
+                self.assertTrue(self.launch(Q2_APP_DIR=str(self.app) if given else ""))
+                self.check({**SAVED, **self.shipped})
+                # Neither the old program nor a second copy of a file
+                self.assertFalse([name for name, text in files(self.app).items()
+                                  if name not in {**SAVED, **self.shipped} and "old" in text])
+                self.assertEqual(files(self.old), old)
+
+    def test_nothing_the_app_has_is_replaced(self):
+        # 2.1.9 to 2.2.0 left the cities behind. The last task is deleted, and there never was an alarm.wav.
+        (self.old / "alarm.wav").unlink()
+        today = {name: "today's" for name in SAVED if name not in ("tasks.tsv.clocks", "alarm.wav")}
+        today["tasks.tsv"] = ""
+        put(self.app, today)
+        self.assertTrue(self.launch())
+        self.check({**today, "tasks.tsv.clocks": SAVED["tasks.tsv.clocks"]})
+
+    def test_what_was_removed_since_stays_removed(self):
+        self.assertTrue(self.launch())
+        # Disconnect, Clear Ringtone and Find My Location Automatically, with the old folder kept as a backup
+        for name in ("calendar.json", "alarm-song", "alarm.mp3", "alarm.wav", "alarm-offset", "weather/manual-home"):
+            (self.app / name).unlink()
+        now = files(self.app)
+        self.assertTrue(self.launch())
+        self.assertEqual(files(self.app).keys() - now, set())
+
+    def test_cut_copy_is_made_good_at_the_next_start(self):
+        put(self.dir / "bin", {"cp": CUT_CP})
+        (self.dir / "bin/cp").chmod(0o755)
+        self.assertFalse(self.launch(PATH=f"{self.dir / 'bin'}{os.pathsep}{os.environ['PATH']}"))
+        self.assertNotIn("half\n", files(self.app).values())
+        self.assertTrue(self.launch())
+        self.check(SAVED)
+
+    def test_old_folder_put_back_later_is_imported(self):
+        self.old.rename(self.card / "backup")
+        self.assertTrue(self.launch())
+        (self.card / "backup").rename(self.old)
+        self.assertTrue(self.launch())
+        self.check(SAVED)
+
+
+if __name__ == "__main__":
+    unittest.main()

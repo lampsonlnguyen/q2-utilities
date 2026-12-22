@@ -195,6 +195,11 @@ check: check-release
 check-release:
 	python3 tests/test_release_workflow.py
 
+.PHONY: check-launcher
+check: check-launcher
+check-launcher:
+	python3 tests/test_launcher.py
+
 
 .PHONY: check-main-loop
 check: check-main-loop
