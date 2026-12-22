@@ -46,6 +46,7 @@ typedef struct {
     int search_pending;
     time_t search_failed; /* uptime of the last lookup that failed */
     int generation, rerun;
+    int unread; /* the cities on the card could not be read, so they are not written over */
     int art; /* the firmware draws row covers */
 } Runtime;
 
@@ -174,16 +175,17 @@ static void info(Reply *reply, const char *title, const char *subtitle) {
  * A marker prevents resurrecting a manually cleared home city on restart. */
 static void migrate_weather(void) {
     const char *marker = q2_app_path("weather/.migrated");
-    if (access(R(marker), F_OK) == 0) return;
+    if (!access(R(marker), F_OK) || errno != ENOENT) return;
     /* Weather, the standalone app, wherever Q2 Pod keeps it */
-    const char *old[] = {q2_other_app_path("weather", "state"), q2_other_app_path("weather", "units"),
-                         q2_other_app_path("weather", "manual-home")};
-    const char *dest[] = {STATE_PATH, UNITS_PATH, MANUAL_HOME_PATH};
-    const char *temp[] = {STATE_TEMP, UNITS_TEMP,
-                           q2_app_path("weather/manual-home.tmp")};
+    /* The mark first: a Home City that comes without it would be replaced by the place found by itself. */
+    const char *old[] = {q2_other_app_path("weather", "manual-home"), q2_other_app_path("weather", "state"),
+                         q2_other_app_path("weather", "units")};
+    const char *dest[] = {MANUAL_HOME_PATH, STATE_PATH, UNITS_PATH};
+    const char *temp[] = {q2_app_path("weather/manual-home.tmp"), STATE_TEMP, UNITS_TEMP};
     (void)mkdir(R(q2_app_path("weather")), 0755);
     for (int i = 0; i < 3; i++) {
-        if (access(R(dest[i]), F_OK) == 0) continue;
+        if (!access(R(dest[i]), F_OK)) continue;
+        if (errno != ENOENT) return; /* it may be there: not written over */
         FILE *in = fopen(R(old[i]), "rb");
         if (!in) { if (errno != ENOENT) return; continue; }
         FILE *out = fopen(R(temp[i]), "wb");
@@ -208,16 +210,22 @@ static void migrate_weather(void) {
 
 static int load_state(void) {
     char buf[2048];
+    migrate_weather();
     FILE *f = fopen(R(STATE_PATH), "rb");
+    /* No file is a first start, but not while the standalone app's is still to be copied. */
+    rt.unread = !f && (errno != ENOENT || access(R(q2_app_path("weather/.migrated")), F_OK));
     if (!f) return -1;
     size_t n = fread(buf, 1, sizeof buf - 1, f);
+    rt.unread = ferror(f);
     fclose(f);
+    if (rt.unread) return -1;
     buf[n] = 0;
     return weather_read(&rt.app, buf);
 }
 
 /* 1 when the card has the state, 0 when it still has the one before. */
 static int save_state(void) {
+    if (rt.unread) return 0;
     char buf[2048], card[sizeof buf];
     int n = weather_write(&rt.app, buf, sizeof buf);
     if (n < 0) return 0;
@@ -237,8 +245,8 @@ static int save_state(void) {
     return 0;
 }
 
-/* Manual Home remains selected across refreshes and restarts. */
-static int manual_home_enabled(void) { return access(R(MANUAL_HOME_PATH), F_OK) == 0; }
+/* Manual Home remains selected across refreshes and restarts. Where the card does not tell, the Home City stays too. */
+static int manual_home_enabled(void) { return !access(R(MANUAL_HOME_PATH), F_OK) || errno != ENOENT; }
 
 static int enable_manual_home(void) {
     FILE *f = fopen(R(MANUAL_HOME_PATH), "wb");
@@ -337,6 +345,10 @@ static void *refresh_worker(void *unused) {
     (void)unused;
     for (;;) {
         pthread_mutex_lock(&state_mutex);
+        if (rt.unread) {
+            load_state();
+            rt.error = rt.unread ? WEATHER_CARD : WEATHER_OK;
+        }
         WeatherApp snapshot = rt.app;
         int generation = rt.generation;
         pthread_mutex_unlock(&state_mutex);
@@ -344,7 +356,7 @@ static void *refresh_worker(void *unused) {
         pthread_mutex_lock(&state_mutex);
         if (generation == rt.generation) {
             rt.app = snapshot;
-            rt.error = error;
+            rt.error = rt.unread ? WEATHER_CARD : error;
             save_state();
         } else {
             rt.rerun = 1;
@@ -572,7 +584,9 @@ static void page_menu(Reply *r) {
         WeatherLocation *l = &app.locations[i];
         const char *where = i ? "Saved City" : manual_home_enabled() ? "Home City" : "My Location";
         if (!l->used) {
-            if (i)
+            if (error == WEATHER_CARD)
+                info(r, where, "Not Loaded");
+            else if (i)
                 row(r, "list", "cities", "Add a City", "Search for a place by name", "1");
             else
                 row(r, "list", "cities", "My Location",
@@ -711,20 +725,23 @@ static void page_settings(Reply *r) {
     char sub[160];
     row(r, "action", "units", "Temperature", rt.units_f ? "Fahrenheit" : "Celsius", "");
     row(r, "list", "cities", "Home City",
-        manual && app.locations[0].used ? app.locations[0].name : "Automatic, from your Wi-Fi",
+        manual && app.locations[0].used ? app.locations[0].name
+            : manual && error == WEATHER_CARD ? "Not Loaded" : "Automatic, from your Wi-Fi",
         "0");
     if (manual)
         row(r, "action", "autohome", "Find My Location Automatically",
             "By your internet address, not GPS", "");
-    row(r, "list", "cities", "Saved City", app.locations[1].used ? app.locations[1].name : "None",
-        "1");
+    row(r, "list", "cities", "Saved City",
+        app.locations[1].used ? app.locations[1].name : error == WEATHER_CARD ? "Not Loaded" : "None", "1");
     if (app.locations[1].used) row(r, "action", "clear", "Remove Saved City", "", "");
     long last = app.locations[0].updated_at > app.locations[1].updated_at
                     ? app.locations[0].updated_at
                     : app.locations[1].updated_at;
     updated_text(sub, sizeof sub, last);
     row(r, "action", "refresh", pending ? "Updating\xe2\x80\xa6" : "Update Now", sub, "");
-    if (error && !pending && !wifi_link())
+    if (error == WEATHER_CARD)
+        info(r, "Cities not loaded", "Check the SD card");
+    else if (error && !pending && !wifi_link())
         info(r, "Wi-Fi is off", "Weather shows what it last got");
     else if (error && !pending)
         info(r, "Last update failed", "Details in .utilities/weather/weather.log");
@@ -913,8 +930,8 @@ int main(void) {
     signal(SIGTERM, stop_server);
     signal(SIGPIPE, SIG_IGN);
     weather_init(&rt.app);
-    migrate_weather();
     load_state();
+    if (rt.unread) rt.error = WEATHER_CARD;
     rt.units_f = load_units();
     weather_art_init();
     if (curl_global_init(3L) != 0) {

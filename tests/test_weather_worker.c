@@ -441,8 +441,11 @@ static void check_import(void)
         put(path, "1");
         strcpy(strrchr(path, '/'), "/manual-home");
         put(path, "1");
-        stuck = "state"; /* the first two times, the card refuses */
+        stuck = "manual-home"; /* the first three times, the card refuses */
         migrate_weather();
+        assert(!there(HOME "/weather/state")); /* not without the mark that keeps its Home City */
+        stuck = "state";
+        assert(load_state() == -1 && rt.unread == apps[i].taken); /* still to come, so nothing may take its place */
         stuck = NULL;
         no_sync = 1;
         migrate_weather();
