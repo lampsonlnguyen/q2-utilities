@@ -1,0 +1,228 @@
+/* SPDX-License-Identifier: GPL-3.0-only
+ * Saving a ringtone replaces three files: the clip, its song and its start.
+ * Runs the real save code on a scratch card and refuses one step at a time.
+ */
+#define _GNU_SOURCE
+#include <assert.h>
+#include <dirent.h>
+#include <errno.h>
+#include <limits.h>
+#include <stdbool.h>
+#include <stdio.h>
+#include <stdlib.h>
+#include <string.h>
+#include <sys/stat.h>
+#include <unistd.h>
+
+static char root[PATH_MAX];
+static const char *full;   /* writing a file with this in its name finds the card full */
+static const char *stuck;  /* nothing can be renamed onto a file with this name */
+static int encoder;        /* the encoder's exit status */
+
+static const char *at(const char *path)
+{
+    static char ring[4][PATH_MAX + 64];
+    static unsigned next;
+    char *out = ring[next++ % 4];
+    bool card = !strncmp(path, "/mnt/mmc", 8) || !strncmp(path, "/tmp/q2-", 8);
+    snprintf(out, sizeof ring[0], "%s%s", card ? root : "", path);
+    return out;
+}
+static FILE *card_fopen(const char *path, const char *mode)
+{
+    if (*mode == 'w' && full && strstr(path, full)) {
+        FILE *empty = fopen(at(path), mode); /* the name fits, the text does not */
+        assert(empty && !fclose(empty));
+        return fopen("/dev/full", mode);
+    }
+    return fopen(at(path), mode);
+}
+static int card_rename(const char *from, const char *to)
+{
+    if (stuck && !strcmp(strrchr(to, '/') + 1, stuck)) {
+        errno = EIO;
+        return -1;
+    }
+    char source[PATH_MAX + 64];
+    snprintf(source, sizeof source, "%s", at(from));
+    return rename(source, at(to));
+}
+static int card_unlink(const char *path) { return unlink(at(path)); }
+static int card_access(const char *path, int mode) { return access(at(path), mode); }
+static int card_stat(const char *path, struct stat *st) { return stat(at(path), st); }
+static char *card_realpath(const char *path, char *out)
+{
+    char real[PATH_MAX];
+    if (!realpath(at(path), real) || strncmp(real, root, strlen(root)))
+        return NULL;
+    return strcpy(out, real + strlen(root));
+}
+/* The encoder: its output names the song, start and length it was asked for. */
+static int fake_ffmpeg(const char *path, char *const args[])
+{
+    (void)path;
+    const char *song = "", *start = "", *length = "", *out = "";
+    for (int i = 0; args[i]; ++i) {
+        if (!strcmp(args[i], "-i")) song = args[i + 1];
+        if (!strcmp(args[i], "-ss")) start = args[i + 1];
+        if (!strcmp(args[i], "-t")) length = args[i + 1];
+        out = args[i];
+    }
+    if (!encoder) {
+        FILE *file = fopen(at(out), "w");
+        fprintf(file, "%s %s %s, padded to be longer than an empty WAV header", song, start, length);
+        fclose(file);
+    }
+    _exit(encoder);
+}
+
+#define fopen card_fopen
+#define rename card_rename
+#define unlink card_unlink
+#define access card_access
+#define stat(path, st) card_stat(path, st)
+#define realpath card_realpath
+#define execv fake_ffmpeg
+#include "../src/browse.c"
+#undef fopen
+#undef rename
+#undef unlink
+#undef access
+#undef stat
+#undef realpath
+
+#define ONE "/mnt/mmc/Music/one.mp3"
+#define TWO "/mnt/mmc/Music/two.mp3"
+
+static void text(const char *path, char *out, size_t size)
+{
+    FILE *file = fopen(at(path), "r");
+    size_t n = file ? fread(out, 1, size - 1, file) : 0;
+    out[n] = 0;
+    if (file) fclose(file);
+}
+static void write_file(const char *path, const char *value)
+{
+    FILE *file = fopen(at(path), "w");
+    assert(file && fputs(value, file) >= 0 && !fclose(file));
+}
+static int files(void)
+{
+    int count = 0;
+    DIR *dir = opendir(at("/mnt/mmc/.utilities"));
+    assert(dir);
+    for (struct dirent *entry; (entry = readdir(dir));)
+        count += entry->d_name[0] != '.';
+    closedir(dir);
+    return count;
+}
+static struct app app;
+static bool save(const char *song, int start, int length)
+{
+    memset(&app, 0, sizeof app);
+    snprintf(app.clip_path, sizeof app.clip_path, "%s", song);
+    app.clip_start = start;
+    app.clip_length = length;
+    app.clip_duration = 200;
+    return ringtone_apply(&app, true);
+}
+/* The alarm that plays, the song the menu names and the start the editor opens at agree, and
+ * nothing half-written is left beside them. */
+static void saved(const char *song, int start, int length)
+{
+    char value[PATH_MAX], want[PATH_MAX];
+    text(CLIP, value, sizeof value);
+    snprintf(want, sizeof want, "%s %d %d,", song, start, length);
+    assert(!strncmp(value, want, strlen(want)));
+    assert(selected_song(value, sizeof value) && !strcmp(value, song));
+    int seconds;
+    assert(saved_offset(&seconds) == start && seconds == length);
+    assert(files() == 3);
+}
+
+int main(void)
+{
+    char scratch[] = "/tmp/ringtone-save.XXXXXX", command[PATH_MAX + 32];
+    static const char *const folders[] = { "/mnt", "/mnt/mmc", "/mnt/mmc/.utilities", "/mnt/mmc/Music", "/tmp" };
+    assert(mkdtemp(scratch) && realpath(scratch, root));
+    for (unsigned i = 0; i < sizeof folders / sizeof *folders; ++i) {
+        snprintf(command, sizeof command, "%s%s", root, folders[i]);
+        assert(!mkdir(command, 0755));
+    }
+    write_file(ONE, "one");
+    write_file(TWO, "two");
+
+    /* The very first save, refused: still no ringtone, and nothing left behind. */
+    full = "alarm-offset";
+    assert(!save(ONE, 3, 10) && !strcmp(app.clip_error, "Cannot save ringtone on SD card"));
+    assert(!ringtone_saved() && files() == 0);
+    full = NULL;
+    assert(save(ONE, 3, 10) && !app.clip_error[0]);
+    saved(ONE, 3, 10);
+
+    /* A full card, at each of the two text files: the old ringtone stays whole. */
+    static const char *const texts[] = { "alarm-song", "alarm-offset" };
+    for (unsigned i = 0; i < 2; ++i) {
+        full = texts[i];
+        assert(!save(TWO, 40, 25) && !strcmp(app.clip_error, "Cannot save ringtone on SD card"));
+        full = NULL;
+        saved(ONE, 3, 10);
+    }
+    /* The clip cannot be replaced: the same. */
+    stuck = "alarm.mp3";
+    assert(!save(TWO, 40, 25) && !strcmp(app.clip_error, "Cannot save ringtone on SD card"));
+    stuck = NULL;
+    saved(ONE, 3, 10);
+    /* The song cannot be encoded: the same, but for the encoder's report. */
+    encoder = 1;
+    assert(!save(TWO, 40, 25) && !strcmp(app.clip_error, "Audio conversion failed"));
+    encoder = 0;
+    assert(!unlink(at("/mnt/mmc/.utilities/ringtone-error.txt")));
+    saved(ONE, 3, 10);
+
+    /* The clip was replaced and its song or start could not follow: the new clip plays, and what
+     * is missing is left out, never the previous clip's. */
+    char value[PATH_MAX];
+    int seconds;
+    stuck = "alarm-song";
+    assert(save(TWO, 40, 25));
+    text(CLIP, value, sizeof value);
+    assert(!strncmp(value, TWO " 40 25,", sizeof TWO " 40 25," - 1));
+    assert(!selected_song(value, sizeof value));
+    assert(saved_offset(&seconds) == 40 && seconds == 25 && files() == 2);
+    stuck = "alarm-offset";
+    assert(save(ONE, 7, 12));
+    text(CLIP, value, sizeof value);
+    assert(!strncmp(value, ONE " 7 12,", sizeof ONE " 7 12," - 1));
+    assert(selected_song(value, sizeof value) && !strcmp(value, ONE));
+    assert(saved_offset(&seconds) == 0 && seconds == 10 && files() == 2);
+    stuck = NULL;
+
+    /* The next save repairs it, and a WAV from an old version goes only when a save succeeds. */
+    write_file(OLD_CLIP, "an old version's clip");
+    full = "alarm-song";
+    assert(!save(TWO, 40, 25) && !access(at(OLD_CLIP), F_OK));
+    full = NULL;
+    assert(save(TWO, 40, 25) && access(at(OLD_CLIP), F_OK));
+    saved(TWO, 40, 25);
+
+    /* A preview leaves the saved ringtone alone, whether or not it can be played. */
+    snprintf(app.clip_path, sizeof app.clip_path, "%s", ONE);
+    app.clip_start = 0;
+    app.clip_length = 5;
+    assert(ringtone_apply(&app, false));
+    assert(!unlink(at(PREVIEW)) && !unlink(at(QUEUE)));
+    saved(TWO, 40, 25);
+    for (int i = 0; i < 2; ++i) {
+        *(i ? &full : &stuck) = "alarm.m3u";
+        assert(!ringtone_apply(&app, false) && !strcmp(app.clip_error, "Cannot request playback"));
+        stuck = full = NULL;
+        assert(!unlink(at(PREVIEW)));
+        saved(TWO, 40, 25);
+    }
+
+    snprintf(command, sizeof command, "rm -rf '%s'", root);
+    assert(!system(command));
+    puts("Ringtone save checks passed");
+    return 0;
+}

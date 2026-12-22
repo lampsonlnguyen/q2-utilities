@@ -116,15 +116,22 @@ static bool valid_path(const char *path, bool directory)
        file_info(resolved,&mode,&size)) return false;
     return directory?S_ISDIR(mode):S_ISREG(mode)&&audio_file(resolved);
 }
-static bool put(const char *path,const char *value)
+/* Writes value beside path, as temp, ready to be renamed onto it. */
+static bool stage(const char *path,const char *value,char temp[PATH_SIZE])
 {
-    char temp[PATH_SIZE];
-    if(snprintf(temp,sizeof temp,"%s.%ld.tmp",path,(long)getpid()) >= (int)sizeof temp) return false;
+    if(snprintf(temp,PATH_SIZE,"%s.%ld.tmp",path,(long)getpid()) >= PATH_SIZE) return false;
     FILE *f=fopen(temp,"w");
     if(!f) return false;
     bool ok=fputs(value,f)>=0;
     if(fclose(f)) ok=false;
-    if(ok && !rename(temp,path)) return true;
+    if(!ok) unlink(temp);
+    return ok;
+}
+static bool put(const char *path,const char *value)
+{
+    char temp[PATH_SIZE];
+    if(!stage(path,value,temp)) return false;
+    if(!rename(temp,path)) return true;
     unlink(temp);
     return false;
 }
@@ -329,7 +336,7 @@ bool ringtone_load(struct app *app,const char *context)
 }
 bool ringtone_apply(struct app *app,bool save)
 {
-    char value[48];
+    char value[48],song[PATH_SIZE]="",offset[PATH_SIZE]="";
     app->clip_error[0]=0;
     if(!valid_path(app->clip_path,false)||app->clip_start<0||app->clip_length<5||
        app->clip_length>30||app->clip_start>app->clip_duration-app->clip_length) return false;
@@ -339,15 +346,20 @@ bool ringtone_apply(struct app *app,bool save)
         snprintf(app->clip_error,sizeof app->clip_error,"Cannot request playback");
         return false;
     }
-    /* Commit the audio last. An encoding failure never replaces the alarm. */
+    /* Write everything before replacing anything: a failed encoding or a full card
+     * leaves the old ringtone, its song and its start as they were. */
     const char *candidate=CARD "/.utilities/alarm.pending.mp3";
     if(!make_clip(app->clip_path,app->clip_start,app->clip_length,candidate,true,app->clip_error,sizeof app->clip_error)) return false;
     snprintf(value,sizeof value,"%d %d",app->clip_start,app->clip_length);
-    if(!put(SONG_FILE,app->clip_path)||!put(OFFSET,value)||rename(candidate,CLIP)) {
-        unlink(candidate);
+    if(!stage(SONG_FILE,app->clip_path,song)||!stage(OFFSET,value,offset)||rename(candidate,CLIP)) {
+        unlink(song); unlink(offset); unlink(candidate);
         snprintf(app->clip_error,sizeof app->clip_error,"Cannot save ringtone on SD card");
         return false;
     }
+    /* The new clip plays from here on: a song or start that cannot follow it is
+     * removed, never left describing the clip it replaced. */
+    if(rename(song,SONG_FILE)) { unlink(song); unlink(SONG_FILE); }
+    if(rename(offset,OFFSET)) { unlink(offset); unlink(OFFSET); }
     unlink(OLD_CLIP);
     unlink(CARD "/.utilities/ringtone-error.txt");
     return true;
