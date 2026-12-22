@@ -494,10 +494,27 @@ static void cover(const char *uri, char *context, size_t cap, const char *what, 
     }
 }
 
-static const char *day_name(int index, const char *date, char *out, size_t cap) {
+/* Whether t is on the player's own calendar day. */
+static int is_today(time_t t) {
+    time_t now = time(NULL);
+    struct tm then, today;
+    return localtime_r(&t, &then) && localtime_r(&now, &today) && then.tm_yday == today.tm_yday &&
+           then.tm_year == today.tm_year;
+}
+
+/* Whether a date is past at t even in UTC-12, the last time zone: the place's own is not saved. */
+static int day_over(const char *date, time_t t) {
+    char last[11];
+    struct tm tm;
+    t -= 12 * 3600;
+    return gmtime_r(&t, &tm) && strftime(last, sizeof last, "%Y-%m-%d", &tm) &&
+           strcmp(date, last) < 0;
+}
+
+static const char *day_name(int index, int fresh, const char *date, char *out, size_t cap) {
     struct tm tm = { 0 };
-    if (index == 0) return "Today";
-    if (index == 1) return "Tomorrow";
+    if (fresh && index == 0) return "Today";
+    if (fresh && index == 1) return "Tomorrow";
     if (sscanf(date, "%d-%d-%d", &tm.tm_year, &tm.tm_mon, &tm.tm_mday) != 3) return date;
     tm.tm_year -= 1900;
     tm.tm_mon -= 1;
@@ -515,10 +532,7 @@ static void updated_text(char *out, size_t cap, long at) {
         snprintf(out, cap, "Not yet");
         return;
     }
-    time_t now = time(NULL);
-    struct tm today;
-    localtime_r(&now, &today);
-    if (local.tm_yday == today.tm_yday && local.tm_year == today.tm_year)
+    if (is_today(t))
         strftime(out, cap, "Today, %H:%M", &local);
     else
         strftime(out, cap, "%b %e, %H:%M", &local);
@@ -600,7 +614,8 @@ static void page_location(Reply *r, const char *arg) {
     if (l->valid) {
         degrees(hi, sizeof hi, l->temperature_c);
         snprintf(title, sizeof title, "%s %s", hi, weather_condition(l->weather_code));
-        if (l->forecast_valid) {
+        /* Not beside a later day's reading: an update can come without a week. */
+        if (l->forecast_valid && !day_over(l->days[0].date, l->updated_at)) {
             degrees(hi, sizeof hi, l->days[0].high_c);
             degrees(lo, sizeof lo, l->days[0].low_c);
             snprintf(sub, sizeof sub, "H %s  L %s" DOT "Humidity %d%%", hi, lo, l->humidity);
@@ -611,6 +626,7 @@ static void page_location(Reply *r, const char *arg) {
     } else
         info(r, l->name, why_none(pending, error));
     if (l->forecast_valid) {
+        int fresh = is_today(l->updated_at) && !day_over(l->days[0].date, time(NULL));
         for (int i = 0; i < Q2_FORECAST_DAYS; i++) {
             WeatherDay *d = &l->days[i];
             char what[32];
@@ -624,7 +640,7 @@ static void page_location(Reply *r, const char *arg) {
                          hi, lo);
             snprintf(what, sizeof what, "%d %d", slot, i);
             cover("day", ctx, sizeof ctx, what, d->weather_code);
-            row(r, "info", "day", day_name(i, d->date, name, sizeof name), sub, ctx);
+            row(r, "info", "day", day_name(i, fresh, d->date, name, sizeof name), sub, ctx);
         }
     }
     if (l->valid) {
