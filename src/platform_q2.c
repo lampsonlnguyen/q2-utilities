@@ -99,18 +99,25 @@ static void load_config(struct app *app, int hour)
 }
 
 /* Q2 Pod closes a tool left alone for two minutes, and a focus is longer: the session is kept in RAM, by
- * the clock that a restart resets with it. */
+ * the clock that a restart resets with it. The stopwatch is kept in the same way. */
 #define SESSION_FILE "/tmp/q2-utilities.pomodoro"
-static void session_load(struct app *app, int64_t now)
+#define STOPWATCH_FILE "/tmp/q2-utilities.stopwatch"
+static void session_load(struct app *app, enum screen tool, int64_t now)
 {
     char text[128];
-    read_text(SESSION_FILE, text, sizeof text);
-    pomodoro_read(&app->extra.pomo, text, now);
+    read_text(tool == STOPWATCH ? STOPWATCH_FILE : SESSION_FILE, text, sizeof text);
+    if (tool == STOPWATCH)
+        stopwatch_read(app, text, now);
+    else
+        pomodoro_read(&app->extra.pomo, text, now);
 }
-static void session_save(const struct app *app, char last[128])
+static void session_save(const struct app *app, enum screen tool, char last[128])
 {
     char text[128];
-    pomodoro_write(&app->extra.pomo, text, sizeof text);
+    if (tool == STOPWATCH)
+        stopwatch_write(app, text, sizeof text);
+    else
+        pomodoro_write(&app->extra.pomo, text, sizeof text);
     if (!strcmp(text, last))
         return;
     strcpy(last, text);
@@ -118,7 +125,7 @@ static void session_save(const struct app *app, char last[128])
     if (!file)
         return;
     bool ok = fputs(text, file) >= 0;
-    if (fclose(file) || !ok || rename(SESSION_FILE ".new", SESSION_FILE))
+    if (fclose(file) || !ok || rename(SESSION_FILE ".new", tool == STOPWATCH ? STOPWATCH_FILE : SESSION_FILE))
         unlink(SESSION_FILE ".new");
 }
 
@@ -188,7 +195,7 @@ int main(int argc, char **argv)
     app_init(&app, TASK_FILE);
     if (uri) {
         app_open_tool(&app, selected);
-        if (selected == POMODORO) session_load(&app, monotonic_ms());
+        if (selected == POMODORO || selected == STOPWATCH) session_load(&app, selected, monotonic_ms());
         if (selected == CURRENCY) {
             currency_load(kept_path(rates_file, "currency.txt"), &app.currency.rates);
             currency_pair_load(kept_path(pair_file, "currency-pair.txt"), &app.currency.keys.from, &app.currency.keys.to);
@@ -297,7 +304,7 @@ int main(int argc, char **argv)
         }
         if (!can_pan)
             app_draw(&app, memory + visible * stride, stride, now, date, &today);
-        if (selected == POMODORO) session_save(&app, session); /* drawing moves it on to the next part */
+        if (selected == POMODORO || selected == STOPWATCH) session_save(&app, selected, session); /* drawing moves it on to the next part */
         int timeout = app.screen == STOPWATCH && app.running ? 50 : 1000;
         if (app.screen == COUNTDOWN && app.extra.countdown.running) {
             /* The display shows whole seconds: redraw at the next boundary. */
@@ -328,7 +335,7 @@ int main(int argc, char **argv)
                 int64_t old_due=app.extra.countdown.due_ms;
                 msg[n] = '\0';
                 app_input(&app, msg, monotonic_ms(), &today);
-                if (selected == POMODORO) session_save(&app, session);
+                if (selected == POMODORO || selected == STOPWATCH) session_save(&app, selected, session);
                 if(selected==COUNTDOWN && (was_running!=app.extra.countdown.running || old_due!=app.extra.countdown.due_ms))
                     alarm_deadline(app.extra.countdown.running?app.extra.countdown.due_ms:0);
                 if(selected==RINGTONE && app.clip_request) {

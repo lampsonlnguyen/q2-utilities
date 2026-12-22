@@ -315,6 +315,35 @@ static int64_t elapsed(const struct app *app, int64_t now)
     return app->elapsed + (app->running ? now - app->started : 0);
 }
 
+void stopwatch_write(const struct app *app, char *text, size_t size)
+{
+    const int64_t *lap = app->laps;
+    snprintf(text, size, "%d %lld %lld %lld %u %lld %lld %lld %lld\n", app->running, (long long)app->started,
+             (long long)app->elapsed, (long long)app->lap_mark, app->lap_count,
+             (long long)lap[0], (long long)lap[1], (long long)lap[2], (long long)lap[3]);
+}
+bool stopwatch_read(struct app *app, const char *text, int64_t now)
+{
+    int running;
+    unsigned count;
+    long long ms[3 + LAP_LIMIT];
+    char more;
+    if (sscanf(text, "%d %lld %lld %lld %u %lld %lld %lld %lld %c", &running, &ms[0], &ms[1], &ms[2], &count,
+               &ms[3], &ms[4], &ms[5], &ms[6], &more) != 9 || running < 0 || running > 1)
+        return false;
+    for (int i = 0; i < 3 + LAP_LIMIT; ++i)
+        if (ms[i] < 0 || ms[i] > now) /* nothing lasted longer than the Q2 has been on */
+            return false;
+    app->running = running;
+    app->started = ms[0];
+    app->elapsed = ms[1];
+    app->lap_mark = ms[2];
+    app->lap_count = count;
+    for (int i = 0; i < LAP_LIMIT; ++i)
+        app->laps[i] = ms[3 + i];
+    return true;
+}
+
 /* MM:SS.t under an hour, H:MM:SS.t after, so the readout stays short
  * enough to draw large. Liberation Sans digits share one advance, so
  * the running time never shifts sideways. */
