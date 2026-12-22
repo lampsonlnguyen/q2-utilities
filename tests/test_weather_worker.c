@@ -322,6 +322,34 @@ static void check_pages(void)
     assert(shows(page("cities", "1", "%41%62"), "\tCity name:\tAb\t"));
 }
 
+/* Today and Tomorrow are the place's own days, and only on the day of the update: an older week goes by its dates. */
+static void check_old_week(void)
+{
+    const char *got;
+    for (int day = -1; day < 2; ++day) { /* the place's 21st is the player's 20th, 21st or 22nd */
+        fresh();
+        wall += day * 86400;
+        refresh();
+        got = page("location", "0", NULL);
+        assert(shows(got, "\tToday\tOvercast" DOT "10" DEG) && shows(got, "\tTomorrow\tOvercast" DOT "11" DEG));
+    }
+    fresh();
+    refresh();
+    wall += 22 * 3600; /* the next morning, without a link */
+    answers = -1;
+    refresh();
+    got = page("location", "0", NULL);
+    assert(shows(got, "\tMonday 21\tOvercast" DOT "10" DEG) && !strstr(got, "\tTomorrow\tOvercast" DOT "11" DEG));
+
+    /* A new reading without a week does not make the old week new, nor is the old high and low its own. */
+    wall += 4 * 3600; /* the 21st is over everywhere */
+    answers = 1;
+    refresh();
+    got = page("location", "0", NULL);
+    assert(shows(got, "\tUpdated\tToday, 12:30\t") && shows(got, "60" DEG " Rain\tHumidity 45%25\t"));
+    assert(shows(got, "\tMonday 21\tOvercast" DOT "10" DEG) && !strstr(got, "\tTomorrow\tOvercast" DOT "11" DEG));
+}
+
 static void choose_paris(void)
 {
     assert(shows(page("savecity", "1 48.000000 0.000000", NULL), "Paris is your Saved City"));
@@ -608,6 +636,7 @@ int main(void)
     setenv("Q2_APP_DIR", HOME "//", 1);
     assert(!strcmp(q2_app_dir(), HOME));
     check_pages();
+    check_old_week();
     check_choice();
     check_import();
     check_worker();

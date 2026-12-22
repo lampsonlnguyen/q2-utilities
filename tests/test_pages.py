@@ -116,7 +116,7 @@ def main(binary):
         assert rows[0][0] == "info" and rows[0][2] == "22° Mostly clear", rows[0]
         assert rows[0][3] == "H 24°  L 14° · Humidity 45%", rows[0][3]
         days = rows[1:8]
-        assert [d[2] for d in days[:2]] == ["Today", "Tomorrow"], days
+        assert [d[2] for d in days[:2]] == ["Saturday 21", "Sunday 22"], days
         assert days[2][2] == "Monday 23", days[2][2]
         assert days[2][3] == "Rain · 22° / 12° · Rain 20%", days[2][3]
         assert rows[8][:2] == ["action", "refresh"], rows[8]
