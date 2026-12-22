@@ -56,6 +56,14 @@ $(CARD)/q2-utilities: $(Q2_OBJECTS)
 		--image-base=0x400000 -z noexecstack --hash-style=sysv -s -o $@ $^ \
 		"$(SYSROOT)/lib/libc.so.6" "$(SYSROOT)/lib/libm.so.6" "$(SYSROOT)/lib/libgcc_s.so.1" "$(SYSROOT)/lib/libpthread.so.0" "$(SYSROOT)/lib/libasound.so.2" "$(SYSROOT)/lib/libcurl.so.4" "$(SYSROOT)/lib/ld-linux-mipsn8.so.1"
 
+.PHONY: check-weather-sources
+check: check-weather-sources
+check-weather-sources: build/host/test_weather_sources
+	./build/host/test_weather_sources
+build/host/test_weather_sources: tests/test_weather_sources.c src/http.c src/art.c src/http.h src/art.h
+	mkdir -p $(@D)
+	$(CC) $(CFLAGS) -std=gnu11 -DHOST -Isrc -o $@ tests/test_weather_sources.c src/http.c src/art.c -lm
+
 $(CARD)/q2-utilities-weather: $(WEATHER_OBJECTS)
 	mkdir -p $(@D)
 	$(Q2_LD) -m elf32ltsmip -e __start --dynamic-linker /lib/ld-linux-mipsn8.so.1 \
