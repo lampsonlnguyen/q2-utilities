@@ -60,6 +60,10 @@ jobs:
           PY
           file dist/.utilities/q2-utilities | grep -E 'ELF 32-bit LSB.*MIPS'
           file dist/.utilities/q2-utilities-weather | grep -E 'ELF 32-bit LSB.*MIPS'
+          for program in q2-utilities q2-utilities-weather; do # both read network data: keep the overflow checks in
+            readelf --dyn-syms -W "dist/.utilities/$program" | grep __stack_chk_fail
+            readelf --dyn-syms -W "dist/.utilities/$program" | grep __snprintf_chk
+          done
       - uses: actions/upload-artifact@v6
         with:
           name: q2-utilities-card-app
