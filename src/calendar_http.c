@@ -22,11 +22,19 @@ static size_t receive(char *p, size_t size, size_t count, void *opaque)
     return n;
 }
 
+int calendar_cancelled;
+static int progress(void *user, curl_off_t a, curl_off_t b, curl_off_t c, curl_off_t d)
+{
+    (void)user; (void)a; (void)b; (void)c; (void)d;
+    return __atomic_load_n(&calendar_cancelled, __ATOMIC_ACQUIRE);
+}
+
 /* Caller owns returned body. No credentials in URLs or diagnostic logs. */
 int calendar_request(const char *base, const char *endpoint, const char *token,
                      int post, char **body)
 {
     *body = NULL;
+    if (__atomic_load_n(&calendar_cancelled, __ATOMIC_ACQUIRE)) return 0;
     if (!base || strncmp(base,"https://",8) || strpbrk(base,"?#\r\n") ||
         !endpoint || endpoint[0]!='/' || (token && strpbrk(token,"\r\n"))) return 0;
     char url[1024], auth[256];
@@ -54,6 +62,8 @@ int calendar_request(const char *base, const char *endpoint, const char *token,
     curl_easy_setopt(c,CURLOPT_CONNECTTIMEOUT,8L);
     curl_easy_setopt(c,CURLOPT_TIMEOUT,30L);
     curl_easy_setopt(c,CURLOPT_NOSIGNAL,1L);
+    curl_easy_setopt(c,CURLOPT_NOPROGRESS,0L);
+    curl_easy_setopt(c,CURLOPT_XFERINFOFUNCTION,progress);
     curl_easy_setopt(c,CURLOPT_WRITEFUNCTION,receive);
     curl_easy_setopt(c,CURLOPT_WRITEDATA,&r);
     if(post) curl_easy_setopt(c,CURLOPT_POSTFIELDS,"");

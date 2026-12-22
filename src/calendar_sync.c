@@ -8,6 +8,7 @@
 #include <curl/curl.h>
 #include <stdlib.h>
 #include <string.h>
+#include <time.h>
 
 static pthread_t thread;
 static pthread_mutex_t mutex=PTHREAD_MUTEX_INITIALIZER;
@@ -74,6 +75,7 @@ int calendar_operation_start(enum calendar_operation op,const char *base, const 
     memset(credential,0,sizeof credential);
     strcpy(cache_path,cache);
     result=CAL_SYNC_BUSY;
+    __atomic_store_n(&calendar_cancelled,0,__ATOMIC_RELEASE);
     if(pthread_create(&thread,NULL,worker,NULL)) {
         memset(credential,0,sizeof credential);
         curl_global_cleanup();
@@ -86,7 +88,11 @@ int calendar_operation_start(enum calendar_operation op,const char *base, const 
 
 void calendar_sync_stop(void)
 {
+    /* Two seconds for what is nearly done: a quick look brings the new list too. Then a network that hangs is given up. */
+    for(int i=0;i<200 && calendar_sync_poll()==CAL_SYNC_BUSY;++i) nanosleep(&(struct timespec){.tv_nsec=10000000},NULL);
     if(active) {
+        if(operation!=CAL_OP_DISCONNECT) /* the owner asked for this one, and may not come back */
+            __atomic_store_n(&calendar_cancelled,1,__ATOMIC_RELEASE);
         pthread_join(thread,NULL);
         active=0;
         memset(credential,0,sizeof credential);
