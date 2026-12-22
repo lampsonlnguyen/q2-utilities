@@ -80,6 +80,53 @@ static void stopwatch(void)
     back();
 }
 
+/* The times column of the lap list as drawn: x 190..349, y 126..245. */
+enum { LAPS_X = 190, LAPS_Y = 126, LAPS_W = 160, LAPS_H = 120 };
+
+static void lap_times(uint32_t *copy)
+{
+    for (int x = LAPS_X; x < LAPS_X + LAPS_W; ++x)
+        for (int y = LAPS_Y; y < LAPS_Y + LAPS_H; ++y)
+            *copy++ = at(x, y);
+}
+
+/* A fresh run: start at `start`, then press Lap that many seconds later, for each entry. */
+static void run_laps(int64_t start, const int *seconds, int count)
+{
+    tap(311, 282, start);
+    for (int i = 0; i < count; ++i)
+        tap(64, 282, start + seconds[i] * 1000);
+    tap(311, 282, start + seconds[count - 1] * 1000 + 100); /* pause */
+}
+
+/* The list shows the last four laps, each as the time since the lap before it. With more than
+ * four laps the oldest visible row must still be a split, not the time since the start. */
+static void stopwatch_laps(void)
+{
+    static uint32_t four[LAPS_W * LAPS_H], six[LAPS_W * LAPS_H];
+    send("k u 218", 0);
+    assert(app.screen == STOPWATCH);
+    app.stopwatch_mode = 0;
+    /* Four laps of 3, 4, 5 and 6 s ... */
+    run_laps(10000, (const int[]){3, 7, 12, 18}, 4);
+    lap_times(four);
+    tap(64, 282, 40000); /* reset */
+    assert(!app.lap_count);
+    /* ... and six laps of 1, 2, 3, 4, 5 and 6 s: the last four rows show the same splits. */
+    run_laps(50000, (const int[]){1, 3, 6, 10, 15, 21}, 6);
+    assert(app.lap_count == 6);
+    lap_times(six);
+    int ink = 0;
+    uint32_t paper = at(2, 130);
+    for (int x = 0; x < LAPS_W; ++x)
+        for (int y = 0; y < LAPS_H; ++y)
+            if (y % 30 && four[x * LAPS_H + y] != paper) ++ink; /* not the row separators */
+    assert(ink > 200);
+    assert(!memcmp(four, six, sizeof four));
+    tap(64, 282, 90000); /* reset */
+    back();
+}
+
 static void calendar(void)
 {
     tap_row(3, 0); /* Calendar */
@@ -653,6 +700,7 @@ int main(void)
     times();
     wheel();
     stopwatch();
+    stopwatch_laps();
     t9();
     calendar();
     calendar_direct_launch();
