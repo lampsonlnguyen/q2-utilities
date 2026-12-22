@@ -187,9 +187,35 @@ static void session_save(const struct app *app, enum screen tool, char last[128]
         strcpy(last, text);
 }
 
+/* A paused timer waits in RAM for the next Timer page: what is left of it, and how long it was. */
+#define PAUSED_FILE "/tmp/q2-utilities.paused"
+static void timer_keep_pause(const struct app *app)
+{
+    const CountdownState *t=&app->extra.countdown;
+    if(!app->timer_started || t->running || app->timer_alarm || t->remaining_ms<=0) return;
+    FILE *file=fopen(PAUSED_FILE,"w");
+    if(!file) return;
+    fprintf(file,"%lld %lld\n",(long long)t->remaining_ms,(long long)t->preset_ms);
+    fclose(file); /* one cut short is refused: its line does not end */
+}
+static void timer_take_pause(struct app *app)
+{
+    char text[48], end, more;
+    long long left, whole;
+    read_text(PAUSED_FILE,text,sizeof text);
+    unlink(PAUSED_FILE); /* used up: it must not come back when this one is over */
+    if(sscanf(text,"%lld %lld%c%c",&left,&whole,&end,&more)!=3 || end!='\n' ||
+       left<=0 || left>whole || whole>86399*1000 || whole%1000) return;
+    app->extra.countdown.remaining_ms=left;
+    app->extra.countdown.preset_ms=whole;
+    app->timer_started=true;
+    app->focus=4;
+}
+
 /* The alarm of an earlier Timer page, which alarm_deadline() left for the menu service, goes on in this one. */
 static void timer_resume(struct app *app, int64_t now)
 {
+    timer_take_pause(app);
     char text[48], *end;
     read_text("/tmp/q2-utilities.timer", text, sizeof text);
     long long due=strtoll(text,&end,10);
@@ -441,6 +467,8 @@ int main(int argc, char **argv)
 #endif
     calendar_sync_stop();
     currency_fetch_stop();
+    if (selected == COUNTDOWN)
+        timer_keep_pause(&app);
     if (selected == CURRENCY && (pair_from != app.currency.keys.from || pair_to != app.currency.keys.to))
         currency_pair_save(pair_file, app.currency.keys.from, app.currency.keys.to);
     result = (stopping || app.quit) ? 0 : 1;
