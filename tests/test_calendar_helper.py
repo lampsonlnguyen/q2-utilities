@@ -43,6 +43,11 @@ class Reply:
         return self._body
 
 
+class NotJson(Reply):
+    def json(self):
+        raise ValueError("not JSON")
+
+
 def bearer(device):
     return {"Authorization": "Bearer " + device}
 
@@ -131,6 +136,33 @@ class HelperTest(unittest.TestCase):
         self.assertEqual(post.call_args.args[0], "https://oauth2.googleapis.com/revoke")
         self.assertEqual(post.call_args.kwargs["data"], {"token": "refresh-1"})
         self.assertEqual(self.client.get("/status", headers=bearer(device)).status_code, 401)
+
+    def test_a_failed_revoke_keeps_the_session_so_disconnect_can_be_retried(self):
+        device = self.connect("refresh-1")
+        for failure in (dict(return_value=Reply(503)), dict(side_effect=requests.ConnectionError())):
+            with self.subTest(failure=failure), mock.patch.object(helper.requests, "post", **failure):
+                self.assertEqual(self.client.post("/disconnect", headers=bearer(device)).status_code, 502)
+                self.assertEqual(self.client.get("/status", headers=bearer(device)).get_json(), {"status": "connected"})
+        with mock.patch.object(helper.requests, "post", return_value=Reply(200)) as post:
+            self.assertEqual(self.client.post("/disconnect", headers=bearer(device)).get_json(), {"status": "disconnected"})
+        self.assertEqual(post.call_args.kwargs["data"], {"token": "refresh-1"})
+        self.assertEqual(self.client.get("/status", headers=bearer(device)).status_code, 401)
+
+    def test_a_token_google_no_longer_knows_is_forgotten(self):
+        # Google answers 400 to revoking a token that is already revoked or expired: nothing is left to revoke.
+        device = self.connect("refresh-1")
+        with mock.patch.object(helper.requests, "post", return_value=Reply(400, {"error": "invalid_token"})):
+            self.assertEqual(self.client.post("/disconnect", headers=bearer(device)).get_json(), {"status": "disconnected"})
+        self.assertEqual(self.client.get("/status", headers=bearer(device)).status_code, 401)
+
+    def test_any_other_revoke_error_keeps_the_session(self):
+        # `invalid_request` means the token is not revocable (a malformed request): it may still be valid at Google.
+        device = self.connect("refresh-1")
+        for label, answer in (("invalid_request", Reply(400, {"error": "invalid_request"})), ("no error code", Reply(400, {})),
+                              ("a list", Reply(400, ["not", "an", "object"])), ("not JSON", NotJson(400))):
+            with self.subTest(label), mock.patch.object(helper.requests, "post", return_value=answer):
+                self.assertEqual(self.client.post("/disconnect", headers=bearer(device)).status_code, 502)
+                self.assertEqual(self.client.get("/status", headers=bearer(device)).get_json(), {"status": "connected"})
 
 
 if __name__ == "__main__":

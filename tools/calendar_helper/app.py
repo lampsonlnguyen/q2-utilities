@@ -181,16 +181,31 @@ def events_native():
         abort(413)
     return app.response_class(body, mimetype="text/plain")
 
+def google_error(res):
+    try:
+        body = res.json()
+    except ValueError:
+        return None
+    return body.get("error") if isinstance(body, dict) else None
+
 @app.post("/disconnect")
 def disconnect():
     device = credential()
     with lock:
-        refresh = session_pop(device)
+        refresh = session_get(device)
+    if refresh:
+        # Forget the token only once Google has revoked it, so a failed revoke can be retried.
+        try:
+            res = requests.post("https://oauth2.googleapis.com/revoke", data={"token":refresh}, timeout=15)
+        except requests.RequestException:
+            abort(502)
+        # Google answers 400 invalid_token for a token that is already revoked or expired: nothing is left to
+        # revoke. Any other failure, 400 invalid_request ("not revocable") included, may leave it valid.
+        if not res.ok and not (res.status_code == 400 and google_error(res) == "invalid_token"):
+            abort(502)
+    with lock:
+        session_pop(device)
         for code in list(pairs):
             if pairs[code]["device"] == device:
                 del pairs[code]
-    if refresh:
-        res = requests.post("https://oauth2.googleapis.com/revoke", data={"token":refresh}, timeout=15)
-        if not res.ok:
-            abort(502)
     return jsonify(status="disconnected")
