@@ -45,7 +45,7 @@ jobs:
           "$RUNNER_TEMP/helper/bin/python" tests/test_calendar_helper.py
       - name: Verify install package
         run: |
-          unzip -p dist/.utilities.zip .utilities/q2app | grep -Fx 'audio=1'
+          unzip -p dist/.utilities.zip .utilities/q2app | grep -Fx 'audio=2'
           unzip -t dist/.utilities.zip
           unzip -p dist/.utilities.zip .utilities/q2app | grep -Fx 'name=Utilities'
           unzip -p dist/.utilities.zip .utilities/q2app | grep -Fx 'row=library'

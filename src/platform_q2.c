@@ -88,6 +88,62 @@ static void read_text(const char *path, char *text, size_t size)
     }
     text[length<size?length:0]='\0';
 }
+/* Q2 Pod closes a tool this long after its last input, or after SEEN_FILE was last written. */
+#define IDLE_MS 120000
+#define SEEN_FILE "/tmp/q2-addon.seen"
+static void write_text(const char *path, const char *text)
+{
+    FILE *file=fopen(path, "w");
+    if(file) {
+        fputs(text, file);
+        fclose(file);
+    }
+}
+
+/* Whether the menu service has asked Q2 Pod for another song since the last look: a timer's alarm. */
+#define SONG_SIZE 600
+static bool alarm_rang(char song[SONG_SIZE])
+{
+    char next[SONG_SIZE];
+    read_text("/tmp/q2-utilities.play", next, sizeof next);
+    if (!*next || !strcmp(song, next))
+        return false;
+    strcpy(song, next);
+    return true;
+}
+
+#ifdef METRO_AUDIO
+/* With audio=2 in q2app, Q2 Pod hands the sound to a tool that writes "game" here, and answers in the file with where it
+ * goes: a device and, unless that is the jack, a volume. "music" gives it back, and what was playing plays on. */
+#define SOUND_FILE "/tmp/q2-utilities.audio"
+enum sound { MUSIC, ASKED, HELD };
+static void metro_sound(struct app *app, enum sound *sound, bool wanted)
+{
+    if (*sound == MUSIC && wanted) {
+        write_text(SOUND_FILE, "game");
+        *sound = ASKED;
+    } else if (*sound == ASKED) { /* "music" has to wait too: the answer would replace it */
+        char device[64];
+        read_text(SOUND_FILE, device, sizeof device);
+        device[strcspn(device, "\n")] = '\0';
+        if (!*device) /* taken away with an earlier "music" */
+            write_text(SOUND_FILE, "game");
+        if (!*device || !strcmp(device, "game"))
+            return;
+        char *volume = strchr(device, ' ');
+        if (volume)
+            *volume++ = '\0';
+        *sound = HELD;
+        /* Opening it takes a moment: the pendulum starts again with the first click. */
+        if (metro_worker_start(device, volume ? volume : "h") && app->extra.metro.running)
+            app->extra.metro.start_ms = monotonic_ms();
+    } else if (*sound == HELD && !wanted) {
+        metro_worker_stop();
+        write_text(SOUND_FILE, "music");
+        *sound = MUSIC;
+    }
+}
+#endif
 
 static void load_config(struct app *app, int hour)
 {
@@ -207,9 +263,12 @@ int main(int argc, char **argv)
         }
     }
 
-    #ifdef METRO_AUDIO
-    if (selected == METRONOME) metro_worker_start(argc > 1 ? argv[1] : "plughw:0,0", argc > 2 ? argv[2] : "h");
-    #endif
+#ifdef METRO_AUDIO
+    enum sound sound = MUSIC;
+#endif
+    char song[SONG_SIZE] = "";
+    alarm_rang(song); /* an earlier one */
+    int64_t touched = monotonic_ms(), next_seen = 0;
     char calendar_base[512]={0};
     const char *calendar_cache=kept_path(calendar_file,"calendar.json");
     FILE *calendar_config=fopen(kept_path(calendar_server_file,"calendar-server.txt"),"r");
@@ -284,8 +343,22 @@ int main(int argc, char **argv)
             }
         }
 #ifdef METRO_AUDIO
+        if (selected == METRONOME) {
+            if (alarm_rang(song)) { /* it waits for the sound */
+                write_text(SEEN_FILE, "1"); /* the page stays, with the metronome stopped */
+                app.extra.metro.running = false;
+                touched = now - IDLE_MS;
+            }
+            metro_sound(&app, &sound, app.extra.metro.running || now - touched < IDLE_MS);
+        }
         metro_worker_update(&app.extra.metro);
 #endif
+        /* What runs is in use, as are a paused timer and a Calendar link that is being opened elsewhere. */
+        if (now >= next_seen && ((app.screen == STOPWATCH && app.running) || app.extra.pomo.running ||
+                                 (app.timer_started && !app.timer_alarm) || app.calendar_status == CAL_SYNC_PENDING)) {
+            write_text(SEEN_FILE, "1");
+            next_seen = now + IDLE_MS / 2;
+        }
         if (can_pan) {
             unsigned back = visible ? 0 : WIDTH;
             app_draw(&app, memory + back * stride, stride, now, date, &today);
@@ -324,13 +397,22 @@ int main(int argc, char **argv)
             char msg[64];
             ssize_t n = recv(sock, msg, sizeof msg - 1, MSG_DONTWAIT);
             if (n > 0) {
-                bool was_running=app.extra.countdown.running;
+                touched = now;
+                bool was_running=app.extra.countdown.running, was_alarm=app.timer_alarm;
                 int64_t old_due=app.extra.countdown.due_ms;
                 msg[n] = '\0';
                 app_input(&app, msg, monotonic_ms(), &today);
                 if (selected == POMODORO) session_save(&app, session);
                 if(selected==COUNTDOWN && (was_running!=app.extra.countdown.running || old_due!=app.extra.countdown.due_ms))
                     alarm_deadline(app.extra.countdown.running?app.extra.countdown.due_ms:0);
+                if (was_alarm && !app.timer_alarm) { /* Dismiss or Done */
+                    alarm_deadline(0); /* the menu service may not have looked yet */
+                    if (alarm_rang(song)) { /* Q2 Pod's sleep timer, due now, pauses it */
+                        char until[32];
+                        snprintf(until, sizeof until, "until %lld", (long long)date);
+                        write_text("/tmp/q2-utilities.sleep", until);
+                    }
+                }
                 if(selected==RINGTONE && app.clip_request) {
                     bool save=app.clip_request==2;
                     app.clip_status=2;

@@ -73,6 +73,12 @@ Timer and metronome features use device timing rather than frame counting.
 Physical audio output and behavior during firmware idle/termination depend on
 the firmware and device configuration.
 
+Music plays on while a tool is open, and Play/Pause and the side buttons control
+it. Metronome takes the sound while it is in use; then songs play on from where
+they were (radio and streaming apps stay stopped). Q2 Pod closes a tool two
+minutes after its last input, unless Smart Awake is on. A running stopwatch,
+timer, Pomodoro session or metronome keeps its tool open (Q2 Pod 1.9.6 or later).
+
 ## World Clock
 
 World Clock displays saved cities and provides a world map picker to add time zones. Rows show local time, date, UTC offset and day/night. Times follow the Q2's 12- or 24-hour setting; day means 06:00–18:00 local. `+1 Day` / `-1 Day` indicates a date difference from the Q2's local date.
@@ -122,7 +128,7 @@ have a Q2 sysroot, run `make SYSROOT=/actual/sysroot/location`.
 1. Install the latest release through the Q2 Pod App Store, or extract the release ZIP (or locally built `dist/.utilities.zip`) at the root of the SD card. Keep the complete `.utilities/` directory, including the Utilities and Weather executables, manifest, run script and assets. The leading dot may hide the folder in your file browser.
 2. Eject the card and open **Library → Utilities**, above Games, in a Q2 Pod build containing [Library card-app placement](https://github.com/DiamondBond/q2-pod/commit/41b18ffa1979acaeeb98f49b7dd921d7d321b1ce).
 
-The manifest uses `name=Utilities`, `row=library`, `audio=1`, `stop=1`, and `needs=vault`. Use a compatible Q2 Pod firmware with native card pages and screen rows, and the Vault dependency.
+The manifest uses `name=Utilities`, `row=library`, `audio=2`, `stop=1`, and `needs=vault`. Use a compatible Q2 Pod firmware with native card pages and screen rows, and the Vault dependency.
 
 When upgrading from 2.1.8 or earlier, install the new card and launch it once before removing the old `.utilities-app/` directory. The launcher imports missing user files once, without overwriting existing data; the old directory remains as a backup. Versions 2.1.9 to 2.2.0 left World Clock's cities behind. With the old directory still on the card, the next launch imports once more: your cities, unless you have added one since, and anything you have cleared since. Reboot before launching the new card and remove the old card after verifying your data to avoid duplicate menu entries. Google Calendar may require pairing again if Vault credentials are scoped to the old app ID.
 
