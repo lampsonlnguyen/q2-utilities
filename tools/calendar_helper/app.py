@@ -206,7 +206,7 @@ def callback():
         try:
             res = requests.post("https://oauth2.googleapis.com/token", data=dict(
                 client_id=CLIENT, client_secret=SECRET, code=auth, code_verifier=verifier,
-                redirect_uri=BASE+"/callback", grant_type="authorization_code"), timeout=15)
+                redirect_uri=BASE+"/callback", grant_type="authorization_code"), timeout=15, allow_redirects=False)
             if res.status_code != 200:
                 abort(502)
             token = res.json()
@@ -264,7 +264,7 @@ def calendar_events():
     try:
         res = requests.post("https://oauth2.googleapis.com/token", data=dict(
             client_id=CLIENT, client_secret=SECRET, refresh_token=refresh,
-            grant_type="refresh_token"), timeout=15)
+            grant_type="refresh_token"), timeout=15, allow_redirects=False)
         token = res.json()
     except (requests.RequestException, ValueError):
         abort(502)
@@ -283,8 +283,8 @@ def calendar_events():
     for _ in range(20):
         try:
             res = requests.get("https://www.googleapis.com/calendar/v3/calendars/primary/events",
-                               headers=headers, params=params, timeout=15)
-            if not res.ok:
+                               headers=headers, params=params, timeout=15, allow_redirects=False)
+            if res.status_code != 200:
                 abort(502)
             data = res.json()
         except (requests.RequestException, ValueError):
@@ -360,12 +360,12 @@ def disconnect():
     if refresh:
         # Forget the token only once Google has revoked it, so a failed revoke can be retried.
         try:
-            res = requests.post("https://oauth2.googleapis.com/revoke", data={"token":refresh}, timeout=15)
+            res = requests.post("https://oauth2.googleapis.com/revoke", data={"token":refresh}, timeout=15, allow_redirects=False)
         except requests.RequestException:
             abort(502)
         # Google answers 400 invalid_token for a token that is already revoked or expired: nothing is left to
         # revoke. Any other failure, 400 invalid_request ("not revocable") included, may leave it valid.
-        if not res.ok and not (res.status_code == 400 and google_error(res) == "invalid_token"):
+        if res.status_code != 200 and not (res.status_code == 400 and google_error(res) == "invalid_token"):
             abort(502)
     with lock:
         session_pop(device)
