@@ -451,7 +451,7 @@ static void check_pending_alarm(void)
     assert(run("timer", cancel_alarm) == 0 && turn == 3 && alarms == 1);
     assert(run("timer", wait_for_alarm) == 0 && turn == 2 && !alarms);
     assert(run("timer", no_alarm) == 0 && !alarms); /* it is over */
-    static const char *const damaged[] = { "", "soon\n", "0\n", "-5\n" };
+    static const char *const damaged[] = { "", "soon\n", "0\n", "-5\n", "36000000oops\n", "9223372036854775807\n" };
     for (unsigned i = 0; i < sizeof damaged / sizeof *damaged; ++i) {
         put("timer", damaged[i]);
         assert(run("timer", no_alarm) == 0 && !alarms);

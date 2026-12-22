@@ -125,10 +125,11 @@ static void session_save(const struct app *app, char last[128])
 /* The alarm of an earlier Timer page, which alarm_deadline() left for the menu service, goes on in this one. */
 static void timer_resume(struct app *app, int64_t now)
 {
-    char text[48];
-    long long due=0;
+    char text[48], *end;
     read_text("/tmp/q2-utilities.timer", text, sizeof text);
-    if(sscanf(text, "%lld", &due)!=1 || due<=now) return;
+    long long due=strtoll(text,&end,10);
+    /* The longest countdown the pickers can set is 23:59:59. */
+    if((*end && strcmp(end,"\n")) || due<=now || due-now>86399*1000) return;
     CountdownState *t=&app->extra.countdown;
     t->due_ms=due;
     t->preset_ms=(due-now+999)/1000*1000; /* whole seconds, as the pickers have; the file does not say how long it was: the bar starts full */
