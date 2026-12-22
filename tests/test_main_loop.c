@@ -90,10 +90,13 @@ static int input_bind(int fd, const struct sockaddr *address, socklen_t size)
     assert(!strcmp(((const struct sockaddr_un *)address)->sun_path, "/tmp/q2-utilities.input.sock"));
     return no_bind ? -1 : 0;
 }
+#define SUM "/tmp/q2-utilities.sum" /* what was typed when Q2 Pod closed the tool */
+#define TASK "/tmp/q2-utilities.task"
 static int input_unlink(const char *path)
 {
     if (!strcmp(path, "/tmp/q2-utilities.paused")) return unlink(PAUSED);
     if (strncmp(path, "/tmp/", 5)) return unlink(path);
+    if (!strcmp(path, SUM) || !strcmp(path, TASK)) return unlink(path);
     ++unlinked;
     return 0;
 }
@@ -178,7 +181,8 @@ bool menu_screen(const char *uri, enum screen *out)
 {
     static const struct { const char *uri; enum screen screen; } known[] = {
         { "timer", COUNTDOWN }, { "stopwatch", STOPWATCH }, { "calendar", CALENDAR }, { "metronome", METRONOME },
-        { "ringtone", RINGTONE }, { "converter", CONVERTER }, { "pomodoro", POMODORO }, { "currency", CURRENCY } };
+        { "ringtone", RINGTONE }, { "converter", CONVERTER }, { "pomodoro", POMODORO }, { "currency", CURRENCY },
+        { "calculator", CALCULATOR }, { "todo", TODO } };
     for (unsigned i = 0; i < sizeof known / sizeof *known; ++i)
         if (!strcmp(uri, known[i].uri)) { *out = known[i].screen; return true; }
     return false;
@@ -1045,6 +1049,78 @@ static void check_currency(void)
     wall -= 2 * 86400;
 }
 
+/* What was typed waits when Q2 Pod closes a tool left alone. Return leaves it behind. */
+static const char *type_sum(int at, int wait)
+{
+    (void)wait;
+    if (at) { raise(SIGTERM); return INTERRUPTED; }
+    shown->total = 1.0 / 3;
+    shown->op = '*';
+    shown->entering = true;
+    strcpy(shown->number, "12.50");
+    return "w 0";
+}
+static const char *find_sum(int at, int wait)
+{
+    (void)at; (void)wait;
+    assert(shown->screen == CALCULATOR && shown->total == 1.0 / 3 && shown->op == '*' && shown->entering && !strcmp(shown->number, "12.50"));
+    return "k u 170";
+}
+static const char *find_total(int at, int wait) /* after "=": nothing is being typed */
+{
+    (void)at; (void)wait;
+    assert(shown->total == 41.5 && !shown->op && !shown->entering && !strcmp(shown->number, "41.5"));
+    return "k u 170";
+}
+static const char *find_zero(int at, int wait)
+{
+    (void)at; (void)wait;
+    assert(shown->screen == CALCULATOR && !shown->op && !shown->entering && !strcmp(shown->number, "0"));
+    return "k u 170";
+}
+static const char *type_task(int at, int wait)
+{
+    (void)wait;
+    if (!at) { shown->focus = shown->task_count; shown->screen = EDIT_TASK; strcpy(shown->draft, "Buy milk & "); return "w 0"; }
+    raise(SIGTERM);
+    return INTERRUPTED;
+}
+static const char *find_task(int at, int wait)
+{
+    (void)wait;
+    if (!at) { assert(shown->screen == EDIT_TASK && !strcmp(shown->draft, "Buy milk & ") && !shown->save_failed); return "k u 170"; }
+    assert(at == 1 && shown->screen == TODO); /* Return leads to the list, as ever */
+    return "k u 170";
+}
+static const char *find_list(int at, int wait)
+{
+    (void)at; (void)wait;
+    assert(shown->screen == TODO && !*shown->draft);
+    return "k u 170";
+}
+static void check_typed(void)
+{
+    remove(SUM);
+    remove(TASK);
+    assert(run("calculator", type_sum) == 0 && run("todo", type_task) == 0 && run("todo", find_task) == 0); /* each keeps its own */
+    assert(run("calculator", find_sum) == 0 && run("calculator", find_zero) == 0 && run("todo", find_list) == 0);
+    static const char *const damaged[] = { "\n", "1 * 1 12", "1 * 1\n", "1 * 2 12\n", "1 % 1 12\n", "nan * 1 12\n", "inf * 1 12\n", "1 * 1 12 3\n",
+                                           "1 * 1 twelve\n", "1 * 1 123456789012345\n", "x * 1 12\n" };
+    for (unsigned i = 0; i <= sizeof damaged / sizeof *damaged; ++i) {
+        FILE *f = fopen(SUM, "w");
+        assert(f && fputs(i < sizeof damaged / sizeof *damaged ? damaged[i] : "41.5 = 0 41.5\n", f) >= 0 && !fclose(f));
+        assert(run("calculator", i < sizeof damaged / sizeof *damaged ? find_zero : find_total) == 0 && access(SUM, F_OK));
+    }
+    char text[TASK_LENGTH + 8];
+    for (unsigned i = 0; i < 3; ++i) { /* cut short, too long, not text */
+        memset(text, 'x', sizeof text);
+        strcpy(text + (i == 1 ? TASK_LENGTH + 1 : 5), i ? "\n" : "");
+        if (i == 2) text[2] = 7;
+        FILE *f = fopen(TASK, "w");
+        assert(f && fputs(text, f) >= 0 && !fclose(f));
+        assert(run("todo", find_list) == 0 && access(TASK, F_OK));
+    }
+}
 int main(void)
 {
     assert(!system("rm -rf " ROOT " && mkdir -p " ROOT));
@@ -1063,6 +1139,7 @@ int main(void)
     check_days();
     check_calendar();
     check_currency();
+    check_typed();
     puts("Main loop checks passed");
     return 0;
 }
