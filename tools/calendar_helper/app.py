@@ -1,5 +1,6 @@
 """OAuth helper with persistent SQLite sessions; deploy behind HTTPS."""
 import os
+import re
 import secrets
 import time
 import threading
@@ -80,11 +81,46 @@ def pair_native():
     data = response.get_json()
     return app.response_class(data["device"]+"\n"+data["url"]+"\n", mimetype="text/plain")
 
+COOKIE = "__Host-q2-browser"
+
+def browser_id():
+    value = request.cookies.get(COOKIE, "")
+    return value if re.fullmatch(r"[A-Za-z0-9_-]{43}", value) else secrets.token_urlsafe(32)
+
+def remember(response, browser):
+    # Lax, not Strict: Google's redirect back to /callback comes from another site.
+    response.set_cookie(COOKIE, browser, max_age=600, secure=True, httponly=True, samesite="Lax")
+    return response
+
+def ask_first(code, browser):
+    """Whoever finishes a pairing link gives their calendar to the Q2 that made it, so ask before Google does."""
+    with lock:
+        p = pairs.get(code)
+        if not p or p["expires"] <= time.time() or "state" in p:
+            abort(400)
+    response = app.response_class(f"""<!doctype html><html lang="en"><meta charset="utf-8">
+<meta name="viewport" content="width=device-width"><title>Connect a Q2 to your calendar</title>
+<h1>Connect a Q2 to your calendar?</h1>
+<p>Continue only if you are pairing your own Q2 now and the address on its screen ends in <strong>{code}</strong></p>
+<p>If someone sent you this link, close this page. Continuing would let their Q2 read your calendar.</p>
+<p><a href="{BASE}/authorize?code={code}&amp;confirm={browser}">Continue to Google</a></p></html>""")
+    response.headers["Content-Security-Policy"] = "default-src 'none'; base-uri 'none'; frame-ancestors 'none'"
+    response.headers["X-Frame-Options"] = "DENY"
+    return remember(response, browser)
+
 @app.get("/authorize")
 def authorize():
     import hashlib, base64
     from urllib.parse import urlencode
     code = request.args.get("code", "")
+    browser = browser_id()
+    with lock:
+        p = pairs.get(code, {})
+        if p.get("browser") == browser and "google" in p and p["expires"] > time.time():
+            return redirect(p["google"])    # a double click, or the link opened again
+    # Every browser sends Accept, so no person skips the question, here or in /callback.
+    if "Accept" in request.headers and not secrets.compare_digest(request.args.get("confirm", "").encode(), browser.encode()):
+        return ask_first(code, browser)
     with lock:
         p = pairs.get(code)
         if not p or p["expires"] <= time.time() or "state" in p:
@@ -93,7 +129,9 @@ def authorize():
         p["verifier"] = secrets.token_urlsafe(48)
         challenge = base64.urlsafe_b64encode(hashlib.sha256(p["verifier"].encode()).digest()).decode().rstrip("=")
         params = dict(client_id=CLIENT, redirect_uri=BASE+"/callback", response_type="code", scope=SCOPES, access_type="offline", prompt="consent", state=p["state"], code_challenge=challenge, code_challenge_method="S256")
-    return redirect("https://accounts.google.com/o/oauth2/v2/auth?"+urlencode(params))
+        p["browser"] = browser
+        p["google"] = "https://accounts.google.com/o/oauth2/v2/auth?"+urlencode(params)
+    return remember(redirect(p["google"]), browser)
 
 def revoke_late_grant(value):
     """Retire a grant that arrived after its local pairing ended."""
@@ -115,6 +153,11 @@ def revoke_late_grant(value):
 @app.get("/callback")
 def callback():
     state = request.args.get("state", "")
+    with lock:
+        p = next((p for p in pairs.values() if p.get("state") == state), {})
+        if p and "Accept" in request.headers and p["browser"] != request.cookies.get(COOKIE):
+            abort(400, description="Finish in the browser that opened the link from your Q2.")
+        p.pop("google", None)  # Google has answered: the link is used up
     auth = request.args.get("code", "")
     if not state:
         abort(400)

@@ -129,6 +129,11 @@ build/host/test_weather_search: tests/test_weather_search.c src/weather_browse.c
 build/host/weather-pages: src/weather_browse.c src/weather.c src/http.c src/art.c src/weather.h src/http.h src/art.h
 	mkdir -p $(@D)
 	$(CC) $(CFLAGS) -std=gnu11 -DHOST -o $@ src/weather_browse.c src/weather.c src/http.c src/art.c -lcurl -lm -lpthread
+.PHONY: pairing-consent-check
+pairing-consent-check:
+	python3 tests/test_pairing_consent.py
+check: pairing-consent-check
+
 build/host/test_weather: src/weather.c tests/test_weather.c
 	mkdir -p $(@D)
 	$(CC) $(CFLAGS) -std=gnu11 -o $@ $^ -lm
