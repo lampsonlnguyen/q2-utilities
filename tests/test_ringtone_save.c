@@ -8,17 +8,20 @@
 #include <dirent.h>
 #include <errno.h>
 #include <limits.h>
+#include <signal.h>
 #include <stdbool.h>
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
 #include <sys/stat.h>
+#include <time.h>
 #include <unistd.h>
 
 static char root[PATH_MAX];
 static const char *full;   /* writing a file with this in its name finds the card full */
 static const char *stuck;  /* nothing can be renamed onto a file with this name */
 static int encoder;        /* the encoder's exit status */
+static int slow_ms;        /* how long each run of it takes */
 static const char *mp3_encoder = "libmp3lame"; /* the one it was built with: the Q2's own has none */
 
 /* After so many steps that change the card the power goes, or no more can be written, or one step is refused. */
@@ -99,6 +102,7 @@ static char *card_realpath(const char *path, char *out)
 static int fake_ffmpeg(const char *path, char *const args[])
 {
     (void)path;
+    nanosleep(&(struct timespec){ .tv_sec = slow_ms / 1000, .tv_nsec = slow_ms % 1000 * 1000000L }, NULL);
     const char *song = "", *start = "", *length = "", *codec = "", *out = "";
     for (int i = 0; args[i]; ++i) {
         if (!strcmp(args[i], "-i")) song = args[i + 1];
@@ -248,6 +252,38 @@ static void check_steps(void)
     }
 }
 
+/* Q2 Pod closes the editor while it saves, and kills it three seconds later. A save that is nearly done is finished. One that
+ * takes longer, here as a WAV after two encoders that are missing, is given up in time: the old ringtone, nothing left behind. */
+static void check_closing(void)
+{
+    static const struct { int slow_ms; const char *encoder; bool done; } saves[] = { { 700, "libmp3lame", true }, { 900, "", false } };
+    for (unsigned i = 0; i < 2; ++i) {
+        assert(save(ONE, 3, 10));
+        saved(ONE, 3, 10);
+        int status;
+        pid_t child = fork();
+        if (!child) {
+            struct timespec from, to;
+            slow_ms = saves[i].slow_ms;
+            mp3_encoder = saves[i].encoder;
+            signal(SIGALRM, browse_stop);
+            ualarm(100000, 0);
+            clock_gettime(CLOCK_MONOTONIC, &from);
+            bool ok = save(TWO, 40, 25);
+            clock_gettime(CLOCK_MONOTONIC, &to);
+            assert(ok == saves[i].done && (to.tv_sec - from.tv_sec) * 1000 + (to.tv_nsec - from.tv_nsec) / 1000000 < 2600);
+            assert(waitpid(-1, &status, 0) == -1 && errno == ECHILD); /* no encoder runs on */
+            _exit(0);
+        }
+        assert(waitpid(child, &status, 0) == child && WIFEXITED(status) && !WEXITSTATUS(status));
+        if (saves[i].done) saved(TWO, 40, 25);
+        else {
+            assert(!unlink(at("/mnt/mmc/.utilities/ringtone-error.txt")));
+            saved(ONE, 3, 10);
+        }
+    }
+}
+
 int main(void)
 {
     char scratch[] = "/tmp/ringtone-save.XXXXXX", command[PATH_MAX + 32];
@@ -326,6 +362,8 @@ int main(void)
     assert(save(TWO, 40, 25) && access(at(OLD_CLIP), F_OK));
     saved(TWO, 40, 25);
     check_steps();
+    check_closing();
+    assert(save(TWO, 40, 25));
 
     /* A preview leaves the saved ringtone alone, whether or not it can be played. */
     snprintf(app.clip_path, sizeof app.clip_path, "%s", ONE);
