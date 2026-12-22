@@ -1145,6 +1145,12 @@ static void clip_adjust(struct app *app,int field,int target)
     }
     app->clip_status=0;
 }
+static int clip_button(int x,int y)
+{
+    if(y>=205&&y<233) return x<132?1:x<242?0:2; /* Start, the length, End */
+    if(y>=251&&y<=303) return x<WIDTH/2?3:4; /* Preview, Save */
+    return -1;
+}
 static void clip_input(struct app *app,const char *message,int64_t now)
 {
     int travel,x,y; char phase;
@@ -1173,6 +1179,7 @@ static void clip_input(struct app *app,const char *message,int64_t now)
         }
     } else if(sscanf(message,"t %c %d %d",&phase,&x,&y)==3) {
         if(phase=='d') {
+            app->touch_button=clip_button(x,y);
             app->clip_drag=0;
             if(y>=85&&y<=202) {
                 int left=15+(int)((int64_t)345*app->clip_start/app->clip_duration);
@@ -1194,11 +1201,15 @@ static void clip_input(struct app *app,const char *message,int64_t now)
                 clip_adjust(app,app->clip_focus-1,target);
             }
             if(phase=='u') app->clip_drag=0;
-        } else if(phase=='u'&&y>=205&&y<233) {
-            app->clip_focus=x<132?1:x<242?0:2; app->clip_edit=true; /* Start, the length, End */
-        } else if(phase=='u'&&y>=251&&y<=303) {
-            app->clip_focus=x<WIDTH/2?3:4;
-            app->clip_edit=false; app->clip_request=app->clip_focus-2;
+        } else if(phase=='u') {
+            int button=clip_button(x,y);
+            bool pressed=button>=0 && button==app->touch_button;
+            app->touch_button=-1;
+            if(pressed) {
+                app->clip_focus=button;
+                app->clip_edit=button<3;
+                if(button>2) app->clip_request=button-2;
+            }
         }
     }
 }

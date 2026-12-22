@@ -782,16 +782,21 @@ static void ringtone_controls(void)
     app_input(&editor,"t u 359 140",103,&today);
     assert(editor.clip_start>=0 && editor.clip_start+editor.clip_length<=120);
     assert(editor.clip_length>=5 && editor.clip_length<=30);
+    app_input(&editor,"t d 129 220",104,&today);
     app_input(&editor,"t u 129 220",104,&today); /* Start to its last pixel, the length, End */
     assert(editor.clip_focus==1 && editor.clip_edit);
+    app_input(&editor,"t d 180 220",104,&today);
     app_input(&editor,"t u 180 220",104,&today);
     assert(editor.clip_focus==0 && editor.clip_edit);
+    app_input(&editor,"t d 300 220",104,&today);
     app_input(&editor,"t u 300 220",104,&today);
     assert(editor.clip_focus==2 && editor.clip_edit);
     app_input(&editor,"k u 170",104,&today); /* Return ends the edit, then leaves */
     assert(!editor.clip_edit && !editor.quit);
+    app_input(&editor,"t d 70 270",104,&today);
     app_input(&editor,"t u 70 270",104,&today);
     assert(editor.clip_request==1);
+    app_input(&editor,"t d 270 270",105,&today);
     app_input(&editor,"t u 270 270",105,&today);
     assert(editor.clip_request==2);
     app_draw(&editor,pixels,HEIGHT,105,UTC,&today);
