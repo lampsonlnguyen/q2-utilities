@@ -77,6 +77,14 @@ build/host/test_worldclock: tests/test_worldclock.c src/worldclock.c src/worldcl
 	mkdir -p $(@D)
 	$(CC) $(CPPFLAGS) $(CFLAGS) -std=gnu11 -Isrc -o $@ tests/test_worldclock.c src/worldclock.c
 
+.PHONY: check-calendar-pair
+check: check-calendar-pair
+check-calendar-pair: build/host/test_calendar_pair
+	./build/host/test_calendar_pair
+build/host/test_calendar_pair: tests/test_calendar_pair.c src/calendar_pair.c src/calendar_pair.h src/calendar_http.h src/calendar_vault.h
+	mkdir -p $(@D)
+	$(CC) $(CFLAGS) -std=gnu11 -Isrc -o $@ tests/test_calendar_pair.c src/calendar_pair.c
+
 build/host/test_extra_tools: tests/test_extra_tools.c src/extra_tools.c src/extra_tools.h
 	mkdir -p $(@D)
 	$(CC) $(CPPFLAGS) $(CFLAGS) -std=gnu11 -Isrc -o $@ tests/test_extra_tools.c src/extra_tools.c

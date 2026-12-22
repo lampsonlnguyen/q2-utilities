@@ -10,6 +10,15 @@ static void wipe(char *p,unsigned n)
     volatile char *v=p;
     while(n--) *v++=0;
 }
+/* The helper calls a pairing connected while it has a token. Whether Google still accepts that shows only when asking for events. */
+static int sign_in_refused(const char *base)
+{
+    char token[128], *body=NULL;
+    int refused=calendar_vault_get(token,sizeof token)==1 && calendar_request(base,"/events-native",token,0,&body)==401;
+    wipe(token,sizeof token);
+    free(body);
+    return refused;
+}
 int calendar_pair_begin(const char *base,char *url,unsigned capacity)
 {
     if(!url || !capacity) return -1;
@@ -17,6 +26,13 @@ int calendar_pair_begin(const char *base,char *url,unsigned capacity)
     char token[128], *body=NULL;
     int saved=calendar_vault_get(token,sizeof token);
     wipe(token,sizeof token);
+    if(saved==1) {
+        /* Left by a pairing that was never finished, or that the helper or Google no longer accepts.
+         * One in use, or one the helper gave no clear answer about, stays. */
+        int state=calendar_pair_status(base);
+        if(state==2 && sign_in_refused(base)) state=3;
+        if((state==1 || state==3) && calendar_pair_disconnect(base)==1) saved=0;
+    }
     if(saved!=0) return -1;
     int status=calendar_request(base,"/pair-native",NULL,1,&body);
     int result=-1;
