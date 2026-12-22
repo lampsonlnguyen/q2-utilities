@@ -215,7 +215,8 @@ static int ffmpeg(char *const args[], char *log, size_t size)
 }
 static int song_length(const char *path)
 {
-    char log[8192];
+    /* FFmpeg prints most songs' tags first and indents every line; Q2 Pod reads up to 64 KB of lyrics. */
+    static char log[131072];
     char *args[]={"ffmpeg","-nostdin","-hide_banner","-i",(char *)path,NULL};
     /* Probing without an output file normally exits nonzero. A launch failure
      * or timeout, however, leaves no reliable duration. */
