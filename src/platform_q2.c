@@ -146,6 +146,31 @@ static void timer_resume(struct app *app, int64_t now)
     app->focus=4;
 }
 
+/* Q2 Pod closes a tool left alone for two minutes. What was typed by then waits in RAM for the tool's next page. */
+static const char *typed_file(enum screen tool)
+{
+    return tool == CALCULATOR ? "/tmp/q2-utilities.sum" : tool == TODO ? "/tmp/q2-utilities.task" : NULL;
+}
+static void typed_keep(const struct app *app, enum screen tool)
+{
+    char text[TASK_LENGTH + 64];
+    FILE *file = typed_file(tool) && typed_write(app, text, sizeof text) ? fopen(typed_file(tool), "w") : NULL;
+    if (file) {
+        fputs(text, file);
+        fclose(file);
+    }
+}
+static void typed_take(struct app *app, enum screen tool)
+{
+    char text[TASK_LENGTH + 64];
+    if (!typed_file(tool))
+        return;
+    read_text(typed_file(tool), text, sizeof text);
+    if (*text)
+        unlink(typed_file(tool));
+    typed_read(app, text);
+}
+
 int main(int argc, char **argv)
 {
     if (argc > 1 && !strcmp(argv[1], "--menu"))
@@ -207,6 +232,7 @@ int main(int argc, char **argv)
         }
         if(selected==RINGTONE) ringtone_load(&app,getenv("Q2_CONTEXT"));
         if(selected==COUNTDOWN) timer_resume(&app,monotonic_ms());
+        typed_take(&app, selected);
         if (selected == CALENDAR) {
             time_t date = time(NULL);
             struct tm today = { .tm_year = 70, .tm_mday = 1 };
@@ -362,6 +388,8 @@ int main(int argc, char **argv)
     if (selected == CURRENCY && (pair_from != app.currency.keys.from || pair_to != app.currency.keys.to))
         currency_pair_save(pair_file, app.currency.keys.from, app.currency.keys.to);
     result = (stopping || app.quit) ? 0 : 1;
+    if (stopping)
+        typed_keep(&app, selected);
     if (visible != front) {
         var.yoffset = front;
         ioctl(fb, FBIOPAN_DISPLAY, &var);

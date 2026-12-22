@@ -1295,6 +1295,46 @@ void app_open_tool(struct app *app,enum screen tool)
     screen(app,tool);
     if(tool_screen(app)) tool_focus(app,tool==DATE_CALC?CARD+2:tool==ENGINEERING||tool==CONVERTER?CARD:tool==CURRENCY?CARD+1:tool==BINARY?1:0);
 }
+
+bool typed_write(const struct app *app, char *text, size_t size)
+{
+    if (app->screen == EDIT_TASK && *app->draft)
+        snprintf(text, size, "%s\n", app->draft);
+    else if (app->screen == CALCULATOR && !app->error && (app->op || strcmp(app->number, "0")))
+        snprintf(text, size, "%.17g %c %d %s\n", app->total, app->op ? app->op : '=', app->entering, app->number);
+    else
+        return false;
+    return true;
+}
+
+void typed_read(struct app *app, char *text)
+{
+    size_t length = strcspn(text, "\n");
+    if (!length || strcmp(text + length, "\n"))
+        return;
+    text[length] = '\0';
+    if (app->screen == TODO && length <= TASK_LENGTH && !app->load_failed && app->task_count < TASK_LIMIT) {
+        for (size_t i = 0; i < length; ++i)
+            if (text[i] < ' ' || text[i] > '~')
+                return;
+        t9_reset(app);
+        screen(app, EDIT_TASK);
+        app->focus = T9_ABC;
+        strcpy(app->draft, text);
+    } else if (app->screen == CALCULATOR) {
+        char *end, op = 0, number[32] = "", more;
+        int entering = 0;
+        double total = strtod(text, &end);
+        if (end == text || !isfinite(total) || sscanf(end, " %c %d %31s %c", &op, &entering, number, &more) != 3 ||
+            !strchr("+-*/=", op) || (entering != 0 && entering != 1) || strlen(number) > (entering ? 14 : 20) ||
+            number[strspn(number, entering ? "0123456789." : "0123456789.+-e")])
+            return;
+        app->total = total;
+        app->op = op == '=' ? 0 : op;
+        app->entering = entering;
+        strcpy(app->number, number);
+    }
+}
 static void tool_action(struct app *app,const struct button *item,int64_t now,const struct tm *today)
 {
     if(is_card(item)) {
