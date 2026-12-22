@@ -40,21 +40,45 @@ with database() as db:
 def device_key(device):
     return hashlib.sha256(device.encode()).hexdigest()
 
+# Only the Q2 keeps its credential: the table has a hash of it. A key made from the credential therefore keeps
+# the tokens in a copy of the database unreadable, and there is no other key to look after.
+def scramble(device, nonce, data):
+    stream = hashlib.shake_256(b"refresh token" + nonce + device.encode()).digest(len(data))
+    return bytes(a ^ b for a, b in zip(data, stream))
+
+def seal(db, device):
+    """Encrypt the device's token in place, unless it already is."""
+    key = device_key(device)
+    row = db.execute('SELECT refresh FROM sessions WHERE device=?', (key,)).fetchone()
+    if row and not row[0].startswith("v1."):
+        nonce = secrets.token_bytes(16)
+        db.execute('PRAGMA secure_delete=ON')   # or the old text stays in the file's free space
+        db.execute('UPDATE sessions SET refresh=? WHERE device=?',
+                   ("v1." + (nonce + scramble(device, nonce, row[0].encode())).hex(), key))
+
+def unseal(device, stored):
+    if not stored.startswith("v1."):
+        return stored       # saved before tokens were encrypted
+    data = bytes.fromhex(stored[3:])
+    return scramble(device, data[:16], data[16:]).decode()
+
 def session_get(device):
     with database() as db:
         row = db.execute('SELECT refresh FROM sessions WHERE device=?', (device_key(device),)).fetchone()
-        return row[0] if row else None
+        seal(db, device)
+        return unseal(device, row[0]) if row else None
 
 def session_put(device, refresh):
     with database() as db:
         db.execute('INSERT OR REPLACE INTO sessions VALUES (?,?)', (device_key(device), refresh))
+        seal(db, device)
 
 def session_pop(device):
     with database() as db:
         key = device_key(device)
         row = db.execute('SELECT refresh FROM sessions WHERE device=?', (key,)).fetchone()
         db.execute('DELETE FROM sessions WHERE device=?', (key,))
-        return row[0] if row else None
+        return unseal(device, row[0]) if row else None
 lock = threading.Lock()
 
 @app.after_request

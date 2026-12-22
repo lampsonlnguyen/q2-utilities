@@ -204,3 +204,8 @@ build/host/test_ringtone_save: tests/test_ringtone_save.c src/browse.c src/weath
 build/host/utilities-menu: tests/menu_main.c src/browse.c src/weather_proxy.c src/weather_proxy.h src/browse.h src/app.h
 	mkdir -p $(@D)
 	$(CC) $(CFLAGS) -std=gnu11 -DHOST_TEST -Isrc -o $@ tests/menu_main.c src/browse.c src/weather_proxy.c
+
+.PHONY: token-encryption-check
+token-encryption-check:
+	python3 tests/test_token_encryption.py
+check: token-encryption-check
