@@ -132,9 +132,11 @@ static int no_dumps(int option, unsigned long a, unsigned long b, unsigned long 
     if (option == PR_SET_DUMPABLE && !a) ++private;
     return 0;
 }
+static struct tm marked; /* what the page takes for today */
 static void draw(struct app *app, uint32_t *pixels, unsigned stride, int64_t at, time_t utc, const struct tm *day)
 {
     shown = app;
+    marked = *day;
     assert(stride == line && at == now_ms && utc == wall);
     drawn = pixels;
     /* Never into the page that is on the screen, while there are two. */
@@ -446,6 +448,60 @@ static void check_ringtone(void)
     assert(run("ringtone", use_clip) == 0 && applies == 2 && turn == 4);
 }
 
+static bool lists(int day, int page, unsigned count, const char *first)
+{
+    return shown->screen == CAL_AGENDA && shown->calendar_day == day && shown->calendar_page == page && shown->calendar_agenda_count == count &&
+           strstr(shown->calendar_agenda[0], first);
+}
+/* February 2027: Saturday the 20th is drawn at 307..354, 116..139 and Sunday the 21st at 19..66, 140..163. A finger may land
+ * and leave anywhere in there. */
+static const char *open_days(int at, int wait)
+{
+    (void)wait;
+    assert(!at || (shown->year == 2027 && shown->month == 1)); /* it stays on the month, though today is in another */
+    switch (at) {
+    case 0: shown->year = 2027; shown->month = 1; return "t d 307 116";
+    case 1: return "t u 354 139";
+    case 2: assert(lists(20, 0, 1, "Dentist")); return "k u 170";
+    case 3: assert(shown->screen == CALENDAR); shown->focus = 0; return "k u 218";
+    case 4: assert(lists(1, 0, 0, "")); return "k u 170";
+    case 5: return "t d 19 140";
+    case 6: return "t u 66 163";
+    case 7: assert(lists(21, 0, 7, "Event 1")); return "k u 218"; /* Next */
+    case 8: assert(lists(21, 1, 7, "Event 7")); return "k u 170";
+    case 9: shown->focus = 20; return "k u 218";
+    case 10: assert(lists(21, 0, 7, "Event 1")); /* its first page again */
+    }
+    return "k u 170";
+}
+/* New Year's Eve in New York, at an hour when UTC has the next year already. */
+static const char *in_new_york(int at, int wait)
+{
+    (void)wait;
+    switch (at) {
+    case 0: assert(shown->year == 2026 && shown->month == 11 && marked.tm_mon == 11 && marked.tm_mday == 31); outcome = CAL_SYNC_OK; return "w 0";
+    case 1: assert(strstr(shown->calendar_last, "12/31 20:30")); wall = 1798779599; return "w 0";
+    case 2: assert(marked.tm_mday == 31); wall = 1798779600; return "w 0"; /* midnight there */
+    case 3: assert(marked.tm_year == 127 && marked.tm_mon == 0 && marked.tm_mday == 1);
+    }
+    return "k u 170";
+}
+/* The day that is opened, and the day it is where the player is. */
+static void check_days(void)
+{
+    char events[512] = "Q2CAL/1\n2027-02-20\t2027-02-20\tAll day\tDentist\n";
+    for (int i = 1; i <= 7; ++i) sprintf(events + strlen(events), "2027-02-21\t2027-02-21\tAll day\tEvent %d\n", i);
+    put("calendar.json", events);
+    assert(run("calendar", open_days) == 0 && turn == 12);
+    setenv("TZ", "EST5EDT,M3.2.0,M11.1.0", 1);
+    tzset(); /* localtime_r does not have to look at TZ again */
+    wall = 1798767000; /* 2026-12-31 20:30 there */
+    assert(run("calendar", in_new_york) == 0 && turn == 4);
+    setenv("TZ", "UTC", 1);
+    tzset();
+    wall = 1797849000;
+}
+
 static int64_t since;
 static const char *use_calendar(int at, int wait)
 {
@@ -631,6 +687,7 @@ int main(void)
     check_pages();
     check_tools();
     check_ringtone();
+    check_days();
     check_calendar();
     check_currency();
     puts("Main loop checks passed");

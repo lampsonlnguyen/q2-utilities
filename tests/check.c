@@ -251,6 +251,51 @@ static void agenda_reload(const char *dir)
     assert(!view.calendar_page && !view.focus && !view.calendar_agenda_count);
 }
 
+/* Events over several days, over a month's end and over New Year: the days they mark, and the pages they are on. */
+static void agenda_spans(const char *dir)
+{
+    static const struct { int year, month; const char *days; } marks[] = { /* each day of the month, X for a marked one */
+        { 2026, 10, "........................XX...." },
+        { 2026, 11, "....................X........XX" },
+        { 2027, 0, "XX............................X" },
+        { 2027, 1, "XXXXXXXXXXXXXXXXXXXXXXXXXXXX" },
+        { 2027, 2, "XXXXXXXXXXXXXXXXXXXXXXXXXXXXXX." },
+        { 2027, 3, ".............................." },
+    };
+    static const struct { int year, month, day; const char *line; } pages[] = {
+        { 2026, 10, 26, "All day  Fair" }, { 2026, 11, 21, "09:00-10:00  Dentist" }, { 2026, 11, 29, NULL }, { 2026, 11, 31, "All day  Skiing" },
+        { 2027, 0, 1, "All day  Skiing" }, { 2027, 0, 3, NULL }, { 2027, 1, 14, "All day  Course" }, { 2027, 2, 30, "All day  Course" },
+    };
+    char path[160];
+    snprintf(path, sizeof path, "%s/agenda", dir);
+    FILE *file = fopen(path, "w");
+    assert(file);
+    fputs("Q2CAL/1\n"
+          "2026-11-25\t2026-11-26\tAll day\tFair\n"
+          "2026-12-21\t2026-12-21\t09:00-10:00\tDentist\n"
+          "2026-12-30\t2027-01-02\tAll day\tSkiing\n"
+          "2027-01-31\t2027-03-30\tAll day\tCourse\n", file);
+    assert(fclose(file) == 0);
+
+    for (unsigned i = 0; i < sizeof marks / sizeof *marks; ++i) {
+        struct app view = { .screen = CALENDAR, .year = marks[i].year, .month = marks[i].month };
+        calendar_load_view(&view, path);
+        for (int day = 1; marks[i].days[day - 1]; ++day)
+            assert(view.calendar_counts[day] == (marks[i].days[day - 1] == 'X' ? 1u : 0u));
+        if (view.month == 11) {
+            app_draw(&view, pixels, HEIGHT, 0, UTC, &today);
+            assert(at(90, 160) == 0xd8d8d8 && at(138, 160) != 0xd8d8d8); /* a dot under the 21st, none under the 22nd */
+        }
+    }
+    for (unsigned i = 0; i < sizeof pages / sizeof *pages; ++i) {
+        struct app view = { .screen = CAL_AGENDA, .year = pages[i].year, .month = pages[i].month, .calendar_day = pages[i].day };
+        calendar_load_view(&view, path);
+        assert(view.calendar_agenda_count == (pages[i].line ? 1u : 0u));
+        assert(!pages[i].line || !strcmp(view.calendar_agenda[0], pages[i].line));
+    }
+    assert(unlink(path) == 0);
+}
+
 static void wheel(void)
 {
     send("w -27", 0);
@@ -791,6 +836,7 @@ int main(void)
     calendar();
     calendar_direct_launch();
     agenda_reload(dir);
+    agenda_spans(dir);
     worldclock();
     tasks(path);
     text(path);

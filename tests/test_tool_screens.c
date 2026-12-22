@@ -385,6 +385,36 @@ static void check_times(void)
     utc = 1709208000;
 }
 
+/* The list's rows on New Year's Eve, at a month's end and on a leap day, worked out by hand. The weekday is asked for only
+ * where there is no mark: beside one, room is short. */
+static void check_rows(void)
+{
+    static const struct { const char *city; time_t at; int year, month, day; const char *time, *date, *zone, *mark; } known[] = {
+        { "Mumbai", 1798763400, 2026, 12, 31, "06:00", "1 Jan", "UTC+5:30" DOT "Day", "+1 Day" }, /* New Year's Eve in New York, 19:30 */
+        { "Karachi", 1798763400, 2026, 12, 31, "05:30", "1 Jan", "UTC+5" DOT "Night", "+1 Day" },
+        { "Denver", 1798763400, 2026, 12, 31, "17:30", "Thu 31 Dec", "UTC-7" DOT "Day", NULL },
+        { "Chicago", 1798763400, 2027, 1, 1, "18:30", "31 Dec", "UTC-6" DOT "Night", "-1 Day" }, /* the same moment, seen from Tokyo */
+        { "Tokyo", 1798763400, 2027, 1, 1, "09:30", "Fri 1 Jan", "UTC+9" DOT "Day", NULL },
+        { "Tokyo", 1801450800, 2027, 1, 31, "12:00", "1 Feb", "UTC+9" DOT "Day", "+1 Day" },
+        { "Tokyo", 1835483400, 2028, 2, 29, "09:30", "1 Mar", "UTC+9" DOT "Day", "+1 Day" },
+        { "Los Angeles", 1835483400, 2028, 2, 29, "16:30", "Tue 29 Feb", "UTC-8" DOT "Day", NULL },
+    };
+    for (unsigned i = 0; i < sizeof known / sizeof *known; ++i) {
+        const struct tm home = { .tm_year = known[i].year - 1900, .tm_mon = known[i].month - 1, .tm_mday = known[i].day };
+        open_tool(WORLD_CLOCK);
+        pin(known[i].city);
+        app.wc_saved[app.wc_count++] = app.wc_selected;
+        spoken[0] = 0;
+        app_draw(&app, pixels, HEIGHT, now, known[i].at, &home);
+        assert(strstr(spoken, known[i].time));
+        const char *row = NULL;
+        for (char *text = strtok(spoken, "\n"); text; text = strtok(NULL, "\n"))
+            if (strstr(text, "UTC")) row = text; /* the last one is cut to the room there is, as on the screen */
+        assert(row && strstr(row, known[i].date) && strstr(row, known[i].zone));
+        assert(known[i].mark ? strstr(row, known[i].mark) != NULL : !strstr(row, "1 Day"));
+    }
+}
+
 static void press(int code)
 {
     struct layout layout;
@@ -812,6 +842,7 @@ int main(void)
     check_clip();
     check_map();
     check_times();
+    check_rows();
     check_calendar();
     check_cards();
     check_more();
