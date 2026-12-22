@@ -17,10 +17,10 @@ if [ "$1" != --service ]; then
         for name in tasks.tsv tasks.tsv.clocks counters.tsv calendar.json calendar-server.txt alarm-song alarm.mp3 alarm.wav alarm-offset alarm.m3u weather/state weather/units weather/manual-home weather/.migrated; do
             if [ -f "$old/$name" ] && [ ! -e "$dir/$name" ]; then
                 # Renamed when whole: at the next start a cut file would pass for the owner's.
-                cp "$old/$name" "$dir/import.tmp" && mv "$dir/import.tmp" "$dir/$name" || { rm -f "$dir/import.tmp"; exit 1; }
+                cp "$old/$name" "$dir/import.tmp" && mv "$dir/import.tmp" "$dir/$name" || { rm -f "$dir/import.tmp"; export Q2_IMPORT_FAILED=1; break; }
             fi
         done
-        echo > "$dir/.imported"
+        [ -n "${Q2_IMPORT_FAILED:-}" ] || echo > "$dir/.imported"
     fi
     cp "$dir/q2-utilities" /tmp/q2-utilities.bin || exit 1
     chmod 755 /tmp/q2-utilities.bin || exit 1

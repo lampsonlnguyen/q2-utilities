@@ -265,6 +265,23 @@ def integration(menu_binary, helper_binary):
         finally:
             app.terminate()
             app.wait(timeout=5)
+        # The start script could not copy the files of the app's old folder: every page says so, nothing
+        # is started that could save, and the service ends, so that Q2 Pod's Retry copies again.
+        (data / "state").unlink()
+        for op in ("menu", "timer", "weather"):
+            app = subprocess.Popen([os.path.abspath(menu_binary)], env={**env, "Q2_IMPORT_FAILED": "1"}, cwd=root)
+            try:
+                for _ in range(100):
+                    if os.path.exists(sock):
+                        break
+                    time.sleep(0.05)
+                assert firmware_ask(sock, op) == ("error", "Cannot copy your old data - card full?", []), op
+                assert app.wait(timeout=5) == 0 and not os.path.exists(sock)
+                assert not list(data.glob("state*")), op
+            finally:
+                if app.poll() is None:
+                    app.kill()
+                    app.wait()
     print("Utilities Weather routing, persistence and worker crash recovery passed")
 
 

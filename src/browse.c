@@ -559,6 +559,13 @@ static void reply(int fd)
     if (strncmp(request, "Q2SPOT/1\n", 9) ||
         q2_sscanf(request + 9, "%23[0-9]\t%23[^\t\r\n]", id, op) != 2)
         return;
+    /* run could not copy the files of the app's old folder. What a tool saves now would take their place,
+     * so none opens. The service ends after this answer, and Q2 Pod's Retry runs run again. */
+    if (getenv("Q2_IMPORT_FAILED")) {
+        dprintf(fd, "Q2SPOT/1\n%s\terror\tCannot copy your old data - card full?\t\n", id);
+        stopped = 1;
+        return;
+    }
     if (!strcmp(op,"weather") || !strncmp(op,"wx-",3) || !strcmp(op,"search")) {
         weather_browse_reply(fd, request); return;
     }
