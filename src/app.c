@@ -1919,6 +1919,8 @@ static void draw_world_clock_row(struct app *app, uint32_t *pixels, unsigned str
     snprintf(sub, sizeof sub, "%s %d %s" DOT "%s%s" DOT "%s%s", wd[wday], mday, mo[month - 1],
              offset, wc_is_dst(city, utc) ? " DST" : "", hour >= 6 && hour < 18 ? "Day" : "Night",
              roll);
+    if (text_width(SMALL, sub) > 306 - LOOK.text_x) /* draw_row's room: without the weekday, the day mark is not cut */
+        memmove(sub, sub + 4, strlen(sub + 4) + 1);
     draw_row(pixels, stride, item, item->code == app->focus, sub, time, true);
 }
 
