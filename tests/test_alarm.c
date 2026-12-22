@@ -43,10 +43,9 @@ static int card_rename(const char *from, const char *to) { return rename(at(from
 static int card_unlink(const char *path) { return unlink(at(path)); }
 static int card_access(const char *path, int mode) { return access(at(path), mode); }
 static int card_stat(const char *path, struct stat *st) { return stat(at(path), st); }
-/* A card gives its names in any order: here sorted, or backwards. */
+/* A card gives its names in any order: here sorted, backwards, or from both ends in turn. */
 static struct dirent **names;
-static int name_count, name_next;
-static bool backwards;
+static int name_count, name_next, order;
 static DIR *card_opendir(const char *path)
 {
     DIR *d = opendir(at(path));
@@ -58,8 +57,8 @@ static struct dirent *card_readdir(DIR *d)
 {
     (void)d;
     if (name_next == name_count) return NULL;
-    ++name_next;
-    return names[backwards ? name_count - name_next : name_next - 1];
+    int i = name_next++, last = name_count - 1;
+    return names[order == 0 ? i : order == 1 ? last - i : i % 2 ? last - i / 2 : i / 2];
 }
 static int card_closedir(DIR *d)
 {
@@ -373,10 +372,11 @@ static const char *asks(const char *request, size_t size)
     close(pair[0]);
     return out;
 }
+/* A folder is asked for as Q2 Pod does: the field of a cursor is there only when there is a cursor. */
 static const char *page(const char *op, const char *folder, const char *cursor)
 {
     char request[PATH_SIZE * 2];
-    int n = snprintf(request, sizeof request, "Q2SPOT/1\n7\t%s\t%s\t%s\n", op, folder, cursor);
+    int n = snprintf(request, sizeof request, "Q2SPOT/1\n7\t%s\t%s%s%s\n", op, folder, *cursor ? "\t" : "", cursor);
     return asks(request, (size_t)n);
 }
 static bool is(const char *got, const char *want)
@@ -437,6 +437,8 @@ static void check_menu(void)
 static void check_songs(void)
 {
     char path[PATH_SIZE], cursor[64], want[128], got[8192];
+    /* Choose Song starts at the card itself; the app's own folder is hidden. */
+    assert(is(page("folder", "/mnt/mmc", ""), OK "list\tfolder\tMusic\t\t/mnt/mmc/Music\t\n"));
     mkdir(at(MUSIC "/Many"), 0755);
     for (int i = 0; i < 97; ++i) {
         snprintf(path, sizeof path, MUSIC "/Many/%02d.mp3", i * 37 % 97);
@@ -445,10 +447,10 @@ static void check_songs(void)
     put_file(MUSIC "/Many/cover.jpg", "no song");
     put_file(MUSIC "/Many/README", "no song");
     put_file(MUSIC "/Many/.hidden.mp3", "hidden");
-    for (int look = 0; look < 6; ++look) { /* three pages, for each order */
+    for (int look = 0; look < 9; ++look) { /* three pages, for each order */
         static int songs;
         int pages = look % 3 + 1;
-        backwards = look > 2;
+        order = look / 3;
         if (pages == 1) songs = cursor[0] = 0;
         snprintf(got, sizeof got, "%s", page("folder", MUSIC "/Many", cursor));
         char *line = strtok(got, "\n");
@@ -493,6 +495,40 @@ static void check_songs(void)
     static const char *const outside[] = { "/etc", "/mnt/mmc/../../etc", "/mnt/mmc/Music/100%25 Hits/etc", "/mnt/mmc/Music/none", "/mnt/mmc/Music/one.mp3", "" };
     for (unsigned i = 0; i < sizeof outside / sizeof *outside; ++i) assert(is(page("folder", outside[i], ""), UNAVAILABLE));
     assert(!strstr(page("folder", MUSIC "/100%25 Hits", ""), "passwd") && !ringtone_load(&app, MUSIC "/100% Hits/passwd.mp3"));
+}
+
+/* Songs and folders named in every way, more than two pages of them: each is offered once, in whatever order. */
+static void check_names(void)
+{
+    static const char *const starts[] = { "ABBA", "Zero 7", "deadmau5", "x & y + #1", "\xc3\x89t\xc3\xa9", "\xc3\xa9t\xc3\xa9", "\xe5\x91\xa8" };
+    static const char *const kinds[] = { ".mp3", ".MP3", ".Flac", ".WAV", "" }; /* the last is a folder */
+    enum { COUNT = 98 }; /* the first page then ends among the letters, where ignoring capitals changes the order */
+    static char rows[COUNT][256];
+    mkdir(at(MUSIC "/Rock + Pop"), 0755);
+    for (int i = 0; i < COUNT; ++i) {
+        const char *kind = kinds[i % 5];
+        char name[64], path[PATH_SIZE];
+        snprintf(name, sizeof name, "%s %02d%s", starts[i % 7], i, kind);
+        snprintf(path, sizeof path, MUSIC "/Rock + Pop/%s", name);
+        if (*kind) put_file(path, "song");
+        else assert(!mkdir(at(path), 0755));
+        snprintf(rows[i], sizeof rows[i], "%s\t%s\t\t" MUSIC "/Rock + Pop/%s\t\n", *kind ? "screen\tringtone" : "list\tfolder", name, name);
+    }
+    for (order = 0; order < 3; ++order) {
+        char cursor[256] = "";
+        int offered = 0, seen[COUNT] = { 0 };
+        do {
+            const char *got = page("folder", MUSIC "/Rock + Pop", cursor);
+            assert(!strncmp(got, OK, strlen(OK) - 1));
+            got += strlen(OK) - 1;
+            snprintf(cursor, sizeof cursor, "%.*s", (int)strcspn(got, "\n"), got);
+            for (int i = 0; i < COUNT; ++i) seen[i] += strstr(got, rows[i]) != NULL;
+            for (; (got = strchr(got, '\n')) && got[1]; ++got) ++offered;
+            assert(offered <= COUNT);
+        } while (*cursor);
+        assert(offered == COUNT);
+        for (int i = 0; i < COUNT; ++i) assert(seen[i] == 1);
+    }
 }
 
 static int phone;
@@ -560,6 +596,7 @@ static void card(const char *folder)
     check_encoder();
     check_menu();
     check_songs();
+    check_names();
     check_service();
     snprintf(command, sizeof command, "rm -rf '%s'", root);
     assert(!system(command));
