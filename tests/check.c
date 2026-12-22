@@ -139,6 +139,27 @@ static void calendar(void)
     assert(app.year == 2023 && app.month == 3);
     tap(187, 252, 0);
     assert(app.year == 2024 && app.month == 1);
+
+    /* The wheel stays on the button it just used, whatever the length of the month it lands in:
+     * the day cells come first, so the buttons' item numbers change with the month's length. */
+    app.year = 2024; app.month = 0; /* January: 31 days, so Next is item 33 */
+    app.focus = 31 + 2;
+    for (int month = 1; month <= 4; ++month) { /* 29, 31, 30, 31 days */
+        send("k u 218", 0);
+        assert(app.screen == CALENDAR && app.year == 2024 && app.month == month);
+    }
+    app.year = 2024; app.month = 4; /* May: 31 days, so Previous is item 31 */
+    app.focus = 31;
+    for (int month = 3; month >= 0; --month) { /* 30, 31, 29, 31 days */
+        send("k u 218", 0);
+        assert(app.screen == CALENDAR && app.year == 2024 && app.month == month);
+    }
+    app.year = 2024; app.month = 3; /* April: 30 days, so Today is item 31 */
+    app.focus = 31;
+    send("k u 218", 0);
+    assert(app.month == 1 && app.focus == 29 + 1); /* February 2024 has 29 days */
+    send("k u 218", 0);
+    assert(app.screen == CALENDAR && app.month == 1);
     back();
 }
 
