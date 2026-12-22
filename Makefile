@@ -109,6 +109,14 @@ build/host/test_app_logic: tests/test_app_logic.c src/app.c src/look.c src/world
 	mkdir -p $(@D)
 	$(CC) $(CPPFLAGS) $(CFLAGS) -std=gnu11 -Isrc -o $@ tests/test_app_logic.c src/look.c src/worldclock.c src/extra_tools.c
 
+.PHONY: check-tool-screens
+check: check-tool-screens
+check-tool-screens: build/host/test_tool_screens
+	./build/host/test_tool_screens
+build/host/test_tool_screens: tests/test_tool_screens.c src/app.c src/look.c src/worldclock.c src/extra_tools.c src/app.h src/look.h src/worldclock.h src/extra_tools.h src/font.h src/worldclock_data.inc
+	mkdir -p $(@D)
+	$(CC) $(CPPFLAGS) $(CFLAGS) -std=gnu11 -Isrc -o $@ tests/test_tool_screens.c src/look.c src/worldclock.c src/extra_tools.c -lm
+
 build/host/test_look: tests/test_look.c src/look.c src/look.h
 	mkdir -p $(@D)
 	$(CC) $(CPPFLAGS) $(CFLAGS) -std=gnu11 -Isrc -o $@ tests/test_look.c src/look.c

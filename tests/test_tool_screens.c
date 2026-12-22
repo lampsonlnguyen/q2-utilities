@@ -1,0 +1,605 @@
+/* SPDX-License-Identifier: GPL-3.0-only
+ * The Timer, the Ringtone Editor, World Clock's map and Calendar's settings: what a tap, a key and the wheel do, and
+ * the words on the screen. app.c is included, so that everything it draws as text passes through said().
+ */
+#define _GNU_SOURCE
+#include <assert.h>
+#include <math.h>
+#include <stdarg.h>
+#include <stdio.h>
+#include <stdlib.h>
+#include <string.h>
+
+static char spoken[65536];
+static __attribute__((format(printf, 3, 4))) int said(char *out, size_t size, const char *format, ...)
+{
+    va_list args;
+    va_start(args, format);
+    int n = vsnprintf(out, size, format, args);
+    va_end(args);
+    size_t used = strlen(spoken);
+    if (used < sizeof spoken - 600) (snprintf)(spoken + used, sizeof spoken - used, "%s\n", out);
+    return n;
+}
+#define snprintf(...) said(__VA_ARGS__)
+#include "../src/app.c"
+#undef snprintf
+
+#define DOWN "w -28" /* one row, or one more */
+#define UP "w 28"
+#define CENTRE_PRESS "k u 218"
+#define RETURN_PRESS "k u 170"
+
+static struct app app;
+static int64_t now;
+static const struct tm today = { .tm_year = 126, .tm_mon = 11, .tm_mday = 21, .tm_hour = 10 };
+static time_t utc = 1709208000; /* Thursday 2024-02-29 12:00 */
+static uint32_t pixels[WIDTH * HEIGHT + 64];
+
+static void does(const char *message) { app_input(&app, message, now, &today); }
+static void touch(char phase, int x, int y)
+{
+    char message[32];
+    sprintf(message, "t %c %d %d", phase, x, y);
+    does(message);
+}
+static void tap(int x, int y) { touch('d', x, y); touch('u', x, y); }
+static void draw(void)
+{
+    spoken[0] = '\n';
+    spoken[1] = 0;
+    for (int i = 0; i < 64; ++i) pixels[WIDTH * HEIGHT + i] = 0x5a5a5a5a;
+    app_draw(&app, pixels, HEIGHT, now, utc, &today);
+    for (int i = 0; i < 64; ++i) assert(pixels[WIDTH * HEIGHT + i] == 0x5a5a5a5a);
+}
+/* This line of text is on the screen, whole. */
+static bool shows(const char *text)
+{
+    char line[256];
+    draw();
+    sprintf(line, "\n%s\n", text);
+    if (strstr(spoken, line)) return true;
+    fprintf(stderr, "not shown: %s\nshown:%s", text, spoken);
+    return false;
+}
+static bool hides(const char *text)
+{
+    char line[256];
+    draw();
+    sprintf(line, "\n%s\n", text);
+    return !strstr(spoken, line);
+}
+static void open_tool(enum screen screen)
+{
+    app_init(&app, "build/host/no-such-folder/tasks.tsv");
+    app.screen = screen;
+    now = 1000;
+}
+
+static bool set_to(int hours, int minutes, int seconds)
+{
+    const CountdownState *t = &app.extra.countdown;
+    return t->remaining_ms == t->preset_ms && t->remaining_ms == (hours * 3600 + minutes * 60 + seconds) * 1000;
+}
+static void check_timer(void)
+{
+    CountdownState *t = &app.extra.countdown;
+    open_tool(COUNTDOWN);
+    t->remaining_ms = t->preset_ms = 0;
+    for (int i = 0; i < 4; ++i) does(DOWN);
+    assert(app.focus == 4);
+    does(DOWN);
+    does(CENTRE_PRESS);
+    assert(app.focus == 4 && !t->running && !app.timer_started); /* 00:00:00 does not start */
+
+    /* The wheel picks hours, minutes or seconds; Centre lets it turn them, each on its own. */
+    for (int i = 0; i < 6; ++i) does(UP);
+    assert(app.focus == 0);
+    does(CENTRE_PRESS);
+    does(UP);
+    assert(app.timer_edit && set_to(23, 0, 0));
+    does(DOWN);
+    does(DOWN);
+    assert(set_to(1, 0, 0) && app.focus == 0);
+    does(CENTRE_PRESS);
+    does(DOWN);
+    does(CENTRE_PRESS);
+    does(UP);
+    assert(app.focus == 1 && set_to(1, 59, 0));
+    does(DOWN);
+    assert(set_to(1, 0, 0)); /* no hour more */
+    does(RETURN_PRESS);
+    assert(!app.timer_edit && app.screen == COUNTDOWN);
+
+    /* The same with a finger: above, below, a swipe, and a tap on the number itself. */
+    tap(300, 60);
+    assert(app.focus == 2 && set_to(1, 0, 59));
+    tap(300, 170);
+    tap(300, 170);
+    assert(set_to(1, 0, 1));
+    touch('d', 187, 150);
+    touch('u', 187, 90);
+    assert(app.focus == 1 && set_to(1, 5, 1));
+    touch('d', 187, 90);
+    touch('u', 187, 126);
+    assert(set_to(1, 2, 1));
+    touch('d', 187, 90);
+    touch('u', 300, 90); /* let go elsewhere */
+    assert(set_to(1, 2, 1) && !app.timer_edit);
+    tap(70, 110);
+    assert(app.focus == 0 && app.timer_edit);
+    tap(70, 110);
+    assert(!app.timer_edit);
+    touch('u', 280, 240); /* a finger that was put down on another screen */
+    assert(!t->running);
+    assert(shows("Hours") && shows("02") && shows("Seconds") && hides("Paused"));
+
+    /* Ten minutes: five run, a pause of any length, and the rest. */
+    t->remaining_ms = t->preset_ms = 600000;
+    tap(280, 240);
+    assert(t->running && t->due_ms == 601000 && app.focus == 4);
+    now = 1999;
+    assert(shows("00:10:00") && shows("Running") && hides("Hours"));
+    for (int i = 0; i < 6; ++i) does(UP);
+    assert(app.focus == 3); /* the numbers are not to be turned now */
+    tap(187, 60);
+    assert(t->remaining_ms == 600000 && t->due_ms == 601000);
+    touch('d', 95, 240);
+    touch('u', 280, 240); /* from Cancel to Pause: neither */
+    assert(t->running);
+    now = 301000;
+    tap(280, 240);
+    assert(!t->running && t->remaining_ms == 300000 && shows("00:05:00") && shows("Paused"));
+    now = 900000;
+    assert(shows("00:05:00"));
+    does(DOWN);
+    does(CENTRE_PRESS);
+    assert(t->running && t->due_ms == 1200000);
+    now = 1199001;
+    assert(shows("00:00:01") && !app.timer_alarm);
+    now = 1200000;
+    assert(shows("Time's Up") && shows("00:00:00") && app.timer_alarm && app.focus == 4);
+    now = 1300000;
+    does(CENTRE_PRESS);
+    assert(!app.timer_alarm && !app.timer_started && !app.focus && set_to(0, 10, 0) && shows("Hours"));
+
+    /* Cancelled while it runs, paused, and after the alarm. */
+    for (int when = 0; when < 3; ++when) {
+        tap(280, 240);
+        now += when == 2 ? 600000 : 1000;
+        if (when == 1) tap(280, 240);
+        draw();
+        assert(app.timer_alarm == (when == 2) && app.timer_started);
+        tap(95, 240);
+        assert(!t->running && !app.timer_alarm && !app.timer_started && !app.focus && set_to(0, 10, 0));
+    }
+    /* A second late, it is still over. */
+    tap(280, 240);
+    now += 700000;
+    app.focus = 0;
+    assert(shows("Time's Up") && app.focus == 4);
+    does(RETURN_PRESS);
+    assert(app.screen == HOME);
+}
+
+static bool clip(int start, int length) { return app.clip_start == start && app.clip_length == length; }
+static void clip_at(int start, int length, int duration)
+{
+    app.clip_start = start;
+    app.clip_length = length;
+    app.clip_duration = duration;
+    app.clip_status = 1;
+    app.clip_drag = 0;
+    app.clip_edit = false;
+}
+static void check_clip(void)
+{
+    open_tool(RINGTONE);
+    clip_at(0, 0, 4); /* nothing to edit: only Return works */
+    does(DOWN); does(CENTRE_PRESS); tap(280, 270);
+    assert(!app.clip_focus && !app.clip_edit && !app.clip_request && !app.quit);
+    assert(shows("Not readable, or shorter than 5 seconds"));
+    does(RETURN_PRESS);
+    assert(app.quit);
+    app.quit = false;
+
+    /* The wheel: from the length over start and end to the two buttons. */
+    clip_at(20, 10, 120);
+    strcpy(app.clip_title, "one.mp3");
+    assert(shows("one.mp3") && shows("2:00") && shows("10 sec") && shows("Start 0:20") && shows("End 0:30") && shows("Playing the preview"));
+    does(UP);
+    assert(app.clip_focus == 0);
+    does(CENTRE_PRESS);
+    assert(app.clip_edit);
+    does(DOWN);
+    assert(clip(21, 10) && !app.clip_status); /* moves it, and what was said no longer holds */
+    does(RETURN_PRESS);
+    assert(!app.clip_edit && !app.quit);
+    does(DOWN);
+    does(CENTRE_PRESS);
+    does(DOWN);
+    assert(app.clip_focus == 1 && clip(22, 9));
+    for (int i = 0; i < 9; ++i) does(DOWN);
+    assert(clip(26, 5)); /* never under 5 seconds */
+    for (int i = 0; i < 40; ++i) does(UP);
+    assert(clip(1, 30)); /* never over 30 */
+    does(CENTRE_PRESS);
+    does(DOWN);
+    does(CENTRE_PRESS);
+    does(DOWN);
+    assert(app.clip_focus == 2 && clip(1, 30));
+    for (int i = 0; i < 40; ++i) does(UP);
+    assert(clip(1, 5));
+    clip_at(100, 10, 120);
+    app.clip_edit = true;
+    for (int i = 0; i < 40; ++i) does(DOWN);
+    assert(clip(100, 20)); /* never past the song */
+    does(CENTRE_PRESS);
+    does(DOWN);
+    does(CENTRE_PRESS);
+    assert(app.clip_focus == 3 && app.clip_request == 1);
+    for (int i = 0; i < 3; ++i) does(DOWN);
+    does(CENTRE_PRESS);
+    assert(app.clip_focus == 4 && app.clip_request == 2);
+    app.clip_focus = 0;
+    app.clip_edit = true;
+    for (int i = 0; i < 10; ++i) does(DOWN);
+    assert(clip(100, 20));
+    for (int i = 0; i < 150; ++i) does(UP);
+    assert(clip(0, 20));
+
+    /* A finger on the start, the end, between them, and outside. 345 dots are the 120 seconds. */
+    clip_at(20, 10, 120);
+    touch('d', 72, 140); touch('m', 50, 140); touch('u', 50, 140);
+    assert(clip(12, 18) && app.clip_focus == 1);
+    touch('m', 200, 140);
+    assert(clip(12, 18));
+    clip_at(20, 10, 120);
+    touch('d', 101, 140); touch('m', 200, 140);
+    assert(clip(20, 30) && app.clip_focus == 2);
+    touch('u', 80, 140);
+    assert(clip(20, 5));
+    clip_at(20, 10, 120);
+    touch('d', 86, 140);
+    assert(clip(20, 10)); /* does not jump under the finger */
+    touch('m', 186, 140); touch('u', 186, 140);
+    assert(clip(55, 10));
+    touch('d', 300, 140);
+    assert(clip(94, 10)); /* its middle there */
+    touch('m', 374, 0); touch('u', 374, 0);
+    assert(clip(110, 10));
+    touch('d', 16, 140); touch('u', 0, 319);
+    assert(clip(0, 10));
+    touch('d', 300, 84); touch('u', 300, 84); /* above the song's bar */
+    assert(clip(0, 10));
+
+    /* Every message, the waveform, a day-long song and one as short as the clip. */
+    app.clip_wave_ready = true;
+    for (int i = 0; i < 320; ++i) app.clip_wave[i] = (unsigned char)(i * 7);
+    assert(hides("No waveform"));
+    app.clip_wave_ready = false;
+    app.clip_status = 0;
+    assert(shows("No waveform"));
+    app.clip_status = 2;
+    assert(shows("Preparing audio" GLYPH_ELLIPSIS));
+    app.clip_status = -1;
+    assert(shows("That did not work"));
+    strcpy(app.clip_error, "SD card full");
+    assert(shows("SD card full"));
+    clip_at(86395, 5, 86400);
+    assert(shows("1440:00") && shows("End 1440:00"));
+    clip_at(0, 5, 5);
+    touch('d', 200, 140); touch('m', 374, 140); touch('u', 374, 140);
+    assert(clip(0, 5) && shows("0:05"));
+}
+
+static const struct wc_city *pinned(void) { return &WC_CITIES[WC_MAP_ORDER[app.wc_map]]; }
+static double apart(double a, double b) { double d = fabs(a - b); return d > 180 ? 360 - d : d; }
+static void check_map(void)
+{
+    open_tool(WC_MAP);
+    /* A tap on the map pins the nearest city, one on the scale under it the nearest by longitude. */
+    tap(28, 105);
+    assert(!strcmp(pinned()->name, "Honolulu"));
+    for (int x = WC_MAP_X; x < WC_MAP_X + WC_MAP_W; x += 7)
+        for (int y = WC_MAP_Y; y < WC_MAP_INFO_Y; y += 11) {
+            if (y >= WC_MAP_Y + WC_MAP_H && y < WC_MAP_STRIP_Y) continue;
+            bool scale = y >= WC_MAP_STRIP_Y;
+            double lon = (x - WC_MAP_X) * 360 / WC_MAP_W - 180, lat = 84 - (y - WC_MAP_Y) * 142.0 / 170, best = 1e9;
+            tap(x, y);
+            for (int i = 0; i < WC_CITY_COUNT; ++i) {
+                double dx = apart(WC_CITIES[i].lon, lon), dy = scale ? 0 : WC_CITIES[i].lat - lat;
+                best = fmin(best, dx * dx + dy * dy);
+            }
+            double dx = apart(pinned()->lon, lon), dy = scale ? 0 : pinned()->lat - lat;
+            assert(app.screen == WC_MAP && fabs(dx * dx + dy * dy - best) < 1e-6);
+        }
+    tap(28, 105);
+    int pin = app.wc_map;
+    touch('d', 188, 110); touch('u', 188, 210); /* let go in another part */
+    touch('d', 188, 210); touch('u', 188, 250);
+    touch('d', 188, 250); touch('u', 188, 110);
+    touch('u', 188, 110);
+    touch('m', 188, 110);
+    tap(188, 10);
+    tap(2, 110);
+    assert(app.wc_map == pin && !app.wc_count && app.screen == WC_MAP);
+
+    /* The wheel goes from west to east, to both ends and no further. */
+    for (int i = 0; i < WC_MAP_COUNT + 3; ++i) does(UP);
+    assert(app.wc_map == 0);
+    for (int i = 1; i < WC_MAP_COUNT; ++i) {
+        double before = pinned()->lon;
+        does(DOWN);
+        assert(app.wc_map == i && pinned()->lon >= before);
+    }
+    does(DOWN);
+    assert(app.wc_map == WC_MAP_COUNT - 1);
+    draw();
+    does(RETURN_PRESS);
+    assert(app.screen == WORLD_CLOCK && !app.wc_count);
+}
+
+static void pin(const char *name)
+{
+    for (app.wc_map = 0; strcmp(pinned()->name, name); ++app.wc_map) assert(app.wc_map < WC_MAP_COUNT - 1);
+    app.wc_selected = WC_MAP_ORDER[app.wc_map];
+}
+/* The same moment around the world, worked out by hand; it is Los Angeles' winter, then its summer. */
+static void check_times(void)
+{
+    static const struct { const char *city; time_t at; const char *time, *half_day, *date, *zone, *apart; } known[] = {
+        { "Los Angeles", 1709208000, "4:00:00", "AM", "Thursday, 29 February 2024", "UTC-8" DOT "Standard Time" DOT "Night", "Same time as Los Angeles" },
+        { "Mumbai", 1709208000, "5:30:00", "PM", "Thursday, 29 February 2024", "UTC+5:30" DOT "Standard Time" DOT "Day", "13h 30m ahead of Los Angeles" },
+        { "Honolulu", 1709208000, "2:00:00", "AM", "Thursday, 29 February 2024", "UTC-10" DOT "Standard Time" DOT "Night", "2h behind Los Angeles" },
+        { "Honolulu", 1721044800, "2:00:00", "AM", "Monday, 15 July 2024", "UTC-10" DOT "Standard Time" DOT "Night", "3h behind Los Angeles" },
+        { "Los Angeles", 1721044800, "5:00:00", "AM", "Monday, 15 July 2024", "UTC-7" DOT "Daylight Saving" DOT "Night", "Same time as Los Angeles" },
+        { "Mumbai", 1709231400, "12:00:00", "AM", "Friday, 1 March 2024", "UTC+5:30" DOT "Standard Time" DOT "Night", "13h 30m ahead of Los Angeles" },
+        { "Mumbai", 1709188200, "12:00:00", "PM", "Thursday, 29 February 2024", "UTC+5:30" DOT "Standard Time" DOT "Day", "13h 30m ahead of Los Angeles" },
+    };
+    for (unsigned i = 0; i < sizeof known / sizeof *known; ++i) {
+        open_tool(WC_DETAIL);
+        utc = known[i].at;
+        pin(known[i].city);
+        app_theme("[SYSSET]\nTIME24H=0\n", "", NULL, 12);
+        assert(shows(known[i].city) && shows(known[i].time) && shows(known[i].half_day) && shows(known[i].date));
+        assert(shows(known[i].zone) && shows(known[i].apart));
+        app.screen = WC_MAP;
+        draw();
+        assert(strstr(spoken, known[i].apart)); /* after the date, on one line */
+        app_theme("[SYSSET]\nTIME24H=1\n", "", NULL, 12);
+        app.screen = WC_DETAIL;
+        char clock[16];
+        int hour = atoi(known[i].time) % 12 + (*known[i].half_day == 'P' ? 12 : 0);
+        sprintf(clock, "%02d%s", hour, strchr(known[i].time, ':'));
+        assert(shows(clock) && hides("AM") && hides("PM"));
+    }
+    does(DOWN); /* nothing to choose here */
+    tap(180, 200);
+    assert(app.screen == WC_DETAIL && !app.focus);
+    app.wc_count = 2;
+    app.wc_saved[0] = app.wc_selected == 0;
+    app.wc_saved[1] = app.wc_selected;
+    does(RETURN_PRESS);
+    assert(app.screen == WORLD_CLOCK && app.focus == 1); /* on the city just seen */
+    utc = 1709208000;
+}
+
+static void press(int code)
+{
+    struct layout layout;
+    make_layout(&app, &layout);
+    for (int i = 0; i < layout.count; ++i)
+        if (layout.items[i].code == code) {
+            tap(layout.items[i].x + layout.items[i].w / 2, layout.items[i].y + layout.items[i].h / 2);
+            return;
+        }
+    assert(!"no such button");
+}
+static void check_calendar(void)
+{
+    open_tool(CAL_SETTINGS);
+    press(1);
+    assert(app.calendar_request == 1);
+    press(3);
+    assert(app.calendar_request == 3);
+    app.calendar_request = 0;
+    /* Disconnecting asks first, with Cancel chosen. */
+    press(5);
+    assert(app.confirm == CONFIRM_DISCONNECT && !app.confirm_act && !app.calendar_request);
+    does(CENTRE_PRESS);
+    assert(!app.confirm && !app.calendar_request);
+    press(5);
+    does(DOWN);
+    draw();
+    does(RETURN_PRESS);
+    assert(!app.confirm && !app.calendar_request && app.screen == CAL_SETTINGS);
+    press(5);
+    does(DOWN);
+    does(CENTRE_PRESS);
+    assert(!app.confirm && app.calendar_request == 5);
+    app.calendar_request = 0;
+    app.focus = 1;
+    does(CENTRE_PRESS);
+    assert(app.calendar_request == 3);
+    does(RETURN_PRESS);
+    assert(app.screen == CALENDAR);
+
+    /* A day without events, and one with more than a page. */
+    app.screen = CAL_AGENDA;
+    app.year = 2026;
+    app.month = 11;
+    app.calendar_day = 21;
+    assert(shows("No Events") && shows("December 21"));
+    app.calendar_agenda_count = 7;
+    for (int i = 0; i < 6; ++i) sprintf(app.calendar_agenda[i], "Event %d", i + 1);
+    assert(shows("Event 1") && shows("Event 6") && shows("Next") && hides("Previous") && hides("No Events"));
+    press(1);
+    assert(app.calendar_page == 1 && shows("Previous") && hides("Next"));
+    press(-1);
+    assert(app.calendar_page == 0);
+    does(RETURN_PRESS);
+    assert(app.screen == CALENDAR);
+}
+
+static void check_more(void)
+{
+    open_tool(STOPWATCH);
+    does(CENTRE_PRESS);
+    assert(app.running && app.started == now);
+    now += 1500;
+    does(CENTRE_PRESS);
+    assert(!app.running && app.elapsed == 1500);
+
+    static const struct { int percent, turns; } wheel[] = { { 10, 5 }, { 50, 1 }, { 55, 1 }, { 0, 1 }, { 100, 0 } };
+    for (unsigned i = 0; i < sizeof wheel / sizeof *wheel; ++i) { /* the player's own setting; what is none of its steps is as usual */
+        char config[64];
+        open_tool(HOME);
+        sprintf(config, "[Q2POD]\nWHEELSENSITIVITY=%d\n", wheel[i].percent);
+        app_wheel_config(&app, config);
+        for (int k = 0; !app.focus; ++k) { assert(k < 5); does(DOWN); }
+        assert(wheel[i].turns ? app.focus == 1 : app.focus == 2);
+    }
+    open_tool(ENGINEERING);
+    assert(shows("Ohm's Law"));
+    app.extra.engineering.mode = 1;
+    assert(shows("Voltage Divider"));
+    app.extra.engineering.mode = 2;
+    assert(shows("Battery"));
+    open_tool(RANDOMIZER);
+    assert(shows("--"));
+    press(0);
+    assert(app.extra.random.result && hides("--"));
+    /* A letter the font has not, a pop-up in the classic look, and shapes with no size. */
+    open_tool(TODO);
+    app.task_count = 1;
+    strcpy(app.tasks[0].text, "Caf\xc3\xa9");
+    draw();
+    app_theme("[IPOD]\nTHEME=1\n", "", NULL, 12);
+    app.screen = TASK_ACTIONS;
+    press(1);
+    does(DOWN);
+    assert(app.confirm == CONFIRM_DELETE && app.confirm_act);
+    draw();
+    app_theme("", "", NULL, 12);
+    assert(!round_alpha(-1, 0, 9, 9, 2) && !round_alpha(0, 9, 9, 9, 2) && round_alpha(4, 4, 9, 9, 2) == 255);
+}
+
+/* Exactly where a button, a handle or a part of the map ends. */
+static void check_edges(void)
+{
+    static const enum screen tools[] = { COUNTDOWN, RINGTONE, WC_MAP };
+    for (int i = 0; i < 3; ++i) { /* a key that is not the app's, and one that is only put down */
+        struct app before;
+        open_tool(tools[i]);
+        clip_at(20, 10, 120);
+        memcpy(&before, &app, sizeof app);
+        does("k u 99"); does("k d 218"); does("k d 170"); does("nonsense");
+        assert(!memcmp(&before, &app, sizeof app));
+    }
+
+    static const struct { int from, to, minutes; } fields[] = { { 76, 76, 59 }, { 77, 77, 0 }, { 158, 158, 0 }, { 159, 159, 1 }, { 130, 118, 0 }, { 130, 117, 1 }, { 118, 130, 0 }, { 117, 130, 59 }, { 130, 94, 3 } };
+    for (unsigned i = 0; i < sizeof fields / sizeof *fields; ++i) {
+        open_tool(COUNTDOWN);
+        app.extra.countdown.remaining_ms = app.extra.countdown.preset_ms = 3600000;
+        touch('d', 187, fields[i].from); touch('u', 187, fields[i].to);
+        assert(app.focus == 1 && set_to(1, fields[i].minutes, 0) && app.timer_edit == !fields[i].minutes);
+    }
+
+    static const struct { int x, y, focus, request; } buttons[] = { { 131, 204, 3, 0 }, { 131, 205, 1, 0 }, { 132, 232, 0, 0 }, { 241, 220, 0, 0 }, { 242, 220, 2, 0 }, { 131, 233, 3, 0 },
+        { 10, 250, 3, 0 }, { WIDTH / 2 - 1, 251, 3, 1 }, { WIDTH / 2, 303, 4, 2 }, { 10, 304, 3, 0 } };
+    for (unsigned i = 0; i < sizeof buttons / sizeof *buttons; ++i) {
+        open_tool(RINGTONE);
+        clip_at(20, 10, 120);
+        app.clip_focus = 3;
+        tap(buttons[i].x, buttons[i].y);
+        assert(app.clip_focus == buttons[i].focus && app.clip_request == buttons[i].request && app.clip_edit == (buttons[i].focus < 3) && clip(20, 10));
+    }
+    static const struct { int x, y, held; } handles[] = { { 72, 84, 0 }, { 72, 85, 1 }, { 72, 202, 1 }, { 72, 203, 0 }, { 63, 140, 3 }, { 64, 140, 1 }, { 80, 140, 1 }, { 81, 140, 3 }, { 92, 140, 3 }, { 93, 140, 2 }, { 109, 140, 2 }, { 110, 140, 3 } };
+    for (unsigned i = 0; i < sizeof handles / sizeof *handles; ++i) {
+        clip_at(20, 10, 120);
+        touch('d', handles[i].x, handles[i].y);
+        assert(app.clip_drag == handles[i].held);
+        touch('u', handles[i].x, handles[i].y);
+        assert(!app.clip_drag);
+    }
+    clip_at(1000, 5, 36000); /* both handles in one place: the start moves, the other way the end stays put */
+    touch('d', 24, 140);
+    assert(app.clip_drag == 1);
+
+    const int right = WC_MAP_X + WC_MAP_W, bottom = WC_MAP_Y + WC_MAP_H, last = WC_MAP_INFO_Y - 1;
+    const struct { int x, y; bool pins; } map[] = { { WC_MAP_X, WC_MAP_Y, true }, { right - 1, bottom - 1, true }, { WC_MAP_X - 1, WC_MAP_Y, false }, { right, WC_MAP_Y, false }, { WC_MAP_X, WC_MAP_Y - 1, false },
+        { WC_MAP_X, bottom, false }, { WC_MAP_X, WC_MAP_STRIP_Y - 1, false }, { WC_MAP_X, WC_MAP_STRIP_Y, true }, { right - 1, last, true }, { WC_MAP_X - 1, last, false }, { right, last, false } };
+    open_tool(WC_MAP);
+    for (unsigned i = 0; i < sizeof map / sizeof *map; ++i) {
+        app.wc_map = -1;
+        tap(map[i].x, map[i].y);
+        assert((app.wc_map >= 0) == map[i].pins && app.screen == WC_MAP);
+    }
+    app.wc_map = 0;
+    tap(188, WC_MAP_INFO_Y + WC_MAP_INFO_H);
+    assert(!app.wc_count && !app.wc_save_failed);
+    tap(0, WC_MAP_INFO_Y + WC_MAP_INFO_H - 1);
+    assert(app.wc_count || app.wc_save_failed);
+
+    /* The question before a task is deleted: only a whole tap on an answer is one. */
+    open_tool(TODO);
+    app.task_count = 1;
+    app.screen = TASK_ACTIONS;
+    app.confirm = CONFIRM_DELETE;
+    const int top = pop_y() + pop_top(), end = top + POP_ROWS * POP_ROW;
+    tap(POP_X - 1, top); tap(POP_X + POP_W, top); tap(POP_X, top - 1); tap(POP_X, end);
+    touch('d', POP_X, top); touch('u', POP_X, end - 1);
+    does("k u 99"); does("k d 218");
+    assert(app.confirm == CONFIRM_DELETE && app.task_count == 1);
+    tap(POP_X, top);
+    assert(!app.confirm && app.task_count == 1);
+    app.confirm = CONFIRM_DELETE;
+    app.confirm_act = true;
+    does(RETURN_PRESS);
+    assert(!app.confirm && app.task_count == 1);
+}
+
+/* Any order of touches, keys and wheel turns, on every screen: the values stay in their limits. */
+static void check_anything(void)
+{
+    static const enum screen screens[] = { COUNTDOWN, RINGTONE, WC_MAP, WC_DETAIL, WORLD_CLOCK, CALENDAR, CAL_AGENDA, STOPWATCH, CONVERTER, POMODORO };
+    uint32_t seed = 20261221;
+    for (unsigned s = 0; s < sizeof screens / sizeof *screens; ++s) {
+        open_tool(screens[s]);
+        clip_at(3, 10, 5 + (int)s * 60);
+        app.clip_length = app.clip_duration < 10 ? 5 : 10;
+        app.clip_start = 0;
+        set_today(&app, &today);
+        for (int i = 0; i < 20000; ++i) {
+            seed = seed * 1664525 + 1013904223;
+            unsigned r = seed >> 8;
+            char message[32];
+            if (r % 4 < 2) sprintf(message, "t %c %d %d", "dum"[r / 4 % 3], (int)(r / 16 % 380) - 2, (int)(r / 7919 % 325) - 2);
+            else if (r % 4 == 2) sprintf(message, "w %d", (int)(r / 16 % 400) - 200);
+            else sprintf(message, "k u %d", r / 16 % 9 ? 218 : 170);
+            does(message);
+            now += r % 1000;
+            const CountdownState *t = &app.extra.countdown;
+            assert(t->remaining_ms >= 0 && t->remaining_ms < 86400000 && t->preset_ms >= 0 && t->preset_ms < 86400000);
+            assert(app.clip_length >= 5 && app.clip_length <= 30 && app.clip_start >= 0 && app.clip_start + app.clip_length <= app.clip_duration);
+            assert(app.wc_map >= 0 && app.wc_map < WC_MAP_COUNT && app.wc_count <= 64 && app.month >= 0 && app.month < 12 && app.calendar_page >= 0);
+            if (i % 64 == 0) draw();
+        }
+    }
+}
+
+int main(void)
+{
+    app_theme("", "", NULL, 12);
+    check_timer();
+    check_clip();
+    check_map();
+    check_times();
+    check_calendar();
+    check_more();
+    check_edges();
+    check_anything();
+    puts("Tool screen checks passed");
+    return 0;
+}
