@@ -164,6 +164,14 @@ build/host/test_alarm: tests/test_alarm.c src/browse.c src/browse.h src/app.h sr
 clean:
 	rm -rf build dist
 
+.PHONY: check-card-failures
+check: check-card-failures
+check-card-failures: build/host/test_card_failures
+	./build/host/test_card_failures
+build/host/test_card_failures: tests/test_card_failures.c src/app.c src/look.c src/worldclock.c src/extra_tools.c src/app.h src/look.h src/worldclock.h src/extra_tools.h src/font.h src/worldclock_data.inc
+	mkdir -p $(@D)
+	$(CC) $(CPPFLAGS) $(CFLAGS) -std=gnu11 -Isrc -o $@ tests/test_card_failures.c src/look.c src/worldclock.c src/extra_tools.c -lm
+
 .PHONY: all check clean check-sysroot
 
 .PHONY: check-release
