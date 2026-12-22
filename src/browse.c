@@ -306,12 +306,12 @@ bool ringtone_load(struct app *app,const char *context)
     app->clip_start=selected_song(old,sizeof old)&&!strcmp(old,song)?saved_offset(&app->clip_length):0;
     if(app->clip_length>duration) app->clip_length=duration;
     if(app->clip_start>duration-app->clip_length) app->clip_start=duration-app->clip_length;
-    /* Downsample on-device to 1 kHz mono PCM; stream into 80 peak bins.
-     * The temporary file avoids retaining decoded audio in RAM. */
+    /* Downsample on-device to 1 kHz mono PCM; stream into 320 peak bins.
+     * /tmp is RAM: -fs stops at 16 MB, after 2 h 13 min; later bars stay empty. */
     char raw[80];
     snprintf(raw,sizeof raw,"/tmp/q2-utilities-wave.%ld.raw",(long)getpid());
     char *args[]={"ffmpeg","-nostdin","-v","error","-y","-i",song,
-        "-map","0:a:0","-vn","-ac","1","-ar","1000","-f","s16le",(char *)raw,NULL};
+        "-map","0:a:0","-vn","-ac","1","-ar","1000","-fs","16000000","-f","s16le",(char *)raw,NULL};
     if(ffmpeg(args,NULL,0)!=0) { unlink(raw); app->clip_status=-1; return true; }
     FILE *f=fopen(raw,"rb");
     if(f) {
