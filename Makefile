@@ -259,6 +259,15 @@ weather-check: build/host/weather-pages build/host/weather-integrated build/host
 	./build/host/test_http
 	./build/host/test_art
 	python3 -I tests/test_pages.py build/host/weather-pages build/host/utilities-menu build/host/weather-integrated
+
+.PHONY: check-weather-text
+check: check-weather-text
+check-weather-text: build/host/test_weather_text
+	./build/host/test_weather_text
+build/host/test_weather_text: tests/test_weather_text.c src/weather_browse.c src/weather.c src/http.c src/art.c src/weather.h src/http.h src/art.h
+	mkdir -p $(@D)
+	$(CC) $(CFLAGS) -std=gnu11 -DHOST -DWEATHER_INTEGRATED -o $@ tests/test_weather_text.c src/weather.c src/http.c src/art.c -lm -lpthread
+
 .PHONY: weather-check
 
 .PHONY: check-weather-save
