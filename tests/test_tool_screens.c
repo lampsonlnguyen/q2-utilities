@@ -181,6 +181,27 @@ static void check_timer(void)
     does(RETURN_PRESS);
     assert(app.screen == HOME);
 }
+/* Without a saved ringtone it says so, whatever the timer does, in every theme and over nothing else. */
+static void check_silent_timer(void)
+{
+#define SILENT "Silent: No Ringtone Saved"
+    static const char *const themes[] = { "[IPOD]\nTHEME=1\n", "[IPOD]\nTHEME=2\n", "[IPOD]\nTHEME=3\n", "" }; /* the usual one last, for the checks after this */
+    static const char *const states[] = { "Hours", "Running", "Paused", "Time's Up" };
+    static uint32_t before[WIDTH * HEIGHT];
+    for (int i = 0; i < 16; ++i) {
+        app_theme(themes[i / 4], "", NULL, 12);
+        open_tool(COUNTDOWN);
+        if (i % 4) tap(280, 240);
+        if (i % 4 == 2) tap(280, 240);
+        if (i % 4 == 3) now += 300000;
+        assert(shows(states[i % 4]) && hides(SILENT));
+        memcpy(before, pixels, sizeof before);
+        app.timer_silent = true;
+        assert(shows(SILENT));
+        for (int p = 0; p < WIDTH * HEIGHT; ++p)
+            assert(pixels[p] == before[p] || before[p] == (0xff000000u | LOOK.page));
+    }
+}
 
 static bool clip(int start, int length) { return app.clip_start == start && app.clip_length == length; }
 static void clip_at(int start, int length, int duration)
@@ -841,6 +862,7 @@ int main(void)
 {
     app_theme("", "", NULL, 12);
     check_timer();
+    check_silent_timer();
     check_clip();
     check_map();
     check_times();

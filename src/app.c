@@ -2759,6 +2759,7 @@ static void draw_timer(const struct app *app,uint32_t *pixels,unsigned stride,co
         }
     }
     for(int i=3;i<5;i++) pill(pixels,stride,&layout->items[i],app->focus==i);
+    if(app->timer_silent) line(pixels,stride,SMALL,212,"Silent: No Ringtone Saved",LOOK.quiet);
 }
 
 

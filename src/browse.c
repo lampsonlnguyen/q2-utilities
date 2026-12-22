@@ -490,7 +490,7 @@ static void header(FILE *out,const char *id,const char *message,const char *curs
     fprintf(out,"Q2SPOT/1\n%s\tok\t",id);
     escaped(out,message); fputc('\t',out); escaped(out,cursor); fputc('\n',out);
 }
-static bool ringtone_saved(void)
+bool ringtone_saved(void)
 {
     return access(CLIP,R_OK)==0||access(OLD_CLIP,R_OK)==0;
 }

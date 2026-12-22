@@ -68,7 +68,7 @@ struct app {
     char op;
     bool entering, error;
     char number[32];
-    bool timer_edit, timer_alarm, timer_started;
+    bool timer_edit, timer_alarm, timer_started, timer_silent; /* silent: no ringtone is saved */
     int clip_start, clip_length, clip_duration, clip_focus, clip_request, clip_status;
     bool clip_edit;
     int clip_drag, clip_drag_offset;
