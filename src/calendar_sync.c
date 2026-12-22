@@ -13,23 +13,22 @@
 static pthread_t thread;
 static pthread_mutex_t mutex=PTHREAD_MUTEX_INITIALIZER;
 static int active;
-static enum calendar_operation operation;
+static enum calendar_operation operation; /* changed under the mutex while the worker runs */
 static char pairing_url[512];
 static enum calendar_sync_result result;
 static char base_url[512], credential[128], cache_path[480];
 
-static void *worker(void *unused)
+static enum calendar_sync_result perform(enum calendar_operation op)
 {
-    (void)unused;
     enum calendar_sync_result next=CAL_SYNC_ERROR;
-    if(operation==CAL_OP_PAIR) {
+    if(op==CAL_OP_PAIR) {
         if(calendar_pair_begin(base_url,pairing_url,sizeof pairing_url)==1) next=CAL_SYNC_PENDING;
-    } else if(operation==CAL_OP_STATUS) {
+    } else if(op==CAL_OP_STATUS) {
         int status=calendar_pair_status(base_url);
         if(status==2) next=CAL_SYNC_CONNECTED;
         else if(status==1) next=CAL_SYNC_PENDING;
         else if(status==0 || status==3) next=CAL_SYNC_AUTH;
-    } else if(operation==CAL_OP_DISCONNECT) {
+    } else if(op==CAL_OP_DISCONNECT) {
         if(calendar_pair_disconnect(base_url)==1) {
             if(calendar_cache_clear(cache_path)) next=CAL_SYNC_AUTH;
         }
@@ -42,7 +41,21 @@ static void *worker(void *unused)
             calendar_cache_write(cache_path,body)) next=CAL_SYNC_OK;
     free(body);
     }
+    return next;
+}
+static void *worker(void *unused)
+{
+    (void)unused;
+    enum calendar_operation op;
+    enum calendar_sync_result next;
     pthread_mutex_lock(&mutex);
+    do {
+        op=operation;
+        __atomic_store_n(&calendar_cancelled,0,__ATOMIC_RELEASE);
+        pthread_mutex_unlock(&mutex);
+        next=perform(op);
+        pthread_mutex_lock(&mutex);
+    } while(op!=operation); /* Disconnect was asked for meanwhile */
     result=next;
     pthread_mutex_unlock(&mutex);
     return NULL;
@@ -64,6 +77,15 @@ enum calendar_sync_result calendar_sync_poll(void)
 
 int calendar_operation_start(enum calendar_operation op,const char *base, const char *cache)
 {
+    /* Disconnect takes the place of what is under way, and does not wait: the page may be left before a slow network lets that end. */
+    pthread_mutex_lock(&mutex);
+    int replaces=op==CAL_OP_DISCONNECT && result==CAL_SYNC_BUSY;
+    if(replaces && operation!=op) {
+        operation=op;
+        __atomic_store_n(&calendar_cancelled,1,__ATOMIC_RELEASE);
+    }
+    pthread_mutex_unlock(&mutex);
+    if(replaces) return 1;
     calendar_sync_poll();
     if(active || !base || !cache ||
        strlen(base)>=sizeof base_url ||
@@ -75,7 +97,6 @@ int calendar_operation_start(enum calendar_operation op,const char *base, const 
     memset(credential,0,sizeof credential);
     strcpy(cache_path,cache);
     result=CAL_SYNC_BUSY;
-    __atomic_store_n(&calendar_cancelled,0,__ATOMIC_RELEASE);
     if(pthread_create(&thread,NULL,worker,NULL)) {
         memset(credential,0,sizeof credential);
         curl_global_cleanup();

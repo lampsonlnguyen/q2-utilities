@@ -278,7 +278,7 @@ static void check_start(void)
 
     pthread_mutex_lock(&gate);
     assert(calendar_sync_start(BASE, CACHE) && calendar_sync_poll() == CAL_SYNC_BUSY);
-    assert(!calendar_operation_start(CAL_OP_DISCONNECT, BASE, CACHE) && !*calendar_pairing_url());
+    assert(!calendar_operation_start(CAL_OP_STATUS, BASE, CACHE) && !*calendar_pairing_url());
     pthread_mutex_unlock(&gate);
     assert(ended() == CAL_SYNC_OK && !strcmp(asked, "/events-native ") && holds_only(NEW));
 
@@ -308,6 +308,49 @@ static void check_start(void)
     assert(!*vault && holds_only(NULL) && !curl_users && !active);
 }
 
+/* Disconnect does not wait for what is under way, and leaving the app at once does not lose it. */
+static void check_disconnect(void)
+{
+    static const enum calendar_operation under_way[] = { CAL_OP_SYNC, CAL_OP_PAIR, CAL_OP_STATUS, CAL_OP_DISCONNECT };
+    for (unsigned i = 0; i < 4; ++i) {
+        struct timespec from, to;
+        given(DEVICE);
+        asked[0] = 0;
+        hangs_ms = 1000; /* each of them */
+        clock_gettime(CLOCK_MONOTONIC, &from);
+        assert(calendar_operation_start(under_way[i], BASE, CACHE));
+        nanosleep(&(struct timespec){ .tv_nsec = 100000000 }, NULL);
+        assert(calendar_operation_start(CAL_OP_DISCONNECT, BASE, CACHE) && calendar_sync_poll() == CAL_SYNC_BUSY);
+        assert(calendar_operation_start(CAL_OP_DISCONNECT, BASE, CACHE)); /* pressed again: the first one goes on */
+        calendar_sync_stop();
+        clock_gettime(CLOCK_MONOTONIC, &to);
+        hangs_ms = 0;
+        assert(!strcmp(asked, "/disconnect ") && !*vault && holds_only(NULL) && ended() == CAL_SYNC_AUTH);
+        assert((to.tv_sec - from.tv_sec) * 1000 + (to.tv_nsec - from.tv_nsec) / 1000000 < 1900);
+    }
+    /* A list or a new link that comes nevertheless goes with the rest. */
+    for (int pair = 0; pair < 2; ++pair) {
+        given(pair ? "" : DEVICE);
+        asked[0] = 0;
+        pthread_mutex_lock(&gate);
+        assert(calendar_operation_start(pair ? CAL_OP_PAIR : CAL_OP_SYNC, BASE, CACHE));
+        nanosleep(&(struct timespec){ .tv_nsec = 100000000 }, NULL); /* it asks */
+        assert(calendar_operation_start(CAL_OP_DISCONNECT, BASE, CACHE));
+        pthread_mutex_unlock(&gate);
+        assert(ended() == CAL_SYNC_AUTH && !*vault && holds_only(NULL) && !*calendar_pairing_url());
+        assert(!strcmp(asked, pair ? "/pair-native /disconnect " : "/events-native /disconnect "));
+    }
+    /* At any moment, also before the other one has begun or as it ends. */
+    for (int i = 0; i < 300; ++i) {
+        given(DEVICE);
+        asked[0] = 0;
+        assert(calendar_sync_start(BASE, CACHE));
+        nanosleep(&(struct timespec){ .tv_nsec = i * 1000 }, NULL);
+        assert(calendar_operation_start(CAL_OP_DISCONNECT, BASE, CACHE));
+        assert(ended() == CAL_SYNC_AUTH && !*vault && holds_only(NULL));
+    }
+}
+
 int main(void)
 {
     assert(!system("rm -rf " ROOT " && mkdir -p " ROOT));
@@ -315,6 +358,7 @@ int main(void)
     check_vault();
     check_pairing();
     check_start();
+    check_disconnect();
     puts("Calendar worker checks passed");
     return 0;
 }

@@ -383,7 +383,7 @@ int main(int argc, char **argv)
                 size_t n=strftime(app.calendar_last,sizeof app.calendar_last,"Last Synced: %m/%d ",&today);
                 app_time(app.calendar_last+n,sizeof app.calendar_last-n,today.tm_hour,today.tm_min);
             }
-            if(status!=CAL_SYNC_BUSY && app.calendar_request) {
+            if(app.calendar_request && (status!=CAL_SYNC_BUSY || app.calendar_request==5)) { /* Disconnect does not wait */
                 int request=app.calendar_request;
                 app.calendar_request=0;
                 enum calendar_operation op=request==1?CAL_OP_PAIR:request==2?CAL_OP_STATUS:request==3?CAL_OP_SYNC:CAL_OP_DISCONNECT;
