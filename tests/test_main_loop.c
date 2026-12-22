@@ -461,6 +461,7 @@ static const char *use_stopwatch(int at, int wait)
 {
     if (at == 0) { assert(wait == 1000); return "k u 218"; }
     if (at == 1) { assert(wait == 50 && shown->running); return NULL; }
+    shown->running = false; /* no test after this one finds it running */
     return "k u 170";
 }
 static const char *use_metronome(int at, int wait)
@@ -494,6 +495,77 @@ static const char *find_break(int at, int wait)
     (void)at; (void)wait;
     assert(shown->extra.pomo.phase == 1 && shown->extra.pomo.sessions == 1 && shown->extra.pomo.running);
     return "k u 170";
+}
+/* So does the stopwatch, with its laps: running, paused and set back. */
+#define STOPWATCH_KEPT "/tmp/q2-utilities.stopwatch"
+static int64_t first_start, stopped_at;
+static const char *start_laps(int at, int wait)
+{
+    (void)wait;
+    switch (at) {
+    case 0: assert(!shown->running && !shown->elapsed && !shown->lap_count); first_start = now_ms; return "k u 218";
+    case 1: assert(shown->running); now_ms += 61000; return "t d 60 280"; /* Lap */
+    case 2: return "t u 60 280";
+    case 3: assert(shown->lap_count == 1 && shown->laps[0] == 61000); now_ms += 5000; return "t d 60 280";
+    case 4: return "t u 60 280";
+    }
+    assert(at == 5 && shown->lap_count == 2);
+    raise(SIGTERM);
+    return INTERRUPTED;
+}
+static bool two_laps(void) { return shown->lap_count == 2 && shown->laps[0] == 5000 && shown->laps[1] == 61000 && shown->lap_mark == 66000; }
+static const char *find_running(int at, int wait)
+{
+    if (at == 0) { assert(wait == 50 && shown->running && two_laps() && shown->elapsed + now_ms - shown->started == now_ms - first_start); return "k u 218"; }
+    assert(!shown->running);
+    stopped_at = shown->elapsed;
+    assert(stopped_at == now_ms - first_start);
+    return "k u 170";
+}
+static const char *find_paused(int at, int wait)
+{
+    (void)wait;
+    if (at == 0) { assert(!shown->running && two_laps() && shown->elapsed == stopped_at); return "k u 218"; }
+    if (at == 1) { assert(shown->running); now_ms += 1000; return "k u 218"; }
+    if (at == 2) { assert(!shown->running && shown->elapsed == stopped_at + 1000); return "t d 60 280"; } /* Reset */
+    if (at == 3) return "t u 60 280";
+    assert(!shown->elapsed && !shown->lap_count);
+    return at == 4 ? "k u 218" : "k u 170"; /* started again: the old laps are gone */
+}
+static const char *find_again(int at, int wait)
+{
+    (void)wait;
+    assert(!at && shown->running && !shown->elapsed && !shown->lap_count && now_ms - shown->started == 700);
+    return "k u 170";
+}
+static const char *find_nothing(int at, int wait)
+{
+    (void)wait;
+    assert(!at && !shown->running && !shown->elapsed && !shown->lap_count);
+    return "k u 170";
+}
+static void check_stopwatch(void)
+{
+    remove(STOPWATCH_KEPT);
+    assert(run("stopwatch", start_laps) == 0 && !access(STOPWATCH_KEPT, F_OK));
+    now_ms += 600000;
+    assert(run("stopwatch", find_running) == 0 && turn == 2);
+    now_ms += 3600000;
+    assert(run("stopwatch", find_paused) == 0 && turn == 6);
+    now_ms += 700;
+    assert(run("stopwatch", find_again) == 0);
+    int64_t later = now_ms;
+    now_ms = 1000; /* the clock starts again: what is left is not from now */
+    assert(run("stopwatch", find_nothing) == 0);
+    now_ms = later;
+    remove(STOPWATCH_KEPT);
+    /* Only what this app can have written is taken. */
+    static const char *const broken[] = { "", "1 5000 0 0 0 0 0 0", "2 5000 0 0 0 0 0 0 0", "-1 5000 0 0 0 0 0 0 0", "1 9001 0 0 0 0 0 0 0",
+        "1 -1 0 0 0 0 0 0 0", "0 5000 9001 0 0 0 0 0 0", "0 5000 -1 0 0 0 0 0 0", "0 5000 0 9001 0 0 0 0 0", "0 5000 0 -1 0 0 0 0 0",
+        "0 5000 0 0 4 9001 0 0 0", "0 5000 0 0 4 0 0 0 -1", "0 5000 0 0 4 0 0 0 0 1", "0 5000 0 0 4 0 0 0 0x\n", "Pomodoro" };
+    struct app kept = { .elapsed = 77 };
+    for (size_t i = 0; i < sizeof broken / sizeof *broken; ++i) assert(!stopwatch_read(&kept, broken[i], 9000) && kept.elapsed == 77 && !kept.running);
+    assert(stopwatch_read(&kept, "1 9000 9000 9000 5 9000 1 2 3\n", 9000) && kept.running && kept.elapsed == 9000 && kept.lap_count == 5 && kept.laps[3] == 3);
 }
 /* How long it sleeps, and that a tool opened from Q2 Pod's menu closes back to it. */
 static void check_tools(void)
@@ -768,6 +840,7 @@ int main(void)
     wall = 1797849000; /* 2026-12-21 10:30 */
     check_screens();
     check_pages();
+    check_stopwatch();
     check_tools();
     check_ringtone();
     check_days();
