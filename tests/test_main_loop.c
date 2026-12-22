@@ -224,7 +224,18 @@ int calendar_operation_start(enum calendar_operation op, const char *base, const
 int calendar_sync_start(const char *base, const char *cache) { return calendar_operation_start(CAL_OP_SYNC, base, cache); }
 enum calendar_sync_result calendar_sync_poll(void) { return outcome; }
 const char *calendar_pairing_url(void) { return no_link ? "" : "https://helper.example/authorize?code=abc"; }
-void calendar_sync_stop(void) { ++stopped; }
+/* What is kept for later is on file before the wait for the network, which may be longer than Q2 Pod's patience. */
+static uint32_t kept_by_then;
+static int ended; /* by _exit(): exit() would clean up under a request that was left behind */
+static uint32_t kept(void)
+{
+    char list[] = SUM " " TASK " " PAUSED " " ROOT "/currency-pair.txt " TOOLS;
+    uint32_t sum = 0;
+    for (char *path = strtok(list, " "); path; path = strtok(NULL, " "))
+        for (const char *c = says(path); *c; ++c) sum = sum * 31 + (unsigned char)*c;
+    return sum;
+}
+void calendar_sync_stop(void) { ++stopped; kept_by_then = kept(); }
 
 /* The currency worker. */
 static int fetches, fetch_stops, no_worker;
@@ -264,9 +275,11 @@ void currency_fetch_stop(void) { ++fetch_stops; fetching = CURRENCY_FETCH_IDLE; 
 #define prctl no_dumps
 #define app_draw draw
 #define METRO_AUDIO
+#define _exit(code) return ended = 1, (code)
 #define main app_main
 #include "../src/platform_q2.c"
 #undef main
+#undef _exit
 #undef open
 #undef unlink
 #undef time
@@ -314,7 +327,7 @@ static int run_with(int argc, const char *uri, const char *(*user)(int, int))
 {
     if (uri) setenv("Q2_URI", uri, 1); else unsetenv("Q2_URI");
     step = user;
-    turn = pans = unlinked = alarms = loads = applies = metro_starts = metro_stops = stopped = private = settings_read = 0;
+    turn = pans = unlinked = alarms = loads = applies = metro_starts = metro_stops = stopped = private = settings_read = ended = 0;
     asked[0] = 0;
     outcome = CAL_SYNC_IDLE;
     stopping = 0;
@@ -322,6 +335,7 @@ static int run_with(int argc, const char *uri, const char *(*user)(int, int))
     leftovers();
     int code = app_main(argc, argv);
     assert(open_files() == files);
+    assert(!stopped || (kept() == kept_by_then && ended));
     return code;
 }
 static int run(const char *uri, const char *(*user)(int, int)) { return run_with(1, uri, user); }
@@ -1055,6 +1069,14 @@ static const char *kept_rates(int at, int wait)
     assert(!at && wait == 1000 && !fetches && shown->currency.rates.fetched && shown->currency.keys.from == 5 && shown->currency.keys.to == 6);
     return "k u 170";
 }
+static const char *end_currency(int at, int wait)
+{
+    (void)at; (void)wait;
+    strcpy(shown->currency.keys.entry, "1250.5");
+    shown->currency.keys.to = 7;
+    raise(SIGTERM); /* Q2 Pod closes the page */
+    return INTERRUPTED;
+}
 static const char *old_rates(int at, int wait)
 {
     assert(!at && wait == 250 && fetches == 1 && shown->currency.rates.fetched && shown->currency.rates.rate[1] == 2); /* shown meanwhile */
@@ -1071,6 +1093,7 @@ static void check_currency(void)
     assert(run("currency", first_rates) == 0 && fetch_stops == 1);
     fetches = 0;
     assert(run("currency", kept_rates) == 0);
+    assert(run("currency", end_currency) == 0 && !strcmp(says(ROOT "/currency-pair.txt"), "VND AUD\n"));
     wall += 2 * 86400;
     assert(run("currency", old_rates) == 0 && fetching == CURRENCY_FETCH_IDLE);
     no_worker = 1;

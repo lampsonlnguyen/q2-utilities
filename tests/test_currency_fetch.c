@@ -16,6 +16,7 @@ static enum { ANSWERS, REFUSES, NONSENSE, FLOODS, HANGS } first, second;
 static int asked, handles, started;
 static struct { char url[128], trusted[64], agent[128]; long peer, host, version, follow, timeout; void *to;
                 size_t (*write)(char *, size_t, size_t, void *); int (*progress)(void *, curl_off_t, curl_off_t, curl_off_t, curl_off_t); long quiet; } q;
+static pthread_mutex_t names = PTHREAD_MUTEX_INITIALIZER; /* held while a name server is silent */
 
 CURLcode curl_global_init(long flags) { (void)flags; ++started; return CURLE_OK; }
 void curl_global_cleanup(void) { --started; }
@@ -65,7 +66,9 @@ CURLcode curl_easy_perform(CURL *c)
     case REFUSES: status = 429; put("slow down"); return CURLE_OK;
     case NONSENSE: put("<html>Sign in</html>"); return CURLE_OK;
     case FLOODS: for (;;) if (!put("[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[")) { status = 0; return (CURLcode)23; }
-    case HANGS: while (!q.progress(NULL, 0, 0, 0, 0)) usleep(1000); status = 0; return CURLE_ABORTED_BY_CALLBACK;
+    case HANGS: while (!q.progress(NULL, 0, 0, 0, 0)) usleep(1000);
+        pthread_mutex_lock(&names); pthread_mutex_unlock(&names); /* libcurl waits for the lookup, given up or not */
+        status = 0; return CURLE_ABORTED_BY_CALLBACK;
     case ANSWERS: break;
     }
     if (source) put("["); else put("{\"result\":\"success\",\"time_last_update_unix\":1797897751,\"base_code\":\"USD\",\"rates\":{\"USD\":1");
@@ -119,10 +122,22 @@ int main(void)
     first = HANGS;
     asked = 0;
     assert(currency_fetch_start(CACHE, LOG));
-    usleep(20000);
+    while (!asked) usleep(500);
     assert(currency_fetch_poll(&got) == CURRENCY_FETCH_BUSY);
     currency_fetch_stop();
     assert(asked == 1 && !handles && !started && currency_fetch_poll(&got) == CURRENCY_FETCH_IDLE);
+    /* Nor for a silent name server: the worker is left behind, and saves no rates when it wakes up. */
+    asked = 0;
+    pthread_mutex_lock(&names);
+    assert(currency_fetch_start(CACHE, LOG));
+    while (!asked) usleep(500);
+    alarm(3); /* Q2 Pod kills a tool that is not gone by then */
+    currency_fetch_stop();
+    alarm(0);
+    assert(currency_fetch_poll(&got) == CURRENCY_FETCH_BUSY);
+    pthread_mutex_unlock(&names);
+    while (currency_fetch_poll(&got) == CURRENCY_FETCH_BUSY) usleep(500);
+    assert(asked == 1 && !handles && !started && access(CACHE, F_OK));
     assert(fetch(ANSWERS, ANSWERS) == CURRENCY_FETCH_DONE); /* and it can be asked again */
     puts("Currency fetch checks passed");
     return 0;
