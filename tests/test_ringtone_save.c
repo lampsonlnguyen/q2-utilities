@@ -1,6 +1,7 @@
 /* SPDX-License-Identifier: GPL-3.0-only
  * Saving a ringtone replaces three files: the clip, its song and its start.
- * Runs the real save code on a scratch card and refuses one step at a time.
+ * Runs the real save code on a scratch card and refuses one step at a time. A power cut can empty a
+ * file that took its place on the card before its text was written out, so none may.
  */
 #define _GNU_SOURCE
 #include <assert.h>
@@ -37,8 +38,29 @@ static FILE *card_fopen(const char *path, const char *mode)
     }
     return fopen(at(path), mode);
 }
+/* The files written out to the card, by number; a deleted file's number is used again. */
+static ino_t flushed_files[64];
+static bool flushed_file(ino_t file, ino_t now)
+{
+    for (unsigned i = 0; i < 64; ++i)
+        if (flushed_files[i] == file) {
+            flushed_files[i] = now;
+            return true;
+        }
+    return false;
+}
+int card_fsync(int fd)
+{
+    struct stat st;
+    assert(!fstat(fd, &st) && (flushed_file(st.st_ino, st.st_ino) || flushed_file(0, st.st_ino)));
+    return stuck && !strcmp(stuck, "fsync") ? (errno = EIO, -1) : fsync(fd);
+}
 static int card_rename(const char *from, const char *to)
 {
+    struct stat st;
+    if (!strncmp(to, "/mnt/mmc", 8) && !strstr(to, "preview"))
+        assert(!stat(at(from), &st) && flushed_file(st.st_ino, st.st_ino));
+    if (!stat(at(to), &st)) flushed_file(st.st_ino, 0);
     if (stuck && !strcmp(strrchr(to, '/') + 1, stuck)) {
         errno = EIO;
         return -1;
@@ -47,7 +69,12 @@ static int card_rename(const char *from, const char *to)
     snprintf(source, sizeof source, "%s", at(from));
     return rename(source, at(to));
 }
-static int card_unlink(const char *path) { return unlink(at(path)); }
+static int card_unlink(const char *path)
+{
+    struct stat st;
+    if (!stat(at(path), &st)) flushed_file(st.st_ino, 0);
+    return unlink(at(path));
+}
 static int card_access(const char *path, int mode) { return access(at(path), mode); }
 static int card_stat(const char *path, struct stat *st) { return stat(at(path), st); }
 static char *card_realpath(const char *path, char *out)
@@ -78,6 +105,7 @@ static int fake_ffmpeg(const char *path, char *const args[])
 
 #define fopen card_fopen
 #define rename card_rename
+#define fsync card_fsync
 #define unlink card_unlink
 #define access card_access
 #define stat(path, st) card_stat(path, st)
@@ -86,6 +114,7 @@ static int fake_ffmpeg(const char *path, char *const args[])
 #include "../src/browse.c"
 #undef fopen
 #undef rename
+#undef fsync
 #undef unlink
 #undef access
 #undef stat
@@ -178,6 +207,12 @@ int main(void)
     stuck = "alarm.mp3";
     assert(!save(TWO, 40, 25) && !strcmp(app.clip_error, "Cannot save ringtone on SD card"));
     stuck = NULL;
+    saved(ONE, 3, 10);
+    /* The card does not take the new files: the same. */
+    stuck = "fsync";
+    assert(!save(TWO, 40, 25) && *app.clip_error);
+    stuck = NULL;
+    unlink(at("/mnt/mmc/.utilities/ringtone-error.txt"));
     saved(ONE, 3, 10);
     /* The song cannot be encoded: the same, but for the encoder's report. */
     encoder = 1;
