@@ -1006,10 +1006,11 @@ static const char *use_calendar(int at, int wait)
         assert(!strcmp(asked, "SP??S") && !shown->calendar_url[0]);
         put("calendar.json", "Q2CAL/1\n2026-12-21\t2026-12-22\tAll day\tFair\n2026-12-22\t2026-12-22\t09:00-10:00\tDentist\n");
         outcome = CAL_SYNC_OK;
+        strcpy(shown->calendar_url, "old");
         since = now_ms;
         return "w 0";
     case 10:
-        assert(shown->calendar_status == CAL_SYNC_OK && !strncmp(shown->calendar_last, "Last Synced: 12/21 ", 19) && strlen(shown->calendar_last) > 22);
+        assert(shown->calendar_status == CAL_SYNC_OK && !strncmp(shown->calendar_last, "Last Synced: 12/21 ", 19) && strlen(shown->calendar_last) > 22 && !shown->calendar_url[0]);
         shown->calendar_last[0] = 0;
         now_ms = since + 899999;
         return "w 0";
@@ -1024,8 +1025,8 @@ static const char *use_calendar(int at, int wait)
     case 16: assert(!strcmp(asked, "SP??SSSS")); outcome = CAL_SYNC_ERROR; now_ms += 899999; return "w 0";
     case 17: assert(!strcmp(asked, "SP??SSSS")); now_ms += 1; return "w 0";
     case 18: assert(!strcmp(asked, "SP??SSSSS")); shown->calendar_request = 5; return "w 0";
-    case 19: assert(!strcmp(asked, "SP??SSSSS") && shown->calendar_request == 5); outcome = CAL_SYNC_OK; strcpy(shown->calendar_url, "old"); return "w 0"; /* one at a time */
-    case 20: assert(!strcmp(asked, "SP??SSSSSD") && !shown->calendar_url[0]); outcome = CAL_SYNC_AUTH; shown->calendar_request = 2; strcpy(shown->calendar_url, "old"); return "w 0";
+    case 19: assert(!strcmp(asked, "SP??SSSSSD") && !shown->calendar_request && shown->calendar_status == CAL_SYNC_BUSY); shown->calendar_request = 2; return "w 0"; /* at once */
+    case 20: assert(!strcmp(asked, "SP??SSSSSD") && shown->calendar_request == 2); outcome = CAL_SYNC_AUTH; /* the others one at a time */ strcpy(shown->calendar_url, "old"); return "w 0";
     case 21: assert(!strcmp(asked, "SP??SSSSSD?") && !shown->calendar_url[0]); outcome = CAL_SYNC_ERROR; shown->calendar_auto = false; return "w 0";
     /* The events are read again for another year, month, day or page, and only then. */
     case 22: return "w 0";
