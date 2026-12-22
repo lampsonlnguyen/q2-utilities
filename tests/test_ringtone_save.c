@@ -19,6 +19,17 @@ static char root[PATH_MAX];
 static const char *full;   /* writing a file with this in its name finds the card full */
 static const char *stuck;  /* nothing can be renamed onto a file with this name */
 static int encoder;        /* the encoder's exit status */
+static const char *mp3_encoder = "libmp3lame"; /* the one it was built with: the Q2's own has none */
+
+/* After so many steps that change the card the power goes, or no more can be written, or one step is refused. */
+enum { CUT = 1, FULL, REFUSED };
+static int trouble, steps;
+static bool fails(bool writes)
+{
+    bool now = trouble && steps-- < 1;
+    if (now && trouble == CUT) _exit(9);
+    return now && (trouble == FULL ? writes : steps == -1);
+}
 
 static const char *at(const char *path)
 {
@@ -31,7 +42,7 @@ static const char *at(const char *path)
 }
 static FILE *card_fopen(const char *path, const char *mode)
 {
-    if (*mode == 'w' && full && strstr(path, full)) {
+    if (*mode == 'w' && (fails(true) || (full && strstr(path, full)))) {
         FILE *empty = fopen(at(path), mode); /* the name fits, the text does not */
         assert(empty && !fclose(empty));
         return fopen("/dev/full", mode);
@@ -53,7 +64,7 @@ int card_fsync(int fd)
 {
     struct stat st;
     assert(!fstat(fd, &st) && (flushed_file(st.st_ino, st.st_ino) || flushed_file(0, st.st_ino)));
-    return stuck && !strcmp(stuck, "fsync") ? (errno = EIO, -1) : fsync(fd);
+    return fails(false) || (stuck && !strcmp(stuck, "fsync")) ? (errno = EIO, -1) : fsync(fd);
 }
 static int card_rename(const char *from, const char *to)
 {
@@ -61,7 +72,7 @@ static int card_rename(const char *from, const char *to)
     if (!strncmp(to, "/mnt/mmc", 8) && !strstr(to, "preview"))
         assert(!stat(at(from), &st) && flushed_file(st.st_ino, st.st_ino));
     if (!stat(at(to), &st)) flushed_file(st.st_ino, 0);
-    if (stuck && !strcmp(strrchr(to, '/') + 1, stuck)) {
+    if (fails(false) || (stuck && !strcmp(strrchr(to, '/') + 1, stuck))) {
         errno = EIO;
         return -1;
     }
@@ -73,7 +84,7 @@ static int card_unlink(const char *path)
 {
     struct stat st;
     if (!stat(at(path), &st)) flushed_file(st.st_ino, 0);
-    return unlink(at(path));
+    return fails(false) ? -1 : unlink(at(path));
 }
 static int card_access(const char *path, int mode) { return access(at(path), mode); }
 static int card_stat(const char *path, struct stat *st) { return stat(at(path), st); }
@@ -88,12 +99,17 @@ static char *card_realpath(const char *path, char *out)
 static int fake_ffmpeg(const char *path, char *const args[])
 {
     (void)path;
-    const char *song = "", *start = "", *length = "", *out = "";
+    const char *song = "", *start = "", *length = "", *codec = "", *out = "";
     for (int i = 0; args[i]; ++i) {
         if (!strcmp(args[i], "-i")) song = args[i + 1];
         if (!strcmp(args[i], "-ss")) start = args[i + 1];
         if (!strcmp(args[i], "-t")) length = args[i + 1];
+        if (!strcmp(args[i], "-c:a")) codec = args[i + 1];
         out = args[i];
+    }
+    if (strcmp(codec, "pcm_s16le") && strcmp(codec, mp3_encoder)) {
+        fprintf(stderr, "Unknown encoder '%s'\n", codec);
+        _exit(1);
     }
     if (!encoder) {
         FILE *file = fopen(at(out), "w");
@@ -160,16 +176,75 @@ static bool save(const char *song, int start, int length)
 static void saved(const char *song, int start, int length)
 {
     char value[PATH_MAX], want[PATH_MAX];
-    text(CLIP, value, sizeof value);
+    const char *clip = access(at(CLIP), F_OK) ? OLD_CLIP : CLIP;
+    text(clip, value, sizeof value);
     snprintf(want, sizeof want, "%s %d %d,", song, start, length);
     assert(!strncmp(value, want, strlen(want)));
     assert(selected_song(value, sizeof value) && !strcmp(value, song));
     int seconds;
     assert(saved_offset(&seconds) == start && seconds == length);
     text("/mnt/mmc/.utilities/alarm.m3u", value, sizeof value);
-    snprintf(want, sizeof want, "%s\n", CLIP);
+    snprintf(want, sizeof want, "%s\n", clip);
     assert(!strcmp(value, want)); /* ready for the alarm, which may find the card full */
     assert(files() == 4);
+}
+/* The alarm plays this clip, although the card has no room for a new list. */
+static bool rings(const char *song, int start, int length)
+{
+    char value[PATH_MAX], want[PATH_MAX];
+    full = "alarm.m3u";
+    assert(alarm_play());
+    full = NULL;
+    text("/mnt/mmc/.utilities/alarm.m3u", value, sizeof value);
+    text(strstr(value, "alarm.wav") ? OLD_CLIP : CLIP, value, sizeof value);
+    snprintf(want, sizeof want, "%s %d %d,", song, start, length);
+    return !strncmp(value, want, strlen(want));
+}
+/* A save that goes wrong at any step, with the old and the new ringtone an MP3 or a WAV: one of the two rings, whole. */
+static void check_steps(void)
+{
+    static const char *const encoders[] = { "libmp3lame", "" };
+    char command[PATH_MAX + 64];
+    snprintf(command, sizeof command, "rm -f '%s'/mnt/mmc/.utilities/*", root);
+    for (int change = 0; change < 12; ++change) {
+        bool done = false;
+        for (int step = 0; !done; ++step) {
+            int status;
+            assert(!system(command));
+            memset(flushed_files, 0, sizeof flushed_files);
+            mp3_encoder = encoders[change / 6];
+            assert(save(ONE, 3, 10));
+            saved(ONE, 3, 10);
+            mp3_encoder = encoders[change / 3 % 2];
+            pid_t child = fork();
+            if (!child) {
+                trouble = CUT + change % 3;
+                steps = step;
+                bool ok = save(TWO, 40, 25);
+                _exit(ok + (steps < 0 ? 0 : 2));
+            }
+            assert(waitpid(child, &status, 0) == child && WIFEXITED(status));
+            unlink(at("/mnt/mmc/.utilities/ringtone-error.txt"));
+            switch (WEXITSTATUS(status)) {
+            case 0: /* it failed, and the owner was told */
+                saved(ONE, 3, 10);
+                assert(rings(ONE, 3, 10));
+                break;
+            case 1:
+                assert(rings(TWO, 40, 25));
+                break;
+            case 9: /* the next save puts it right */
+                assert(rings(ONE, 3, 10) || rings(TWO, 40, 25));
+                assert(save(TWO, 40, 25) && rings(TWO, 40, 25) && access(at(CLIP), F_OK) != access(at(OLD_CLIP), F_OK));
+                break;
+            default: /* nothing went wrong in so many steps */
+                assert(WEXITSTATUS(status) == 3 && !access(at(*mp3_encoder ? CLIP : OLD_CLIP), F_OK));
+                saved(TWO, 40, 25);
+                assert(rings(TWO, 40, 25));
+                done = true;
+            }
+        }
+    }
 }
 
 int main(void)
@@ -243,9 +318,13 @@ int main(void)
     write_file(OLD_CLIP, "an old version's clip");
     full = "alarm-song";
     assert(!save(TWO, 40, 25) && !access(at(OLD_CLIP), F_OK));
+    mp3_encoder = ""; /* also when the new one would be a WAV */
+    assert(!save(TWO, 40, 25) && !access(at(OLD_CLIP), F_OK));
+    mp3_encoder = "libmp3lame";
     full = NULL;
     assert(save(TWO, 40, 25) && access(at(OLD_CLIP), F_OK));
     saved(TWO, 40, 25);
+    check_steps();
 
     /* A preview leaves the saved ringtone alone, whether or not it can be played. */
     snprintf(app.clip_path, sizeof app.clip_path, "%s", ONE);

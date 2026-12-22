@@ -2768,7 +2768,7 @@ static void draw_clip(struct app *app,uint32_t *pixels,unsigned stride)
          app->clip_status==1?"Playing the preview":app->clip_status==2?"Preparing audio" GLYPH_ELLIPSIS:
          app->clip_wave_ready?"":"No waveform",LOOK.quiet);
     for(int i=0;i<2;i++)
-        control(pixels,stride,20+i*172,258,163,36,18,app->clip_focus==i+3,i?"Save MP3":"Preview");
+        control(pixels,stride,20+i*172,258,163,36,18,app->clip_focus==i+3,i?"Save":"Preview");
 }
 void app_draw(struct app *app, uint32_t *pixels, unsigned stride, int64_t now, time_t utc, const struct tm *today)
 {

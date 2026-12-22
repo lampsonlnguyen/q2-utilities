@@ -83,9 +83,10 @@ static int clock_now(clockid_t id, struct timespec *ts)
     return 0;
 }
 
-/* The encoder: what it says, how it ends, and which MP3 encoders it was built with. */
+/* The encoder: what it says, how it ends, and the MP3 encoder it was built with. The Q2's own has none. */
 static const char *says = "  Duration: 00:03:20.05, start: 0.0\n";
-static int ends, no_lame, no_shine, hangs, chatty;
+static const char *mp3_encoder = "libmp3lame";
+static int ends, hangs, chatty;
 static int fake_ffmpeg(const char *path, char *const args[])
 {
     const char *out = "", *codec = "";
@@ -101,10 +102,11 @@ static int fake_ffmpeg(const char *path, char *const args[])
     if (probe || ends) fputs(says, stderr);
     for (int i = 0; i < chatty; ++i) fputs("  lyrics          : la la la la la la la la la la la la la la la la\n", stderr);
     if (probe) _exit(1);
-    if ((!strcmp(codec, "libmp3lame") && no_lame) || (!strcmp(codec, "libshine") && no_shine)) {
+    if (!raw && strcmp(codec, "pcm_s16le") && strcmp(codec, mp3_encoder)) {
         fprintf(stderr, "Unknown encoder '%s'\n", codec);
         _exit(1);
     }
+    if (!raw && strcmp(strrchr(out, '.'), *codec == 'p' ? ".wav" : ".mp3")) _exit(1); /* its name says what a file is */
     if (!ends && !raw) {
         FILE *file = fopen(at(out), "w");
         fprintf(file, "%s, padded to be longer than an empty WAV header, whatever it is", codec);
@@ -327,18 +329,18 @@ static void check_encoder(void)
         { "Invalid data\n", 1, "Audio conversion failed" }, { "", 127, "FFmpeg unavailable" } };
     const char *probe = says;
     char before[64];
-    no_lame = 1;
+    mp3_encoder = "libshine";
     assert(edit(SONG, true) && !strncmp(text(in_app("alarm.mp3")), "libshine", 8));
+    /* A preview is named .wav, so it is one, whatever else FFmpeg can make. */
+    assert(edit(SONG, false) && rings("preview.wav") && !strncmp(text(in_app("preview.wav")), "pcm_s16le", 9));
     snprintf(before, sizeof before, "%.60s", text(in_app("alarm.mp3")));
-    no_shine = 1;
-    assert(!edit(SONG, true) && !strcmp(app.clip_error, "MP3 encoder unavailable"));
-    assert(strstr(text(in_app("ringtone-error.txt")), "libshine"));
-    no_lame = no_shine = 0;
+    mp3_encoder = "libmp3lame";
     assert(ringtone_load(&app, SONG));
     for (unsigned i = 0; i < sizeof cases / sizeof *cases; ++i) {
         says = cases[i].says;
         ends = cases[i].ends;
         assert(!ringtone_apply(&app, true) && !strcmp(app.clip_error, cases[i].error));
+        assert(!strcmp(text(in_app("ringtone-error.txt")), cases[i].says));
     }
     ends = 0;
     says = probe;
@@ -356,6 +358,32 @@ static void check_encoder(void)
     assert(!ringtone_load(&app, SONG));
     says = probe;
     assert(edit(SONG, true) && !there(in_app("ringtone-error.txt")));
+}
+
+/* The player's own FFmpeg makes no MP3. The ringtone is then a WAV, by that name, and the only one there. */
+static void check_wav(void)
+{
+    mp3_encoder = "";
+    assert(edit(SONG, true) && !app.clip_error[0] && !there(in_app("ringtone-error.txt")));
+    assert(!strncmp(text(in_app("alarm.wav")), "pcm_s16le", 9) && !there(in_app("alarm.mp3")) && ringtone_saved());
+    memset(&app, 0, sizeof app);
+    assert(ringtone_load(&app, "") && !strcmp(app.clip_path, SONG)); /* Edit Ringtone names no song, by an empty text */
+    assert(app.clip_start == 42 && app.clip_length == 12);
+    /* Not even that one: said, and the ringtone stays. */
+    const char *probe = says;
+    says = "Unknown encoder 'pcm_s16le'\n";
+    ends = 1;
+    assert(!ringtone_apply(&app, true) && !strcmp(app.clip_error, "Audio conversion failed"));
+    ends = 0;
+    says = probe;
+    full = ".m3u";
+    alarm_deadline(now_ms);
+    alarm_poll();
+    assert(rings("alarm.wav"));
+    full = NULL;
+    /* Another FFmpeg can: the other way round. */
+    mp3_encoder = "libmp3lame";
+    assert(edit(SONG, true) && !there(in_app("alarm.wav")) && alarm_play() && rings("alarm.mp3"));
 }
 
 /* One request to the menu and its whole answer. */
@@ -594,6 +622,7 @@ static void card(const char *folder)
     check_folder();
     check_alarm();
     check_encoder();
+    check_wav();
     check_menu();
     check_songs();
     check_names();
