@@ -239,6 +239,11 @@ static void wc_add(struct app *app)
     if (row == app->wc_count && app->wc_count < 64) {
         app->wc_saved[app->wc_count++] = city;
         app->wc_save_failed = !wc_save(app);
+        if (app->wc_save_failed) {
+            /* Leave Add Time Zone focused and reopen the same city on retry. */
+            --app->wc_count;
+            app->wc_selected = city;
+        }
     }
     list_open(app, WORLD_CLOCK, row);
 }
