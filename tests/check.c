@@ -197,6 +197,60 @@ static void calendar_direct_launch(void)
     assert(direct.month == 11);
 }
 
+static void agenda_snapshot(const char *path, int count)
+{
+    FILE *file = fopen(path, "w");
+    assert(file);
+    fputs("Q2CAL/1\n"
+          "2024-01-31\t2024-02-02\tAll day\tFrom January\n"
+          "2024-02-28\t2024-03-02\tAll day\tInto March\n"
+          "2024-03-01\t2024-03-01\tAll day\tOther month\n", file);
+    for (int i = 1; i <= count; ++i)
+        fprintf(file, "2024-02-10\t2024-02-10\tAll day\tEvent %d\n", i);
+    assert(fclose(file) == 0);
+}
+
+static void agenda_reload(const char *dir)
+{
+    char path[160];
+    snprintf(path, sizeof path, "%s/agenda", dir);
+    struct app view = { .screen = CAL_AGENDA, .year = 2024, .month = 1, .calendar_day = 10,
+                        .calendar_page = 1, .focus = 1 };
+    agenda_snapshot(path, 13);
+    calendar_load_view(&view, path);
+    assert(view.calendar_page == 1 && view.focus == 1 && view.calendar_agenda_count == 13);
+    assert(!strcmp(view.calendar_agenda[0], "All day  Event 7"));
+    assert(!strcmp(view.calendar_agenda[5], "All day  Event 12"));
+    assert(view.calendar_counts[1] == 1 && view.calendar_counts[2] == 1);
+    assert(!view.calendar_counts[3] && view.calendar_counts[10] == 13);
+    assert(view.calendar_counts[28] == 1 && view.calendar_counts[29] == 1);
+
+    /* Sync removes Next, then removes the page we were on altogether. */
+    agenda_snapshot(path, 12);
+    calendar_load_view(&view, path);
+    assert(view.calendar_page == 1 && view.focus == 0);
+    assert(!strcmp(view.calendar_agenda[0], "All day  Event 7"));
+    app_input(&view, "k u 218", 0, &today);
+    assert(view.calendar_page == 0); /* Centre still selects Previous. */
+    calendar_load_view(&view, path);
+    app_input(&view, "k u 218", 0, &today);
+    assert(view.calendar_page == 1);
+    agenda_snapshot(path, 6);
+    calendar_load_view(&view, path);
+    assert(!view.calendar_page && view.calendar_agenda_count == 6);
+    assert(!strcmp(view.calendar_agenda[5], "All day  Event 6"));
+
+    view.screen = CALENDAR;
+    view.focus = 30;
+    calendar_load_view(&view, path);
+    assert(view.focus == 30);
+    assert(unlink(path) == 0);
+    view.screen = CAL_AGENDA;
+    view.calendar_page = view.focus = 1;
+    calendar_load_view(&view, path);
+    assert(!view.calendar_page && !view.focus && !view.calendar_agenda_count);
+}
+
 static void wheel(void)
 {
     send("w -27", 0);
@@ -736,6 +790,7 @@ int main(void)
     t9();
     calendar();
     calendar_direct_launch();
+    agenda_reload(dir);
     worldclock();
     tasks(path);
     text(path);
