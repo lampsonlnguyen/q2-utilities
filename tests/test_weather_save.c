@@ -81,6 +81,11 @@ static const char *kept(int slot) {
     if (file) assert(!weather_read(&card, text));
     return card.locations[slot].name;
 }
+/* The next launch: all it knows is on the card. */
+static void relaunch(void) {
+    weather_init(&rt.app);
+    assert(!load_state());
+}
 /* One whole refresh, and how often it wrote to the card. */
 static int refreshed(int temperature) {
     news = temperature;
@@ -212,6 +217,37 @@ int main(void) {
     writes = 0;
     press("savecity", "0 59.910000 10.750000");
     assert(!strcmp(said, "Oslo is your Home City") && !writes && updates == 1);
+
+    /* Names in any script, also the longest there can be (63 bytes), are still there at the next launch. */
+#define TOWN "\xe4\xba\xac\xe9\x83\xbd\xe5\xb8\x82"
+    rt.search_matches[0] = (WeatherGeoResult){ .name = "S\xc3\xa3o Paulo", .latitude = -23.5475, .longitude = -46.63611 };
+    rt.search_matches[1] = (WeatherGeoResult){ .name = TOWN TOWN TOWN TOWN TOWN TOWN TOWN,
+                                               .latitude = 35.02107, .longitude = 135.75385 };
+    press("savecity", "0 -23.547500 -46.636110");
+    assert(!strcmp(said, "S\xc3\xa3o Paulo is your Home City"));
+    press("savecity", "1 35.021070 135.753850");
+    relaunch();
+    for (int i = 0; i < 2; ++i) assert(!strcmp(rt.app.locations[i].name, rt.search_matches[i].name));
+
+    /* So is ordinary weather: a clear sky (code 0) at 0 degrees, and 100 % or 0 % of what is counted in percent.
+     * And a thunderstorm with hail, the highest code (99); an answer without the humidity is kept as 0. */
+    WeatherLocation *home = &rt.app.locations[0], *saved = &rt.app.locations[1];
+    home->valid = home->forecast_valid = 1;
+    home->temperature_c = home->weather_code = 0;
+    home->humidity = 100;
+    for (int i = 0; i < Q2_FORECAST_DAYS; ++i)
+        home->days[i] = (WeatherDay){ .date = "2026-12-21", .precipitation_pct = i ? 0 : 100, .weather_code = i ? 0 : 99 };
+    saved->valid = 1;
+    saved->temperature_c = saved->humidity = 0;
+    saved->weather_code = 99;
+    assert(save_state());
+    relaunch();
+    Reply page = { 0 };
+    page_location(&page, "0");
+    assert(strstr(page.rows, "\t0\xc2\xb0 Clear\t") && strstr(page.rows, "Humidity 100%25"));
+    assert(strstr(page.rows, "Rain 100%25") && strstr(page.rows, "Rain 0%25"));
+    page_location(&page, "1");
+    assert(strstr(page.rows, "\t0\xc2\xb0 Thunderstorms\t"));
 
     snprintf(path, sizeof path, "rm -rf '%s'", root);
     assert(!system(path));
