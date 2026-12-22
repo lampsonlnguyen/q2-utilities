@@ -115,5 +115,11 @@ void currency_fetch_stop(void)
 {
     if (!active) return;
     __atomic_store_n(&cancelled, 1, __ATOMIC_RELEASE);
+    /* curl does not give up while it looks up a name, 10 to 20 s when the name servers are silent: what has not ended in
+     * half a second ends with the process. */
+    for (int i = 0; !__atomic_load_n(&finished, __ATOMIC_ACQUIRE); ++i) {
+        if (i == 5) return;
+        nanosleep(&(struct timespec){.tv_nsec = 100000000}, NULL);
+    }
     join();
 }

@@ -289,6 +289,12 @@ static void check_start(void)
     assert(holds_only(NEW) && !curl_users && !active);
     calendar_sync_stop();
     assert(ended() == CAL_SYNC_OK);
+    /* Also for what takes a second. */
+    given(DEVICE);
+    hangs_ms = 1000;
+    assert(calendar_sync_start(BASE, CACHE));
+    calendar_sync_stop();
+    assert(holds_only(NEW) && !active);
 
     /* It does not wait for a network that hangs: the old list and the pairing stay. */
     given(DEVICE);
@@ -296,12 +302,22 @@ static void check_start(void)
     assert(calendar_sync_start(BASE, CACHE));
     calendar_sync_stop();
     assert(holds_only(OLD) && !strcmp(vault, DEVICE) && !curl_users && !active);
+    /* Nor for a silent name server, which giving up does not end: the worker is left behind, and changes nothing when it wakes. */
+    given(DEVICE);
+    pthread_mutex_lock(&gate);
+    assert(calendar_sync_start(BASE, CACHE));
+    alarm(3); /* Q2 Pod kills a tool that is not gone by then */
+    calendar_sync_stop();
+    alarm(0);
+    assert(calendar_sync_poll() == CAL_SYNC_BUSY);
+    pthread_mutex_unlock(&gate);
+    assert(ended() == CAL_SYNC_ERROR && holds_only(OLD) && !strcmp(vault, DEVICE));
     /* The next one is not given up. */
     hangs_ms = 0;
     assert(does(CAL_OP_SYNC, "/events-native ") == CAL_SYNC_OK && holds_only(NEW));
     /* Disconnect is finished, however long it takes: the owner asked for it. */
     given(DEVICE);
-    hangs_ms = 2500;
+    hangs_ms = 3000; /* longer than any other is waited for */
     assert(calendar_operation_start(CAL_OP_DISCONNECT, BASE, CACHE));
     calendar_sync_stop();
     hangs_ms = 0;
