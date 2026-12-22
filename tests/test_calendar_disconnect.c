@@ -1,6 +1,7 @@
 /* SPDX-License-Identifier: GPL-3.0-only
  * Disconnecting Google Calendar leaves no event text on the card, not even in the half-written copy
- * a power cut or a killed app leaves behind. The real sync and cache code runs on a scratch folder.
+ * a power cut or a killed app leaves behind, which the next sync removes as well. The real sync and
+ * cache code runs on a scratch folder.
  */
 #define _GNU_SOURCE
 #include <assert.h>
@@ -117,8 +118,22 @@ int main(void)
     assert(run(CAL_OP_SYNC) == CAL_SYNC_OK);
     assert(look(names, sizeof names) == 1);
     interrupted_save();
-    interrupted_save();
+    write_file("calendar.json.a1B2c3", EVENTS);
     assert(look(names, sizeof names) == 3); /* the cache and two leftovers */
+
+    /* A sync removes them, also when it brings nothing new. One that cannot be deleted does not stop it. */
+    stuck = "calendar.json.a1B2c3";
+    assert(run(CAL_OP_SYNC) == CAL_SYNC_OK && look(names, sizeof names) == 2);
+    stuck = NULL;
+    assert(run(CAL_OP_SYNC) == CAL_SYNC_OK && look(names, sizeof names) == 1);
+    write_file("calendar.json.a1B2c3", EVENTS);
+    write_file("calendar.json", "Q2CAL/1\n");
+    assert(run(CAL_OP_SYNC) == CAL_SYNC_OK && look(names, sizeof names) == 1);
+    assert(!strcmp(names, "calendar-server.txt calendar.json calendar.json.old.txt calendar.jsonx.abcdef tasks.tsv "));
+
+    interrupted_save();
+    write_file("calendar.json.a1B2c3", EVENTS);
+    assert(look(names, sizeof names) == 3);
 
     /* Still connected: nothing is thrown away. */
     helper = -1;
