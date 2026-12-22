@@ -120,39 +120,43 @@ static void test_keypad(void) {
 }
 
 static void test_every_date(void) {
-    /* The C library's calendar for every day within the Date tool's reach, from three starting days. */
+    /* The C library's calendar for every day within reach, from three starting days; then whole months. */
     static const struct tm starts[]={{.tm_year=100,.tm_mon=0,.tm_mday=1},{.tm_year=100,.tm_mon=1,.tm_mday=29},{.tm_year=126,.tm_mon=11,.tm_mday=31}};
-    char a[96],b[96],c[96],want[96];
     ExtraTools s;
     extra_init(&s,NULL);
+    int y,m,d,w;
     for(int i=0;i<3;++i) {
         struct tm noon=starts[i];
         noon.tm_hour=12;
         const time_t start=timegm(&noon);
-        for(int delta=-36525;delta<=36525;++delta) {
-            time_t then=start+(time_t)delta*86400;
+        for(int away=-9999;away<=9999;++away) {
+            time_t then=start+(time_t)away*86400;
             struct tm day;
-            assert(gmtime_r(&then,&day) && strftime(want,sizeof want,"%Y-%m-%d",&day));
-            s.date.delta=delta;
-            show(&s,TOOL_DATE,0,&starts[i],a,b,c);
-            assert(!strcmp(a,want));
+            assert(gmtime_r(&then,&day));
+            s.date.days=away%7; s.date.weeks=away/7;
+            assert(date_result(&s.date,&starts[i],&y,&m,&d,&w)==away);
+            assert(y==day.tm_year+1900 && m==day.tm_mon+1 && d==day.tm_mday && w==day.tm_wday);
         }
     }
-    s.date.delta=0;
-    static const int step[]={-30,-1,1,30};
-    for(int code=0;code<4;++code) {
-        press(&s,TOOL_DATE,code,2,0);
-        assert(s.date.delta==2*step[code]);
-        snprintf(want,sizeof want,"%+d days from today",2*step[code]);
-        show(&s,TOOL_DATE,0,&starts[0],a,b,c);
-        assert(!strcmp(b,want));
-        press(&s,TOOL_DATE,code,40000,0);
-        assert(s.date.delta==(step[code]<0?-36525:36525));
-        press(&s,TOOL_DATE,4,1,0);
-        assert(s.date.delta==0);
+    static const struct { int y,m,d,months,days,ty,tm,td; } moves[]={
+        {2026,1,31,1,0,2026,2,28},{2024,1,31,1,0,2024,2,29},{2024,2,29,12,0,2025,2,28},{2024,2,29,48,0,2028,2,29},{2026,3,31,-1,0,2026,2,28},
+        {2026,12,22,1,10,2027,2,1},{2026,12,31,2,1,2027,3,1},{2026,1,15,-1,0,2025,12,15},{2026,6,30,1200,0,2126,6,30},{2026,6,30,-1200,0,1926,6,30}};
+    for(size_t i=0;i<sizeof moves/sizeof moves[0];++i) {
+        struct tm from={.tm_year=moves[i].y-1900,.tm_mon=moves[i].m-1,.tm_mday=moves[i].d};
+        date_result(&(DateState){moves[i].months,0,moves[i].days},&from,&y,&m,&d,&w);
+        assert(y==moves[i].ty && m==moves[i].tm && d==moves[i].td);
     }
-    show(&s,TOOL_DATE,0,NULL,a,b,c);
-    assert(!*a && !*b && !*c);
+    static const int limit[]={1200,999,9999};
+    s.date=(DateState){0};
+    for(int card=0;card<3;++card) {
+        int *value=card==0?&s.date.months:card==1?&s.date.weeks:&s.date.days;
+        extra_adjust(&s,TOOL_DATE,card,3); assert(*value==3);
+        extra_adjust(&s,TOOL_DATE,card,-1000000); assert(*value==-limit[card]);
+        extra_adjust(&s,TOOL_DATE,card,1000000); assert(*value==limit[card]);
+    }
+    date_result(&s.date,&starts[2],&y,&m,&d,&w); assert(y==2173 && m>=1 && m<=12);
+    press(&s,TOOL_DATE,0,1,0);
+    assert(!s.date.months && !s.date.weeks && !s.date.days);
 }
 
 static void test_timers(void) {
@@ -162,8 +166,6 @@ static void test_timers(void) {
     extra_init(&s,NULL);
     /* Focus: pausing keeps the time left, and a long sleep neither loops for long nor leaves it in the past. */
     press(&s,TOOL_POMODORO,0,1,1000);
-    show(&s,TOOL_POMODORO,1000+90500,NULL,a,b,c);
-    assert(!strcmp(a,"00:23:30") && !strcmp(b,"Focus  |  Running") && !strcmp(c,"Work 25m  Rest 5m  Sessions 0"));
     press(&s,TOOL_POMODORO,0,1,1000+90500);
     assert(s.pomo.remaining_ms==25*MINUTE-90500);
     press(&s,TOOL_POMODORO,0,1,5000000);
@@ -178,18 +180,42 @@ static void test_timers(void) {
     extra_tick(&s,1000LL*MINUTE);
     assert(s.pomo.running && s.pomo.sessions==6 && s.pomo.due_ms==(1000+5)*MINUTE);
     extra_init(&s,NULL);
-    press(&s,TOOL_POMODORO,3,200,0);
+    extra_adjust(&s,TOOL_POMODORO,0,-200);
     assert(s.pomo.work_minutes==1 && s.pomo.remaining_ms==MINUTE);
-    press(&s,TOOL_POMODORO,4,200,0);
-    assert(s.pomo.work_minutes==120 && s.pomo.remaining_ms==120*MINUTE);
-    press(&s,TOOL_POMODORO,5,200,0);
-    assert(s.pomo.break_minutes==1 && s.pomo.remaining_ms==120*MINUTE); /* not the phase shown */
+    extra_adjust(&s,TOOL_POMODORO,0,200);
+    assert(s.pomo.work_minutes==99 && s.pomo.remaining_ms==99*MINUTE);
+    extra_adjust(&s,TOOL_POMODORO,1,-200);
+    assert(s.pomo.break_minutes==1 && s.pomo.remaining_ms==99*MINUTE); /* not the phase shown */
     press(&s,TOOL_POMODORO,2,1,0);
     assert(s.pomo.phase==1 && s.pomo.remaining_ms==MINUTE);
-    press(&s,TOOL_POMODORO,6,200,0);
+    extra_adjust(&s,TOOL_POMODORO,1,200);
     assert(s.pomo.break_minutes==60 && s.pomo.remaining_ms==60*MINUTE);
-    press(&s,TOOL_POMODORO,3,1,0);
-    assert(s.pomo.work_minutes==119 && s.pomo.remaining_ms==60*MINUTE);
+    /* One under way, or paused halfway, keeps its length. */
+    press(&s,TOOL_POMODORO,0,1,1000);
+    extra_adjust(&s,TOOL_POMODORO,1,-10);
+    assert(s.pomo.running && s.pomo.due_ms==1000+60*MINUTE && s.pomo.break_minutes==50);
+    press(&s,TOOL_POMODORO,0,1,1000+MINUTE);
+    extra_adjust(&s,TOOL_POMODORO,1,-10);
+    assert(!s.pomo.running && s.pomo.remaining_ms==59*MINUTE && s.pomo.break_minutes==40);
+    press(&s,TOOL_POMODORO,1,1,0);
+    assert(s.pomo.remaining_ms==40*MINUTE);
+    /* What a file keeps comes back the same, moves on by the time gone by, and nothing else is believed. */
+    char kept[128];
+    ExtraTools t;
+    press(&s,TOOL_POMODORO,2,1,0);
+    press(&s,TOOL_POMODORO,0,1,5000);
+    pomodoro_write(&s.pomo,kept,sizeof kept);
+    extra_init(&t,NULL);
+    assert(pomodoro_read(&t.pomo,kept,5000+10*MINUTE) && t.pomo.due_ms==s.pomo.due_ms && t.pomo.running && t.pomo.work_minutes==99 &&
+           t.pomo.break_minutes==40 && t.pomo.sessions==s.pomo.sessions && !t.pomo.phase);
+    assert(pomodoro_read(&t.pomo,kept,5000+100*MINUTE));
+    extra_tick(&t,5000+100*MINUTE);
+    assert(t.pomo.phase==1 && t.pomo.sessions==s.pomo.sessions+1 && t.pomo.due_ms==5000+139*MINUTE);
+    assert(pomodoro_read(&t.pomo,kept,5000+160*MINUTE) && !t.pomo.running && !t.pomo.phase && t.pomo.remaining_ms==99*MINUTE);
+    static const char *const broken[]={"","x","1 2 3","0 0 0 5 0 0 0","0 0 100 5 0 0 0","0 0 25 61 0 0 0","0 0 25 5 -1 0 0","0 0 25 5 0 2 0",
+        "0 0 25 5 0 0 2","0 -1 25 5 0 0 0","0 5940001 25 5 0 0 0","-1 0 25 5 0 0 1","9999999999 0 25 5 0 0 1"};
+    extra_init(&t,NULL);
+    for(size_t i=0;i<sizeof broken/sizeof broken[0];++i) assert(!pomodoro_read(&t.pomo,broken[i],0) && t.pomo.remaining_ms==25*MINUTE);
 
     /* Countdown: 1 second to 23:59, and no change while it runs. */
     press(&s,TOOL_COUNTDOWN,4,1,0);
@@ -299,78 +325,116 @@ static void test_metronome(void) {
 }
 
 static void test_random(void) {
-    char a[96],b[96],c[96];
     ExtraTools s;
     extra_init(&s,NULL);
     RandomState *r=&s.random;
-    assert(r->seed && r->lo==1 && r->hi==100 && r->result==0);
+    assert(r->seed && r->lo==1 && r->hi==100 && r->result>=1 && r->result<=100 && !r->before_count && r->dice==2);
     r->seed=1;
-    static const int ranges[][2]={{1,100},{-3,3},{7,7},{-10000,10000}};
+    static const int ranges[][2]={{1,100},{0,3},{7,7},{0,9999}};
     for(int i=0;i<4;++i) {
         r->lo=ranges[i][0]; r->hi=ranges[i][1];
         int low=r->hi,high=r->lo;
         for(int n=0;n<200000;++n) {
+            int old=r->result,older=r->before[0];
             press(&s,TOOL_RANDOM,0,1,0);
-            assert(r->result>=r->lo && r->result<=r->hi);
+            assert(r->result>=r->lo && r->result<=r->hi && r->before[0]==old && (n<1 || r->before[1]==older));
             if(r->result<low) low=r->result;
             if(r->result>high) high=r->result;
         }
-        assert(low==r->lo && high==r->hi); /* both ends can come up */
+        assert(low==r->lo && high==r->hi && r->before_count==4); /* both ends can come up */
     }
-    press(&s,TOOL_RANDOM,2,1,0); assert(r->lo==-10000);
-    press(&s,TOOL_RANDOM,5,1,0); assert(r->hi==10000);
+    extra_adjust(&s,TOOL_RANDOM,0,-20000); assert(r->lo==0);
+    extra_adjust(&s,TOOL_RANDOM,1,20000); assert(r->hi==RANDOM_LIMIT);
     r->lo=1; r->hi=3;
-    press(&s,TOOL_RANDOM,2,2,0); assert(r->lo==-1);
-    press(&s,TOOL_RANDOM,3,9,0); assert(r->lo==3); /* never above the other end */
-    press(&s,TOOL_RANDOM,4,1,0); assert(r->hi==3);
-    press(&s,TOOL_RANDOM,5,2,0); assert(r->hi==5);
-    press(&s,TOOL_RANDOM,4,9,0); assert(r->hi==3);
-    show(&s,TOOL_RANDOM,0,NULL,a,b,c);
-    assert(!strcmp(b,"Random integer") && !strcmp(c,"Range 3 .. 3"));
-    for(int kind=1;kind<=2;++kind) {
-        unsigned seen=0;
-        press(&s,TOOL_RANDOM,1,1,0);
-        assert(r->kind==kind);
-        for(int n=0;n<1000;++n) { press(&s,TOOL_RANDOM,0,1,0); assert(r->result>=0 && r->result<=6); seen|=1u<<r->result; }
-        assert(seen==(kind==1?0x7eu:0x3u)); /* six faces, two sides */
-        press(&s,TOOL_RANDOM,2,1,0); press(&s,TOOL_RANDOM,5,1,0);
-        assert(r->lo==3 && r->hi==3); /* the range belongs to the first mode */
-        show(&s,TOOL_RANDOM,0,NULL,a,b,c);
-        assert(!strcmp(b,kind==1?"Six-sided die":"Coin toss"));
+    extra_adjust(&s,TOOL_RANDOM,0,9); assert(r->lo==3); /* never above the other end */
+    extra_adjust(&s,TOOL_RANDOM,1,-1); assert(r->hi==3);
+    int number=r->result;
+    press(&s,TOOL_RANDOM,10+RANDOM_DICE,1,0); assert(r->kind==RANDOM_DICE);
+    int faces[2][7]={{0}},pairs[7][7]={{0}};
+    for(int n=0;n<36000;++n) {
+        press(&s,TOOL_RANDOM,0,1,0);
+        for(int i=0;i<2;++i) { assert(r->face[i]>=1 && r->face[i]<=6); ++faces[i][r->face[i]]; }
+        ++pairs[r->face[0]][r->face[1]];
     }
-    r->result=1; show(&s,TOOL_RANDOM,0,NULL,a,b,c); assert(!strcmp(a,"Heads"));
-    r->result=0; show(&s,TOOL_RANDOM,0,NULL,a,b,c); assert(!strcmp(a,"Tails"));
-    press(&s,TOOL_RANDOM,1,1,0); assert(r->kind==0);
+    for(int i=1;i<=6;++i) {
+        assert(faces[0][i]>5600 && faces[0][i]<6400 && faces[1][i]>5600 && faces[1][i]<6400);
+        for(int j=1;j<=6;++j) assert(pairs[i][j]>800 && pairs[i][j]<1200); /* neither die follows the other */
+    }
+    press(&s,TOOL_RANDOM,1,1,0); assert(r->dice==1);
+    press(&s,TOOL_RANDOM,1,1,0); assert(r->dice==2);
+    press(&s,TOOL_RANDOM,10+RANDOM_COIN,1,0); assert(r->kind==RANDOM_COIN && !r->heads_count && !r->tails_count);
+    press(&s,TOOL_RANDOM,0,10000,0);
+    assert(r->heads_count+r->tails_count==10000 && r->heads_count>4800 && r->tails_count>4800);
+    assert(r->result==number); /* the number is as it was */
+    press(&s,TOOL_RANDOM,13,1,0); assert(r->kind==RANDOM_COIN);
     r->seed=0; press(&s,TOOL_RANDOM,0,1,0); assert(r->seed!=0); /* zero would stay zero */
 }
 
+static bool near(double a,double b) { return a>b*.999999 && a<b*1.000001; }
 static void test_engineering(void) {
-    char a[96],b[96],c[96];
     ExtraTools s;
     extra_init(&s,NULL);
     EngineeringState *e=&s.engineering;
-    static const struct { int fields; double step[3]; const char *name[3]; } modes[]={
-        {2,{10,.005,0},{"Resistance","Current",""}},{3,{1,100,100},{"Vin","R1","R2"}},{2,{100,10,0},{"Capacity","Load",""}}};
+    static const struct { int fields; double start[3],low[3],high[3]; } modes[]={
+        {2,{100,.02},{1,1e-4},{1e7,10}},{3,{5,4700,10000},{.1,1,1},{1000,1e7,1e7}},{2,{3000,200},{10,.1},{1e5,1e4}}};
     for(int mode=0;mode<3;++mode) {
+        press(&s,TOOL_ENGINEERING,10+mode,1,0);
+        assert(e->mode==mode && engineering_fields(e)==modes[mode].fields);
         for(int field=0;field<modes[mode].fields;++field) {
-            double *value=field==0?&e->a:field==1?&e->b:&e->c,step=modes[mode].step[field],start=*value;
-            assert(e->mode==mode && e->field==field);
-            show(&s,TOOL_ENGINEERING,0,NULL,a,b,c);
-            assert(strstr(c,modes[mode].name[field]));
-            press(&s,TOOL_ENGINEERING,3,1,0); assert(*value>start+step*.999 && *value<start+step*1.001);
-            press(&s,TOOL_ENGINEERING,2,1,0); assert(*value>start-1e-9 && *value<start+1e-9);
-            press(&s,TOOL_ENGINEERING,5,1,0); assert(*value>start+step*9.999 && *value<start+step*10.001);
-            press(&s,TOOL_ENGINEERING,4,1,0); assert(*value>start-1e-9 && *value<start+1e-9);
-            press(&s,TOOL_ENGINEERING,4,300,0); assert(*value==step); /* never zero: some are divided by */
-            *value=999999.999; press(&s,TOOL_ENGINEERING,5,1,0); assert(*value==1000000);
-            press(&s,TOOL_ENGINEERING,1,1,0);
+            assert(near(engineering_value(e,field),modes[mode].start[field]));
+            extra_adjust(&s,TOOL_ENGINEERING,field,-10000);
+            double last=engineering_value(e,field);
+            assert(near(last,modes[mode].low[field])); /* never zero: some are divided by */
+            for(int n=0;n<10000;++n) {
+                int at=e->at[mode][field];
+                extra_adjust(&s,TOOL_ENGINEERING,field,1);
+                double value=engineering_value(e,field);
+                if(e->at[mode][field]==at) break;
+                assert(value>last && value<last*1.21); /* every step up, none a jump */
+                last=value;
+            }
+            assert(near(last,modes[mode].high[field]));
         }
-        assert(e->field==0);
-        press(&s,TOOL_ENGINEERING,1,1,0);
-        press(&s,TOOL_ENGINEERING,0,1,0);
-        assert(e->field==0);
     }
-    assert(e->mode==0 && e->a==100 && e->b==.02);
+    press(&s,TOOL_ENGINEERING,13,1,0); assert(e->mode==2);
+}
+
+/* 0-9 A-F digits; & | ^ ~ < > + - * / and =; c clears, d deletes, b changes the base. */
+static unsigned binary(ExtraTools *s,const char *typed) {
+    static const char ops[]="&|^~<>+-*/cdb=";
+    for(;*typed;++typed) {
+        const char *op=strchr(ops,*typed);
+        press(s,TOOL_BINARY,op?BIN_AND+(int)(op-ops):*typed>='A'?*typed-'A'+10:*typed-'0',1,0);
+    }
+    return s->binary.value;
+}
+static void test_binary(void) {
+    static const struct { int base; const char *typed; unsigned value; } sums[]={
+        {2,"1010&110=",2},{2,"1010|110=",14},{2,"1010^110=",12},{2,"~",0xffff},{2,"101~",0xfffa},{2,"101<",10},{2,"101>",2},{2,"1111+1=",16},
+        {2,"12345",1},{2,"11111111111111111",0xffff},{2,"101d",2},{2,"d",0},
+        {10,"65535",65535},{10,"65536",6553},{10,"99999",9999},{10,"65535+1=",0},{10,"0-1=",65535},{10,"300*300=",90000&0xffff},{10,"100/7=",14},
+        {10,"2+3*4=",20},{10,"2+-3=",0xffff},{10,"7+=",7},{10,"7+3==",10},{10,"7+3=5",5},{10,"7+3=+1=",11},{10,"5~&255=",250},{10,"5<6",6},{10,"1A2",12},
+        {16,"FFFF",0xffff},{16,"FFFFF",0xffff},{16,"FF00&F0F0=",0xf000},{16,"2A6D^FFFF=",0xd592},{16,"2A6Dd",0x2a6},
+    };
+    ExtraTools s;
+    for(size_t i=0;i<sizeof sums/sizeof sums[0];++i) {
+        extra_init(&s,NULL);
+        while(s.binary.base!=sums[i].base) binary(&s,"b");
+        assert(binary(&s,sums[i].typed)==sums[i].value && !s.binary.error);
+    }
+    extra_init(&s,NULL);
+    assert(binary(&s,"1010bb")==10 && s.binary.base==16 && binary(&s,"F")==15); /* the number stays, and typing starts another */
+    assert(binary(&s,"b")==15 && s.binary.base==2);
+    binary(&s,"1/0="); assert(s.binary.error && !s.binary.op);
+    binary(&s,"+"); assert(!s.binary.error && !s.binary.op && !s.binary.value);
+    binary(&s,"1/0+"); assert(s.binary.error && binary(&s,"1")==1 && !s.binary.error);
+    binary(&s,"1+c"); assert(!s.binary.op && !s.binary.value && s.binary.base==2);
+    uint32_t seed=1;
+    for(int i=0;i<500000;++i) { /* any keys: 16 bits, and always a digit of the base */
+        seed=seed*1664525+1013904223;
+        press(&s,TOOL_BINARY,(int)(seed>>9)%(BIN_EQUALS+2),1,0);
+        assert(s.binary.value<=0xffff && s.binary.held<=0xffff && (s.binary.base==2||s.binary.base==10||s.binary.base==16));
+    }
 }
 
 static void test_counters(void) {
@@ -393,18 +457,17 @@ static void test_counters(void) {
     }
     extra_init(&s,tasks);
     press(&s,TOOL_COUNTER,1,1,0); assert(s.counter.values[0]==0); /* not below zero */
-    press(&s,TOOL_COUNTER,4,1,0); assert(s.counter.selected==3);
+    press(&s,TOOL_COUNTER,13,1,0); assert(s.counter.selected==3);
     s.counter.values[3]=9999998;
     press(&s,TOOL_COUNTER,0,3,0); assert(s.counter.values[3]==9999999); /* the largest it reads back */
     extra_init(&s,tasks); assert(s.counter.values[3]==9999999);
-    press(&s,TOOL_COUNTER,3,5,0); assert(s.counter.selected==1);
+    press(&s,TOOL_COUNTER,14,1,0); assert(s.counter.selected==0); /* there is no fifth */
+    press(&s,TOOL_COUNTER,11,1,0); assert(s.counter.selected==1);
     press(&s,TOOL_COUNTER,0,3,0);
     press(&s,TOOL_COUNTER,1,1,0); assert(s.counter.values[1]==2);
-    press(&s,TOOL_COUNTER,3,1,0);
+    press(&s,TOOL_COUNTER,12,1,0);
     press(&s,TOOL_COUNTER,0,1,0);
-    char a[96],b[96],c[96];
-    show(&s,TOOL_COUNTER,0,NULL,a,b,c);
-    assert(!strcmp(a,"C: 1") && !strcmp(b,"A:0  B:2  C:1  D:9999999") && !strcmp(c,"Saved to SD card"));
+    assert(!s.counter.save_error);
     extra_init(&s,tasks);
     static const int saved[4]={0,2,1,9999999};
     assert(!memcmp(s.counter.values,saved,sizeof saved)); /* every change was saved, the lowered one too */
@@ -415,8 +478,7 @@ static void test_counters(void) {
         if(i<3) extra_init(&s,nowhere[i]);
         else { extra_init(&s,tasks); assert(s.counter.path[0]); }
         press(&s,TOOL_COUNTER,0,1,0);
-        show(&s,TOOL_COUNTER,0,NULL,a,b,c);
-        assert(!strcmp(a,"A: 1") && !strcmp(c,"Storage write failed"));
+        assert(s.counter.values[0]==1 && s.counter.save_error);
     }
     /* The longest folder that fits, and one letter more. */
     char deep[400];
@@ -431,8 +493,7 @@ static void test_counters(void) {
 }
 
 static void test_labels(void) {
-    static const int buttons[TOOL_COUNT]={[TOOL_POMODORO]=7,[TOOL_METRONOME]=8,[TOOL_CONVERTER]=18,[TOOL_RANDOM]=6,
-                                          [TOOL_COUNTDOWN]=6,[TOOL_DATE]=5,[TOOL_ENGINEERING]=6,[TOOL_COUNTER]=5};
+    static const int buttons[TOOL_COUNT]={[TOOL_METRONOME]=8,[TOOL_CONVERTER]=18,[TOOL_COUNTDOWN]=6};
     ExtraTools s;
     extra_init(&s,NULL);
     for(int kind=0;kind<TOOL_COUNT;++kind) {
@@ -445,8 +506,8 @@ static void test_labels(void) {
         }
     }
     assert(extra_button_count(TOOL_COUNT)==0 && !*extra_button_label(&s,TOOL_COUNT,0));
-    static const struct { ToolKind kind; const char *off,*on; } start[]={{TOOL_POMODORO,"Start","Pause"},{TOOL_COUNTDOWN,"Start","Pause"},{TOOL_METRONOME,"Start","Stop"}};
-    for(int i=0;i<3;++i) {
+    static const struct { ToolKind kind; const char *off,*on; } start[]={{TOOL_COUNTDOWN,"Start","Pause"},{TOOL_METRONOME,"Start","Stop"}};
+    for(int i=0;i<2;++i) {
         assert(!strcmp(extra_button_label(&s,start[i].kind,0),start[i].off));
         press(&s,start[i].kind,0,1,0);
         assert(!strcmp(extra_button_label(&s,start[i].kind,0),start[i].on));
@@ -463,6 +524,7 @@ int main(void) {
     test_metronome();
     test_random();
     test_engineering();
+    test_binary();
     test_counters();
     test_labels();
     char dir[]="/tmp/q2-extra-suite-XXXXXX";
@@ -474,14 +536,11 @@ int main(void) {
     extra_init(&s,tasks);
     assert(s.pomo.work_minutes==25 && s.pomo.break_minutes==5);
     assert(s.metro.bpm==120 && s.countdown.remaining_ms==300000);
-    assert(extra_button_count(TOOL_POMODORO)==7);
     char a[96],b[96],c[96];
     const struct tm leap={.tm_year=124,.tm_mon=1,.tm_mday=29};
     extra_action(&s,TOOL_POMODORO,0,1000,&leap); /* start 25 minutes */
     extra_tick(&s,1501000);
     assert(s.pomo.sessions==1 && s.pomo.phase==1);
-    show(&s,TOOL_POMODORO,1501000,&leap,a,b,c);
-    assert(strstr(b,"break"));
     extra_action(&s,TOOL_POMODORO,0,1502000,&leap); /* pause */
     assert(!s.pomo.running);
     extra_action(&s,TOOL_POMODORO,2,1503000,&leap); /* back to focus */
@@ -586,37 +645,10 @@ int main(void) {
     s.converter.kind=7;s.converter.from=1;s.converter.to=0;
     assert(converter_result(&s.converter,&result) && result>1.048575 && result<1.048577);
 
-    extra_action(&s,TOOL_RANDOM,0,1000,&leap);
-    assert(s.random.result>=1 && s.random.result<=100);
-    extra_action(&s,TOOL_RANDOM,1,1000,&leap);
-    assert(s.random.result>=1 && s.random.result<=6);
-    extra_action(&s,TOOL_RANDOM,1,1000,&leap);
-    assert(s.random.result==0 || s.random.result==1);
-
-    extra_action(&s,TOOL_DATE,2,1000,&leap);
-    show(&s,TOOL_DATE,0,&leap,a,b,c);
-    assert(!strcmp(a,"2024-03-01"));
-    extra_action(&s,TOOL_DATE,1,1000,&leap);
-    assert(s.date.delta==0);
-    extra_action(&s,TOOL_DATE,0,1000,&leap);
-    show(&s,TOOL_DATE,0,&leap,a,b,c);
-    assert(!strcmp(a,"2024-01-30"));
-    extra_action(&s,TOOL_DATE,4,1000,&leap);
-    assert(s.date.delta==0);
-
-    show(&s,TOOL_ENGINEERING,0,&leap,a,b,c);
-    assert(strstr(a,"2 V") && strstr(a,"0.04 W"));
-    extra_action(&s,TOOL_ENGINEERING,0,0,&leap);
-    show(&s,TOOL_ENGINEERING,0,&leap,a,b,c);
-    assert(strstr(a,"2.5 V"));
-    extra_action(&s,TOOL_ENGINEERING,0,0,&leap);
-    show(&s,TOOL_ENGINEERING,0,&leap,a,b,c);
-    assert(strstr(a,"15 h"));
-
     extra_action(&s,TOOL_COUNTER,0,0,&leap);
     extra_action(&s,TOOL_COUNTER,0,0,&leap);
     assert(s.counter.values[0]==2 && !s.counter.save_error);
-    extra_action(&s,TOOL_COUNTER,3,0,&leap);
+    extra_action(&s,TOOL_COUNTER,11,0,&leap);
     extra_action(&s,TOOL_COUNTER,0,0,&leap);
     assert(s.counter.values[1]==1);
     ExtraTools second;
@@ -626,6 +658,6 @@ int main(void) {
     assert(second.counter.values[0]==0);
     assert(unlink(counters)==0);
     assert(rmdir(dir)==0);
-    puts("Eight offline tools: timers, converters, RNG, Gregorian dates, engineering and SD counters passed");
+    puts("Nine offline tools: timers, converters, RNG, Gregorian dates, engineering, binary sums and SD counters passed");
     return 0;
 }

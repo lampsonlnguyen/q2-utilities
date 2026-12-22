@@ -40,6 +40,18 @@ static bool counter_save(EventCounterState *s) {
     unlink(temp);
     return false;
 }
+static uint32_t next_random(RandomState *s) {
+    uint32_t x=s->seed;
+    x^=x<<13;x^=x>>17;x^=x<<5;
+    s->seed=x?x:0x51633e2du;
+    return s->seed;
+}
+static int random_from(RandomState *s,int lo,int hi) {
+    return lo+(int)(next_random(s)%(unsigned)(hi-lo+1));
+}
+static void random_roll(RandomState *s) {
+    s->result=random_from(s,s->lo,s->hi);
+}
 void extra_init(ExtraTools *s, const char *task_path) {
     memset(s,0,sizeof *s);
     s->pomo.work_minutes=25;
@@ -54,8 +66,15 @@ void extra_init(ExtraTools *s, const char *task_path) {
     s->converter.fresh=true;
     s->random.seed=(uint32_t)time(NULL)^0x9e3779b9u;
     if(!s->random.seed)s->random.seed=1;
-    s->random.lo=1;s->random.hi=100;s->random.result=0;
-    s->engineering.a=100;s->engineering.b=0.02;s->engineering.c=1000;
+    s->random.lo=1;s->random.hi=100;s->random.dice=2;
+    random_roll(&s->random); /* something to show at once */
+    s->random.face[0]=random_from(&s->random,1,6);
+    s->random.face[1]=random_from(&s->random,1,6);
+    s->random.heads=random_from(&s->random,0,1);
+    static const int start[ENG_MODES][3]={{48,190,0},{130,88,96},{200,280,0}}; /* 100 ohm 20 mA; 5 V 4.7k 10k; 3000 mAh 200 mA */
+    memcpy(s->engineering.at,start,sizeof start);
+    s->binary.base=2;
+    s->binary.fresh=true;
     if(task_path) {
         const char *slash=strrchr(task_path,'/');
         if(slash) {
@@ -157,20 +176,6 @@ void extra_tick(ExtraTools *s, int64_t now) {
         }
     }
 }
-static uint32_t next_random(RandomState *s) {
-    uint32_t x=s->seed;
-    x^=x<<13;x^=x>>17;x^=x<<5;
-    s->seed=x?x:0x51633e2du;
-    return s->seed;
-}
-static void random_roll(RandomState *s) {
-    if(s->kind==1)s->result=(int)(next_random(s)%6u)+1;
-    else if(s->kind==2)s->result=(int)(next_random(s)&1u);
-    else {
-        unsigned span=(unsigned)((int64_t)s->hi-s->lo+1);
-        s->result=s->lo+(int)(next_random(s)%span);
-    }
-}
 /* Howard Hinnant civil-date algorithm; Gregorian, no local time/DST
  * arithmetic, for dates ranging 1900-2100. */
 static int64_t days_from_civil(int y, unsigned m, unsigned d) {
@@ -210,13 +215,30 @@ static void pomodoro_action(PomodoroState *s, int code, int64_t now) {
     } else if(code==2) {
         s->running=false;s->phase^=1;
         s->remaining_ms=(int64_t)(s->phase?s->break_minutes:s->work_minutes)*MINUTE_MS;
-    } else if(code==3 || code==4) {
-        s->work_minutes=bounded(s->work_minutes+(code==4?1:-1),1,120);
-        if(!s->phase){s->running=false;s->remaining_ms=(int64_t)s->work_minutes*MINUTE_MS;}
-    } else if(code==5 || code==6) {
-        s->break_minutes=bounded(s->break_minutes+(code==6?1:-1),1,60);
-        if(s->phase){s->running=false;s->remaining_ms=(int64_t)s->break_minutes*MINUTE_MS;}
     }
+}
+/* A session under way keeps its length: a change counts from the next one. */
+static void pomodoro_adjust(PomodoroState *s,int card,int steps) {
+    int *minutes=card?&s->break_minutes:&s->work_minutes,old=*minutes;
+    *minutes=bounded(old+steps,1,card?60:99);
+    if(s->phase==card && !s->running && s->remaining_ms==old*MINUTE_MS) s->remaining_ms=*minutes*MINUTE_MS;
+}
+void pomodoro_write(const PomodoroState *s,char *text,size_t size) {
+    snprintf(text,size,"%lld %lld %d %d %d %d %d\n",(long long)s->due_ms,(long long)s->remaining_ms,
+             s->work_minutes,s->break_minutes,s->sessions,s->phase,s->running);
+}
+bool pomodoro_read(PomodoroState *s,const char *text,int64_t now) {
+    long long due,remaining;
+    int work,rest,sessions,phase,running;
+    if(sscanf(text,"%lld %lld %d %d %d %d %d",&due,&remaining,&work,&rest,&sessions,&phase,&running)!=7) return false;
+    if(work<1||work>99||rest<1||rest>60||sessions<0||sessions>COUNTER_LIMIT||phase<0||phase>1||running<0||running>1||
+       remaining<0||remaining>99*MINUTE_MS||(running&&(due<0||due-now>99*MINUTE_MS))) return false;
+    *s=(PomodoroState){due,remaining,work,rest,sessions,phase,running};
+    if(running && now-due>60*MINUTE_MS) { /* left behind long ago */
+        s->running=false;s->phase=s->sessions=0;
+        s->remaining_ms=work*MINUTE_MS;
+    }
+    return true;
 }
 void metro_click_pcm(int16_t *stereo, bool accent)
 {
@@ -345,56 +367,117 @@ static void converter_action(ConverterState *s,int code) {
     }
 }
 static void random_action(RandomState *s,int code) {
-    if(code==0)random_roll(s);
-    if(code==1) {s->kind=(s->kind+1)%3;random_roll(s);}
-    if(s->kind!=0)return;
-    if(code==2)s->lo=bounded(s->lo-1,-10000,s->hi);
-    if(code==3)s->lo=bounded(s->lo+1,-10000,s->hi);
-    if(code==4)s->hi=bounded(s->hi-1,s->lo,10000);
-    if(code==5)s->hi=bounded(s->hi+1,s->lo,10000);
-}
-static void engineering_action(EngineeringState *s,int code) {
-    if(code==0) {
-        s->mode=(s->mode+1)%3;s->field=0;
-        if(s->mode==0){s->a=100;s->b=0.02;s->c=1000;}
-        if(s->mode==1){s->a=5;s->b=1000;s->c=1000;}
-        if(s->mode==2){s->a=3000;s->b=200;s->c=1000;}
-        return;
+    if(code==1) s->dice=3-s->dice;
+    if(code>=10 && code<10+RANDOM_KINDS) s->kind=code-10;
+    if(code!=0) return;
+    if(s->kind==RANDOM_NUMBER) {
+        memmove(s->before+1,s->before,sizeof s->before-sizeof s->before[0]);
+        s->before[0]=s->result;
+        if(s->before_count<4) s->before_count++;
+        random_roll(s);
+    } else if(s->kind==RANDOM_DICE) {
+        for(int i=0;i<2;i++) s->face[i]=random_from(s,1,6);
+    } else {
+        s->heads=random_from(s,0,1);
+        int *count=s->heads?&s->heads_count:&s->tails_count;
+        if(*count<COUNTER_LIMIT) ++*count;
     }
-    if(code==1){s->field=(s->field+1)%(s->mode==1?3:2);return;}
-    if(code<2||code>5)return;
-    int sign=code==2||code==4?-1:1;
-    int factor=code==4||code==5?10:1;
-    double *value=s->field==0?&s->a:s->field==1?&s->b:&s->c;
-    double step=1;
-    if(s->mode==0)step=s->field==0?10:0.005;
-    if(s->mode==1)step=s->field==0?1:100;
-    if(s->mode==2)step=s->field==0?100:10;
-    *value+=sign*factor*step;
-    if(*value<step)*value=step;
-    if(*value>1000000)*value=1000000;
+}
+int64_t date_result(const DateState *s,const struct tm *today,int *year,int *month,int *day,int *weekday) {
+    int64_t from=days_from_civil(today->tm_year+1900,(unsigned)today->tm_mon+1,(unsigned)today->tm_mday);
+    int at=(today->tm_year+1900)*12+today->tm_mon+s->months, y=at/12, m=at%12+1;
+    unsigned last=(unsigned)(days_from_civil(m==12?y+1:y,m==12?1:(unsigned)m+1,1)-days_from_civil(y,(unsigned)m,1));
+    unsigned d=(unsigned)today->tm_mday>last?last:(unsigned)today->tm_mday; /* 31 January + 1 month is February's last day */
+    int64_t to=days_from_civil(y,(unsigned)m,d)+s->weeks*7+s->days;
+    unsigned mm,dd;
+    civil_from_days(to,year,&mm,&dd);
+    *month=(int)mm;*day=(int)dd;
+    *weekday=(int)(((to+4)%7+7)%7);
+    return to-from;
+}
+/* Resistors turn through the E24 series, the rest through every value of two figures. */
+static const int e24[]={10,11,12,13,15,16,18,20,22,24,27,30,33,36,39,43,47,51,56,62,68,75,82,91};
+static const struct { bool resistor; double divide; int last; } scales[ENG_MODES][3]={
+    {{true,10,168},{false,1e5,450}},                /* 1 ohm to 10 M, 100 uA to 10 A */
+    {{false,100,360},{true,10,168},{true,10,168}},  /* 0.1 V to 1 kV */
+    {{false,1,360},{false,100,450}},                /* 10 mAh to 100 Ah, 0.1 mA to 10 A */
+};
+int engineering_fields(const EngineeringState *s) { return s->mode==ENG_DIVIDER?3:2; }
+double engineering_value(const EngineeringState *s,int field) {
+    int at=s->at[s->mode][field],per=scales[s->mode][field].resistor?24:90;
+    double value=per==24?e24[at%24]:10+at%90;
+    for(int i=at/per;i>0;i--) value*=10;
+    return value/scales[s->mode][field].divide;
+}
+static unsigned binary_apply(BinaryState *s) {
+    unsigned a=s->held,b=s->value;
+    switch(s->op) {
+    case BIN_AND: return a&b;
+    case BIN_OR: return a|b;
+    case BIN_XOR: return a^b;
+    case BIN_ADD: return a+b;
+    case BIN_SUB: return a-b;
+    case BIN_MUL: return a*b;
+    default:
+        if(!b) { s->error=true; return 0; }
+        return a/b;
+    }
+}
+static void binary_action(BinaryState *s,int code) {
+    if(code==BIN_BASE) { s->base=s->base==2?10:s->base==10?16:2; s->fresh=true; return; }
+    if(code==BIN_CLEAR || s->error) {
+        *s=(BinaryState){.base=s->base,.fresh=true};
+        if(code==BIN_CLEAR || code>=BIN_AND) return;
+    }
+    if(code>=0 && code<s->base) {
+        if(s->fresh) s->value=0;
+        if(s->value*(unsigned)s->base+(unsigned)code<=0xffff) s->value=s->value*(unsigned)s->base+(unsigned)code;
+        s->operand=true;s->fresh=false;
+    } else if(code==BIN_DELETE) {
+        s->value/=(unsigned)s->base;
+        s->operand=true;s->fresh=false;
+    } else if(code==BIN_NOT || code==BIN_LEFT || code==BIN_RIGHT) {
+        s->value=(code==BIN_NOT?~s->value:code==BIN_LEFT?s->value<<1:s->value>>1)&0xffff;
+        s->operand=s->fresh=true;
+    } else if(code>=BIN_AND) {
+        if(s->op && !s->operand && code==BIN_EQUALS) return;
+        if(s->op && s->operand) s->value=binary_apply(s)&0xffff;
+        s->held=s->value;
+        s->op=s->error || code==BIN_EQUALS?0:code;
+        s->operand=false;s->fresh=true;
+    }
+}
+void extra_adjust(ExtraTools *s,ToolKind kind,int card,int steps) {
+    if(kind==TOOL_POMODORO) pomodoro_adjust(&s->pomo,card,steps);
+    else if(kind==TOOL_RANDOM && card==0) s->random.lo=bounded(s->random.lo+steps,0,s->random.hi);
+    else if(kind==TOOL_RANDOM) s->random.hi=bounded(s->random.hi+steps,s->random.lo,RANDOM_LIMIT);
+    else if(kind==TOOL_DATE) {
+        int *value=card==0?&s->date.months:card==1?&s->date.weeks:&s->date.days;
+        int limit=card==0?1200:card==1?999:9999;
+        *value=bounded(*value+steps,-limit,limit);
+    } else if(kind==TOOL_ENGINEERING) {
+        EngineeringState *e=&s->engineering;
+        e->at[e->mode][card]=bounded(e->at[e->mode][card]+steps,0,scales[e->mode][card].last);
+    }
 }
 void extra_action(ExtraTools *s,ToolKind kind,int code,int64_t now,const struct tm *today) {
     extra_tick(s,now);
+    (void)today;
     switch(kind) {
     case TOOL_POMODORO: pomodoro_action(&s->pomo,code,now);break;
     case TOOL_METRONOME: metronome_action(&s->metro,code,now);break;
     case TOOL_COUNTDOWN: countdown_action(&s->countdown,code,now);break;
     case TOOL_CONVERTER: converter_action(&s->converter,code);break;
     case TOOL_RANDOM: random_action(&s->random,code);break;
-    case TOOL_DATE:
-        if(code==4)s->date.delta=0;
-        else s->date.delta=bounded(s->date.delta+(code==0?-30:code==1?-1:code==2?1:30),-36525,36525);
-        (void)today;
-        break;
-    case TOOL_ENGINEERING: engineering_action(&s->engineering,code);break;
+    case TOOL_DATE: if(code==0) s->date=(DateState){0}; break;
+    case TOOL_ENGINEERING: if(code>=10 && code<10+ENG_MODES) s->engineering.mode=code-10; break;
+    case TOOL_BINARY: binary_action(&s->binary,code);break;
     case TOOL_COUNTER: {
         EventCounterState *e=&s->counter;
         if(code==0 && e->values[e->selected]<COUNTER_LIMIT)e->values[e->selected]++;
         if(code==1 && e->values[e->selected]>0)e->values[e->selected]--;
         if(code==2)e->values[e->selected]=0;
-        if(code==3)e->selected=(e->selected+1)%4;
-        if(code==4)e->selected=(e->selected+3)%4;
+        if(code>=10 && code<14)e->selected=code-10;
         if(code>=0 && code<=2)e->save_error=!counter_save(e);
         break;
     }
@@ -403,58 +486,34 @@ void extra_action(ExtraTools *s,ToolKind kind,int code,int64_t now,const struct 
 }
 int extra_button_count(ToolKind kind) {
     switch(kind) {
-    case TOOL_POMODORO:return 7;
     case TOOL_METRONOME:return 8;
     case TOOL_CONVERTER:return 18;
-    case TOOL_RANDOM:return 6;
     case TOOL_COUNTDOWN:return 6;
-    case TOOL_DATE:return 5;
-    case TOOL_ENGINEERING:return 6;
-    case TOOL_COUNTER:return 5;
     default:return 0;
     }
 }
 const char *extra_button_label(const ExtraTools *s,ToolKind kind,int code) {
-    static const char *const pomo[]={"Start","Reset","Work/Rest","Work -","Work +","Rest -","Rest +"};
     static const char *const metro[]={"Start","-1","+1","-10","+10","Beats","Tap","Mute"};
     static const char *const count[]={"Start","Reset","-1 min","+1 min","-10 sec","+10 sec"};
     static const char *const conv[]={"Category","Swap","From","To","0","1","2","3","4","5","6","7","8","9",".","+/-","Clear","Del"};
-    static const char *const random[]={"Generate","Mode","Min -","Min +","Max -","Max +"};
-    static const char *const date[]={"-30 days","-1 day","+1 day","+30 days","Today"};
-    static const char *const eng[]={"Mode","Select","-Small","+Small","-Large","+Large"};
-    static const char *const counter[]={"+1","-1","Reset","Next","Previous"};
     if(code<0||code>=extra_button_count(kind))return "";
-    if(kind==TOOL_POMODORO && code==0)return s->pomo.running?"Pause":"Start";
     if(kind==TOOL_METRONOME && code==7)return s->metro.muted?"Unmute":"Mute";
     if(kind==TOOL_METRONOME && code==0)return s->metro.running?"Stop":"Start";
     if(kind==TOOL_COUNTDOWN && code==0)return s->countdown.running?"Pause":"Start";
     switch(kind) {
-    case TOOL_POMODORO:return pomo[code];
     case TOOL_METRONOME:return metro[code];
     case TOOL_CONVERTER:return conv[code];
-    case TOOL_RANDOM:return random[code];
     case TOOL_COUNTDOWN:return count[code];
-    case TOOL_DATE:return date[code];
-    case TOOL_ENGINEERING:return eng[code];
-    case TOOL_COUNTER:return counter[code];
     default:return "";
     }
 }
 void extra_display(const ExtraTools *s,ToolKind kind,int64_t now,
                    const struct tm *today,char *a,size_t na,char *b,size_t nb,char *c,size_t nc) {
+    (void)today;
     if(na)a[0]=0;
     if(nb)b[0]=0;
     if(nc)c[0]=0;
     switch(kind) {
-    case TOOL_POMODORO: {
-        const PomodoroState *p=&s->pomo;
-        duration(a,na,p->running?left_ms(p->due_ms,now):p->remaining_ms);
-        snprintf(b,nb,"%s  |  %s",p->phase?"Short break":"Focus",
-                 p->running?"Running":"Paused");
-        snprintf(c,nc,"Work %dm  Rest %dm  Sessions %d",
-                 p->work_minutes,p->break_minutes,p->sessions);
-        break;
-    }
     case TOOL_METRONOME: {
         const MetronomeState *m=&s->metro;
         int beat=1;
@@ -481,52 +540,6 @@ void extra_display(const ExtraTools *s,ToolKind kind,int64_t now,
             snprintf(b,nb,"= %.9g %s",result,converter_unit(q,true));
         else snprintf(b,nb,"Invalid temperature");
         snprintf(c,nc,"%s",converter_category(q));
-        break;
-    }
-    case TOOL_RANDOM: {
-        const RandomState *r=&s->random;
-        if(r->kind==0)snprintf(a,na,"%d",r->result);
-        else if(r->kind==1)snprintf(a,na,"D6: %d",r->result);
-        else snprintf(a,na,"%s",r->result?"Heads":"Tails");
-        snprintf(b,nb,"%s",r->kind==0?"Random integer":r->kind==1?"Six-sided die":"Coin toss");
-        snprintf(c,nc,r->kind==0?"Range %d .. %d":"Not cryptographically secure",r->lo,r->hi);
-        break;
-    }
-    case TOOL_DATE: {
-        if(!today)break;
-        int y; unsigned m,d;
-        const int year=today->tm_year+1900;
-        int64_t day=days_from_civil(year,(unsigned)today->tm_mon+1,
-                                    (unsigned)today->tm_mday)+s->date.delta;
-        civil_from_days(day,&y,&m,&d);
-        snprintf(a,na,"%04d-%02u-%02u",y,m,d);
-        snprintf(b,nb,"%+d days from today",s->date.delta);
-        snprintf(c,nc,"Q2 local date | Gregorian calendar");
-        break;
-    }
-    case TOOL_ENGINEERING: {
-        const EngineeringState *e=&s->engineering;
-        if(e->mode==0) {
-            snprintf(a,na,"V=%.5g V  P=%.5g W",e->a*e->b,e->a*e->b*e->b);
-            snprintf(b,nb,"R=%.5g Ohm   I=%.5g A",e->a,e->b);
-            snprintf(c,nc,"Ohm's law | Editing %s",e->field?"Current":"Resistance");
-        } else if(e->mode==1) {
-            snprintf(a,na,"Vout = %.5g V",e->a*e->c/(e->b+e->c));
-            snprintf(b,nb,"Vin %.4gV  R1 %.4g  R2 %.4g",e->a,e->b,e->c);
-            snprintf(c,nc,"Divider | Editing %s",e->field==0?"Vin":e->field==1?"R1":"R2");
-        } else {
-            snprintf(a,na,"Runtime %.5g h",e->a/e->b);
-            snprintf(b,nb,"Battery %.5g mAh | %.5g mA",e->a,e->b);
-            snprintf(c,nc,"Ideal estimate | Editing %s",e->field?"Load":"Capacity");
-        }
-        break;
-    }
-    case TOOL_COUNTER: {
-        const EventCounterState *e=&s->counter;
-        snprintf(a,na,"%c: %d",'A'+e->selected,e->values[e->selected]);
-        snprintf(b,nb,"A:%d  B:%d  C:%d  D:%d",e->values[0],e->values[1],
-                 e->values[2],e->values[3]);
-        snprintf(c,nc,"%s",e->save_error?"Storage write failed":"Saved to SD card");
         break;
     }
     default:break;

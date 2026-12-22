@@ -14,21 +14,16 @@ Open **Library → Utilities** to access the following tools.
 | To-Do List | Add, complete, reopen, and delete up to 32 tasks. Type names of up to 140 characters on the Q2's own T9 keypad (`, abc def Del / ghi jkl mno ABC / pqrs tuv wxyz 123 / .?! space Done Clear`): press a key again within 1.2 s to cycle its letters (the letters show above the keypad), ABC switches case, 123 types digits, and Done saves; a count above the keypad shows how many you have used, and long names end in "…" in the list and wrap in full on the task's page. Deleting a task asks first. Tasks are saved in `.utilities/tasks.tsv` on the SD card. |
 | Calculator | Add, subtract, multiply, and divide with decimal input. Operations are evaluated in entry order. **C** clears the calculator and **Del** erases the last digit. |
 | Metronome | Classic Wittner-style pyramid, swinging pendulum, 30–300 BPM, tap tempo, adjustable beats per bar, and toggleable audio clicks. |
-
 | Timer | Set a countdown, start or pause, and cancel; supports a saved alarm ringtone. |
 | Unit Converter | Eleven offline categories, independent From/To selectors, signed decimal keypad, Swap, and instant results. |
 | Weather | Current conditions, seven-day forecasts, home and saved city, Celsius/Fahrenheit, offline cache and manual refresh. |
 | Ringtone Editor | Browse music on the SD card, choose a clip, preview and save an alarm ringtone. |
-
-### Planned or not exposed in the native menu
-| Tool | Features |
-| --- | --- |
-| Binary Calculator | This is a tool—digital, scientific, or web-based—that performs arithmetic, logical operations, and number conversions using the base-2 numeral system (0 and 1, called bits). Each bit position represents a power of two (\(2^{n}\): 1, 2, 4, 8, 16, and so on from right to left), matching how digital circuits represent two states such as on and off. |
-| Pomodoro | Adjustable work/break intervals, session count, monotonic running/paused countdown. |
-| Random Generator | Random integer in adjustable range, six-sided die and coin flip. Not suitable for security/cryptography. |
-| Date Calculator | Add/subtract days from the Q2's local date, correctly handling leap years. |
-| Engineering Calculator | Ohm's law (V, P from R/I), voltage divider, and ideal battery life; editable parameters. |
-| Event Counter | Four independent tally channels, increment/decrement/reset, saved atomically to `.utilities/counters.tsv` on SD. |
+| Pomodoro | Focus and break lengths, a ring that runs down, and a dot for each focus done. A running session continues if Q2 Pod closes the tool; it is kept in RAM, until the Q2 restarts. It makes no sound. |
+| Date Calculator | The date a number of months, weeks and days from today, before or after, with its weekday. A month without that day gives its last one. |
+| Binary Calculator | 16-bit whole numbers without a sign, in binary, decimal or hexadecimal, all shown at once. AND, OR, XOR, NOT, shifts by one, + − × ÷, in the order entered; what goes past 16 bits is dropped. |
+| Engineering | Ohm's law (voltage and power from resistance and current), voltage divider, and ideal battery life. Resistors turn through the E24 values, the rest through two figures. |
+| Event Counter | Four tally counters, saved in `.utilities/counters.tsv` on the SD card. Reset asks first. |
+| Random Generator | A number between two ends (0 to 9999), one or two dice, or a coin with a count of both sides. Not for passwords or cryptography. |
 
 <!-- q2-readme-screenshots:start -->
 ## Screenshots
@@ -43,6 +38,18 @@ Actual app renderer output captured in the desktop host test environment.
 
 <p align="center">
   <img src="docs/screenshots/calculator.png" alt="Calculator" width="240">
+  <img src="docs/screenshots/pomodoro.png" alt="Pomodoro" width="240">
+  <img src="docs/screenshots/date-calculator.png" alt="Date Calculator" width="240">
+</p>
+
+<p align="center">
+  <img src="docs/screenshots/binary-calculator.png" alt="Binary Calculator" width="240">
+  <img src="docs/screenshots/engineering.png" alt="Engineering" width="240">
+  <img src="docs/screenshots/event-counter.png" alt="Event Counter" width="240">
+</p>
+
+<p align="center">
+  <img src="docs/screenshots/random-generator.png" alt="Random Generator" width="240">
 </p>
 <!-- q2-readme-screenshots:end -->
 
@@ -53,9 +60,11 @@ full-screen interface or a native nested page (Weather and Ringtone Editor).
 Turn the clickwheel to highlight an item, press Centre to select, or tap the
 screen. Return goes back; holding Return is handled by Q2 Pod.
 
-The full-screen tools follow the Q2 theme and wheel sensitivity. The older
-internal tool groups remain in the source but are not exposed in the native
-menu. Event Counter data, if used, remains in `.utilities/counters.tsv`.
+The full-screen tools follow the Q2 theme and wheel sensitivity. In Pomodoro,
+Date Calculator, Engineering and Random Generator, a value on a card is changed
+as in Timer: press Centre on it, turn the wheel, and press Centre again. A
+finger can also drag it up or down. Values with a long way to go speed up when
+the wheel is turned fast.
 
 Timer and metronome features use device timing rather than frame counting.
 Physical audio output and behavior during firmware idle/termination depend on

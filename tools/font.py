@@ -13,7 +13,7 @@ from PIL import Image, ImageDraw, ImageFont
 
 SS = 8  # drawn this much larger and averaged down: no hinting, as the firmware's text
 # on the codes below the space
-EXTRA = {'ELLIPSIS': '\u2026', 'DIVIDE': '\u00f7', 'TIMES': '\u00d7', 'MINUS': '\u2212', 'DOT': '\u00b7'}
+EXTRA = {'MICRO': '\u00b5', 'OMEGA': '\u03a9', 'ELLIPSIS': '\u2026', 'DIVIDE': '\u00f7', 'TIMES': '\u00d7', 'MINUS': '\u2212', 'DOT': '\u00b7'}
 TEXT = ''.join(EXTRA.values()) + ''.join(map(chr, range(32, 127)))
 DIGITS = './0123456789:'
 REGULAR, BOLD, HEROS = sys.argv[1:4]

@@ -96,6 +96,30 @@ static void load_config(struct app *app, int hour)
     app_wheel_config(app, config);
 }
 
+/* Q2 Pod closes a tool left alone for two minutes, and a focus is longer: the session is kept in RAM, by
+ * the clock that a restart resets with it. */
+#define SESSION_FILE "/tmp/q2-utilities.pomodoro"
+static void session_load(struct app *app, int64_t now)
+{
+    char text[128];
+    read_text(SESSION_FILE, text, sizeof text);
+    pomodoro_read(&app->extra.pomo, text, now);
+}
+static void session_save(const struct app *app, char last[128])
+{
+    char text[128];
+    pomodoro_write(&app->extra.pomo, text, sizeof text);
+    if (!strcmp(text, last))
+        return;
+    strcpy(last, text);
+    FILE *file = fopen(SESSION_FILE ".new", "w");
+    if (!file)
+        return;
+    bool ok = fputs(text, file) >= 0;
+    if (fclose(file) || !ok || rename(SESSION_FILE ".new", SESSION_FILE))
+        unlink(SESSION_FILE ".new");
+}
+
 int main(int argc, char **argv)
 {
     if (argc > 1 && !strcmp(argv[1], "--menu"))
@@ -144,7 +168,8 @@ int main(int argc, char **argv)
     struct app app;
     app_init(&app, TASK_FILE);
     if (uri) {
-        app.screen = selected;
+        app_open_tool(&app, selected);
+        if (selected == POMODORO) session_load(&app, monotonic_ms());
         if(selected==RINGTONE) ringtone_load(&app,getenv("Q2_CONTEXT"));
         if (selected == CALENDAR) {
             time_t date = time(NULL);
@@ -170,6 +195,7 @@ int main(int argc, char **argv)
     int64_t next_sync=0;
     app.calendar_auto=true;
     int theme_hour = -1;
+    char session[128] = "";
     error = "Q2 Pod input socket stopped responding";
     while (!stopping && !app.quit) {
         time_t date = time(NULL);
@@ -227,10 +253,15 @@ int main(int argc, char **argv)
         }
         if (!can_pan)
             app_draw(&app, memory + visible * stride, stride, now, date, &today);
+        if (selected == POMODORO) session_save(&app, session); /* drawing moves it on to the next part */
         int timeout = app.screen == STOPWATCH && app.running ? 50 : 1000;
         if (app.screen == COUNTDOWN && app.extra.countdown.running) {
             /* The display shows whole seconds: redraw at the next boundary. */
             int64_t left = app.extra.countdown.due_ms - now;
+            timeout = left <= 0 ? 1 : (int)((left - 1) % 1000 + 1);
+        }
+        if (app.screen == POMODORO && app.extra.pomo.running) {
+            int64_t left = app.extra.pomo.due_ms - now;
             timeout = left <= 0 ? 1 : (int)((left - 1) % 1000 + 1);
         }
         if (app.screen == METRONOME && app.extra.metro.running) {
@@ -251,6 +282,7 @@ int main(int argc, char **argv)
                 int64_t old_due=app.extra.countdown.due_ms;
                 msg[n] = '\0';
                 app_input(&app, msg, monotonic_ms(), &today);
+                if (selected == POMODORO) session_save(&app, session);
                 if(selected==COUNTDOWN && (was_running!=app.extra.countdown.running || old_due!=app.extra.countdown.due_ms))
                     alarm_deadline(app.extra.countdown.running?app.extra.countdown.due_ms:0);
                 if(selected==RINGTONE && app.clip_request) {
@@ -262,8 +294,7 @@ int main(int argc, char **argv)
                     app.clip_status=ok?1:-1;
                     if(ok&&save) app.quit=true;
                 }
-                if (uri && (app.screen == HOME ||
-                            ((selected == METRONOME || selected == CONVERTER) && app.screen != selected)))
+                if (uri && app.screen == HOME)
                     app.quit = true;
             }
         }

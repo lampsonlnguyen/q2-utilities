@@ -401,7 +401,7 @@ static void check_menu(void)
             assert(menu_screen(line + 7, &found) && found != HOME);
             ++screens;
         }
-    assert(screens == 8 && menu_screen("ringtone", &found) && found == RINGTONE && menu_screen("timer", &found) && found == COUNTDOWN);
+    assert(screens == 14 && menu_screen("ringtone", &found) && found == RINGTONE && menu_screen("timer", &found) && found == COUNTDOWN);
     assert(!menu_screen("", &found) && !menu_screen("time", &found) && found == COUNTDOWN);
     assert(is(page("timer", "", ""), OK "screen\ttimer\tSet Timer\t\t\t\nlist\tsound\tRingtone Editor\t\t\t\n"));
 

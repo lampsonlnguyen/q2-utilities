@@ -588,56 +588,37 @@ static void timer_cards(const char *path)
     app_init(&app, path);
 }
 
+/* The tools built of cards, opened as from the menu and used by touch. */
 static void expanded_utilities(void)
 {
-    /* Unfinished categories are hidden on HOME but implementation stays
-     * testable by entering their screens directly. */
-    theme_is("[IPOD]\nTHEME=1\n",12);
-    tap(50,235,0);
-    assert(app.screen==HOME);
-    tap(50,267,0);
-    assert(app.screen==HOME);
     theme_is("",12);
-    app.screen=TIME_GROUP;
-    app.focus=0;
-    tap_row(0,0);
-    assert(app.screen==POMODORO);
-    tap(50,212,1000);
+    app_open_tool(&app,POMODORO);
+    tap(187,265,1000); /* Start */
     assert(app.extra.pomo.running);
-    back();assert(app.screen==TIME_GROUP);
-    tap_row(1,5000);
-    assert(app.screen==METRONOME);
-    tap(70,240,6000); /* Start: y=222..253 */
-    assert(app.extra.metro.running);
-    back();assert(app.screen==TIME_GROUP);
-    tap_row(2,7000);
-    assert(app.screen==COUNTDOWN);
+    back();assert(app.screen==HOME);
+    app_open_tool(&app,COUNTDOWN);
     tap(280,240,7000);
     assert(app.extra.countdown.running);
     back();assert(app.screen==HOME);
 
-    app.screen=TOOL_GROUP;
-    app.focus=0;
-    static const enum screen types[]={CONVERTER,RANDOMIZER,DATE_CALC,ENGINEERING,EVENT_COUNTER};
-    for(int i=0;i<5;i++) {
-        tap_row(i,9000+i);
-        assert(app.screen==types[i]);
+    static const enum screen types[]={CONVERTER,RANDOMIZER,DATE_CALC,ENGINEERING,EVENT_COUNTER,BINARY,POMODORO,METRONOME};
+    for(int i=0;i<8;i++) {
+        app_open_tool(&app,types[i]);
+        app_draw(&app,pixels,HEIGHT,9000,UTC,&today);
         if(app.screen==CONVERTER) {
             tap(320,214,10000); /* Clear */
             tap(50,246,10001); /* 1 */
             tap(140,278,10002); /* decimal */
             tap(140,214,10003); /* 5 */
             assert(!strcmp(app.extra.converter.entry,"1.5"));
-            app_draw(&app,pixels,HEIGHT,10004,UTC,&today);
         }
         if(app.screen==EVENT_COUNTER) {
-            tap(50,212,10000); /* +1 */
+            tap(187,265,10000); /* +1 */
             assert(app.extra.counter.values[0]==1 && !app.extra.counter.save_error);
         }
         back();
-        assert(app.screen==TOOL_GROUP);
+        assert(app.screen==HOME);
     }
-    back();assert(app.screen==HOME);
 }
 
 static bool gold_near(int cx, int cy, int r)
@@ -657,14 +638,8 @@ static void metronome_classic(void)
      * vertical on the centre line, the face is ivory, the base
      * is dark, and the weight sits on the 120 BPM mark (y=127). */
     theme_is("[IPOD]\nTHEME=1\nLIGHT=1\n", 12);
-    app.screen = TIME_GROUP; /* Hidden menu; verify retained metronome screen. */
-    app.focus = 0;
-    tap(50, 78, 5000); /* Metronome row */
+    app_open_tool(&app, METRONOME);
     assert(app.screen == METRONOME);
-    /* expanded_utilities() above left it running; stop it so the
-     * at-rest frame really is at rest. */
-    if (app.extra.metro.running)
-        tap(70, 240, 5000);
     assert(!app.extra.metro.running);
     app_draw(&app, pixels, HEIGHT, 5000, UTC, &today);
     assert((pixels[187 * HEIGHT + HEIGHT - 1 - 100] & 0xffffff) == 0xb9bec4);
@@ -686,8 +661,6 @@ static void metronome_classic(void)
     assert(!gold_near(237, 80, 5));
     tap(70, 240, 7000); /* Stop */
     assert(!app.extra.metro.running);
-    back(); /* -> TIME_GROUP */
-    assert(app.screen == TIME_GROUP);
     back(); /* -> HOME */
     assert(app.screen == HOME);
     theme_is("", 12);

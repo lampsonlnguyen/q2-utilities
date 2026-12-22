@@ -10,10 +10,10 @@
 enum { WIDTH = 375, HEIGHT = 320, TASK_LIMIT = 32, TASK_LENGTH = 140, LAP_LIMIT = 4 };
 
 enum screen { HOME, STOPWATCH, CALENDAR, TODO, CALCULATOR, WORLD_CLOCK, WC_DETAIL, EDIT_TASK, TASK_ACTIONS, WC_MAP,
-              TIME_GROUP, TOOL_GROUP, POMODORO, METRONOME, COUNTDOWN,
-              CONVERTER, RANDOMIZER, DATE_CALC, ENGINEERING, EVENT_COUNTER, RINGTONE, CAL_SETTINGS, CAL_AGENDA };
+              POMODORO, METRONOME, COUNTDOWN,
+              CONVERTER, RANDOMIZER, DATE_CALC, ENGINEERING, EVENT_COUNTER, BINARY, RINGTONE, CAL_SETTINGS, CAL_AGENDA };
 
-enum { CONFIRM_NONE, CONFIRM_DELETE, CONFIRM_DISCONNECT };
+enum { CONFIRM_NONE, CONFIRM_DELETE, CONFIRM_DISCONNECT, CONFIRM_RESET };
 
 struct task {
     bool done;
@@ -29,6 +29,9 @@ struct app {
     int list_top; /* To-Do List, World Clock: the first row shown */
     int confirm; /* what the pop-up asks, confirm_act on the act rather than Cancel */
     bool confirm_act;
+    bool tool_edit; /* the wheel turns the chosen card's value; how many steps in a row were fast */
+    int tool_run;
+    int64_t tool_at;
     int stopwatch_mode;
     bool running;
     int64_t started, elapsed, laps[LAP_LIMIT], lap_mark; /* laps[]: newest first, each the time since the lap before */
@@ -76,6 +79,8 @@ void app_theme(const char *config, const char *card, const char *popup, int hour
 void app_time(char *text, size_t size, int hour, int min);
 void app_init(struct app *app, const char *task_path);
 void calendar_load_view(struct app *app, const char *path);
+/* Open a tool from the menu, on its main button. */
+void app_open_tool(struct app *app, enum screen tool);
 void app_open_calendar(struct app *app, const struct tm *today);
 void app_input(struct app *app, const char *message, int64_t now, const struct tm *today);
 /* Draw an opaque frame into a portrait framebuffer. Stride is in pixels.

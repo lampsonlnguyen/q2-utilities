@@ -39,25 +39,30 @@ Per-tool layouts:
 
 | Tool | Primary hierarchy | Adjustments |
 |---|---|---|
-| Pomodoro | Focus/break + large remaining time + progress + session count | Start, reset, switch work/break; work/rest minutes |
+| Pomodoro | Ring that runs down around the time left, dots for the focuses done | Focus and break cards; Reset, Start/Pause, Skip |
 | Countdown | Large remaining time + progress | Start, reset; +/-1 minute or 10 seconds |
 | Metronome | PR #9 swinging pendulum, classic pyramid and BPM markings | Existing lower controls retain their placement and hitboxes |
 | Converter | Source value over destination value, divided by thin rule | Units, swap; +/-1 and +/-10 |
-| Random | Large generated result + mode/range | Generate, mode; min/max |
-| Date | ISO date + offset from local today | Today; +/-1 and +/-30 days |
-| Engineering | Formula result + parameters + editing field | Mode, select field; fine/coarse changes |
+| Random | Number, dice or coin, drawn | Tabs; From and To cards; one main button |
+| Date | Weekday and written date, days from today | Months, weeks and days cards; Today |
+| Engineering | Circuit or battery drawing beside the results | Tabs; a card for each value |
 | Stopwatch | 4x MM:SS.t readout (H:MM:SS.t past an hour) + latest four laps in a 2x2 grid | Start/Pause, Lap, Reset |
-| Counter | Selected counter with large count + four channels | Increment, decrement, reset, next/previous |
+| Counter | Large count of the chosen counter | Four counters as tabs; -1, +1, Reset (asks first) |
+| Binary | The number in the chosen base, the other two under it | Two large keys in binary, else a digit pad; logic row and sums |
 
 Buttons preserve the previous action codes and engine semantics; only
 their layout and visual hierarchy change. All controls remain wheel/Center/
 touch accessible. High-contrast text inherits Q2 Pod's Minimal, Classic
 and Modern theme settings. New assets and Android dependencies: **none**.
 
+A card holds a value: Centre gives it the wheel, marked by arrows above and
+below, and Centre or Return takes the wheel back. A tab chooses what is worked
+out. Each tool opens with the wheel on its main button.
+
 ## Limitations
 
 - Metronome is still visual-only (audio API not yet integrated).
-- Pomodoro and Countdown remain bound to the app lifecycle; Q2 Pod may
+- Countdown remains bound to the app lifecycle (Pomodoro's session is kept in /tmp); Q2 Pod may
   close idle card apps. No false promise of notifications after exit.
 - No native Android app framework or Kotlin/Compose dependencies.
 - Physical Q2 touch and long-session battery testing remains desirable;

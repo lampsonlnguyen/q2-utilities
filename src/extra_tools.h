@@ -8,7 +8,7 @@
 
 typedef enum {
     TOOL_POMODORO, TOOL_METRONOME, TOOL_CONVERTER, TOOL_RANDOM,
-    TOOL_COUNTDOWN, TOOL_DATE, TOOL_ENGINEERING, TOOL_COUNTER,
+    TOOL_COUNTDOWN, TOOL_DATE, TOOL_ENGINEERING, TOOL_COUNTER, TOOL_BINARY,
     TOOL_COUNT
 } ToolKind;
 
@@ -35,19 +35,36 @@ typedef struct {
     bool fresh;
 } ConverterState;
 
+enum { RANDOM_NUMBER, RANDOM_DICE, RANDOM_COIN, RANDOM_KINDS, RANDOM_LIMIT = 9999 };
 typedef struct {
     uint32_t seed;
     int kind, lo, hi, result;
+    int before[4], before_count; /* the numbers before this one, newest first */
+    int dice, face[2];           /* how many are rolled, and what they show */
+    bool heads;
+    int heads_count, tails_count;
 } RandomState;
 
 typedef struct {
-    int delta;
+    int months, weeks, days;
 } DateState;
 
+enum { ENG_OHM, ENG_DIVIDER, ENG_BATTERY, ENG_MODES };
 typedef struct {
-    int mode, field;
-    double a, b, c;
+    int mode, at[ENG_MODES][3]; /* each value's place on its scale */
 } EngineeringState;
+
+/* 16 bits, unsigned: results wrap. Operations are worked out in the order they are entered. */
+enum { BIN_AND = 20, BIN_OR, BIN_XOR, BIN_NOT, BIN_LEFT, BIN_RIGHT, BIN_ADD, BIN_SUB, BIN_MUL, BIN_DIV,
+       BIN_CLEAR, BIN_DELETE, BIN_BASE, BIN_EQUALS }; /* below these, a digit */
+typedef struct {
+    int base; /* 2, 10 or 16 */
+    unsigned value, held;
+    int op;       /* waiting for its second number, 0 when none is */
+    bool operand; /* value is that number, or the first one */
+    bool fresh;   /* the next digit starts a new number */
+    bool error;   /* divided by zero */
+} BinaryState;
 
 typedef struct {
     int selected, values[4];
@@ -64,6 +81,7 @@ typedef struct {
     DateState date;
     EngineeringState engineering;
     EventCounterState counter;
+    BinaryState binary;
 } ExtraTools;
 
 const char *converter_category(const ConverterState *s);
@@ -90,6 +108,17 @@ int metro_scale_y(int bpm, int pivot_y); /* y of a tempo mark on the face */
 /* Pendulum rod direction for an angle in degrees: (sin, cos), so the
  * screen point is pivot + dist * (sx, -cy). No libm. */
 void metro_rod_dir(double angle_deg, double *sx, double *cy);
+/* Turn a value the wheel sets: Pomodoro's focus and break, Random's ends, Date's months, weeks and days,
+ * Engineering's fields. */
+void extra_adjust(ExtraTools *tools, ToolKind kind, int card, int steps);
+/* A session outlives the app: what a file keeps of it, and that read back (false: not one of ours). */
+void pomodoro_write(const PomodoroState *s, char *text, size_t size);
+bool pomodoro_read(PomodoroState *s, const char *text, int64_t now);
+/* The day the Date tool shows, its weekday (0: Sunday) and how many days it is from today. */
+int64_t date_result(const DateState *s, const struct tm *today, int *year, int *month, int *day, int *weekday);
+/* A field's value in ohms, amperes, volts; the battery's in mAh and mA. */
+double engineering_value(const EngineeringState *s, int field);
+int engineering_fields(const EngineeringState *s);
 void extra_action(ExtraTools *tools, ToolKind kind, int code, int64_t now,
                   const struct tm *today);
 int extra_button_count(ToolKind kind);

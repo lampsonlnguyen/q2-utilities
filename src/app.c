@@ -122,9 +122,9 @@ struct layout {
 static const char *const titles[] = {
     "Utilities", "Stopwatch", "Calendar", "To-Do List", "Calculator",
     "World Clock", "World Clock", "New Task", "Task", "Add Time Zone",
-    "Clocks & Timers", "Tools & Calculators", "Pomodoro", "Metronome",
+    "Pomodoro", "Metronome",
     "Timer", "Unit Converter", "Random Generator", "Date Calculator",
-    "Engineering", "Event Counter", "Edit Ringtone", "Google Calendar", "Calendar"
+    "Engineering", "Event Counter", "Binary Calculator", "Edit Ringtone", "Google Calendar", "Calendar"
 };
 
 static const char *const months[] = {
@@ -147,6 +147,7 @@ static void screen(struct app *app, enum screen next)
     app->screen = next;
     app->focus = app->wheel = app->list_top = 0;
     app->confirm = CONFIRM_NONE;
+    app->tool_edit = false;
     app->touch_button = -1;
     if (next == HOME)
         app->focus = app->home_focus;
@@ -454,6 +455,145 @@ static void row_button(struct layout *layout, int i, int code, const char *label
     button(layout, 0, LOOK.bar_h + i * LOOK.row_h, WIDTH, LOOK.row_h, code, label);
 }
 
+/* The tools built of cards: tabs choose what is worked out, a card's value is the wheel's after Centre (as the
+ * Timer's), and the rest are buttons. A button's code is extra_action()'s. */
+enum { TAB = 10, CARD = 100, ACTIONS_Y = 248 };
+
+static bool tool_screen(const struct app *app)
+{
+    return app->screen==POMODORO || app->screen==RANDOMIZER || app->screen==DATE_CALC || app->screen==ENGINEERING ||
+           app->screen==EVENT_COUNTER || app->screen==BINARY;
+}
+static ToolKind tool_kind(const struct app *app)
+{
+    return app->screen==POMODORO?TOOL_POMODORO:app->screen==RANDOMIZER?TOOL_RANDOM:app->screen==DATE_CALC?TOOL_DATE:
+           app->screen==ENGINEERING?TOOL_ENGINEERING:app->screen==BINARY?TOOL_BINARY:TOOL_COUNTER;
+}
+static bool is_card(const struct button *item) { return item->code>=CARD; }
+static bool is_tab(const struct app *app,const struct button *item)
+{
+    return app->screen!=BINARY && item->code>=TAB && item->code<CARD;
+}
+
+/* Three figures and the unit's prefix: "4.7 k", "40 m". */
+static void with_unit(char *text,size_t size,double value,const char *unit)
+{
+    static const struct { double from; const char *name; } prefix[]={{1e9,"G"},{1e6,"M"},{1e3,"k"},{1,""},{1e-3,"m"},{0,GLYPH_MICRO}};
+    int i=0;
+    while(value<prefix[i].from*.9995) ++i;
+    snprintf(text,size,"%.3g %s%s",value/(i==5?1e-6:prefix[i].from),prefix[i].name,unit);
+}
+static void engineering_text(const EngineeringState *e,int field,char *text,size_t size)
+{
+    double value=engineering_value(e,field);
+    if(e->mode==ENG_BATTERY && field==0) {
+        if(value<10000) snprintf(text,size,"%.0f mAh",value);
+        else snprintf(text,size,"%.3g Ah",value/1000);
+    } else if(e->mode==ENG_BATTERY) with_unit(text,size,value/1000,"A");
+    else with_unit(text,size,value,e->mode==ENG_OHM?field?"A":GLYPH_OMEGA:field?GLYPH_OMEGA:"V");
+}
+
+static void tool_tabs(struct layout *layout,const char *const *names)
+{
+    for(int i=0;i<3;i++) button(layout,28+i*106,36,106,30,TAB+i,names[i]);
+}
+static void card(struct layout *layout,int x,int y,int w,int h,int i,const char *value)
+{
+    button(layout,x,y,w,h,CARD+i,value);
+}
+static void number_card(struct layout *layout,int x,int y,int w,int h,int i,const char *format,int value)
+{
+    char text[24];
+    snprintf(text,sizeof text,value?format:"%d",value);
+    card(layout,x,y,w,h,i,text);
+}
+
+/* Six keys a row: the logic, then the digits of the base beside the sums. */
+static void binary_layout(const BinaryState *b,struct layout *layout)
+{
+    enum { X=16, Y=100, W=53, H=33, GAP=5, DOWN=37, DIGITS_W=4*W+3*GAP };
+    static const char *const logic[]={"AND","OR","XOR","NOT","<<",">>"};
+    static const char *const sums[]={"+",GLYPH_MINUS,GLYPH_TIMES,GLYPH_DIVIDE,"AC","Del","","="};
+    char digit[2]={0};
+    for(int i=0;i<6;i++) button(layout,X+i*(W+GAP),Y,W,H,BIN_AND+i,logic[i]);
+    for(int row=0;row<4;row++) {
+        int y=Y+DOWN*(row+1);
+        if(b->base==2 && row==0)
+            for(int i=0;i<2;i++) button(layout,X+i*((DIGITS_W+GAP)/2),y,(DIGITS_W-GAP)/2,3*DOWN+H,i,i?"1":"0");
+        else if(b->base==10 && row==3) button(layout,X,y,DIGITS_W,H,0,"0");
+        else if(b->base>2)
+            for(int i=0;i<(b->base==10?3:4);i++) {
+                int value=b->base==10?7-3*row+i:12-4*row+i, w=b->base==10?(DIGITS_W-2*GAP)/3:W;
+                digit[0]="0123456789ABCDEF"[value];
+                button(layout,X+i*(w+GAP),y,w,H,value,digit);
+            }
+        for(int i=0;i<2;i++) {
+            int k=row*2+i;
+            button(layout,X+(4+i)*(W+GAP),y,W,H,BIN_ADD+k,BIN_ADD+k==BIN_BASE?b->base==2?"Bin":b->base==10?"Dec":"Hex":sums[k]);
+        }
+    }
+}
+
+static void tool_layout(const struct app *app,struct layout *layout)
+{
+    const ExtraTools *t=&app->extra;
+    char text[24];
+    switch(app->screen) {
+    case POMODORO: {
+        const PomodoroState *p=&t->pomo;
+        bool whole=p->remaining_ms==(int64_t)(p->phase?p->break_minutes:p->work_minutes)*60000;
+        number_card(layout,14,100,66,68,0,"%d",p->work_minutes);
+        number_card(layout,295,100,66,68,1,"%d",p->break_minutes);
+        button(layout,36,ACTIONS_Y,88,36,1,"Reset");
+        button(layout,132,ACTIONS_Y,111,36,0,p->running?"Pause":whole?"Start":"Resume");
+        button(layout,251,ACTIONS_Y,88,36,2,"Skip");
+        break;
+    }
+    case RANDOMIZER: {
+        static const char *const kinds[]={"Number","Dice","Coin"};
+        const RandomState *r=&t->random;
+        tool_tabs(layout,kinds);
+        if(r->kind==RANDOM_NUMBER) {
+            number_card(layout,14,104,66,68,0,"%d",r->lo);
+            number_card(layout,295,104,66,68,1,"%d",r->hi);
+        }
+        if(r->kind==RANDOM_DICE) {
+            button(layout,84,ACTIONS_Y,120,36,0,"Roll");
+            button(layout,212,ACTIONS_Y,80,36,1,r->dice==2?"1 Die":"2 Dice");
+        } else button(layout,107,ACTIONS_Y,161,36,0,r->kind==RANDOM_COIN?"Flip":"Generate");
+        break;
+    }
+    case DATE_CALC:
+        number_card(layout,24,66,103,72,0,"%+d",t->date.months);
+        number_card(layout,136,66,103,72,1,"%+d",t->date.weeks);
+        number_card(layout,248,66,103,72,2,"%+d",t->date.days);
+        button(layout,127,ACTIONS_Y,121,36,0,"Today");
+        break;
+    case ENGINEERING: {
+        static const char *const modes[]={"Ohm's Law","Divider","Battery"};
+        int n=engineering_fields(&t->engineering);
+        tool_tabs(layout,modes);
+        for(int i=0;i<n;i++) {
+            engineering_text(&t->engineering,i,text,sizeof text);
+            if(n==2) card(layout,24+i*168,212,159,72,i,text);
+            else card(layout,24+i*112,212,103,72,i,text);
+        }
+        break;
+    }
+    case EVENT_COUNTER:
+        for(int i=0;i<4;i++) {
+            snprintf(text,sizeof text,"%d",t->counter.values[i]);
+            button(layout,24+i*83,38,78,48,TAB+i,text);
+        }
+        button(layout,36,ACTIONS_Y,80,36,1,GLYPH_MINUS "1");
+        button(layout,124,ACTIONS_Y,127,36,0,"+1");
+        button(layout,259,ACTIONS_Y,80,36,2,"Reset");
+        break;
+    case BINARY: binary_layout(&t->binary,layout); break;
+    default: break;
+    }
+}
+
 static void make_layout(const struct app *app, struct layout *layout)
 {
     layout->count = 0;
@@ -461,23 +601,10 @@ static void make_layout(const struct app *app, struct layout *layout)
     case HOME: {
         /* World Clock sits after Stopwatch as the Clock grouping; the
          * other tools keep their relative order. */
-        /* Keep unfinished utilities and their code available for future work,
-         * but do not expose their category submenus to users yet. */
+        /* Q2 Pod's own menu lists every tool (browse.c); this one is for a start without a tool. */
         static const enum screen order[] = {STOPWATCH, COUNTDOWN, WORLD_CLOCK, CALENDAR, TODO, CALCULATOR};
         for (unsigned i = 0; i < sizeof order / sizeof order[0]; ++i)
             row_button(layout, (int)i, order[i], titles[order[i]]);
-        break;
-    }
-    case TIME_GROUP: {
-        static const enum screen order[]={POMODORO,METRONOME,COUNTDOWN};
-        for(int i=0;i<3;i++)
-            row_button(layout,i,order[i],titles[order[i]]);
-        break;
-    }
-    case TOOL_GROUP: {
-        static const enum screen order[]={CONVERTER,RANDOMIZER,DATE_CALC,ENGINEERING,EVENT_COUNTER};
-        for(int i=0;i<5;i++)
-            row_button(layout,i,order[i],titles[order[i]]);
         break;
     }
     case RINGTONE: break;
@@ -487,84 +614,35 @@ static void make_layout(const struct app *app, struct layout *layout)
         button(layout,205,218,150,54,4,app->timer_alarm?"Done":app->extra.countdown.running?"Pause":
                                         app->timer_started?"Resume":"Start");
         break;
-    case POMODORO: case METRONOME: case CONVERTER:
-    case RANDOMIZER: case DATE_CALC: case ENGINEERING: case EVENT_COUNTER: {
-        ToolKind kind=app->screen==POMODORO?TOOL_POMODORO:
-                      app->screen==METRONOME?TOOL_METRONOME:
-                      app->screen==COUNTDOWN?TOOL_COUNTDOWN:
-                      app->screen==CONVERTER?TOOL_CONVERTER:
-                      app->screen==RANDOMIZER?TOOL_RANDOM:
-                      app->screen==DATE_CALC?TOOL_DATE:
-                      app->screen==ENGINEERING?TOOL_ENGINEERING:TOOL_COUNTER;
-        /* The compact screen design uses one dominant action and one
-         * short settings strip; the old 3x3 grid made every control
-         * equally prominent on a 375x320 screen.
-         * Order of button() calls is wheel focus order. */
-        const int primary_y=190, secondary_y=250;
+    case METRONOME: {
+        const ToolKind kind=TOOL_METRONOME;
         const int count=extra_button_count(kind);
-        if(kind==TOOL_POMODORO) {
-            for(int i=0;i<3;i++)
-                button(layout,14+i*118,primary_y,110,46,i,
-                       extra_button_label(&app->extra,kind,i));
-            for(int i=3;i<7;i++)
-                button(layout,10+(i-3)*91,secondary_y,83,42,i,
-                       extra_button_label(&app->extra,kind,i));
-        } else if(kind==TOOL_METRONOME) {
-            /* Keep PR #9's classic swinging-pendulum metronome and its
-             * dedicated lower controls instead of covering the pyramid. */
-            for(int i=0;i<count;i++)
-                button(layout,22+(i%4)*84,222+(i/4)*36,80,32,i,
-                       extra_button_label(&app->extra,kind,i));
-        } else if(kind==TOOL_COUNTDOWN) {
-            for(int i=0;i<2;i++)
-                button(layout,14+i*178,primary_y,168,46,i,
-                       extra_button_label(&app->extra,kind,i));
-            for(int i=2;i<count;i++)
-                button(layout,10+(i-2)*91,secondary_y,83,42,i,
-                       extra_button_label(&app->extra,kind,i));
-        } else if(kind==TOOL_CONVERTER) {
-            const ConverterState *s=&app->extra.converter;
-            char label[40];
-            button(layout,18,98,167,30,0,converter_category(s));
-            button(layout,190,98,167,30,1,"Swap");
-            snprintf(label,sizeof label,"From: %s",converter_unit(s,false));
-            button(layout,18,132,167,30,2,label);
-            snprintf(label,sizeof label,"To: %s",converter_unit(s,true));
-            button(layout,190,132,167,30,3,label);
-            static const int keys[]={11,12,13,17,8,9,10,16,5,6,7,15,4,14};
-            for(int i=0;i<14;i++)
-                button(layout,18+(i%4)*86,168+(i/4)*32,81,28,keys[i],
-                       extra_button_label(&app->extra,kind,keys[i]));
-        } else if(kind==TOOL_ENGINEERING) {
-            for(int i=0;i<2;i++)
-                button(layout,14+i*178,primary_y,168,46,i,
-                       extra_button_label(&app->extra,kind,i));
-            for(int i=2;i<count;i++)
-                button(layout,10+(i-2)*91,secondary_y,83,42,i,
-                       extra_button_label(&app->extra,kind,i));
-        } else if(kind==TOOL_RANDOM) {
-            for(int i=0;i<2;i++)
-                button(layout,14+i*178,primary_y,168,46,i,
-                       extra_button_label(&app->extra,kind,i));
-            for(int i=2;i<count;i++)
-                button(layout,10+(i-2)*91,secondary_y,83,42,i,
-                       extra_button_label(&app->extra,kind,i));
-        } else if(kind==TOOL_DATE) {
-            button(layout,14,primary_y,347,46,4,
-                   extra_button_label(&app->extra,kind,4));
-            for(int i=0;i<4;i++)
-                button(layout,10+i*91,secondary_y,83,42,i,
-                       extra_button_label(&app->extra,kind,i));
-        } else if(kind==TOOL_COUNTER) {
-            for(int i=0;i<3;i++)
-                button(layout,14+i*118,primary_y,110,46,i,
-                       extra_button_label(&app->extra,kind,i));
-            for(int i=3;i<count;i++)
-                button(layout,14+(i-3)*178,secondary_y,168,42,i,
-                       extra_button_label(&app->extra,kind,i));
-        }
+        /* Keep PR #9's classic swinging-pendulum metronome and its
+         * dedicated lower controls instead of covering the pyramid. */
+        for(int i=0;i<count;i++)
+            button(layout,22+(i%4)*84,222+(i/4)*36,80,32,i,
+                   extra_button_label(&app->extra,kind,i));
         break;
     }
+    case CONVERTER: {
+        const ToolKind kind=TOOL_CONVERTER;
+        const ConverterState *s=&app->extra.converter;
+        char label[40];
+        button(layout,18,98,167,30,0,converter_category(s));
+        button(layout,190,98,167,30,1,"Swap");
+        snprintf(label,sizeof label,"From: %s",converter_unit(s,false));
+        button(layout,18,132,167,30,2,label);
+        snprintf(label,sizeof label,"To: %s",converter_unit(s,true));
+        button(layout,190,132,167,30,3,label);
+        static const int keys[]={11,12,13,17,8,9,10,16,5,6,7,15,4,14};
+        for(int i=0;i<14;i++)
+            button(layout,18+(i%4)*86,168+(i/4)*32,81,28,keys[i],
+                   extra_button_label(&app->extra,kind,keys[i]));
+        break;
+    }
+    case POMODORO: case RANDOMIZER: case DATE_CALC: case ENGINEERING: case EVENT_COUNTER: case BINARY:
+        tool_layout(app,layout);
+        break;
     case WORLD_CLOCK: case TODO: {
         int y = LOOK.bar_h, rows = list_rows(app);
         for (int row = app->list_top; row < rows && y < HEIGHT; ++row) {
@@ -742,30 +820,10 @@ static void activate(struct app *app, int code, int64_t now, const struct tm *to
         else
             screen(app, (enum screen)code);
         break;
-    case TIME_GROUP:
-    case TOOL_GROUP:
-        screen(app,(enum screen)code);
-        extra_enter(&app->extra,
-            code==POMODORO?TOOL_POMODORO:
-            code==METRONOME?TOOL_METRONOME:
-            code==COUNTDOWN?TOOL_COUNTDOWN:
-            code==CONVERTER?TOOL_CONVERTER:
-            code==RANDOMIZER?TOOL_RANDOM:
-            code==DATE_CALC?TOOL_DATE:
-            code==ENGINEERING?TOOL_ENGINEERING:TOOL_COUNTER,now);
-        break;
-    case POMODORO: case METRONOME: case COUNTDOWN: case CONVERTER:
-    case RANDOMIZER: case DATE_CALC: case ENGINEERING: case EVENT_COUNTER: {
-        ToolKind kind=app->screen==POMODORO?TOOL_POMODORO:
-                      app->screen==METRONOME?TOOL_METRONOME:
-                      app->screen==COUNTDOWN?TOOL_COUNTDOWN:
-                      app->screen==CONVERTER?TOOL_CONVERTER:
-                      app->screen==RANDOMIZER?TOOL_RANDOM:
-                      app->screen==DATE_CALC?TOOL_DATE:
-                      app->screen==ENGINEERING?TOOL_ENGINEERING:TOOL_COUNTER;
-        extra_action(&app->extra,kind,code,now,today);
-        break;
-    }
+    case METRONOME: extra_action(&app->extra,TOOL_METRONOME,code,now,today); break;
+    case CONVERTER: extra_action(&app->extra,TOOL_CONVERTER,code,now,today); break;
+    case COUNTDOWN: case POMODORO: case RANDOMIZER: case DATE_CALC: case ENGINEERING: case EVENT_COUNTER: case BINARY:
+        break; /* Dedicated input handlers. */
     case STOPWATCH:
         if (code == 0) {
             app->elapsed = elapsed(app, now);
@@ -980,6 +1038,8 @@ static void confirm_input(struct app *app, const char *message, int64_t now)
         return;
     if (about == CONFIRM_DELETE)
         task_action(app, 1);
+    else if (about == CONFIRM_RESET)
+        extra_action(&app->extra, TOOL_COUNTER, 2, now, NULL);
     else
         app->calendar_request = 5;
 }
@@ -1128,6 +1188,91 @@ static void timer_input(struct app *app,const char *message,int64_t now)
 }
 
 
+/* The wheel to the control with this code, or to the one it is on when there is none. */
+static void tool_focus(struct app *app,int code)
+{
+    struct layout layout;
+    make_layout(app,&layout);
+    for(int i=0;i<layout.count;i++)
+        if(layout.items[i].code==code) app->focus=i;
+}
+void app_open_tool(struct app *app,enum screen tool)
+{
+    screen(app,tool);
+    if(tool_screen(app)) tool_focus(app,tool==DATE_CALC?CARD+2:tool==ENGINEERING?CARD:tool==BINARY?1:0);
+}
+static void tool_action(struct app *app,const struct button *item,int64_t now,const struct tm *today)
+{
+    if(is_card(item)) {
+        app->tool_edit=!app->tool_edit;
+        app->tool_run=0;
+        return;
+    }
+    app->tool_edit=false;
+    if(app->screen==EVENT_COUNTER && item->code==2) {
+        if(app->extra.counter.values[app->extra.counter.selected]) ask(app,CONFIRM_RESET);
+        return;
+    }
+    extra_action(&app->extra,tool_kind(app),item->code,now,today);
+    if(app->screen==BINARY && item->code==BIN_BASE) tool_focus(app,BIN_BASE); /* the keys before it changed */
+}
+/* A value with a long way to go speeds up while the wheel keeps turning fast. */
+static void tool_turn(struct app *app,int card,int steps,int64_t now)
+{
+    int size=steps<0?-steps:steps, times=1;
+    app->tool_run=now-app->tool_at<150*(int64_t)size?app->tool_run+size:0;
+    app->tool_at=now;
+    if(app->screen==RANDOMIZER) times=app->tool_run>=24?100:app->tool_run>=8?10:1;
+    else if(app->screen==DATE_CALC && card==2) times=app->tool_run>=8?10:1;
+    else if(app->screen==ENGINEERING) times=app->tool_run>=8?5:1;
+    extra_adjust(&app->extra,tool_kind(app),card,steps*times);
+}
+static void tool_input(struct app *app,const char *message,int64_t now,const struct tm *today)
+{
+    struct layout layout;
+    int travel,a,b; char phase;
+    make_layout(app,&layout);
+    if(app->focus>=layout.count) app->focus=layout.count-1;
+    const struct button *on=&layout.items[app->focus];
+    if(sscanf(message,"w %d",&travel)==1) {
+        int step=wheel_steps(app,travel,now);
+        if(!step) return;
+        if(app->tool_edit && is_card(on)) tool_turn(app,on->code-CARD,-step,now);
+        else {
+            int next=app->focus-step;
+            app->focus=next<0?0:next>=layout.count?layout.count-1:next;
+        }
+    } else if(sscanf(message,"k %c %d",&phase,&a)==2 && phase=='u') {
+        if(a==CENTRE_KEY || a==RETURN_KEY) app->wheel=0;
+        if(a==CENTRE_KEY) tool_action(app,on,now,today);
+        else if(a==RETURN_KEY) {
+            if(app->tool_edit) app->tool_edit=false;
+            else screen(app,HOME);
+        }
+    } else if(sscanf(message,"t %c %d %d",&phase,&a,&b)==3) {
+        int index=hit(&layout,a,b);
+        if(phase=='d') {
+            app->wheel=0;
+            app->touch_button=index;
+            app->touch_y=b;
+        } else if(phase=='u') {
+            int from=app->touch_button, dy=app->touch_y-b;
+            app->touch_button=-1;
+            if(from<0 || from>=layout.count) return;
+            const struct button *item=&layout.items[from];
+            if(is_card(item) && (dy>TOUCH_SLOP || dy<-TOUCH_SLOP)) { /* a drag turns it too */
+                app->focus=from;
+                app->tool_edit=false;
+                extra_adjust(&app->extra,tool_kind(app),item->code-CARD,dy/TOUCH_SLOP);
+            } else if(index==from) {
+                if(app->focus!=from) app->tool_edit=false;
+                app->focus=from;
+                tool_action(app,item,now,today);
+            }
+        }
+    }
+}
+
 static int clip_clamp(int n,int lo,int hi)
 {
     return n<lo?lo:n>hi?hi:n;
@@ -1218,6 +1363,7 @@ void app_input(struct app *app, const char *message, int64_t now, const struct t
     if(app->confirm) { confirm_input(app,message,now); return; }
     if(app->screen==RINGTONE) { clip_input(app,message,now); return; }
     if(app->screen==COUNTDOWN) { timer_input(app,message,now); return; }
+    if(tool_screen(app)) { tool_input(app,message,now,today); return; }
     int travel;
     if (sscanf(message, "w %d", &travel) == 1) {
         wheel_move(app, travel, now);
@@ -1269,13 +1415,6 @@ void app_input(struct app *app, const char *message, int64_t now, const struct t
                 list_open(app, WORLD_CLOCK, row);
             } else if (app->screen == EDIT_TASK || app->screen == TASK_ACTIONS)
                 list_open(app, TODO, app->screen == TASK_ACTIONS ? app->task_index : app->task_count);
-            else if (app->screen == POMODORO || app->screen == METRONOME ||
-                     app->screen == COUNTDOWN)
-                screen(app,TIME_GROUP);
-            else if (app->screen == CONVERTER || app->screen == RANDOMIZER ||
-                     app->screen == DATE_CALC || app->screen == ENGINEERING ||
-                     app->screen == EVENT_COUNTER)
-                screen(app,TOOL_GROUP);
             else
                 screen(app, HOME);
         }
@@ -1571,8 +1710,10 @@ static void popup_text(uint32_t *pixels, unsigned stride, enum role role, int x,
 
 static void draw_popup(const struct app *app, uint32_t *pixels, unsigned stride)
 {
-    const char *title = app->confirm == CONFIRM_DELETE ? "Delete Task?" : "Disconnect?";
-    const char *rows[POP_ROWS] = {"Cancel", app->confirm == CONFIRM_DELETE ? "Delete" : "Disconnect"};
+    static const char *const titled[] = {"", "Delete Task?", "Disconnect?", "Reset Counter?"};
+    static const char *const acts[] = {"", "Delete", "Disconnect", "Reset"};
+    const char *title = titled[app->confirm];
+    const char *rows[POP_ROWS] = {"Cancel", acts[app->confirm]};
     bool classic = POPUP.style == POPUP_CLASSIC, minimal = POPUP.style == POPUP_MINIMAL;
     int y = pop_y(), h = pop_h(), radius = minimal ? 6 : 12;
     for (int i = 0; i < WIDTH; ++i)
@@ -2132,89 +2273,248 @@ static void progress_bar(uint32_t *pixels,unsigned stride,int y,int64_t rem,int6
     round_fill(pixels,stride,30,y,315,8,4,LOOK.rest);
     if(w) round_fill(pixels,stride,30,y,w<8?8:w,8,4,LOOK.lit);
 }
-static void tool_hero(struct app *app,uint32_t *pixels,unsigned stride,
-                      int64_t now,const struct tm *today)
+static uint32_t tab_tone(void) { return blend(LOOK.rest,LOOK.ink,60); }
+
+/* A ring's first part, clockwise from its top, lit. */
+static void ring(uint32_t *pixels,unsigned stride,int cx,int cy,int r,float thick,double part)
 {
-    ToolKind kind=app->screen==POMODORO?TOOL_POMODORO:
-                  app->screen==METRONOME?TOOL_METRONOME:
-                  app->screen==COUNTDOWN?TOOL_COUNTDOWN:
-                  app->screen==CONVERTER?TOOL_CONVERTER:
-                  app->screen==RANDOMIZER?TOOL_RANDOM:
-                  app->screen==DATE_CALC?TOOL_DATE:
-                  app->screen==ENGINEERING?TOOL_ENGINEERING:TOOL_COUNTER;
-    char a[96],b[96],c[96];
-    extra_display(&app->extra,kind,now,today,a,sizeof a,b,sizeof b,c,sizeof c);
-    switch(kind) {
-    case TOOL_POMODORO: {
-        const PomodoroState *p=&app->extra.pomo;
-        line(pixels,stride,SMALL,45,p->phase?"Short Break":"Focus",LOOK.quiet);
-        const char *short_time=(a[0]=='0'&&a[1]=='0'&&a[2]==':')?a+3:a;
-        line(pixels,stride,BIG,88,short_time,LOOK.ink);
-        line(pixels,stride,SMALL,134,p->running?"Running":"Paused",LOOK.ink);
-        int64_t rem=tool_remaining(p->due_ms,p->remaining_ms,now,p->running);
-        int64_t total=(int64_t)(p->phase?p->break_minutes:p->work_minutes)*60000;
-        progress_bar(pixels,stride,150,rem,total);
-        char text[64];
-        snprintf(text,sizeof text,"Focus %d min, Rest %d min, %d Sessions",
-                 p->work_minutes,p->break_minutes,p->sessions);
-        line(pixels,stride,SMALL,174,text,LOOK.quiet);
-        break;
-    }
-    case TOOL_METRONOME: break; /* Drawn by classic pendulum renderer. */
-    case TOOL_COUNTDOWN: break; /* draw_timer */
-    case TOOL_CONVERTER: {
-        line(pixels,stride,BODY,46,a,LOOK.quiet);
-        line(pixels,stride,BIG,74,b[0]=='=' && b[1]==' '?b+2:b,LOOK.ink);
-        break;
-    }
-    case TOOL_RANDOM: {
-        line(pixels,stride,SMALL,45,b,LOOK.quiet);
-        if(app->extra.random.result==0 && app->extra.random.kind==0)
-            line(pixels,stride,BIG,91,"--",LOOK.ink);
-        else
-            line(pixels,stride,BIG,91,a,LOOK.ink);
-        line(pixels,stride,SMALL,144,c,LOOK.quiet);
-        fill(pixels,stride,32,166,WIDTH-64,1,LOOK.rest);
-        break;
-    }
-    case TOOL_DATE: {
-        line(pixels,stride,SMALL,45,"Date",LOOK.quiet);
-        line(pixels,stride,BIG,91,a,LOOK.ink);
-        line(pixels,stride,BODY,137,b,LOOK.ink);
-        line(pixels,stride,SMALL,172,"From Today",LOOK.quiet);
-        break;
-    }
-    case TOOL_ENGINEERING: {
-        line(pixels,stride,SMALL,44,
-                 app->extra.engineering.mode==0?"Ohm's Law":
-                 app->extra.engineering.mode==1?"Voltage Divider":"Battery",LOOK.quiet);
-        line(pixels,stride,BIG,84,a,LOOK.ink);
-        line(pixels,stride,BODY,134,b,LOOK.ink);
-        line(pixels,stride,SMALL,171,c,LOOK.quiet);
-        break;
-    }
-    case TOOL_COUNTER: {
-        const EventCounterState *e=&app->extra.counter;
-        char name[32],number[28];
-        snprintf(name,sizeof name,"Counter %c",'A'+e->selected);
-        snprintf(number,sizeof number,"%d",e->values[e->selected]);
-        line(pixels,stride,SMALL,46,
-                 e->save_error?"Not Saved":name,
-                 e->save_error?LOOK.lit:LOOK.quiet);
-        line(pixels,stride,BIG,86,number,LOOK.ink);
-        for(int i=0;i<4;i++) {
-            int x=13+i*91, selected=i==e->selected;
-            char text[28];
-            snprintf(text,sizeof text,"%c %d",'A'+i,e->values[i]);
-            if(selected) round_fill(pixels,stride,x,141,83,35,10,LOOK.rest);
-            label(pixels,stride,BODY,CENTRE,x+5,141,73,35,text,selected?LOOK.ink:LOOK.quiet);
+    double sine,cosine;
+    metro_rod_dir(part*360,&sine,&cosine);
+    for(int x=-r-1;x<=r+1;x++)
+        for(int y=-r-1;y<=r+1;y++) {
+            int away=x*x+y*y;
+            if(away>(r+2)*(r+2) || away<(r-10)*(r-10)) continue;
+            float fx=(float)x, fy=(float)y, off=sqrtf(fx*fx+fy*fy)-((float)r-thick/2), cover=thick/2+.5f-(off<0?-off:off);
+            if(cover<=0) continue;
+            /* up is -y: past the first half only when the lit part is, else on the lit side of its end */
+            bool second=x<0, lit=part>=1 || (part>0 && (second!=(part>.5)?!second:sine*-y-cosine*x>=0));
+            plot(pixels,stride,cx+x,cy+y,lit?LOOK.lit:LOOK.rest,cover>=1?255:(unsigned)(cover*255));
         }
-        break;
-    }
-    default:break;
+}
+
+static void draw_pomodoro(const PomodoroState *p,uint32_t *pixels,unsigned stride,int64_t now)
+{
+    int64_t whole=(int64_t)(p->phase?p->break_minutes:p->work_minutes)*60000,left=tool_remaining(p->due_ms,p->remaining_ms,now,p->running);
+    int seconds=(int)((left+999)/1000), done=p->phase && p->sessions?(p->sessions-1)%4+1:p->sessions%4;
+    char text[24];
+    ring(pixels,stride,187,134,100,7,left>=whole?1:(double)left/(double)whole);
+    label(pixels,stride,BODY,CENTRE,120,72,134,24,!p->running && left<whole?"Paused":p->phase?"Break":"Focus",LOOK.quiet);
+    snprintf(text,sizeof text,"%02d:%02d",seconds/60,seconds%60);
+    label(pixels,stride,DIGITS,CENTRE,100,108,174,face(DIGITS)->height,text,LOOK.ink);
+    for(int i=0;i<4;i++) disc(pixels,stride,157+i*20,178,4,i<done?LOOK.lit:LOOK.rest);
+}
+
+static void die(uint32_t *pixels,unsigned stride,int x,int face)
+{
+    /* The places of its spots, in rows of three. */
+    static const unsigned short spots[]={0020,0104,0124,0505,0525,0555};
+    round_fill(pixels,stride,x,88,100,100,18,LOOK.ink);
+    for(int i=0;i<9;i++)
+        if(spots[face-1]>>i&1) disc(pixels,stride,x+24+i%3*26,112+i/3*26,8,LOOK.page);
+}
+static void draw_random(const RandomState *r,uint32_t *pixels,unsigned stride)
+{
+    char text[80];
+    if(r->kind==RANDOM_NUMBER) {
+        snprintf(text,sizeof text,"%d",r->result);
+        label(pixels,stride,DIGITS,CENTRE,84,116,207,face(DIGITS)->height,text,LOOK.ink);
+        if(!r->before_count) return;
+        int n=snprintf(text,sizeof text,"Before: ");
+        for(int i=0;i<r->before_count;i++) n+=snprintf(text+n,sizeof text-(size_t)n,"%s%d",i?", ":"",r->before[i]);
+        line(pixels,stride,SMALL,212,text,LOOK.quiet);
+    } else if(r->kind==RANDOM_DICE) {
+        if(r->dice==1) { die(pixels,stride,137,r->face[0]); return; }
+        die(pixels,stride,78,r->face[0]);
+        die(pixels,stride,197,r->face[1]);
+        snprintf(text,sizeof text,"Total %d",r->face[0]+r->face[1]);
+        line(pixels,stride,SMALL,212,text,LOOK.quiet);
+    } else {
+        uint32_t edge=blend(LOOK.ink,LOOK.page,40);
+        disc(pixels,stride,187,138,58,edge);
+        disc(pixels,stride,187,138,53,LOOK.ink);
+        disc(pixels,stride,187,138,47,edge);
+        disc(pixels,stride,187,138,46,LOOK.ink);
+        label(pixels,stride,BIG,CENTRE,137,120,101,36,r->heads?"Heads":"Tails",LOOK.page);
+        snprintf(text,sizeof text,"Heads %d" DOT "Tails %d",r->heads_count,r->tails_count);
+        line(pixels,stride,SMALL,214,text,LOOK.quiet);
     }
 }
 
+static void draw_date(const DateState *s,uint32_t *pixels,unsigned stride,const struct tm *today)
+{
+    static const char *const days[]={"Sunday","Monday","Tuesday","Wednesday","Thursday","Friday","Saturday"};
+    int year,month,day,weekday;
+    char text[64];
+    date_result(&(DateState){0},today,&year,&month,&day,&weekday);
+    snprintf(text,sizeof text,"From Today, %s %d %s",days[weekday],day,months[month-1]);
+    line(pixels,stride,SMALL,44,text,LOOK.quiet);
+    long long away=date_result(s,today,&year,&month,&day,&weekday);
+    line(pixels,stride,BODY,164,days[weekday],LOOK.quiet);
+    snprintf(text,sizeof text,"%d %s %d",day,months[month-1],year);
+    line(pixels,stride,BIG,190,text,LOOK.ink);
+    if(!away) snprintf(text,sizeof text,"Today");
+    else snprintf(text,sizeof text,away>0?"In %lld %s":"%lld %s ago",away>0?away:-away,away==1||away==-1?"day":"days");
+    line(pixels,stride,SMALL,218,text,LOOK.quiet);
+}
+
+static void wire(uint32_t *pixels,unsigned stride,int x0,int y0,int x1,int y1) { stroke(pixels,stride,x0,y0,x1,y1,2,LOOK.quiet); }
+/* A battery cell between the wires at x, from y=84 to 190; a resistor 39 px long. */
+static void circuit_cell(uint32_t *pixels,unsigned stride,int x)
+{
+    wire(pixels,stride,x,84,x,133);
+    stroke(pixels,stride,x-12,133,x+12,133,2.5f,LOOK.ink);
+    stroke(pixels,stride,x-6,141,x+6,141,2.5f,LOOK.ink);
+    wire(pixels,stride,x,141,x,190);
+}
+static void resistor(uint32_t *pixels,unsigned stride,int x,int y)
+{
+    static const signed char bend[][2]={{0,0},{-7,4},{7,11},{-7,18},{7,25},{-7,32},{0,39}};
+    for(int i=0;i<6;i++)
+        stroke(pixels,stride,x+bend[i][0],y+bend[i][1],x+bend[i+1][0],y+bend[i+1][1],2,LOOK.ink);
+}
+static void result(uint32_t *pixels,unsigned stride,int x,int y,const char *name,const char *value)
+{
+    label(pixels,stride,SMALL,LEFT,x,y,360-x,18,name,LOOK.quiet);
+    label(pixels,stride,BIG,LEFT,x,y+16,360-x,34,value,LOOK.ink);
+}
+static void draw_engineering(const EngineeringState *e,uint32_t *pixels,unsigned stride)
+{
+    double a=engineering_value(e,0),b=engineering_value(e,1);
+    char text[32];
+    if(e->mode==ENG_BATTERY) {
+        round_fill(pixels,stride,42,100,120,70,14,LOOK.ink);
+        round_fill(pixels,stride,45,103,114,64,11,LOOK.page);
+        round_fill(pixels,stride,165,121,7,28,3,LOOK.ink);
+        for(int i=0;i<4;i++) round_fill(pixels,stride,50+i*26,108,23,54,6,LOOK.lit);
+        double hours=a/b;
+        if(hours<1) snprintf(text,sizeof text,"%.3g min",hours*60);
+        else if(hours<72) snprintf(text,sizeof text,"%.3g %s",hours,hours<1.005?"hour":"hours");
+        else if(hours<8760) snprintf(text,sizeof text,"%.3g days",hours/24);
+        else snprintf(text,sizeof text,"%.3g years",hours/8760);
+        result(pixels,stride,206,102,"Runs About",text);
+        label(pixels,stride,SMALL,LEFT,206,154,154,18,"Ideal, without losses",LOOK.quiet);
+        return;
+    }
+    circuit_cell(pixels,stride,52);
+    if(e->mode==ENG_OHM) {
+        wire(pixels,stride,52,84,150,84);
+        wire(pixels,stride,52,190,150,190);
+        wire(pixels,stride,150,84,150,117);
+        resistor(pixels,stride,150,117);
+        wire(pixels,stride,150,156,150,190);
+        label(pixels,stride,BODY,LEFT,166,126,30,22,"R",LOOK.quiet);
+        with_unit(text,sizeof text,a*b,"V");
+        result(pixels,stride,206,84,"Voltage",text);
+        with_unit(text,sizeof text,a*b*b,"W");
+        result(pixels,stride,206,142,"Power",text);
+    } else {
+        double c=engineering_value(e,2);
+        wire(pixels,stride,52,84,140,84);
+        wire(pixels,stride,52,190,196,190);
+        wire(pixels,stride,140,84,140,91);
+        resistor(pixels,stride,140,91);
+        wire(pixels,stride,140,130,140,144);
+        resistor(pixels,stride,140,144);
+        wire(pixels,stride,140,183,140,190);
+        wire(pixels,stride,140,137,196,137);
+        disc(pixels,stride,140,137,3,LOOK.ink);
+        disc(pixels,stride,198,137,4,LOOK.lit);
+        disc(pixels,stride,198,190,4,LOOK.quiet);
+        label(pixels,stride,SMALL,LEFT,154,101,30,18,"R1",LOOK.quiet);
+        label(pixels,stride,SMALL,LEFT,154,155,30,18,"R2",LOOK.quiet);
+        with_unit(text,sizeof text,a*c/(b+c),"V");
+        result(pixels,stride,222,110,"Output",text);
+    }
+}
+
+static void draw_counter(const EventCounterState *e,uint32_t *pixels,unsigned stride)
+{
+    char text[24];
+    snprintf(text,sizeof text,"%d",e->values[e->selected]);
+    big_digits(pixels,stride,124,text,LOOK.ink);
+    snprintf(text,sizeof text,"Counter %c",'A'+e->selected);
+    line(pixels,stride,SMALL,196,e->save_error?"Not Saved":text,e->save_error?LOOK.ink:LOOK.quiet);
+}
+
+/* A number in a base, binary in groups of four. */
+static void in_base(char *text,size_t size,unsigned value,int base)
+{
+    if(base!=2) { snprintf(text,size,base==16?"%X":"%u",value); return; }
+    char *at=text;
+    for(int i=15;i>=0;i--) {
+        *at++=(char)('0'+(value>>i&1));
+        if(i && i%4==0) *at++=' ';
+    }
+    *at=0;
+}
+static void draw_binary(const BinaryState *b,uint32_t *pixels,unsigned stride)
+{
+    static const char *const ops[]={"AND","OR","XOR","","","","+",GLYPH_MINUS,GLYPH_TIMES,GLYPH_DIVIDE};
+    char two[24],ten[24],sixteen[24],text[80];
+    unsigned shown=b->op && !b->operand?b->held:b->value;
+    in_base(two,sizeof two,shown,2);
+    in_base(ten,sizeof ten,shown,10);
+    in_base(sixteen,sizeof sixteen,shown,16);
+    if(b->error) { label(pixels,stride,BIG,RIGHT,24,34,327,36,"Divide by zero",LOOK.ink); return; }
+    label(pixels,stride,BIG,RIGHT,24,34,327,36,b->base==2?two:b->base==10?ten:sixteen,LOOK.ink);
+    if(b->base==2) snprintf(text,sizeof text,"Decimal %s" DOT "Hex %s",ten,sixteen);
+    else snprintf(text,sizeof text,"Binary %s" DOT "%s %s",two,b->base==10?"Hex":"Decimal",b->base==10?sixteen:ten);
+    label(pixels,stride,SMALL,RIGHT,24,72,327,20,text,LOOK.quiet);
+    /* Beside the number, or where a binary one leaves room. */
+    if(b->op) label(pixels,stride,b->base==2?BODY:BIG,LEFT,28,b->base==2?70:34,90,b->base==2?24:36,ops[b->op-BIN_AND],LOOK.quiet);
+}
+
+static const char *card_name(const struct app *app,int i)
+{
+    static const char *const names[][3]={{"Focus","Break",""},{"From","To",""},{"Months","Weeks","Days"},
+        {"Resistance","Current",""},{"Input","R1","R2"},{"Capacity","Load",""}};
+    return names[app->screen==POMODORO?0:app->screen==RANDOMIZER?1:app->screen==DATE_CALC?2:3+app->extra.engineering.mode][i];
+}
+static void draw_tool(const struct app *app,uint32_t *pixels,unsigned stride,const struct layout *layout,int64_t now,const struct tm *today)
+{
+    const ExtraTools *t=&app->extra;
+    int chosen=app->screen==RANDOMIZER?t->random.kind:app->screen==ENGINEERING?t->engineering.mode:t->counter.selected;
+    switch(app->screen) {
+    case POMODORO: draw_pomodoro(&t->pomo,pixels,stride,now); break;
+    case RANDOMIZER: draw_random(&t->random,pixels,stride); break;
+    case DATE_CALC: draw_date(&t->date,pixels,stride,today); break;
+    case ENGINEERING: draw_engineering(&t->engineering,pixels,stride); break;
+    case EVENT_COUNTER: draw_counter(&t->counter,pixels,stride); break;
+    default: draw_binary(&t->binary,pixels,stride);
+    }
+    if(app->screen==RANDOMIZER || app->screen==ENGINEERING) round_fill(pixels,stride,28,36,318,30,15,LOOK.rest);
+    for(int i=0;i<layout->count;i++) {
+        const struct button *item=&layout->items[i];
+        int x=item->x,y=item->y,w=item->w,h=item->h;
+        bool on=i==app->focus;
+        uint32_t ink=on?LOOK.lit_ink:LOOK.ink, quiet=on?LOOK.lit_ink:LOOK.quiet;
+        if(is_card(item)) {
+            round_fill(pixels,stride,x,y,w,h,12,on?LOOK.lit:LOOK.rest);
+            label(pixels,stride,text_width(BIG,item->label)<=w-6?BIG:BODY,CENTRE,x+2,y+6,w-4,h-28,item->label,ink);
+            label(pixels,stride,SMALL,CENTRE,x+2,y+h-24,w-4,18,card_name(app,item->code-CARD),quiet);
+            if(on && app->tool_edit) /* the wheel turns it */
+                for(int side=-1;side<=1;side+=2) {
+                    int edge=side<0?y-4:y+h+3, mid=x+w/2;
+                    stroke(pixels,stride,mid-6,edge,mid,edge+side*5,2,LOOK.lit);
+                    stroke(pixels,stride,mid,edge+side*5,mid+6,edge,2,LOOK.lit);
+                }
+        } else if(is_tab(app,item)) {
+            bool open=item->code-TAB==chosen;
+            uint32_t text=on?LOOK.lit_ink:open?LOOK.ink:LOOK.quiet;
+            if(app->screen==EVENT_COUNTER) {
+                round_fill(pixels,stride,x,y,w,h,12,on?LOOK.lit:open?tab_tone():LOOK.rest);
+                label(pixels,stride,SMALL,CENTRE,x,y+3,w,18,(const char[]){(char)('A'+item->code-TAB),0},text);
+                label(pixels,stride,BODY,CENTRE,x+2,y+21,w-4,22,item->label,text);
+            } else {
+                if(on || open) round_fill(pixels,stride,x+2,y+2,w-4,h-4,(h-4)/2,on?LOOK.lit:tab_tone());
+                label(pixels,stride,SMALL,CENTRE,x,y,w,h,item->label,text);
+            }
+        } else if(app->screen==BINARY && h>40) {
+            round_fill(pixels,stride,x,y,w,h,14,on?LOOK.lit:LOOK.rest);
+            label(pixels,stride,DIGITS,CENTRE,x,y,w,h,item->label,ink);
+        } else control(pixels,stride,x,y,w,h,app->screen==BINARY?10:18,on,item->label);
+    }
+}
 
 static void draw_timer(const struct app *app,uint32_t *pixels,unsigned stride,const struct layout *layout,int64_t now)
 {
@@ -2417,24 +2717,24 @@ void app_draw(struct app *app, uint32_t *pixels, unsigned stride, int64_t now, t
     char value[64];
     if(app->screen==RINGTONE) { draw_clip(app,pixels,stride); return; }
     if(app->screen==COUNTDOWN) { draw_timer(app,pixels,stride,&layout,now); return; }
+    if(tool_screen(app)) {
+        draw_tool(app,pixels,stride,&layout,now,today);
+        if(app->confirm) draw_popup(app,pixels,stride);
+        return;
+    }
 
     switch (app->screen) {
-    case POMODORO: case METRONOME: case COUNTDOWN: case CONVERTER:
-    case RANDOMIZER: case DATE_CALC: case ENGINEERING: case EVENT_COUNTER: {
-        ToolKind kind=app->screen==POMODORO?TOOL_POMODORO:
-                      app->screen==METRONOME?TOOL_METRONOME:
-                      app->screen==COUNTDOWN?TOOL_COUNTDOWN:
-                      app->screen==CONVERTER?TOOL_CONVERTER:
-                      app->screen==RANDOMIZER?TOOL_RANDOM:
-                      app->screen==DATE_CALC?TOOL_DATE:
-                      app->screen==ENGINEERING?TOOL_ENGINEERING:TOOL_COUNTER;
-        if(kind==TOOL_METRONOME) {
-            char tempo[96],unused[96];
-            extra_display(&app->extra,kind,now,today,tempo,sizeof tempo,unused,sizeof unused,unused,0);
-            draw_metronome(app,pixels,stride,now,tempo);
-        } else {
-            tool_hero(app,pixels,stride,now,today);
-        }
+    case METRONOME: {
+        char tempo[96],unused[96];
+        extra_display(&app->extra,TOOL_METRONOME,now,today,tempo,sizeof tempo,unused,sizeof unused,unused,0);
+        draw_metronome(app,pixels,stride,now,tempo);
+        break;
+    }
+    case CONVERTER: {
+        char from[96],to[96],unused[96];
+        extra_display(&app->extra,TOOL_CONVERTER,now,today,from,sizeof from,to,sizeof to,unused,sizeof unused);
+        line(pixels,stride,BODY,46,from,LOOK.quiet);
+        line(pixels,stride,BIG,74,to[0]=='=' && to[1]==' '?to+2:to,LOOK.ink);
         break;
     }
     case STOPWATCH:
@@ -2535,7 +2835,8 @@ void app_draw(struct app *app, uint32_t *pixels, unsigned stride, int64_t now, t
         }
         break;
     }
-    case RINGTONE: case HOME: case TIME_GROUP: case TOOL_GROUP:
+    case RINGTONE: case HOME: case COUNTDOWN: case POMODORO: case RANDOMIZER: case DATE_CALC: case ENGINEERING:
+    case EVENT_COUNTER: case BINARY:
         break;
     }
 
@@ -2547,7 +2848,7 @@ void app_draw(struct app *app, uint32_t *pixels, unsigned stride, int64_t now, t
             if (item->code <= 100) /* the days are drawn */
                 pill(pixels, stride, item, selected);
             break;
-        case HOME: case TIME_GROUP: case TOOL_GROUP: case TASK_ACTIONS:
+        case HOME: case TASK_ACTIONS:
             draw_row(pixels, stride, item, selected, NULL, "", app->screen != TASK_ACTIONS);
             break;
         case CAL_SETTINGS:

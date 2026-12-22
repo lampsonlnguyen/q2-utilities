@@ -34,6 +34,12 @@ jobs:
            a.screen=STOPWATCH; a.elapsed=63420; a.running=0;capture(&a,"stopwatch",&today);
            app_open_calendar(&a,&today);capture(&a,"calendar",&today);
            a.screen=CALCULATOR;strcpy(a.number,"128");capture(&a,"calculator",&today);
+           app_open_tool(&a,POMODORO);a.extra.pomo.remaining_ms=1062000;a.extra.pomo.sessions=2;capture(&a,"pomodoro",&today);
+           app_open_tool(&a,DATE_CALC);a.extra.date.months=1;a.extra.date.days=10;capture(&a,"date-calculator",&today);
+           app_open_tool(&a,BINARY);a.extra.binary.value=10861;capture(&a,"binary-calculator",&today);
+           app_open_tool(&a,ENGINEERING);a.extra.engineering.mode=ENG_DIVIDER;capture(&a,"engineering",&today);
+           app_open_tool(&a,EVENT_COUNTER);a.extra.counter.values[0]=128;capture(&a,"event-counter",&today);
+           app_open_tool(&a,RANDOMIZER);a.extra.random.kind=RANDOM_DICE;a.extra.random.face[0]=5;a.extra.random.face[1]=6;capture(&a,"random-generator",&today);
            return 0;
           }
           EOF
@@ -72,7 +78,7 @@ jobs:
           python3 - <<'PY'
           from pathlib import Path
           import re
-          names=["menu","stopwatch","calendar","calculator"]
+          names=["menu","stopwatch","calendar","calculator","pomodoro","date-calculator","binary-calculator","engineering","event-counter","random-generator"]
           root=Path('docs/screenshots')
           for n in names:
            p=root/(n+'.png')

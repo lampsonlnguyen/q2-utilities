@@ -442,6 +442,117 @@ static void check_calendar(void)
     assert(app.screen == CALENDAR);
 }
 
+/* The tools built of cards: Centre gives a card the wheel and takes it back, tabs change what is asked. */
+static void turn(int steps)
+{
+    for (int i = 0; i < (steps < 0 ? -steps : steps); ++i) { now += 400; does(steps > 0 ? DOWN : UP); }
+}
+static void tap_at(int x, int y)
+{
+    char message[32];
+    sprintf(message, "t d %d %d", x, y); does(message);
+    sprintf(message, "t u %d %d", x, y); does(message);
+}
+static void check_cards(void)
+{
+    const ExtraTools *t = &app.extra;
+    /* Pomodoro opens on Start; the break's card is two before it. */
+    app_open_tool(&app, POMODORO);
+    assert(shows("Focus") && shows("25:00") && shows("Start"));
+    turn(-2);
+    does(CENTRE_PRESS);
+    assert(app.tool_edit);
+    turn(3);
+    assert(t->pomo.break_minutes == 8 && t->pomo.work_minutes == 25);
+    does(RETURN_PRESS);
+    assert(!app.tool_edit && app.screen == POMODORO); /* the card first, then the tool */
+    turn(2);
+    does(CENTRE_PRESS);
+    now += 7 * 60000 + 18000;
+    assert(t->pomo.running && shows("17:42") && shows("Pause"));
+    does(CENTRE_PRESS);
+    assert(!t->pomo.running && shows("Paused") && shows("Resume"));
+    turn(1);
+    does(CENTRE_PRESS); /* Skip */
+    assert(t->pomo.phase == 1 && shows("Break") && shows("08:00") && shows("Start"));
+    does(RETURN_PRESS);
+    assert(app.screen == HOME);
+
+    app_open_tool(&app, RANDOMIZER);
+    does(CENTRE_PRESS);
+    assert(t->random.before_count == 1 && shows("Generate"));
+    tap_at(320, 140); /* To */
+    assert(app.tool_edit);
+    turn(5);
+    assert(t->random.hi == 105);
+    for (int i = 0; i < 60; ++i) { now += 20; does(DOWN); } /* fast */
+    assert(t->random.hi > 1000);
+    tap_at(187, 50); /* Dice */
+    assert(t->random.kind == RANDOM_DICE && !app.tool_edit && shows("Roll") && shows("1 Die"));
+    char total[16];
+    sprintf(total, "Total %d", t->random.face[0] + t->random.face[1]);
+    assert(shows(total));
+    tap_at(250, 265);
+    assert(t->random.dice == 1 && shows("2 Dice") && hides(total));
+    tap_at(290, 50);
+    tap_at(187, 265);
+    assert(t->random.kind == RANDOM_COIN && t->random.heads_count + t->random.tails_count == 1 && shows("Flip"));
+
+    app_open_tool(&app, DATE_CALC);
+    assert(shows("Today"));
+    does(CENTRE_PRESS);
+    turn(1);
+    assert(t->date.days == 1 && shows("In 1 day") && hides("In 1 days"));
+    turn(-3);
+    assert(t->date.days == -2 && shows("2 days ago"));
+    does("t d 70 100"); does("t u 70 60"); /* a drag turns a card too */
+    assert(t->date.months == 3 && !app.tool_edit && app.focus == 0);
+    tap_at(187, 265);
+    assert(!t->date.months && !t->date.days);
+
+    app_open_tool(&app, ENGINEERING);
+    assert(shows("100 " GLYPH_OMEGA) && shows("20 mA") && shows("2 V") && shows("40 mW"));
+    does(CENTRE_PRESS);
+    turn(1);
+    assert(shows("110 " GLYPH_OMEGA) && shows("2.2 V"));
+    tap_at(187, 50);
+    assert(shows("4.7 k" GLYPH_OMEGA) && shows("10 k" GLYPH_OMEGA) && shows("3.4 V") && shows("Output"));
+    tap_at(290, 50);
+    assert(shows("3000 mAh") && shows("200 mA") && shows("15 hours"));
+
+    app_open_tool(&app, EVENT_COUNTER);
+    memset(app.extra.counter.values, 0, sizeof app.extra.counter.values);
+    tap_at(300, 265); /* Reset at zero asks nothing */
+    assert(!app.confirm);
+    app_open_tool(&app, EVENT_COUNTER);
+    does(CENTRE_PRESS); does(CENTRE_PRESS);
+    assert(t->counter.values[0] == 2);
+    tap_at(150, 60); /* B */
+    tap_at(187, 265);
+    assert(t->counter.selected == 1 && t->counter.values[1] == 1 && shows("Counter B"));
+    tap_at(300, 265);
+    assert(app.confirm == CONFIRM_RESET && t->counter.values[1] == 1);
+    does(CENTRE_PRESS); /* Cancel comes first */
+    assert(!app.confirm && t->counter.values[1] == 1);
+    tap_at(300, 265);
+    turn(1);
+    does(CENTRE_PRESS);
+    assert(!app.confirm && !t->counter.values[1] && t->counter.values[0] == 2);
+
+    app_open_tool(&app, BINARY);
+    does(CENTRE_PRESS); /* on 1 */
+    tap_at(60, 200);
+    assert(t->binary.value == 2 && shows("0000 0000 0000 0010") && shows("Decimal 2 " GLYPH_DOT " Hex 2"));
+    tap_at(275, 265); /* Bin, now Dec: the wheel stays on it */
+    assert(t->binary.base == 10 && shows("Dec") && shows("9"));
+    does(CENTRE_PRESS);
+    assert(t->binary.base == 16 && shows("Hex") && shows("F"));
+    does(CENTRE_PRESS);
+    assert(t->binary.base == 2 && t->binary.value == 2);
+    tap_at(320, 190); tap_at(60, 200); tap_at(335, 265); /* / 0 = */
+    assert(t->binary.error && shows("Divide by zero"));
+}
+
 static void check_more(void)
 {
     open_tool(STOPWATCH);
@@ -460,16 +571,6 @@ static void check_more(void)
         for (int k = 0; !app.focus; ++k) { assert(k < 5); does(DOWN); }
         assert(wheel[i].turns ? app.focus == 1 : app.focus == 2);
     }
-    open_tool(ENGINEERING);
-    assert(shows("Ohm's Law"));
-    app.extra.engineering.mode = 1;
-    assert(shows("Voltage Divider"));
-    app.extra.engineering.mode = 2;
-    assert(shows("Battery"));
-    open_tool(RANDOMIZER);
-    assert(shows("--"));
-    press(0);
-    assert(app.extra.random.result && hides("--"));
     /* A letter the font has not, a pop-up in the classic look, and shapes with no size. */
     open_tool(TODO);
     app.task_count = 1;
@@ -580,7 +681,8 @@ static void check_edges(void)
 /* Any order of touches, keys and wheel turns, on every screen: the values stay in their limits. */
 static void check_anything(void)
 {
-    static const enum screen screens[] = { COUNTDOWN, RINGTONE, WC_MAP, WC_DETAIL, WORLD_CLOCK, CALENDAR, CAL_AGENDA, STOPWATCH, CONVERTER, POMODORO };
+    static const enum screen screens[] = { COUNTDOWN, RINGTONE, WC_MAP, WC_DETAIL, WORLD_CLOCK, CALENDAR, CAL_AGENDA, STOPWATCH, CONVERTER, POMODORO,
+                                           RANDOMIZER, DATE_CALC, ENGINEERING, EVENT_COUNTER, BINARY, METRONOME };
     uint32_t seed = 20261221;
     for (unsigned s = 0; s < sizeof screens / sizeof *screens; ++s) {
         open_tool(screens[s]);
@@ -601,6 +703,11 @@ static void check_anything(void)
             assert(t->remaining_ms >= 0 && t->remaining_ms < 86400000 && t->preset_ms >= 0 && t->preset_ms < 86400000);
             assert(app.clip_length >= 5 && app.clip_length <= 30 && app.clip_start >= 0 && app.clip_start + app.clip_length <= app.clip_duration);
             assert(app.wc_map >= 0 && app.wc_map < WC_MAP_COUNT && app.wc_count <= 64 && app.month >= 0 && app.month < 12 && app.calendar_page >= 0);
+            const ExtraTools *x = &app.extra;
+            assert(x->pomo.work_minutes >= 1 && x->pomo.work_minutes <= 99 && x->pomo.break_minutes >= 1 && x->pomo.break_minutes <= 60);
+            assert(x->pomo.remaining_ms >= 0 && x->pomo.remaining_ms <= 99 * 60000);
+            assert(x->random.lo >= 0 && x->random.lo <= x->random.hi && x->random.hi <= RANDOM_LIMIT);
+            assert(x->binary.value <= 0xffff && x->counter.selected >= 0 && x->counter.selected < 4 && app.focus >= 0);
             if (i % 64 == 0) draw();
         }
     }
@@ -614,6 +721,7 @@ int main(void)
     check_map();
     check_times();
     check_calendar();
+    check_cards();
     check_more();
     check_edges();
     check_anything();

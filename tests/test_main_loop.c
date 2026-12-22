@@ -150,7 +150,7 @@ bool menu_screen(const char *uri, enum screen *out)
 {
     static const struct { const char *uri; enum screen screen; } known[] = {
         { "timer", COUNTDOWN }, { "stopwatch", STOPWATCH }, { "calendar", CALENDAR }, { "metronome", METRONOME },
-        { "ringtone", RINGTONE }, { "converter", CONVERTER } };
+        { "ringtone", RINGTONE }, { "converter", CONVERTER }, { "pomodoro", POMODORO } };
     for (unsigned i = 0; i < sizeof known / sizeof *known; ++i)
         if (!strcmp(uri, known[i].uri)) { *out = known[i].screen; return true; }
     return false;
@@ -352,6 +352,31 @@ static const char *use_metronome(int at, int wait)
     assert(metro_bpm == shown->extra.metro.bpm);
     return "k u 170";
 }
+/* A focus outlives the app, which Q2 Pod closes when it is left alone. */
+static int64_t focus_due;
+static const char *start_focus(int at, int wait)
+{
+    if (at == 0) { assert(wait == 1000 && !shown->extra.pomo.running); return "k u 218"; }
+    assert(shown->extra.pomo.running && wait == (at == 1 ? 1000 : 750)); /* to the next whole second */
+    focus_due = shown->extra.pomo.due_ms;
+    now_ms += 250;
+    if (at == 1) return "w 0";
+    raise(SIGTERM);
+    return INTERRUPTED;
+}
+static const char *find_focus(int at, int wait)
+{
+    const PomodoroState *p = &shown->extra.pomo;
+    if (at == 0) { assert(p->running && p->due_ms == focus_due && !p->phase && wait <= 1000); now_ms = focus_due; return "w 0"; }
+    if (at == 1) { assert(p->running && p->phase == 1 && p->sessions == 1); return NULL; }
+    return "k u 170";
+}
+static const char *find_break(int at, int wait)
+{
+    (void)at; (void)wait;
+    assert(shown->extra.pomo.phase == 1 && shown->extra.pomo.sessions == 1 && shown->extra.pomo.running);
+    return "k u 170";
+}
 /* How long it sleeps, and that a tool opened from Q2 Pod's menu closes back to it. */
 static void check_tools(void)
 {
@@ -360,6 +385,11 @@ static void check_tools(void)
     assert(run_with(3, "metronome", use_metronome) == 0 && metro_starts == 1 && metro_stops == 1 && !strcmp(metro_device, "hw:7 40"));
     assert(run_with(2, "metronome", use_metronome) == 0 && !strcmp(metro_device, "hw:7 h"));
     assert(run("metronome", use_metronome) == 0 && !strcmp(metro_device, "plughw:0,0 h"));
+    remove("/tmp/q2-utilities.pomodoro");
+    assert(run("pomodoro", start_focus) == 0);
+    now_ms += 5 * 60000;
+    assert(run("pomodoro", find_focus) == 0 && turn == 3 && run("pomodoro", find_break) == 0);
+    remove("/tmp/q2-utilities.pomodoro");
     assert(run("converter", leave) == 0 && turn == 1 && metro_stops == 1 && !metro_starts);
 }
 

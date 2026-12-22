@@ -49,6 +49,12 @@ static const struct { const char *uri, *title; enum screen screen; } tools[] = {
     {"calculator", "Calculator", CALCULATOR},
     {"converter", "Unit Converter", CONVERTER},
     {"metronome", "Metronome", METRONOME},
+    {"pomodoro", "Pomodoro", POMODORO},
+    {"date", "Date Calculator", DATE_CALC},
+    {"binary", "Binary Calculator", BINARY},
+    {"engineering", "Engineering", ENGINEERING},
+    {"counter", "Event Counter", EVENT_COUNTER},
+    {"random", "Random Generator", RANDOMIZER},
 };
 
 bool menu_screen(const char *uri, enum screen *out)
