@@ -4,9 +4,31 @@ Google limited-input OAuth does not support Calendar scopes. Use a browser-based
 
 ### When sync asks you to connect again
 
-If the helper rejects an expired or revoked refresh grant, the Q2 shows **Not Connected**. The saved pairing stays on the player until you choose **Disconnect**. With the helper online, disconnect first and then choose **Connect Google Calendar** to authorize again. If disconnect fails, retry it before reconnecting. For a temporary sync error, try **Sync Now** again without disconnecting.
+If the helper rejects an expired or revoked refresh grant, the Q2 shows **Not Connected**. With the helper online, choose **Connect Google Calendar** to authorize again: it removes the old pairing first. If it shows **Unavailable**, try it again. For a temporary sync error, try **Sync Now** again.
 
 References: https://developers.google.com/identity/protocols/oauth2/web-server and https://developers.google.com/identity/protocols/oauth2/limited-input-device
+
+## The helper's certificate
+
+The Q2 checks the helper's certificate against the firmware's own list, `/etc/scrobble-ca.pem`, which is short: Let's Encrypt (ISRG Root X1 and X2), Google Trust Services (GTS Root R1, R3 and R4), Sectigo (USERTrust ECC and Public Server Authentication Root E46) and DigiCert (Global Root G2), as of December 2026. With a certificate from anyone else, or one you signed yourself, the Q2 shows **Unavailable**. Let the HTTPS proxy offer TLS 1.2 or 1.3; older versions are retired.
+
+## Tokens saved before they were encrypted
+
+The helper encrypts the refresh tokens in its database. A token that an older helper saved is encrypted the next time its Q2 syncs, so one of a Q2 that never comes back stays readable. This counts them:
+
+```sh
+sqlite3 calendar-sessions.sqlite3 "SELECT count(*) FROM sessions WHERE refresh NOT LIKE 'v1.%'"
+```
+
+Once every Q2 still in use has synced, delete the others:
+
+```sh
+sqlite3 calendar-sessions.sqlite3 "PRAGMA secure_delete=ON; DELETE FROM sessions WHERE refresh NOT LIKE 'v1.%'"
+```
+
+A Q2 deleted this way has to connect again. Google accepts its old token until you remove the app's access in that Google Account.
+
+Backups of the database from that time hold readable tokens too: delete them. If somebody else could have read one, choose **Disconnect** on each Q2, which has Google revoke its token, and connect again.
 
 ## Rate limit
 
