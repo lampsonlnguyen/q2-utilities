@@ -120,8 +120,8 @@ def status():
             return jsonify(status="pending")
     abort(401)
 
-@app.get("/events")
-def events():
+def calendar_events():
+    """Fetch one page at a time for both the JSON and Q2 consumers."""
     import datetime as dt
     device = credential()
     with lock:
@@ -134,31 +134,48 @@ def events():
     headers = {"Authorization": "Bearer "+res.json()["access_token"]}
     now = dt.datetime.now(dt.timezone.utc)
     params = dict(timeMin=(now-dt.timedelta(days=31)).isoformat(), timeMax=(now+dt.timedelta(days=90)).isoformat(), singleEvents="true", orderBy="startTime", maxResults=250, fields="nextPageToken,items(id,summary,start,end,status)")
-    result = []
     for _ in range(20):
-        res = requests.get("https://www.googleapis.com/calendar/v3/calendars/primary/events", headers=headers, params=params, timeout=15)
-        if not res.ok:
+        try:
+            res = requests.get("https://www.googleapis.com/calendar/v3/calendars/primary/events",
+                               headers=headers, params=params, timeout=15)
+            if not res.ok:
+                abort(502)
+            data = res.json()
+        except (requests.RequestException, ValueError):
             abort(502)
-        data = res.json()
-        result.extend(data.get("items", []))
-        if not data.get("nextPageToken"):
-            return jsonify(events=result)
-        params["pageToken"] = data["nextPageToken"]
+        if not isinstance(data, dict) or not isinstance(data.get("items", []), list):
+            abort(502)
+        yield from data.get("items", [])
+        token = data.get("nextPageToken", "")
+        if not isinstance(token, str):
+            abort(502)
+        if not token:
+            return
+        params["pageToken"] = token
     abort(413)
+
+@app.get("/events")
+def events():
+    return jsonify(events=list(calendar_events()))
+
+NATIVE_LIMIT = 1024 * 1024
 
 @app.get("/events-native")
 def events_native():
     import datetime as dt
-    data = events().get_json()
-    lines = ["Q2CAL/1"]
-    for event in data["events"]:
+    body = bytearray(b"Q2CAL/1\n")
+    for event in calendar_events():
+        if not isinstance(event, dict):
+            continue
         if event.get("status") == "cancelled":
             continue
         start = event.get("start", {})
         end = event.get("end", {})
+        if not isinstance(start, dict) or not isinstance(end, dict):
+            continue
         a = start.get("date") or start.get("dateTime")
         b = end.get("date") or end.get("dateTime")
-        if not a or not b:
+        if not isinstance(a, str) or not isinstance(b, str):
             continue
         try:
             if "date" in start:
@@ -172,14 +189,15 @@ def events_native():
                 label = a[11:16] + "-" + b[11:16]
             if last < first:
                 last = first
-        except ValueError:
+        except (ValueError, OverflowError):
             continue
-        title = " ".join((event.get("summary") or "(Untitled)").split())[:120]
-        lines.append(f"{first}\t{last}\t{label}\t{title}")
-    body = "\n".join(lines) + "\n"
-    if len(body.encode("utf-8")) > 1024 * 1024:
-        abort(413)
-    return app.response_class(body, mimetype="text/plain")
+        summary = event.get("summary")
+        title = " ".join(summary.split())[:120] if isinstance(summary, str) else ""
+        line = f"{first}\t{last}\t{label}\t{title or '(Untitled)'}\n".encode("utf-8")
+        if len(body) + len(line) > NATIVE_LIMIT:
+            abort(413)
+        body.extend(line)
+    return app.response_class(bytes(body), mimetype="text/plain")
 
 def google_error(res):
     try:
