@@ -25,6 +25,7 @@
 #include "app.h"
 #include "browse.h"
 #include "calendar_sync.h"
+#include "currency_fetch.h"
 #include "look.h"
 #include "metronome_audio.h"
 
@@ -150,7 +151,7 @@ bool menu_screen(const char *uri, enum screen *out)
 {
     static const struct { const char *uri; enum screen screen; } known[] = {
         { "timer", COUNTDOWN }, { "stopwatch", STOPWATCH }, { "calendar", CALENDAR }, { "metronome", METRONOME },
-        { "ringtone", RINGTONE }, { "converter", CONVERTER }, { "pomodoro", POMODORO } };
+        { "ringtone", RINGTONE }, { "converter", CONVERTER }, { "pomodoro", POMODORO }, { "currency", CURRENCY } };
     for (unsigned i = 0; i < sizeof known / sizeof *known; ++i)
         if (!strcmp(uri, known[i].uri)) { *out = known[i].screen; return true; }
     return false;
@@ -178,6 +179,30 @@ int calendar_sync_start(const char *base, const char *cache) { return calendar_o
 enum calendar_sync_result calendar_sync_poll(void) { return outcome; }
 const char *calendar_pairing_url(void) { return "https://helper.example/authorize?code=abc"; }
 void calendar_sync_stop(void) { ++stopped; }
+
+/* The currency worker. */
+static int fetches, fetch_stops, no_worker;
+static enum currency_fetch fetching;
+bool currency_fetch_start(const char *cache, const char *log)
+{
+    assert(!strcmp(cache, ROOT "/currency.txt") && !strcmp(log, ROOT "/currency-error.txt"));
+    if (no_worker) return false;
+    ++fetches;
+    fetching = CURRENCY_FETCH_BUSY;
+    return true;
+}
+enum currency_fetch currency_fetch_poll(CurrencyRates *out)
+{
+    enum currency_fetch now_is = fetching;
+    if (now_is == CURRENCY_FETCH_DONE) {
+        *out = (CurrencyRates){ .published = wall - 3600, .fetched = wall };
+        for (int i = 0; i < 40; ++i) out->rate[i] = i + 1;
+        assert(currency_save(ROOT "/currency.txt", out));
+    }
+    if (now_is != CURRENCY_FETCH_BUSY) fetching = CURRENCY_FETCH_IDLE;
+    return now_is;
+}
+void currency_fetch_stop(void) { ++fetch_stops; fetching = CURRENCY_FETCH_IDLE; }
 
 #define open screen_open
 #define ioctl screen_ioctl
@@ -490,6 +515,53 @@ static void check_calendar(void)
     assert(run("calendar", use_calendar) == 0 && turn == 33 && stopped == 1);
 }
 
+/* Rates are asked for once when there are none or they are old, and after that by the button. */
+static const char *first_rates(int at, int wait)
+{
+    struct app *a = shown;
+    switch (at) {
+    case 0: assert(fetches == 1 && a->currency.status == CURRENCY_FETCH_BUSY && wait == 250); return NULL;
+    case 1: fetching = CURRENCY_FETCH_FAILED; return NULL;
+    case 2: assert(a->currency.status == CURRENCY_FETCH_FAILED && wait == 1000 && fetches == 1); return NULL;
+    case 3: assert(fetches == 1); a->currency.request = true; return NULL;
+    case 4: assert(fetches == 2 && !a->currency.request); fetching = CURRENCY_FETCH_DONE; return NULL;
+    case 5: assert(a->currency.status == CURRENCY_FETCH_DONE && a->currency.rates.fetched == wall); a->currency.request = true; return NULL;
+    case 6: assert(fetches == 2 && !a->currency.request); /* these are not a minute old */
+        a->tool_edit = true; a->currency.keys.from = 5; return "w 0";
+    case 7: assert(access(ROOT "/currency-pair.txt", F_OK)); a->tool_edit = false; return "w 0"; /* not until it is chosen */
+    case 8: assert(!access(ROOT "/currency-pair.txt", F_OK)); a->currency.keys.to = 6; a->tool_edit = true; return "w 0";
+    }
+    return "k u 170";
+}
+static const char *kept_rates(int at, int wait)
+{
+    assert(!at && wait == 1000 && !fetches && shown->currency.rates.fetched && shown->currency.keys.from == 5 && shown->currency.keys.to == 6);
+    return "k u 170";
+}
+static const char *old_rates(int at, int wait)
+{
+    assert(!at && wait == 250 && fetches == 1 && shown->currency.rates.fetched && shown->currency.rates.rate[1] == 2); /* shown meanwhile */
+    return "k u 170";
+}
+static const char *no_thread(int at, int wait)
+{
+    assert(!at && wait == 1000 && shown->currency.status == CURRENCY_FETCH_FAILED);
+    return "k u 170";
+}
+static void check_currency(void)
+{
+    fetches = fetch_stops = 0;
+    assert(run("currency", first_rates) == 0 && fetch_stops == 1);
+    fetches = 0;
+    assert(run("currency", kept_rates) == 0);
+    wall += 2 * 86400;
+    assert(run("currency", old_rates) == 0 && fetching == CURRENCY_FETCH_IDLE);
+    no_worker = 1;
+    assert(run("currency", no_thread) == 0);
+    no_worker = 0;
+    wall -= 2 * 86400;
+}
+
 int main(void)
 {
     assert(!system("rm -rf " ROOT " && mkdir -p " ROOT));
@@ -504,6 +576,7 @@ int main(void)
     check_tools();
     check_ringtone();
     check_calendar();
+    check_currency();
     puts("Main loop checks passed");
     return 0;
 }

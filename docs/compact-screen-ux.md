@@ -43,6 +43,7 @@ Per-tool layouts:
 | Countdown | Large remaining time + progress | Start, reset; +/-1 minute or 10 seconds |
 | Metronome | PR #9 swinging pendulum, classic pyramid and BPM markings | Existing lower controls retain their placement and hitboxes |
 | Converter | Source and result side by side, each over its unit | Category, From and To cards; keypad with Swap |
+| Currency Converter | Amount and result side by side, the rate above and its source below | A button with the rates' date that gets new ones; From and To cards; keypad with 000 and Swap |
 | Random | Number, dice or coin, drawn | Tabs; From and To cards; one main button |
 | Date | Weekday and written date, days from today | Months, weeks and days cards; Today |
 | Engineering | Circuit or battery drawing beside the results | Tabs; a card for each value |

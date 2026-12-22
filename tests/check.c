@@ -601,8 +601,8 @@ static void expanded_utilities(void)
     assert(app.extra.countdown.running);
     back();assert(app.screen==HOME);
 
-    static const enum screen types[]={CONVERTER,RANDOMIZER,DATE_CALC,ENGINEERING,EVENT_COUNTER,BINARY,POMODORO,METRONOME};
-    for(int i=0;i<8;i++) {
+    static const enum screen types[]={CONVERTER,RANDOMIZER,DATE_CALC,ENGINEERING,EVENT_COUNTER,BINARY,CURRENCY,POMODORO,METRONOME};
+    for(int i=0;i<9;i++) {
         app_open_tool(&app,types[i]);
         app_draw(&app,pixels,HEIGHT,9000,UTC,&today);
         if(app.screen==CONVERTER) {

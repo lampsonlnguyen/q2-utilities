@@ -87,6 +87,8 @@ typedef struct {
 const char *converter_category(const ConverterState *s);
 const char *converter_unit(const ConverterState *s, bool target);
 /* False when the number cannot be: converter_limit() says why. */
+/* A key of the number pad: 4-13 are 0-9, 14 the point, 15 the sign, 16 clears, 17 deletes, 18 is 000; 1 swaps. */
+void converter_key(ConverterState *s, int code);
 bool converter_result(const ConverterState *s, double *out);
 const char *converter_limit(const ConverterState *s);
 void extra_init(ExtraTools *tools, const char *task_path);

@@ -38,13 +38,16 @@ jobs:
            app_open_tool(&a,DATE_CALC);a.extra.date.months=1;a.extra.date.days=10;capture(&a,"date-calculator",&today);
            app_open_tool(&a,BINARY);a.extra.binary.value=10861;capture(&a,"binary-calculator",&today);
            app_open_tool(&a,CONVERTER);capture(&a,"unit-converter",&today);
+           app_open_tool(&a,CURRENCY);a.currency.rates=(CurrencyRates){.published=1709164800,.fetched=1709164800};
+           a.currency.rates.rate[currency_find("USD")]=1;a.currency.rates.rate[currency_find("EUR")]=0.925; /* a made-up rate */
+           strcpy(a.currency.keys.entry,"100");capture(&a,"currency-converter",&today);
            app_open_tool(&a,ENGINEERING);a.extra.engineering.mode=ENG_DIVIDER;capture(&a,"engineering",&today);
            app_open_tool(&a,EVENT_COUNTER);a.extra.counter.values[0]=128;capture(&a,"event-counter",&today);
            app_open_tool(&a,RANDOMIZER);a.extra.random.kind=RANDOM_DICE;a.extra.random.face[0]=5;a.extra.random.face[1]=6;capture(&a,"random-generator",&today);
            return 0;
           }
           EOF
-          cc -O2 -std=gnu11 -Isrc build/readme-capture.c src/app.c src/look.c src/worldclock.c src/extra_tools.c -lm -o build/readme-capture
+          cc -O2 -std=gnu11 -Isrc build/readme-capture.c src/app.c src/look.c src/worldclock.c src/extra_tools.c src/currency.c -lm -o build/readme-capture
           ./build/readme-capture
           mkdir -p docs/screenshots
           python3 - <<'PY'
@@ -79,7 +82,7 @@ jobs:
           python3 - <<'PY'
           from pathlib import Path
           import re
-          names=["menu","stopwatch","calendar","calculator","pomodoro","date-calculator","binary-calculator","unit-converter","engineering","event-counter","random-generator"]
+          names=["menu","stopwatch","calendar","calculator","pomodoro","date-calculator","binary-calculator","unit-converter","currency-converter","engineering","event-counter","random-generator"]
           root=Path('docs/screenshots')
           for n in names:
            p=root/(n+'.png')

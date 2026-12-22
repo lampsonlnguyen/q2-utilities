@@ -48,6 +48,7 @@ static const struct { const char *uri, *title; enum screen screen; } tools[] = {
     {"todo", "To-Do List", TODO},
     {"calculator", "Calculator", CALCULATOR},
     {"converter", "Unit Converter", CONVERTER},
+    {"currency", "Currency Converter", CURRENCY},
     {"metronome", "Metronome", METRONOME},
     {"pomodoro", "Pomodoro", POMODORO},
     {"date", "Date Calculator", DATE_CALC},

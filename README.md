@@ -16,6 +16,7 @@ Open **Library → Utilities** to access the following tools.
 | Metronome | Classic Wittner-style pyramid, swinging pendulum, 30–300 BPM, tap tempo, adjustable beats per bar, and toggleable audio clicks. |
 | Timer | Set a countdown, start or pause, and cancel; supports a saved alarm ringtone. |
 | Unit Converter | More than 200 units in 25 categories, offline: turn the wheel to the category and units, type on the keypad, and read the result as you type. |
+| Currency Converter | More than 150 currencies at the day's rates, which it gets online and keeps for use offline. |
 | Weather | Current conditions, seven-day forecasts, home and saved city, Celsius/Fahrenheit, offline cache and manual refresh. |
 | Ringtone Editor | Browse music on the SD card, choose a clip, preview and save an alarm ringtone. |
 | Pomodoro | Focus and break lengths, a ring that runs down, and a dot for each focus done. A running session continues if Q2 Pod closes the tool; it is kept in RAM, until the Q2 restarts. It makes no sound. |
@@ -45,10 +46,11 @@ Actual app renderer output captured in the desktop host test environment.
 <p align="center">
   <img src="docs/screenshots/binary-calculator.png" alt="Binary Calculator" width="240">
   <img src="docs/screenshots/unit-converter.png" alt="Unit Converter" width="240">
-  <img src="docs/screenshots/engineering.png" alt="Engineering" width="240">
+  <img src="docs/screenshots/currency-converter.png" alt="Currency Converter" width="240">
 </p>
 
 <p align="center">
+  <img src="docs/screenshots/engineering.png" alt="Engineering" width="240">
   <img src="docs/screenshots/event-counter.png" alt="Event Counter" width="240">
   <img src="docs/screenshots/random-generator.png" alt="Random Generator" width="240">
 </p>
@@ -184,4 +186,12 @@ Open **Utilities → Unit Converter**. The category, **From** and **To** are car
 | Magnetic Field | Teslas, Gauss, Milliteslas, Microteslas |
 | Radiation Dose | Millisieverts, Millirem, Sieverts, Microsieverts, Rem |
 
-Conversions run entirely offline, to nine figures. Temperatures below absolute zero are refused, and so is a fuel economy of zero or less. Units marked US and UK differ, as do decimal data units (megabytes) and binary ones (mebibytes). Calories are thermochemical (4.184 J), and average months and years are the Gregorian calendar's. Currency conversion is not included.
+Conversions run entirely offline, to nine figures. Temperatures below absolute zero are refused, and so is a fuel economy of zero or less. Units marked US and UK differ, as do decimal data units (megabytes) and binary ones (mebibytes). Calories are thermochemical (4.184 J), and average months and years are the Gregorian calendar's. For money there is the Currency Converter.
+
+## Currency Converter
+
+Open **Utilities → Currency Converter**. **From** and **To** are cards, as in the Unit Converter, with the most used currencies first and the others by name; the wheel turned fast moves faster through them. Type the amount on the keypad (**000** adds three zeros), and **Swap** exchanges the two. The pair you choose is there the next time.
+
+Rates come out once a day, so they are not live trading rates, and a bank or a card adds its own fees. When the rates it has are more than a day old, the tool gets new ones over Wi-Fi as it opens; press the button that shows their date to ask again. Without a connection it says **Offline** and goes on with the last ones, which are kept in the app's `currency.txt`. It sends no amounts, currencies or account, only a request for the day's list.
+
+[Rates By Exchange Rate API](https://www.exchangerate-api.com), or by [Frankfurter](https://frankfurter.dev) when the first does not answer; the screen says which. If neither can be reached, the reason is in `currency-error.txt` in the app's folder.

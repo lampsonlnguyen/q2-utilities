@@ -318,7 +318,8 @@ bool converter_result(const ConverterState *s,double *out) {
 const char *converter_limit(const ConverterState *s) {
     return categories[s->kind].units==fuel?"Must be above 0":"Below absolute zero";
 }
-static void converter_action(ConverterState *s,int code) {
+void converter_key(ConverterState *s,int code) {
+    if(code==18) { for(int i=0;i<3;i++) converter_key(s,4); return; }
     if(code==1) {
         int old=s->from;s->from=s->to;s->to=old;
     } else if(code==16) {
@@ -462,7 +463,7 @@ void extra_action(ExtraTools *s,ToolKind kind,int code,int64_t now,const struct 
     case TOOL_POMODORO: pomodoro_action(&s->pomo,code,now);break;
     case TOOL_METRONOME: metronome_action(&s->metro,code,now);break;
     case TOOL_COUNTDOWN: countdown_action(&s->countdown,code,now);break;
-    case TOOL_CONVERTER: converter_action(&s->converter,code);break;
+    case TOOL_CONVERTER: converter_key(&s->converter,code);break;
     case TOOL_RANDOM: random_action(&s->random,code);break;
     case TOOL_DATE: if(code==0) s->date=(DateState){0}; break;
     case TOOL_ENGINEERING: if(code>=10 && code<10+ENG_MODES) s->engineering.mode=code-10; break;

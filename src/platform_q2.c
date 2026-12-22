@@ -4,6 +4,7 @@
  */
 #include "app.h"
 #include "calendar_sync.h"
+#include "currency_fetch.h"
 #include "look.h"
 #include <sys/prctl.h>
 #include "browse.h"
@@ -166,10 +167,19 @@ int main(int argc, char **argv)
     if (sock < 0)
         goto unmap;
     struct app app;
+    char rates_file[512], pair_file[512], rates_log[512];
+    int pair_from = 0, pair_to = 0;
+    bool rates_asked = false;
     app_init(&app, TASK_FILE);
     if (uri) {
         app_open_tool(&app, selected);
         if (selected == POMODORO) session_load(&app, monotonic_ms());
+        if (selected == CURRENCY) {
+            currency_load(kept_path(rates_file, "currency.txt"), &app.currency.rates);
+            currency_pair_load(kept_path(pair_file, "currency-pair.txt"), &app.currency.keys.from, &app.currency.keys.to);
+            pair_from = app.currency.keys.from;
+            pair_to = app.currency.keys.to;
+        }
         if(selected==RINGTONE) ringtone_load(&app,getenv("Q2_CONTEXT"));
         if (selected == CALENDAR) {
             time_t date = time(NULL);
@@ -239,6 +249,21 @@ int main(int argc, char **argv)
                 next_sync=now+900000;
             }
         }
+        if (selected == CURRENCY) {
+            enum currency_fetch state = currency_fetch_poll(&app.currency.rates);
+            if (state != CURRENCY_FETCH_IDLE) app.currency.status = state;
+            /* Once by itself, when they are a day old; then when asked. */
+            if (state != CURRENCY_FETCH_BUSY && ((app.currency.request && !(date - app.currency.rates.fetched >= 0 && date - app.currency.rates.fetched < 60)) || (!rates_asked && currency_stale(&app.currency.rates, date))))
+                app.currency.status = currency_fetch_start(rates_file, kept_path(rates_log, "currency-error.txt"))
+                                          ? CURRENCY_FETCH_BUSY : CURRENCY_FETCH_FAILED;
+            app.currency.request = false;
+            rates_asked = true;
+            if (!app.tool_edit && (pair_from != app.currency.keys.from || pair_to != app.currency.keys.to)) {
+                pair_from = app.currency.keys.from; /* one try: a full card is no reason to write at every turn */
+                pair_to = app.currency.keys.to;
+                currency_pair_save(pair_file, pair_from, pair_to);
+            }
+        }
 #ifdef METRO_AUDIO
         metro_worker_update(&app.extra.metro);
 #endif
@@ -268,6 +293,8 @@ int main(int argc, char **argv)
             /* Animate at 25 FPS; the pendulum phase uses monotonic time. */
             timeout = 40;
         }
+        if (selected == CURRENCY && app.currency.status == CURRENCY_FETCH_BUSY)
+            timeout = 250;
         struct pollfd poll_input = {.fd = sock, .events = POLLIN};
         int events = poll(&poll_input, 1, timeout);
         if (events < 0 && errno != EINTR)
@@ -303,6 +330,9 @@ int main(int argc, char **argv)
     metro_worker_stop();
 #endif
     calendar_sync_stop();
+    currency_fetch_stop();
+    if (selected == CURRENCY && (pair_from != app.currency.keys.from || pair_to != app.currency.keys.to))
+        currency_pair_save(pair_file, app.currency.keys.from, app.currency.keys.to);
     result = (stopping || app.quit) ? 0 : 1;
     if (visible != front) {
         var.yoffset = front;

@@ -705,11 +705,73 @@ static void check_edges(void)
     assert(!app.confirm && app.task_count == 1);
 }
 
+/* Currency Converter: the rates it was given, and a button that asks for new ones. */
+static void check_currency(void)
+{
+    ConverterState *keys = &app.currency.keys;
+    CurrencyRates *rates = &app.currency.rates;
+    app_init(&app, "build/host/no-such-folder/tasks.tsv");
+    app_open_tool(&app, CURRENCY);
+    assert(shows("Get Rates") && shows("USD " GLYPH_DOT " US Dollar") && shows("EUR " GLYPH_DOT " Euro") && shows(GLYPH_MINUS));
+    app.currency.status = CURRENCY_FETCH_BUSY;
+    assert(shows("Updating" GLYPH_ELLIPSIS));
+    app.currency.status = CURRENCY_FETCH_FAILED;
+    assert(shows("No Connection " GLYPH_DOT " Try Again") && hides("Rates By exchangerate-api.com"));
+    assert(!app.currency.request);
+    tap_at(187, 43);
+    assert(app.currency.request);
+    rates->fetched = rates->published = 1797897751; /* 22 December 2026 */
+    rates->rate[0] = 1;
+    rates->rate[1] = .8;
+    rates->rate[currency_find("VND")] = 25000;
+    assert(shows("Offline " GLYPH_DOT " 22 Dec 2026"));
+    app.currency.status = CURRENCY_FETCH_DONE;
+    assert(shows("Rates of 22 Dec 2026") && shows("1 USD = 0.8 EUR") && shows("0.8") && shows("Rates By exchangerate-api.com"));
+    rates->source = CURRENCY_FRANKFURTER;
+    assert(shows("Rates By frankfurter.dev"));
+
+    app_open_tool(&app, CURRENCY);
+    does(CENTRE_PRESS); /* From has the focus, and now the wheel */
+    turn(1);
+    assert(app.tool_edit && keys->from == 1 && hides("1 EUR = 1 EUR"));
+    turn(-2);
+    assert(keys->from == currency_count() - 1 && shows("ZWG " GLYPH_DOT " Zimbabwe Gold")); /* the list goes round */
+    does(CENTRE_PRESS);
+    assert(shows("No Rate for ZWG"));
+    keys->from = 0;
+    keys->to = currency_find("VND");
+    tap_at(57, 230); tap_at(144, 230); /* 1 2 */
+    tap_at(318, 230); /* 000 */
+    assert(!strcmp(keys->entry, "12000") && shows("12,000") && shows("300,000,000") && shows("1 USD = 25,000 VND"));
+    tap_at(318, 267); /* Swap */
+    assert(!strcmp(currency_code(keys->from), "VND") && !keys->to && shows("0.48") && shows("1 VND = 0.00004 USD"));
+    tap_at(318, 193); /* AC */
+    tap_at(318, 230);
+    assert(!strcmp(keys->entry, "0") && shows("0"));
+    for (int i = 0; i < 30; ++i) tap_at(i ? 318 : 57, 230);
+    assert(!strncmp(keys->entry, "1000000", 7));
+    draw();
+
+    /* Every name fits its card, in every theme, without being cut. */
+    static const char *const themes[] = { "", "[IPOD]\nTHEME=1\n", "[IPOD]\nTHEME=2\n" };
+    for (int i = 0; i < 3; ++i) {
+        app_theme(themes[i], "", NULL, 12);
+        for (int c = 0; c < currency_count(); ++c) {
+            char name[48];
+            keys->from = c;
+            assert(text_width(SMALL, card_name(&app, 1, name, sizeof name)) <= 166);
+        }
+    }
+    app_theme("", "", NULL, 12);
+    does(RETURN_PRESS);
+    assert(app.screen == HOME);
+}
+
 /* Any order of touches, keys and wheel turns, on every screen: the values stay in their limits. */
 static void check_anything(void)
 {
     static const enum screen screens[] = { COUNTDOWN, RINGTONE, WC_MAP, WC_DETAIL, WORLD_CLOCK, CALENDAR, CAL_AGENDA, STOPWATCH, CONVERTER, POMODORO,
-                                           RANDOMIZER, DATE_CALC, ENGINEERING, EVENT_COUNTER, BINARY, METRONOME };
+                                           RANDOMIZER, DATE_CALC, ENGINEERING, EVENT_COUNTER, BINARY, CURRENCY, METRONOME };
     uint32_t seed = 20261221;
     for (unsigned s = 0; s < sizeof screens / sizeof *screens; ++s) {
         open_tool(screens[s]);
@@ -736,6 +798,8 @@ static void check_anything(void)
             assert(x->random.lo >= 0 && x->random.lo <= x->random.hi && x->random.hi <= RANDOM_LIMIT);
             assert(x->converter.kind >= 0 && *converter_unit(&x->converter, false) && *converter_unit(&x->converter, true));
             assert(x->binary.value <= 0xffff && x->counter.selected >= 0 && x->counter.selected < 4 && app.focus >= 0);
+            assert(app.currency.keys.from >= 0 && app.currency.keys.from < currency_count() && app.currency.keys.to >= 0 && app.currency.keys.to < currency_count());
+            assert(strlen(app.currency.keys.entry) < sizeof app.currency.keys.entry);
             if (i % 64 == 0) draw();
         }
     }
@@ -752,6 +816,7 @@ int main(void)
     check_cards();
     check_more();
     check_edges();
+    check_currency();
     check_anything();
     puts("Tool screen checks passed");
     return 0;

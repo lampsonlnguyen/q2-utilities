@@ -10,6 +10,7 @@
 #include <stdlib.h>
 #include <string.h>
 #include <unistd.h>
+#define DOT " " GLYPH_DOT " " /* between a second line's parts, as Weather's */
 
 static Look LOOK;
 static Popup POPUP;
@@ -124,7 +125,7 @@ static const char *const titles[] = {
     "World Clock", "World Clock", "New Task", "Task", "Add Time Zone",
     "Pomodoro", "Metronome",
     "Timer", "Unit Converter", "Random Generator", "Date Calculator",
-    "Engineering", "Event Counter", "Binary Calculator", "Edit Ringtone", "Google Calendar", "Calendar"
+    "Engineering", "Event Counter", "Binary Calculator", "Currency Converter", "Edit Ringtone", "Google Calendar", "Calendar"
 };
 
 static const char *const months[] = {
@@ -254,6 +255,7 @@ void app_init(struct app *app, const char *task_path)
     *app = (struct app){ .task_path = task_path, .touch_button = -1, .number = "0",
                          .wheel_units = WHEEL_DEFAULT };
     extra_init(&app->extra, task_path);
+    app->currency.keys=(ConverterState){.to=1,.entry="1",.fresh=true}; /* dollars to euros */
     wc_load(app);
     FILE *file = fopen(task_path, "r");
     if (!file) {
@@ -462,7 +464,7 @@ enum { TAB = 10, CARD = 100, ACTIONS_Y = 248 };
 static bool tool_screen(const struct app *app)
 {
     return app->screen==POMODORO || app->screen==RANDOMIZER || app->screen==DATE_CALC || app->screen==ENGINEERING ||
-           app->screen==EVENT_COUNTER || app->screen==BINARY || app->screen==CONVERTER;
+           app->screen==EVENT_COUNTER || app->screen==BINARY || app->screen==CONVERTER || app->screen==CURRENCY;
 }
 static ToolKind tool_kind(const struct app *app)
 {
@@ -470,10 +472,11 @@ static ToolKind tool_kind(const struct app *app)
            app->screen==ENGINEERING?TOOL_ENGINEERING:app->screen==BINARY?TOOL_BINARY:
            app->screen==CONVERTER?TOOL_CONVERTER:TOOL_COUNTER;
 }
+static bool number_pad(const struct app *app) { return app->screen==CONVERTER || app->screen==CURRENCY; }
 static bool is_card(const struct button *item) { return item->code>=CARD; }
 static bool is_tab(const struct app *app,const struct button *item)
 {
-    return app->screen!=BINARY && app->screen!=CONVERTER && item->code>=TAB && item->code<CARD;
+    return app->screen!=BINARY && !number_pad(app) && item->code>=TAB && item->code<CARD;
 }
 
 /* Three figures and the unit's prefix: "4.7 k", "40 m". */
@@ -535,22 +538,51 @@ static void binary_layout(const BinaryState *b,struct layout *layout)
     }
 }
 
+/* Four keys a row, the last column's one of its own. */
+static void number_keys(struct layout *layout,int special,const char *name)
+{
+    const struct { const char *label; int code, wide; } keys[]={{"7",11,1},{"8",12,1},{"9",13,1},{"Del",17,1},
+        {"4",8,1},{"5",9,1},{"6",10,1},{"AC",16,1},{"1",5,1},{"2",6,1},{"3",7,1},{name,special,1},{"0",4,2},{".",14,1},{"Swap",1,1}};
+    for(int i=0,column=0,row=0;i<15;i++) {
+        button(layout,16+column*87,144+row*36,82+(keys[i].wide-1)*87,31,keys[i].code,keys[i].label);
+        column+=keys[i].wide;
+        if(column==4) { column=0; row++; }
+    }
+}
 /* The category, what is converted beside what it makes, and the keypad. */
 static void converter_layout(const ConverterState *s,struct layout *layout)
 {
-    static const struct { const char *label; int code, wide; } keys[]={{"7",11,1},{"8",12,1},{"9",13,1},{"Del",17,1},
-        {"4",8,1},{"5",9,1},{"6",10,1},{"AC",16,1},{"1",5,1},{"2",6,1},{"3",7,1},{"+/" GLYPH_MINUS,15,1},{"0",4,2},{".",14,1},{"Swap",1,1}};
     char text[24]=GLYPH_MINUS;
     double value;
     card(layout,72,33,231,28,0,converter_category(s));
     card(layout,14,74,170,58,1,s->entry);
     if(converter_result(s,&value)) snprintf(text,sizeof text,"%.9g",value);
     card(layout,191,74,170,58,2,text);
-    for(int i=0,column=0,row=0;i<15;i++) {
-        button(layout,16+column*87,144+row*36,82+(keys[i].wide-1)*87,31,keys[i].code,keys[i].label);
-        column+=keys[i].wide;
-        if(column==4) { column=0; row++; }
+    number_keys(layout,15,"+/" GLYPH_MINUS);
+}
+/* How old the rates are, on the button that asks for new ones; then as the Unit Converter. */
+enum { REFRESH=2 };
+static void currency_layout(const struct app *app,struct layout *layout)
+{
+    const ConverterState *s=&app->currency.keys;
+    const CurrencyRates *r=&app->currency.rates;
+    char text[40], day[24]="";
+    double value;
+    if(r->fetched) {
+        time_t published=(time_t)r->published;
+        struct tm date;
+        if(gmtime_r(&published,&date)) snprintf(day,sizeof day,"%d %.3s %d",date.tm_mday,months[date.tm_mon],date.tm_year+1900);
     }
+    if(app->currency.status==CURRENCY_FETCH_BUSY) snprintf(text,sizeof text,"Updating" GLYPH_ELLIPSIS);
+    else if(!r->fetched) snprintf(text,sizeof text,"%s",app->currency.status==CURRENCY_FETCH_FAILED?"No Connection" DOT "Try Again":"Get Rates");
+    else snprintf(text,sizeof text,app->currency.status==CURRENCY_FETCH_FAILED?"Offline" DOT "%s":"Rates of %s",day);
+    button(layout,82,31,211,24,REFRESH,text);
+    currency_group(text,sizeof text,s->entry);
+    card(layout,14,74,170,58,1,text);
+    if(currency_convert(r,s->from,s->to,strtod(s->entry,NULL),&value)) currency_amount_text(text,sizeof text,value,r->rate[s->to]);
+    else snprintf(text,sizeof text,GLYPH_MINUS);
+    card(layout,191,74,170,58,2,text);
+    number_keys(layout,18,"000");
 }
 
 static void tool_layout(const struct app *app,struct layout *layout)
@@ -610,6 +642,7 @@ static void tool_layout(const struct app *app,struct layout *layout)
         break;
     case BINARY: binary_layout(&t->binary,layout); break;
     case CONVERTER: converter_layout(&t->converter,layout); break;
+    case CURRENCY: currency_layout(app,layout); break;
     default: break;
     }
 }
@@ -644,7 +677,7 @@ static void make_layout(const struct app *app, struct layout *layout)
                    extra_button_label(&app->extra,kind,i));
         break;
     }
-    case CONVERTER: case POMODORO: case RANDOMIZER: case DATE_CALC: case ENGINEERING: case EVENT_COUNTER: case BINARY:
+    case CONVERTER: case CURRENCY: case POMODORO: case RANDOMIZER: case DATE_CALC: case ENGINEERING: case EVENT_COUNTER: case BINARY:
         tool_layout(app,layout);
         break;
     case WORLD_CLOCK: case TODO: {
@@ -825,7 +858,7 @@ static void activate(struct app *app, int code, int64_t now, const struct tm *to
             screen(app, (enum screen)code);
         break;
     case METRONOME: extra_action(&app->extra,TOOL_METRONOME,code,now,today); break;
-    case COUNTDOWN: case CONVERTER: case POMODORO: case RANDOMIZER: case DATE_CALC: case ENGINEERING: case EVENT_COUNTER: case BINARY:
+    case COUNTDOWN: case CONVERTER: case CURRENCY: case POMODORO: case RANDOMIZER: case DATE_CALC: case ENGINEERING: case EVENT_COUNTER: case BINARY:
         break; /* Dedicated input handlers. */
     case STOPWATCH:
         if (code == 0) {
@@ -1202,7 +1235,7 @@ static void tool_focus(struct app *app,int code)
 void app_open_tool(struct app *app,enum screen tool)
 {
     screen(app,tool);
-    if(tool_screen(app)) tool_focus(app,tool==DATE_CALC?CARD+2:tool==ENGINEERING||tool==CONVERTER?CARD:tool==BINARY?1:0);
+    if(tool_screen(app)) tool_focus(app,tool==DATE_CALC?CARD+2:tool==ENGINEERING||tool==CONVERTER?CARD:tool==CURRENCY?CARD+1:tool==BINARY?1:0);
 }
 static void tool_action(struct app *app,const struct button *item,int64_t now,const struct tm *today)
 {
@@ -1212,12 +1245,23 @@ static void tool_action(struct app *app,const struct button *item,int64_t now,co
         return;
     }
     app->tool_edit=false;
+    if(app->screen==CURRENCY) {
+        if(item->code==REFRESH) app->currency.request=true;
+        else converter_key(&app->currency.keys,item->code);
+        return;
+    }
     if(app->screen==EVENT_COUNTER && item->code==2) {
         if(app->extra.counter.values[app->extra.counter.selected]) ask(app,CONFIRM_RESET);
         return;
     }
     extra_action(&app->extra,tool_kind(app),item->code,now,today);
     if(app->screen==BINARY && item->code==BIN_BASE) tool_focus(app,BIN_BASE); /* the keys before it changed */
+}
+static void tool_adjust(struct app *app,int card,int steps)
+{
+    if(app->screen!=CURRENCY) { extra_adjust(&app->extra,tool_kind(app),card,steps); return; }
+    int *which=card==1?&app->currency.keys.from:&app->currency.keys.to, count=currency_count();
+    *which=((*which+steps)%count+count)%count; /* the list goes round */
 }
 /* A value with a long way to go speeds up while the wheel keeps turning fast. */
 static void tool_turn(struct app *app,int card,int steps,int64_t now)
@@ -1228,7 +1272,8 @@ static void tool_turn(struct app *app,int card,int steps,int64_t now)
     if(app->screen==RANDOMIZER) times=app->tool_run>=24?100:app->tool_run>=8?10:1;
     else if(app->screen==DATE_CALC && card==2) times=app->tool_run>=8?10:1;
     else if(app->screen==ENGINEERING) times=app->tool_run>=8?5:1;
-    extra_adjust(&app->extra,tool_kind(app),card,steps*times);
+    else if(app->screen==CURRENCY) times=app->tool_run>=14?3:1;
+    tool_adjust(app,card,steps*times);
 }
 static void tool_input(struct app *app,const char *message,int64_t now,const struct tm *today)
 {
@@ -1266,7 +1311,7 @@ static void tool_input(struct app *app,const char *message,int64_t now,const str
             if(is_card(item) && (dy>TOUCH_SLOP || dy<-TOUCH_SLOP)) { /* a drag turns it too */
                 app->focus=from;
                 app->tool_edit=false;
-                extra_adjust(&app->extra,tool_kind(app),item->code-CARD,dy/TOUCH_SLOP);
+                tool_adjust(app,item->code-CARD,dy/TOUCH_SLOP);
             } else if(index==from) {
                 if(app->focus!=from) app->tool_edit=false;
                 app->focus=from;
@@ -1775,7 +1820,6 @@ static void draw_calendar(const struct app *app, uint32_t *pixels, unsigned stri
     }
 }
 
-#define DOT " " GLYPH_DOT " " /* between a second line's parts, as Weather's */
 
 /* --- World Clock drawing (GNOME Clocks two-line rows, Casio codes) --- */
 
@@ -2467,8 +2511,30 @@ static void draw_binary(const BinaryState *b,uint32_t *pixels,unsigned stride)
     if(b->op) label(pixels,stride,b->base==2?BODY:BIG,LEFT,28,b->base==2?70:34,90,b->base==2?24:36,ops[b->op-BIN_AND],LOOK.quiet);
 }
 
-static const char *card_name(const struct app *app,int i)
+/* What one of the first buys, and whose rates they are, as their terms ask. */
+static void draw_currency(const struct app *app,uint32_t *pixels,unsigned stride)
 {
+    static const char *const by[CURRENCY_SOURCES]={"Rates By exchangerate-api.com","Rates By frankfurter.dev"};
+    const ConverterState *s=&app->currency.keys;
+    char number[32], text[64];
+    double rate;
+    if(!app->currency.rates.fetched) return;
+    line(pixels,stride,SMALL,299,by[app->currency.rates.source],LOOK.quiet);
+    if(app->tool_edit) return; /* a card's arrow is where the rate goes */
+    if(currency_convert(&app->currency.rates,s->from,s->to,1,&rate)) {
+        currency_rate_text(number,sizeof number,rate);
+        snprintf(text,sizeof text,"1 %s = %s %s",currency_code(s->from),number,currency_code(s->to));
+    } else snprintf(text,sizeof text,"No Rate for %s",currency_code(app->currency.rates.rate[s->from]>0?s->to:s->from));
+    line(pixels,stride,SMALL,65,text,LOOK.quiet);
+}
+
+static const char *card_name(const struct app *app,int i,char *text,size_t size)
+{
+    if(app->screen==CURRENCY) {
+        int which=i==1?app->currency.keys.from:app->currency.keys.to;
+        snprintf(text,size,"%s" DOT "%s",currency_code(which),currency_name(which));
+        return text;
+    }
     const ConverterState *c=&app->extra.converter;
     if(app->screen==CONVERTER) return i==2 && !converter_result(c,&(double){0})?converter_limit(c):converter_unit(c,i==2);
     static const char *const names[][3]={{"Focus","Break",""},{"From","To",""},{"Months","Weeks","Days"},
@@ -2478,6 +2544,7 @@ static const char *card_name(const struct app *app,int i)
 static void draw_tool(const struct app *app,uint32_t *pixels,unsigned stride,const struct layout *layout,int64_t now,const struct tm *today)
 {
     const ExtraTools *t=&app->extra;
+    char name[48];
     int chosen=app->screen==RANDOMIZER?t->random.kind:app->screen==ENGINEERING?t->engineering.mode:t->counter.selected;
     switch(app->screen) {
     case POMODORO: draw_pomodoro(&t->pomo,pixels,stride,now); break;
@@ -2486,6 +2553,7 @@ static void draw_tool(const struct app *app,uint32_t *pixels,unsigned stride,con
     case ENGINEERING: draw_engineering(&t->engineering,pixels,stride); break;
     case EVENT_COUNTER: draw_counter(&t->counter,pixels,stride); break;
     case CONVERTER: break; /* cards and keys only */
+    case CURRENCY: draw_currency(app,pixels,stride); break;
     default: draw_binary(&t->binary,pixels,stride);
     }
     if(app->screen==RANDOMIZER || app->screen==ENGINEERING) round_fill(pixels,stride,28,36,318,30,15,LOOK.rest);
@@ -2506,7 +2574,7 @@ static void draw_tool(const struct app *app,uint32_t *pixels,unsigned stride,con
         } else if(is_card(item)) {
             round_fill(pixels,stride,x,y,w,h,12,on?LOOK.lit:LOOK.rest);
             label(pixels,stride,text_width(BIG,item->label)<=w-6?BIG:text_width(BODY,item->label)<=w-6?BODY:SMALL,CENTRE,x+2,y+6,w-4,h-28,item->label,ink);
-            label(pixels,stride,SMALL,CENTRE,x+2,y+h-24,w-4,18,card_name(app,item->code-CARD),quiet);
+            label(pixels,stride,SMALL,CENTRE,x+2,y+h-24,w-4,18,card_name(app,item->code-CARD,name,sizeof name),quiet);
             if(on && app->tool_edit) /* the wheel turns it */
                 for(int side=-1;side<=1;side+=2) {
                     int edge=side<0?y-4:y+h+3, mid=x+w/2;
@@ -2527,7 +2595,7 @@ static void draw_tool(const struct app *app,uint32_t *pixels,unsigned stride,con
         } else if(app->screen==BINARY && h>40) {
             round_fill(pixels,stride,x,y,w,h,14,on?LOOK.lit:LOOK.rest);
             label(pixels,stride,DIGITS,CENTRE,x,y,w,h,item->label,ink);
-        } else control(pixels,stride,x,y,w,h,app->screen==BINARY||app->screen==CONVERTER?10:18,on,item->label);
+        } else control(pixels,stride,x,y,w,h,app->screen==BINARY||(number_pad(app)&&h>24)?10:h<36?h/2:18,on,item->label);
     }
 }
 
@@ -2843,7 +2911,7 @@ void app_draw(struct app *app, uint32_t *pixels, unsigned stride, int64_t now, t
         }
         break;
     }
-    case RINGTONE: case HOME: case COUNTDOWN: case CONVERTER: case POMODORO: case RANDOMIZER: case DATE_CALC: case ENGINEERING:
+    case RINGTONE: case HOME: case COUNTDOWN: case CONVERTER: case CURRENCY: case POMODORO: case RANDOMIZER: case DATE_CALC: case ENGINEERING:
     case EVENT_COUNTER: case BINARY:
         break;
     }

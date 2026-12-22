@@ -6,12 +6,13 @@
 #include <stdint.h>
 #include <time.h>
 #include "extra_tools.h"
+#include "currency.h"
 
 enum { WIDTH = 375, HEIGHT = 320, TASK_LIMIT = 32, TASK_LENGTH = 140, LAP_LIMIT = 4 };
 
 enum screen { HOME, STOPWATCH, CALENDAR, TODO, CALCULATOR, WORLD_CLOCK, WC_DETAIL, EDIT_TASK, TASK_ACTIONS, WC_MAP,
               POMODORO, METRONOME, COUNTDOWN,
-              CONVERTER, RANDOMIZER, DATE_CALC, ENGINEERING, EVENT_COUNTER, BINARY, RINGTONE, CAL_SETTINGS, CAL_AGENDA };
+              CONVERTER, RANDOMIZER, DATE_CALC, ENGINEERING, EVENT_COUNTER, BINARY, CURRENCY, RINGTONE, CAL_SETTINGS, CAL_AGENDA };
 
 enum { CONFIRM_NONE, CONFIRM_DELETE, CONFIRM_DISCONNECT, CONFIRM_RESET };
 
@@ -29,6 +30,12 @@ struct app {
     int list_top; /* To-Do List, World Clock: the first row shown */
     int confirm; /* what the pop-up asks, confirm_act on the act rather than Cancel */
     bool confirm_act;
+    struct {
+        ConverterState keys; /* its kind is not used */
+        CurrencyRates rates;
+        int status;   /* enum currency_fetch: busy, or how the last one ended */
+        bool request; /* Refresh was pressed */
+    } currency;
     bool tool_edit; /* the wheel turns the chosen card's value; how many steps in a row were fast */
     int tool_run;
     int64_t tool_at;

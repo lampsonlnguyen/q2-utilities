@@ -4,7 +4,7 @@ Q2_LD ?= ld.lld
 CFLAGS ?= -O2 -Wall -Wextra -Werror
 Q2_FLAGS = --target=mipsel-linux-gnu --sysroot="$(SYSROOT)" -march=mips32r2 -mabi=32 -mfp64 -mnan=2008 -mabs=2008 -fstack-protector-strong -D_FORTIFY_SOURCE=2
 WEATHER_OBJECTS = build/q2/weather_browse.o build/q2/weather.o build/q2/http.o build/q2/art.o build/q2/crt-q2.o
-Q2_OBJECTS = build/q2/weather_proxy.o build/q2/app.o build/q2/platform_q2.o build/q2/browse.o build/q2/crt-q2.o build/q2/look.o build/q2/worldclock.o build/q2/extra_tools.o build/q2/metronome_audio.o build/q2/calendar_vault.o build/q2/calendar_cache.o build/q2/calendar_view.o build/q2/calendar_http.o build/q2/calendar_pair.o build/q2/calendar_sync.o
+Q2_OBJECTS = build/q2/weather_proxy.o build/q2/app.o build/q2/platform_q2.o build/q2/browse.o build/q2/crt-q2.o build/q2/look.o build/q2/worldclock.o build/q2/extra_tools.o build/q2/currency.o build/q2/currency_fetch.o build/q2/metronome_audio.o build/q2/calendar_vault.o build/q2/calendar_cache.o build/q2/calendar_view.o build/q2/calendar_http.o build/q2/calendar_pair.o build/q2/calendar_sync.o
 CARD = dist/.utilities
 ICONS = $(CARD)/icon.png $(CARD)/icon-40.png $(CARD)/pane.png
 WEATHER_ICONS = $(addprefix $(CARD)/weather/icons/,$(addsuffix .jpg,cloudy drizzle fog overcast partly rain showers snow snowshowers sunny thunder))
@@ -38,7 +38,7 @@ build/host/test_calendar_worker: tests/test_calendar_worker.c src/calendar_sync.
 	mkdir -p $(@D)
 	$(CC) $(CFLAGS) -std=gnu11 -Isrc -o $@ tests/test_calendar_worker.c -lpthread
 
-build/q2/%.o: src/%.c src/app.h src/font.h src/look.h src/worldclock.h src/extra_tools.h src/converter_units.h src/browse.h | check-sysroot
+build/q2/%.o: src/%.c src/app.h src/font.h src/look.h src/worldclock.h src/extra_tools.h src/currency.h src/converter_units.h src/browse.h | check-sysroot
 	mkdir -p $(@D)
 	$(Q2_CC) $(Q2_FLAGS) $(CFLAGS) -DMETRO_AUDIO $(WEATHER_CPPFLAGS) -std=gnu11 -c $< -o $@
 
@@ -117,21 +117,21 @@ build/host/test_calendar_credential: tests/test_calendar_credential.c src/calend
 dist/.utilities.zip: $(CARD)/q2-utilities $(CARD)/q2-utilities-weather $(CARD)/q2app $(CARD)/run $(ICONS) $(WEATHER_ICONS)
 	cd dist && rm -f .utilities.zip && zip -q .utilities.zip .utilities/q2app .utilities/q2-utilities .utilities/q2-utilities-weather .utilities/run .utilities/icon.png .utilities/icon-40.png .utilities/pane.png .utilities/weather/icons/*.jpg
 
-build/host/check: tests/check.c src/calendar_view.c src/app.c src/look.c src/worldclock.c src/extra_tools.c src/app.h src/look.h src/worldclock.h src/extra_tools.h src/converter_units.h src/font.h
+build/host/check: tests/check.c src/calendar_view.c src/app.c src/look.c src/worldclock.c src/extra_tools.c src/currency.c src/app.h src/look.h src/worldclock.h src/extra_tools.h src/currency.h src/converter_units.h src/font.h
 	mkdir -p $(@D)
-	$(CC) $(CPPFLAGS) $(CFLAGS) -std=gnu11 -Isrc -o $@ tests/check.c src/calendar_view.c src/app.c src/look.c src/worldclock.c src/extra_tools.c
+	$(CC) $(CPPFLAGS) $(CFLAGS) -std=gnu11 -Isrc -o $@ tests/check.c src/calendar_view.c src/app.c src/look.c src/worldclock.c src/extra_tools.c src/currency.c
 
-build/host/test_app_logic: tests/test_app_logic.c src/app.c src/look.c src/worldclock.c src/extra_tools.c src/app.h src/look.h src/worldclock.h src/extra_tools.h src/converter_units.h src/font.h
+build/host/test_app_logic: tests/test_app_logic.c src/app.c src/look.c src/worldclock.c src/extra_tools.c src/currency.c src/app.h src/look.h src/worldclock.h src/extra_tools.h src/currency.h src/converter_units.h src/font.h
 	mkdir -p $(@D)
-	$(CC) $(CPPFLAGS) $(CFLAGS) -std=gnu11 -Isrc -o $@ tests/test_app_logic.c src/look.c src/worldclock.c src/extra_tools.c
+	$(CC) $(CPPFLAGS) $(CFLAGS) -std=gnu11 -Isrc -o $@ tests/test_app_logic.c src/look.c src/worldclock.c src/extra_tools.c src/currency.c
 
 .PHONY: check-tool-screens
 check: check-tool-screens
 check-tool-screens: build/host/test_tool_screens
 	./build/host/test_tool_screens
-build/host/test_tool_screens: tests/test_tool_screens.c src/app.c src/look.c src/worldclock.c src/extra_tools.c src/app.h src/look.h src/worldclock.h src/extra_tools.h src/converter_units.h src/font.h src/worldclock_data.inc
+build/host/test_tool_screens: tests/test_tool_screens.c src/app.c src/look.c src/worldclock.c src/extra_tools.c src/currency.c src/app.h src/look.h src/worldclock.h src/extra_tools.h src/currency.h src/converter_units.h src/font.h src/worldclock_data.inc
 	mkdir -p $(@D)
-	$(CC) $(CPPFLAGS) $(CFLAGS) -std=gnu11 -Isrc -o $@ tests/test_tool_screens.c src/look.c src/worldclock.c src/extra_tools.c -lm
+	$(CC) $(CPPFLAGS) $(CFLAGS) -std=gnu11 -Isrc -o $@ tests/test_tool_screens.c src/look.c src/worldclock.c src/extra_tools.c src/currency.c -lm
 
 build/host/test_look: tests/test_look.c src/look.c src/look.h
 	mkdir -p $(@D)
@@ -184,9 +184,9 @@ clean:
 check: check-card-failures
 check-card-failures: build/host/test_card_failures
 	./build/host/test_card_failures
-build/host/test_card_failures: tests/test_card_failures.c src/app.c src/look.c src/worldclock.c src/extra_tools.c src/app.h src/look.h src/worldclock.h src/extra_tools.h src/converter_units.h src/font.h src/worldclock_data.inc
+build/host/test_card_failures: tests/test_card_failures.c src/app.c src/look.c src/worldclock.c src/extra_tools.c src/currency.c src/app.h src/look.h src/worldclock.h src/extra_tools.h src/currency.h src/converter_units.h src/font.h src/worldclock_data.inc
 	mkdir -p $(@D)
-	$(CC) $(CPPFLAGS) $(CFLAGS) -std=gnu11 -Isrc -o $@ tests/test_card_failures.c src/look.c src/worldclock.c src/extra_tools.c -lm
+	$(CC) $(CPPFLAGS) $(CFLAGS) -std=gnu11 -Isrc -o $@ tests/test_card_failures.c src/look.c src/worldclock.c src/extra_tools.c src/currency.c -lm
 
 .PHONY: all check clean check-sysroot
 
@@ -200,8 +200,8 @@ check-release:
 check: check-main-loop
 check-main-loop: build/host/test_main_loop
 	./build/host/test_main_loop
-MAIN_LOOP = src/app.c src/look.c src/worldclock.c src/extra_tools.c $(wildcard src/calendar_view.c)
-build/host/test_main_loop: tests/test_main_loop.c src/platform_q2.c $(MAIN_LOOP) src/app.h src/look.h src/browse.h src/calendar_sync.h src/q2_app_dir.h src/worldclock_data.inc
+MAIN_LOOP = src/app.c src/look.c src/worldclock.c src/extra_tools.c src/currency.c $(wildcard src/calendar_view.c)
+build/host/test_main_loop: tests/test_main_loop.c src/platform_q2.c $(MAIN_LOOP) src/app.h src/look.h src/browse.h src/calendar_sync.h src/currency_fetch.h src/q2_app_dir.h src/worldclock_data.inc
 	mkdir -p $(@D)
 	$(CC) $(CPPFLAGS) $(CFLAGS) -std=gnu11 -Isrc -o $@ tests/test_main_loop.c $(MAIN_LOOP) -lm
 
@@ -333,3 +333,17 @@ build/host/utilities-menu: tests/menu_main.c src/browse.c src/weather_proxy.c sr
 token-encryption-check:
 	python3 tests/test_token_encryption.py
 check: token-encryption-check
+
+.PHONY: check-currency check-currency-fetch
+check: check-currency check-currency-fetch
+check-currency: build/host/test_currency
+	./build/host/test_currency
+build/host/test_currency: tests/test_currency.c src/currency.c src/currency.h
+	mkdir -p $(@D)
+	$(CC) $(CFLAGS) -std=gnu11 -Isrc -o $@ tests/test_currency.c src/currency.c
+check-currency-fetch: build/host/test_currency_fetch
+	./build/host/test_currency_fetch
+build/host/test_currency_fetch: tests/test_currency_fetch.c src/currency_fetch.c src/currency.c src/currency_fetch.h src/currency.h
+	mkdir -p $(@D)
+	$(CC) $(CFLAGS) -std=gnu11 -Isrc -o $@ tests/test_currency_fetch.c src/currency.c -lpthread
+build/q2/currency_fetch.o: src/currency_fetch.h src/currency.h
