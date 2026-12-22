@@ -161,6 +161,17 @@ static void check_search(void)
     body[NOMINATIM] = "[{\"display_name\":\"N\",\"lat\":\"90\",\"lon\":\"180\"},{\"display_name\":\"S\",\"lat\":\"-90\",\"lon\":\"-180\"}]";
     assert(weather_geocode_many("x", found) == 2 && found[0].latitude == 90 && found[1].latitude == -90);
 
+    /* A large city comes with all its postal codes, here as many as Luxembourg has. It is found all the same, and the next place takes nothing from it. */
+    static char capital[8000] = "{\"results\":[{\"id\":2960316,\"name\":\"Luxembourg\",\"latitude\":49.60982,\"longitude\":6.13268,\"elevation\":259.0,\"feature_code\":\"PPLC\",\"country_code\":\"LU\","
+                                "\"admin1_id\":2960315,\"admin2_id\":2960317,\"timezone\":\"Europe/Luxembourg\",\"population\":76684,\"postcodes\":[\"L-1111\"";
+    for (int i = 1; i < 719; ++i) sprintf(capital + strlen(capital), ",\"L-%d\"", 1111 + i);
+    strcat(capital, "],\"country_id\":2960313,\"country\":\"Luxembourg\",\"admin1\":\"Canton Luxembourg\",\"admin2\":\"Ville de Luxembourg\"},"
+                    "{\"id\":2960313,\"name\":\"Luxembourg\",\"latitude\":49.75,\"longitude\":6.16667,\"country\":\"Luxembourg\"}]}");
+    silence();
+    body[GEOCODER] = capital;
+    assert(weather_geocode_many("Luxembourg", found) == 2 && !strcmp(asked, "2") && !strcmp(found[0].name, "Luxembourg") && found[0].latitude == 49.60982 && found[0].longitude == 6.13268);
+    assert(!strcmp(found[0].country, "Luxembourg") && !strcmp(found[0].region, "Canton Luxembourg") && found[1].latitude == 49.75 && !*found[1].region);
+
     /* An answer that cannot be right is not shown in part: the other service is asked. */
     static char huge[5000];
     strcpy(huge, "{\"results\":[{\"name\":\"");
