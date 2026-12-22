@@ -209,16 +209,17 @@ static int files(const char *path)
     closedir(d);
     return count;
 }
-/* Q2 Pod was asked to play this file of the app, by the list next to it. */
+/* Q2 Pod was asked to play this file of the app, by a list next to it. */
 static bool rings(const char *name)
 {
     char list[PATH_SIZE + 2], want[PATH_SIZE + 40];
     const char *request = text("/tmp/q2-utilities.play");
     bool asked = *request;
     if (asked) {
-        snprintf(want, sizeof want, "%lld%09lld %s\n", (long long)(now_ms / 1000), (long long)(now_ms % 1000 * 1000000), in_app("alarm.m3u"));
+        const char *queue = in_app(strcmp(name, "preview.wav") ? "alarm.m3u" : "preview.m3u");
+        snprintf(want, sizeof want, "%lld%09lld %s\n", (long long)(now_ms / 1000), (long long)(now_ms % 1000 * 1000000), queue);
         snprintf(list, sizeof list, "%s\n", in_app(name));
-        assert(!strcmp(request, want) && !strcmp(text(in_app("alarm.m3u")), list));
+        assert(!strcmp(request, want) && !strcmp(text(queue), list));
     }
     unlink(at("/tmp/q2-utilities.play"));
     return asked;
@@ -238,15 +239,20 @@ static bool edit(const char *song, bool save)
 static void check_folder(void)
 {
     assert(!ringtone_load(&app, NULL) && !alarm_play());
+    assert(edit(SONG, false) && !unlink(at("/tmp/q2-utilities.play")));
+    assert(edit(SONG, true));
+    full = ".m3u"; /* the card fills up before the alarm rings for the first time */
+    assert(alarm_play() && rings("alarm.mp3"));
+    full = NULL;
     assert(edit(SONG, false) && rings("preview.wav"));
-    assert(edit(SONG, true) && !strncmp(text(in_app("alarm.mp3")), "libmp3lame", 10) && !strcmp(text(in_app("alarm-song")), SONG));
+    assert(!strncmp(text(in_app("alarm.mp3")), "libmp3lame", 10) && !strcmp(text(in_app("alarm-song")), SONG));
     memset(&app, 0, sizeof app);
     assert(ringtone_load(&app, NULL) && !strcmp(app.clip_path, SONG) && !strcmp(app.clip_title, "one.mp3"));
     assert(app.clip_start == 42 && app.clip_length == 12 && app.clip_status == -1); /* no waveform came */
     assert(alarm_play() && rings("alarm.mp3"));
     /* Another song starts from the beginning. */
     assert(ringtone_load(&app, MUSIC "/two.mp3") && !app.clip_start && app.clip_length == 10);
-    assert(files(home) == 6); /* the program, the clip, its song and start, the preview and the list */
+    assert(files(home) == 7); /* the program, the clip, its song and start, the preview and the two lists */
 }
 
 static void check_alarm(void)
@@ -297,9 +303,12 @@ static void check_alarm(void)
     alarm_poll();
     assert(rings("alarm.mp3"));
     full = NULL;
+    /* Also when a preview was the last thing played. */
+    assert(edit(SONG, false) && rings("preview.wav"));
+    full = ".m3u";
+    assert(alarm_play() && rings("alarm.mp3"));
     /* But never another sound than the one asked for. */
-    assert(play_path(in_app("preview.wav")) && rings("preview.wav"));
-    full = "alarm.m3u";
+    put_file(in_app("alarm.m3u"), "/mnt/mmc/Music/two.mp3\n");
     assert(!alarm_play() && silent());
     full = NULL;
 
