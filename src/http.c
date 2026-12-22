@@ -254,8 +254,8 @@ int weather_geocode_parse(const char *json, WeatherGeoResult results[WEATHER_GEO
         }
         if (depth) return -1;
         size_t len = (size_t)(p - start);
-        if (len >= 2048) return -1;
-        char object[2048];
+        char object[32768]; /* a whole answer fits: the postal codes of one city can take 7 KB */
+        if (len >= sizeof object) return -1;
         memcpy(object, start, len);
         object[len] = 0;
         WeatherGeoResult item = { 0 };
