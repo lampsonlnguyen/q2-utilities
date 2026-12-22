@@ -14,12 +14,12 @@ jobs:
   build:
     runs-on: ubuntu-24.04
     steps:
-      - uses: actions/checkout@v6
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6.1.0
       - name: Install build tools
         run: |
           sudo apt-get update
           sudo apt-get install -y clang lld make gcc python3 python3-venv python3-pil python3-flask python3-requests zip unzip file squashfs-tools curl binutils libasound2-dev libcurl4-openssl-dev
-      - uses: actions/cache@v5
+      - uses: actions/cache@caa296126883cff596d87d8935842f9db880ef25 # v5.1.0
         id: sysroot
         with:
           path: ~/.cache/q2/sysroot
@@ -64,7 +64,7 @@ jobs:
             readelf --dyn-syms -W "dist/.utilities/$program" | grep __stack_chk_fail
             readelf --dyn-syms -W "dist/.utilities/$program" | grep __snprintf_chk
           done
-      - uses: actions/upload-artifact@v6
+      - uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6.0.0
         with:
           name: q2-utilities-card-app
           path: dist/.utilities.zip
