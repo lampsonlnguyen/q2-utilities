@@ -610,6 +610,17 @@ static void calculator(void)
     assert(app.error && !strcmp(app.number, "Divide by zero"));
     tap(50, 265, 0);  /* C */
     assert(!app.error && !strcmp(app.number, "0"));
+    /* 3 - 5 = -2, and -2 * 0 is zero: it must not be shown as "-0". */
+    tap(230, 180, 0); /* 3 */
+    tap(300, 180, 0); /* - */
+    tap(135, 144, 0); /* 5 */
+    tap(230, 225, 0); /* = */
+    assert(!strcmp(app.number, "-2"));
+    tap(300, 144, 0); /* * */
+    tap(50, 225, 0);  /* 0 */
+    tap(230, 225, 0); /* = */
+    assert(!strcmp(app.number, "0"));
+    tap(50, 265, 0);  /* C */
     back();
     back();
     assert(app.quit);
