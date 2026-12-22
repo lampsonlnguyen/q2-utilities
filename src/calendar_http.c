@@ -47,6 +47,7 @@ int calendar_request(const char *base, const char *endpoint, const char *token,
     curl_easy_setopt(c,CURLOPT_HTTPHEADER,headers);
     curl_easy_setopt(c,CURLOPT_SSL_VERIFYPEER,1L);
     curl_easy_setopt(c,CURLOPT_SSL_VERIFYHOST,2L);
+    curl_easy_setopt(c,CURLOPT_SSLVERSION,(long)CURL_SSLVERSION_TLSv1_2);
     curl_easy_setopt(c,CURLOPT_FOLLOWLOCATION,0L);
     curl_easy_setopt(c,CURLOPT_CONNECTTIMEOUT,8L);
     curl_easy_setopt(c,CURLOPT_TIMEOUT,30L);

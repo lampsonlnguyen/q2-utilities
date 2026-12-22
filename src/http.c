@@ -72,6 +72,7 @@ int http_get(const char *url, char *body, size_t capacity) {
 #endif
     curl_easy_setopt(curl, 64, 1L); /* SSL_VERIFYPEER */
     curl_easy_setopt(curl, 81, 2L); /* SSL_VERIFYHOST */
+    curl_easy_setopt(curl, 32, 6L); /* SSLVERSION: TLS 1.2 or newer; older libcurl takes 1.0 */
     long status = 0;
     int result = curl_easy_perform(curl);
     if (!result) (void)curl_easy_getinfo(curl, 0x200002, &status);
