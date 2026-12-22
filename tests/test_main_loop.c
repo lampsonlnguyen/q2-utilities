@@ -167,7 +167,7 @@ void metro_worker_stop(void) { ++metro_stops; }
 /* The Calendar worker: every operation asked for, and how it ends. */
 static char asked[64];
 static enum calendar_sync_result outcome;
-static int stopped;
+static int stopped, no_link; /* no_link: the worker forgets the old link when Connect fails */
 int calendar_operation_start(enum calendar_operation op, const char *base, const char *cache)
 {
     assert(!strcmp(base, "https://helper.example") && !strcmp(cache, ROOT "/calendar.json"));
@@ -177,7 +177,7 @@ int calendar_operation_start(enum calendar_operation op, const char *base, const
 }
 int calendar_sync_start(const char *base, const char *cache) { return calendar_operation_start(CAL_OP_SYNC, base, cache); }
 enum calendar_sync_result calendar_sync_poll(void) { return outcome; }
-const char *calendar_pairing_url(void) { return "https://helper.example/authorize?code=abc"; }
+const char *calendar_pairing_url(void) { return no_link ? "" : "https://helper.example/authorize?code=abc"; }
 void calendar_sync_stop(void) { ++stopped; }
 
 /* The currency worker. */
@@ -499,6 +499,51 @@ static const char *use_calendar(int at, int wait)
     assert(0);
     return NULL;
 }
+/* The Wi-Fi fails while the link is typed on a phone: only the helper's answer ends the pairing. */
+static const char *pair_on_bad_wifi(int at, int wait)
+{
+    (void)wait;
+    switch (at) {
+    case 0: outcome = CAL_SYNC_AUTH; shown->screen = CAL_SETTINGS; shown->calendar_request = 1; return "w 0";
+    case 1: assert(!strcmp(asked, "SP")); outcome = CAL_SYNC_PENDING; now_ms += 60000; return "w 0";
+    case 2: assert(!strcmp(asked, "SP?")); now_ms += 60000; return "w 0"; /* no answer yet: one at a time */
+    case 3: assert(!strcmp(asked, "SP?")); outcome = CAL_SYNC_ERROR; return "w 0";
+    case 4: /* it looks again; the owner presses Connect again, which fails as well */
+        assert(!strcmp(asked, "SP??") && strstr(shown->calendar_url, "code=abc"));
+        outcome = CAL_SYNC_ERROR;
+        shown->calendar_request = 1;
+        return "w 0";
+    case 5: assert(!strcmp(asked, "SP??P")); outcome = CAL_SYNC_ERROR; no_link = 1; now_ms += 60000; return "w 0";
+    case 6: assert(!strcmp(asked, "SP??P?")); outcome = CAL_SYNC_PENDING; return "w 0";
+    case 7: /* the first link still works, until its time is up */
+        assert(strstr(shown->calendar_url, "code=abc"));
+        outcome = CAL_SYNC_AUTH;
+        now_ms += 3600000;
+        return "w 0";
+    }
+    assert(!strcmp(asked, "SP??P?") && !shown->calendar_url[0]);
+    no_link = 0;
+    raise(SIGTERM);
+    return INTERRUPTED;
+}
+/* A sync that starts and ends while the app sleeps is shown on the open page like any other. */
+static const char *sync_quickly(int at, int wait)
+{
+    (void)wait;
+    switch (at) {
+    case 0: outcome = CAL_SYNC_OK; return "w 0";
+    case 1: shown->calendar_last[0] = 0; now_ms += 900000; return "w 0";
+    case 2:
+        assert(!strcmp(asked, "SS") && !shown->calendar_counts[23]);
+        put("calendar.json", "Q2CAL/1\n2026-12-23\t2026-12-23\t09:00-10:00\tDentist\n");
+        outcome = CAL_SYNC_OK;
+        return "w 0";
+    case 3: return "w 0";
+    }
+    assert(shown->calendar_counts[23] == 1 && shown->calendar_last[0]);
+    raise(SIGTERM);
+    return INTERRUPTED;
+}
 static const char *no_server(int at, int wait)
 {
     (void)wait;
@@ -513,6 +558,8 @@ static void check_calendar(void)
     assert(run("calendar", no_server) == 0 && stopped == 1);
     put("calendar-server.txt", "https://helper.example\r\n");
     assert(run("calendar", use_calendar) == 0 && turn == 33 && stopped == 1);
+    assert(run("calendar", pair_on_bad_wifi) == 0 && turn == 9);
+    assert(run("calendar", sync_quickly) == 0 && turn == 5);
 }
 
 /* Rates are asked for once when there are none or they are old, and after that by the button. */
