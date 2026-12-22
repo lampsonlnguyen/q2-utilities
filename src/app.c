@@ -204,7 +204,10 @@ static void wc_load(struct app *app)
     char path[512], code[128];
     if (snprintf(path, sizeof path, "%s.clocks", app->task_path) >= (int)sizeof path) return;
     FILE *file = fopen(path, "r");
-    if (!file) return;
+    if (!file) {
+        app->wc_load_failed = errno != ENOENT;
+        return;
+    }
     while (app->wc_count < 64 && fscanf(file, "%127s", code) == 1) {
         for (int i = 0; i < WC_CITY_COUNT; ++i) {
             if (strcmp(code, WC_CITIES[i].code)) continue;
@@ -214,11 +217,13 @@ static void wc_load(struct app *app)
             if (!duplicate) app->wc_saved[app->wc_count++] = i;
         }
     }
+    app->wc_load_failed = ferror(file);
     fclose(file);
 }
 
 static bool wc_save(struct app *app)
 {
+    if (app->wc_load_failed) return false;
     char path[512], temp[520];
     if (snprintf(path, sizeof path, "%s.clocks", app->task_path) >= (int)sizeof path) return false;
     snprintf(temp, sizeof temp, "%s.XXXXXX", path);
@@ -1348,7 +1353,7 @@ void typed_read(struct app *app, char *text)
             app->clip_start = start;
             app->clip_length = clip;
         }
-    } else if (app->screen == WORLD_CLOCK) {
+    } else if (app->screen == WORLD_CLOCK && !app->wc_load_failed) {
         for (int i = 0; i < WC_MAP_COUNT; ++i)
             if (!strcmp(text, WC_CITIES[WC_MAP_ORDER[i]].code)) {
                 screen(app, WC_MAP);
@@ -2609,7 +2614,8 @@ static void draw_counter(const EventCounterState *e,uint32_t *pixels,unsigned st
     snprintf(text,sizeof text,"%d",e->values[e->selected]);
     big_digits(pixels,stride,124,text,LOOK.ink);
     snprintf(text,sizeof text,"Counter %c",'A'+e->selected);
-    line(pixels,stride,SMALL,196,e->save_error?"Not Saved":text,e->save_error?LOOK.ink:LOOK.quiet);
+    if(e->save_error || e->load_failed) line(pixels,stride,SMALL,196,e->save_error?"Not Saved":"Not Loaded",LOOK.ink);
+    else line(pixels,stride,SMALL,196,text,LOOK.quiet);
 }
 
 /* A number in a base, binary in groups of four. */
@@ -3007,7 +3013,7 @@ void app_draw(struct app *app, uint32_t *pixels, unsigned stride, int64_t now, t
         for (int i = 0; i < layout.count; ++i) {
             if (layout.items[i].code == app->wc_count)
                 draw_row(pixels, stride, &layout.items[i], app->focus == app->wc_count, NULL,
-                         app->wc_save_failed ? "Not Saved" : "", true);
+                         app->wc_save_failed ? "Not Saved" : app->wc_load_failed ? "Not Loaded" : "", true);
             else
                 draw_world_clock_row(app, pixels, stride, &layout.items[i], utc, today);
         }

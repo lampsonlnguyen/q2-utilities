@@ -15,6 +15,7 @@
 #define ROOT "build/host/card-failures"
 #define TASKS ROOT "/tasks.tsv"
 #define CLOCKS TASKS ".clocks"
+#define COUNTERS ROOT "/counters.tsv"
 
 enum { NOTHING, NO_TEMP, NO_STREAM, NO_WRITE, NO_SYNC, NO_CLOSE, NO_RENAME, FAILURES };
 static int fails;
@@ -240,6 +241,23 @@ static void check_counters(void)
     assert(access(path, F_OK));
 }
 
+/* Cities and counters that are there but could not be read are never written over: a link to itself does not open, and
+ * one to its folder opens but cannot be read. */
+static void check_unread(void)
+{
+    static const char *const clocks[] = { "tasks.tsv.clocks", "." }, *const counters[] = { "counters.tsv", "." };
+    char link[32];
+    for (int i = 0; i < 2; ++i) {
+        fresh(NULL);
+        assert(!symlink(clocks[i], CLOCKS) && !symlink(counters[i], COUNTERS));
+        app_init(&app, TASKS);
+        add_city("TYO");
+        assert(app.wc_save_failed && !app.wc_count && readlink(CLOCKS, link, sizeof link) > 0);
+        extra_action(&app.extra, TOOL_COUNTER, 0, 1000, &today);
+        assert(app.extra.counter.save_error && app.extra.counter.values[0] == 1 && readlink(COUNTERS, link, sizeof link) > 0);
+    }
+}
+
 /* A long name wraps between words or, without any, between letters, and says when it is cut. */
 static void check_names(void)
 {
@@ -269,6 +287,7 @@ int main(void)
     check_damage();
     check_cities();
     check_counters();
+    check_unread();
     check_names();
     puts("Card failure checks passed");
     return 0;

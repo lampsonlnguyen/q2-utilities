@@ -1,6 +1,7 @@
 /* SPDX-License-Identifier: GPL-3.0-only */
 #include "extra_tools.h"
 #include "converter_units.h"
+#include <errno.h>
 #include <stdio.h>
 #include <string.h>
 #include <stdlib.h>
@@ -26,7 +27,7 @@ static void duration(char *out, size_t size, int64_t milliseconds) {
              (long long)(total/3600),(long long)(total/60%60),(long long)(total%60));
 }
 static bool counter_save(EventCounterState *s) {
-    if(!s->path[0]) return false;
+    if(!s->path[0] || s->load_failed) return false;
     char temp[sizeof s->path+8];
     if(snprintf(temp,sizeof temp,"%s.tmp",s->path)>=(int)sizeof temp) return false;
     FILE *f=fopen(temp,"wb");
@@ -93,9 +94,10 @@ void extra_init(ExtraTools *s, const char *task_path) {
             if(v[count]<0||v[count]>COUNTER_LIMIT)break;
         int extra;
         do {extra=fgetc(f);} while(extra==' ' || extra=='\t' || extra=='\r' || extra=='\n');
+        s->counter.load_failed=ferror(f)!=0;
         fclose(f);
         if(count==4 && extra==EOF)memcpy(s->counter.values,v,sizeof v);
-    }
+    } else if(s->counter.path[0]) s->counter.load_failed=errno!=ENOENT;
 }
 void extra_enter(ExtraTools *s, ToolKind kind, int64_t now) {
     (void)now;
