@@ -38,6 +38,7 @@ int calendar_request(const char *base, const char *endpoint, const char *token,
         n=snprintf(auth,sizeof auth,"Authorization: Bearer %s",token);
         if(n<0 || n>=(int)sizeof auth) { curl_easy_cleanup(c); return 0; }
         headers=curl_slist_append(NULL,auth);
+        explicit_bzero(auth,sizeof auth);
         if(!headers) { curl_easy_cleanup(c); return 0; }
     }
     curl_easy_setopt(c,CURLOPT_URL,url);
@@ -54,6 +55,7 @@ int calendar_request(const char *base, const char *endpoint, const char *token,
     CURLcode err=curl_easy_perform(c);
     long status=0;
     curl_easy_getinfo(c,CURLINFO_RESPONSE_CODE,&status);
+    if(headers) explicit_bzero(headers->data,strlen(headers->data));
     curl_slist_free_all(headers);
     curl_easy_cleanup(c);
     if(err!=CURLE_OK) { free(r.data); return 0; }
