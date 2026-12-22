@@ -374,9 +374,11 @@ static double tidy_sum(double a, double b)
     double sum = a + b, size = fabs(a) + fabs(b);
     int places = 0;
     for (double left = size; left < 1e12 && places < 30; left *= 10) ++places;
-    char text[400]; /* the longest double has 309 digits before the point */
+    if (!places) return sum; /* Rounding to whole numbers can lose a real fraction. */
+    char text[48]; /* up to 12 digits before the point and 30 after */
     snprintf(text, sizeof text, "%.*f", places, sum);
     double rounded = strtod(text, NULL);
+    if (rounded == a || rounded == b) return sum; /* Keep a small addend. */
     /* A larger change would take real digits, such as the last ones of 10/3 - 3.333. */
     return fabs(rounded - sum) <= size * 2 * DBL_EPSILON ? rounded : sum;
 }
