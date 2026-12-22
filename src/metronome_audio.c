@@ -2,7 +2,6 @@
  * Q2 ALSA handover conventions adapted from DiamondBond/q2-groovebox.
  */
 #include <alsa/asoundlib.h>
-#include <errno.h>
 #include <fcntl.h>
 #include <stdio.h>
 #include <stdlib.h>
@@ -15,7 +14,7 @@
 
 static snd_pcm_t *pcm;
 static int jack;
-static int gain = 100;
+static int gain = 100; /* shared with the worker, atomic */
 
 static void dac_set(unsigned long request, int value)
 {
@@ -24,6 +23,13 @@ static void dac_set(unsigned long request, int value)
         ioctl(fd, request, &value);
         close(fd);
     }
+}
+
+/* "40" is left to this app. "h40", or the jack's "h", is not: the DAC sets its own level. */
+static void set_gain(const char *volume)
+{
+    int percent = volume && *volume && *volume != 'h' ? atoi(volume) : 100;
+    __atomic_store_n(&gain, percent < 0 ? 0 : percent > 100 ? 100 : percent, __ATOMIC_RELEASE);
 }
 
 int metro_audio_open(const char *device, const char *volume)
@@ -44,25 +50,16 @@ int metro_audio_open(const char *device, const char *volume)
         device = usb;
     }
     jack = !strcmp(device, "plughw:0,0");
-    gain = volume && *volume && *volume != 'h' ? atoi(volume) : 100;
-    if (gain < 0) gain = 0;
-    if (gain > 100) gain = 100;
+    set_gain(volume);
     setenv("LIBASOUND_THREAD_SAFE", "0", 1);
-    int err = -EBUSY;
-    for (int i = 0; i < (jack ? 20 : 50); ++i) {
-        err = snd_pcm_open(&pcm, device, SND_PCM_STREAM_PLAYBACK, 0);
-        if (!err) break;
+    snd_config_update_free_global(); /* ALSA reads its settings once, and they name the headset, which may be another one now */
+    /* One try: the page would stand still while this waits, and Q2 Pod is asked again. */
+    if (snd_pcm_open(&pcm, device, SND_PCM_STREAM_PLAYBACK, 0)) {
         pcm = NULL;
-        usleep(100000);
+        return 0;
     }
-    if (err) return 0;
-    for (int i = 0; i < (jack ? 1 : 50); ++i) {
-        err = snd_pcm_set_params(pcm, SND_PCM_FORMAT_S16_LE,
-            SND_PCM_ACCESS_RW_INTERLEAVED, 2, 48000, 1, 24000);
-        if (err != -EBUSY) break;
-        usleep(100000);
-    }
-    if (err) {
+    if (snd_pcm_set_params(pcm, SND_PCM_FORMAT_S16_LE,
+            SND_PCM_ACCESS_RW_INTERLEAVED, 2, 48000, 1, 24000)) {
         snd_pcm_close(pcm);
         pcm = NULL;
         return 0;
@@ -80,8 +77,9 @@ int metro_audio_open(const char *device, const char *volume)
 int metro_audio_write(int16_t *samples, unsigned frames)
 {
     if (!pcm) return 0;
+    int percent = __atomic_load_n(&gain, __ATOMIC_ACQUIRE);
     for (unsigned i = 0; i < frames * 2; ++i)
-        samples[i] = (int16_t)((int)samples[i] * gain / 100);
+        samples[i] = (int16_t)((int)samples[i] * percent / 100);
     while (frames) {
         snd_pcm_sframes_t n = snd_pcm_writei(pcm, samples, frames);
         if (n < 0) {
@@ -150,12 +148,33 @@ static void *render_worker(void *unused)
         }
         if (!metro_audio_write(buffer, 256)) break;
     }
+    pthread_mutex_lock(&lock);
+    alive = false; /* also when the device is gone */
+    pthread_mutex_unlock(&lock);
     return NULL;
+}
+
+bool metro_worker_alive(void)
+{
+    pthread_mutex_lock(&lock);
+    bool run = alive;
+    pthread_mutex_unlock(&lock);
+    return run;
 }
 
 int metro_worker_start(const char *device, const char *volume)
 {
-    if (started || !metro_audio_open(device, volume)) return 0;
+    static char name[64]; /* the device that plays, as Q2 Pod calls it */
+    bool same = !strcmp(name, device);
+    /* A headset or USB DAC is kept while it plays, whatever is named now: the jack could stay silent, as Q2 Pod powers it only
+     * when it first gives the sound. */
+    if (metro_worker_alive() && (same || !jack)) {
+        if (same) set_gain(volume);
+        return 0;
+    }
+    metro_worker_stop();
+    if (!metro_audio_open(device, volume)) return 0;
+    snprintf(name, sizeof name, "%s", device);
     memset(&settings, 0, sizeof settings);
     alive = true;
     if (pthread_create(&worker, NULL, render_worker, NULL)) {
