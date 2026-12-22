@@ -16,12 +16,14 @@
 #include "metronome_audio.h"
 
 /* The sound card: how often it is busy, what it was asked, and the player's own output switches. */
-static int busy, busy_params, params_error, opened, tries, naps, is_open;
+static int busy, busy_params, params_error, opened, tries, is_open, settings_fresh;
 static char device[32], switches[64];
 static const char *cards;
 static int card_open(snd_pcm_t **out, const char *name, snd_pcm_stream_t stream, int flags)
 {
     assert(stream == SND_PCM_STREAM_PLAYBACK && !flags && !is_open);
+    assert(settings_fresh); /* ALSA reads them only once by itself, and they name the headset */
+    settings_fresh = 0;
     ++tries;
     if (busy) { --busy; return -EBUSY; }
     snprintf(device, sizeof device, "%s", name);
@@ -56,10 +58,10 @@ static FILE *card_list(const char *path, const char *how)
     assert(!strcmp(path, "/proc/asound/cards") && *how == 'r');
     return cards ? fmemopen((void *)cards, strlen(cards), "r") : NULL;
 }
-static int nap(unsigned us) { assert(us == 100000); ++naps; return 0; }
 static int no_thread;
 static int launch(pthread_t *t, const pthread_attr_t *a, void *(*fn)(void *), void *arg) { return no_thread ? EAGAIN : pthread_create(t, a, fn, arg); }
 
+#define snd_config_update_free_global() (settings_fresh = 1)
 #define snd_pcm_open card_open
 #define snd_pcm_set_params card_params
 #define snd_pcm_writei card_write
@@ -70,13 +72,12 @@ static int launch(pthread_t *t, const pthread_attr_t *a, void *(*fn)(void *), vo
 #define ioctl switch_set
 #define close switch_close
 #define fopen card_list
-#define usleep nap
 #define pthread_create launch
 #include "../src/metronome_audio.c"
 
 static int take(const char *name, const char *volume)
 {
-    opened = tries = naps = dropped = 0;
+    opened = tries = dropped = 0;
     switches[0] = 0;
     return metro_audio_open(name, volume);
 }
@@ -84,35 +85,32 @@ static void check_card(void)
 {
     assert(!take(NULL, "h") && !take("", "h") && !tries);
 
-    /* The jack: tried for 2 seconds while Q2 Pod lets go of it, then switched on, and off again at the end. */
-    busy = 19;
-    assert(take("plughw:0,0", "h") && tries == 20 && naps == 19 && !strcmp(switches, "1b=0 1f=0 "));
+    /* The jack: switched on once it is open, and off again at the end. */
+    assert(take("plughw:0,0", "h") && !strcmp(switches, "1b=0 1f=0 "));
     assert(!metro_audio_open("plughw:0,0", "h") && opened == 1); /* one at a time */
     metro_audio_close();
     assert(!is_open && dropped == 1 && !strcmp(switches, "1b=0 1f=0 1f=1 "));
     metro_audio_close();
     assert(dropped == 1);
-    busy = 20;
-    assert(!take("plughw:0,0", "h") && tries == 20 && !switches[0] && !busy);
+    busy = 1; /* it is not waited for: the page would stand still */
+    assert(!take("plughw:0,0", "h") && tries == 1 && !switches[0] && !busy);
     busy_params = 1;
     assert(!take("plughw:0,0", "h") && !is_open && !switches[0]);
     params_error = -EINVAL;
     assert(!take("plughw:0,0", "h") && !is_open && !busy_params);
     params_error = 0;
 
-    /* USB: the card's own number, more patience, and never the jack's switches. */
+    /* USB: the card's own number, and never the jack's switches. */
     cards = " 0 [snd            ]: snd - Q2\n                      Q2\n 2 [DAC            ]: USB-Audio - Tiny DAC\n                      Tiny DAC at usb-1\n 3 [Other          ]: USB-Audio - Other\n";
-    busy = 49;
-    busy_params = 49;
-    assert(take("usb", "h") && !strcmp(device, "plughw:2,0") && tries == 50 && !busy_params);
+    assert(take("usb", "h") && !strcmp(device, "plughw:2,0"));
     metro_audio_close();
     assert(!is_open && !switches[0]);
-    busy = 50;
-    assert(!take("usb", "h") && tries == 50 && !busy);
-    busy_params = 50;
+    busy = 1;
+    assert(!take("usb", "h") && tries == 1 && !busy);
+    busy_params = 1;
     assert(!take("usb", "h") && tries == 1 && !busy_params && !is_open);
     cards = " 0 [DAC            ]: USB-Audio - Tiny DAC\n";
-    assert(take("usb", "h") && !strcmp(device, "plughw:0,0") && naps == 0);
+    assert(take("usb", "h") && !strcmp(device, "plughw:0,0"));
     metro_audio_close();
     cards = " 0 [snd            ]: snd - Q2\n";
     assert(!take("usb", "h") && !tries);
@@ -241,21 +239,29 @@ static void check_thread(void)
     metro_worker_update(&off); /* before the start: nothing to tell */
     metro_worker_stop();
     assert(!dropped);
-    busy = 20;
+    busy = 1;
     assert(!metro_worker_start("plughw:0,0", "h"));
     no_thread = 1;
     assert(!metro_worker_start("hw:9", "h") && !is_open);
-    no_thread = dropped = 0;
-    for (int round = 0; round < 2; ++round) {
-        play = round ? unplugged : silence;
-        lost = round;
-        assert(metro_worker_start("hw:9", "h") && !metro_worker_start("hw:9", "h"));
-        metro_worker_update(&off);
-        for (int waited = 0; !writes; ++waited) { assert(waited < 5000); nanosleep(&(struct timespec){ .tv_nsec = 1000000 }, NULL); }
-        metro_worker_stop();
-        writes = 0;
-        assert(!is_open && dropped == round + 1);
-    }
+    no_thread = dropped = opened = 0;
+    play = silence;
+    assert(metro_worker_start("plughw:0,0", "h") && gain == 100);
+    assert(!metro_worker_start("plughw:0,0", "h") && opened == 1 && !dropped); /* a volume key: the beat goes on */
+    metro_worker_update(&off);
+    for (int waited = 0; !writes; ++waited) { assert(waited < 5000); nanosleep(&(struct timespec){ .tv_nsec = 1000000 }, NULL); }
+    assert(metro_worker_start("hw:9", "40") && gain == 40 && !strcmp(device, "hw:9") && opened == 2 && dropped == 1);
+    assert(!metro_worker_start("hw:9", "70") && gain == 70 && opened == 2); /* the same on a headset, with its volume */
+    assert(!metro_worker_start("plughw:0,0", "h") && gain == 70 && opened == 2 && dropped == 1); /* it plays, and the jack may be silent */
+    metro_worker_stop();
+    assert(!is_open && dropped == 2);
+    /* Unplugged, the thread ends by itself, and the next start opens the card again, also under the same name. */
+    play = unplugged;
+    lost = 1;
+    assert(metro_worker_start("hw:9", "h"));
+    for (int waited = 0; !metro_worker_start("hw:9", "h"); ++waited) { assert(waited < 5000); nanosleep(&(struct timespec){ .tv_nsec = 1000000 }, NULL); }
+    assert(opened == 4 && dropped == 3);
+    metro_worker_stop();
+    assert(!is_open && dropped == 4);
     lost = 0;
 }
 

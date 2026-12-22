@@ -181,6 +181,7 @@ static void write_there(const char *path, const char *text)
 
 /* The parts of the app next to the main loop. */
 static int alarms, loads, applies, apply_ok, metro_starts, metro_stops, metro_bpm, served;
+static int metro_opens = 1, metro_alive; /* what a start answers, 0 for a busy device or the one it has; whether it plays */
 static int64_t alarm_due, metro_since;
 static char metro_device[128];
 bool menu_screen(const char *uri, enum screen *out)
@@ -206,9 +207,10 @@ bool ringtone_load(struct app *app, const char *context)
     return context != NULL;
 }
 bool ringtone_apply(struct app *app, bool save) { assert(app->clip_status == 2 && app->clip_request == 1 + save); ++applies; return apply_ok; }
-int metro_worker_start(const char *device, const char *volume) { ++metro_starts; snprintf(metro_device, sizeof metro_device, "%s %s", device, volume); return 1; }
+int metro_worker_start(const char *device, const char *volume) { ++metro_starts; snprintf(metro_device, sizeof metro_device, "%s %s", device, volume); metro_alive |= metro_opens; return metro_opens; }
+bool metro_worker_alive(void) { return metro_alive; }
 void metro_worker_update(const MetronomeState *state) { metro_bpm = state->bpm; metro_since = state->start_ms; }
-void metro_worker_stop(void) { assert(!metro_starts || strcmp(says(SOUND), "music")); ++metro_stops; } /* before the sound goes back */
+void metro_worker_stop(void) { assert(!metro_starts || strcmp(says(SOUND), "music")); ++metro_stops; metro_alive = 0; } /* before the sound goes back */
 
 /* The Calendar worker: every operation asked for, and how it ends. */
 static char asked[64];
@@ -610,6 +612,41 @@ static const char *use_metronome(int at, int wait)
     assert(0);
     return NULL;
 }
+/* A device that is busy, gone, or no longer where the sound goes: Q2 Pod is asked again, and its new answer is used. */
+static const char *follow_output(int at, int wait)
+{
+    MetronomeState *m = &shown->extra.metro;
+    (void)wait;
+    switch (at) {
+    case 0: assert(!strcmp(says(SOUND), "game")); write_there(SOUND, "plug:bluealsa 40\n"); m->running = true; m->start_ms = now_ms - 700; metro_opens = 0; return INTERRUPTED;
+    case 1: assert(metro_starts == 1 && m->start_ms == now_ms - 700); return INTERRUPTED; /* busy: no clicks yet */
+    case 2: assert(metro_starts == 1 && !strcmp(says(SOUND), "game")); write_there(SOUND, "plug:bluealsa 40\n"); metro_opens = 1; return INTERRUPTED;
+    case 3: assert(metro_starts == 2 && m->start_ms == now_ms); now_ms += 5000; return "v 35 35"; /* a key of the headset */
+    case 4: assert(metro_starts == 2 && !strcmp(says(SOUND), "game")); write_there(SOUND, "plug:bluealsa 35\n"); metro_opens = 0; return "v 30 30"; /* that answer is old already */
+    case 5: assert(metro_starts == 2 && !strcmp(says(SOUND), "game")); write_there(SOUND, "plug:bluealsa 30\n"); return INTERRUPTED;
+    case 6: /* the beat went on; then the headset is gone */
+        assert(metro_starts == 3 && !strcmp(metro_device, "plug:bluealsa 30") && !metro_stops && m->start_ms == now_ms - 5000);
+        metro_alive = 0;
+        return INTERRUPTED;
+    case 7: assert(!strcmp(says(SOUND), "game")); write_there(SOUND, "plughw:0,0\n"); metro_opens = 1; return INTERRUPTED;
+    case 8: assert(metro_starts == 4 && !strcmp(metro_device, "plughw:0,0 h") && m->start_ms == now_ms); m->running = false; return "w 0";
+    case 9: now_ms += 119999; return INTERRUPTED;
+    case 10: assert(metro_starts == 4 && !metro_stops); return "v 35"; /* nobody touched it */
+    case 11: assert(!strcmp(says(SOUND), "game")); write_there(SOUND, "plughw:0,0\n"); ++now_ms; metro_opens = 0; return INTERRUPTED;
+    case 12: /* too late to be opened, so it goes back at once */
+        assert(metro_starts == 4 && metro_stops == 1 && !strcmp(says(SOUND), "music"));
+        return "v 36"; /* sent before Q2 Pod has read it */
+    case 13: assert(!strcmp(says(SOUND), "music")); return "w 0"; /* used again */
+    case 14: assert(!strcmp(says(SOUND), "game")); write_there(SONG, "5000 alarm.m3u\n"); return INTERRUPTED;
+    case 15: assert(metro_stops == 1 && !strcmp(says(SOUND), "game")); write_there(SOUND, "usb h40\n"); return INTERRUPTED; /* the answer would replace "music" */
+    case 16: assert(metro_starts == 4 && metro_stops == 2 && !strcmp(says(SOUND), "music")); return "w 0"; /* the alarm has it */
+    case 17: assert(!strcmp(says(SOUND), "game")); write_there(SOUND, "usb h40\n"); return INTERRUPTED;
+    case 18: assert(metro_starts == 5); write_there(SONG, "6000 alarm.m3u\n"); return INTERRUPTED; /* busy, and another alarm */
+    case 19: assert(metro_stops == 3 && !strcmp(says(SOUND), "music")); remove(SOUND); metro_opens = 1; return "k u 170"; /* not asked for once more */
+    }
+    assert(0);
+    return NULL;
+}
 /* A focus outlives the app, which Q2 Pod closes when it is left alone. */
 static int64_t focus_due;
 static const char *start_focus(int at, int wait)
@@ -728,6 +765,8 @@ static void check_tools(void)
     assert(run_with(3, "metronome", use_metronome) == 0 && turn == 18 && metro_stops == 3);
     remove(SONG);
     remove(SOUND);
+    assert(run("metronome", follow_output) == 0 && turn == 20 && metro_stops == 4);
+    remove(SONG);
     remove("/tmp/q2-utilities.pomodoro");
     assert(run("pomodoro", start_focus) == 0);
     now_ms += 5 * 60000;
