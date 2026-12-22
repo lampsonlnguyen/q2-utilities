@@ -67,6 +67,12 @@ int http_get(const char *url, char *body, size_t capacity) {
     curl_easy_setopt(curl, 13, 20L);                                      /* TIMEOUT */
     curl_easy_setopt(curl, 99, 1L);                                       /* NOSIGNAL */
     curl_easy_setopt(curl, 52, 1L);                                       /* FOLLOWLOCATION */
+    /* A redirect must not turn an https:// request into plain http:// (or ftp://): libcurl allows
+     * http, https, ftp and ftps on redirect by default, and older versions have no redirect
+     * limit. The legacy numeric options are used because the device's libcurl is not known. */
+    curl_easy_setopt(curl, 68, 5L);  /* MAXREDIRS */
+    curl_easy_setopt(curl, 181, 2L); /* PROTOCOLS: CURLPROTO_HTTPS */
+    curl_easy_setopt(curl, 182, 2L); /* REDIR_PROTOCOLS: CURLPROTO_HTTPS */
 #ifndef HOST
     curl_easy_setopt(curl, 10065, "/etc/scrobble-ca.pem"); /* CAINFO */
 #endif
