@@ -76,6 +76,9 @@ static const char *header_source;
 static struct curl_slist *sent;
 static CURLcode outcome;
 static int performed, freed;
+static long quiet = 1; /* curl's default */
+static int leaves; /* the owner leaves Calendar during the request */
+static curl_xferinfo_callback asks_on;
 
 CURL *curl_easy_init(void) { return (CURL *)&performed; }
 void curl_easy_cleanup(CURL *c) { (void)c; }
@@ -103,6 +106,10 @@ CURLcode curl_easy_setopt(CURL *c, CURLoption option, ...)
     va_start(args, option);
     if (option == CURLOPT_HTTPHEADER)
         sent = va_arg(args, struct curl_slist *);
+    if (option == CURLOPT_NOPROGRESS)
+        quiet = va_arg(args, long);
+    if (option == CURLOPT_XFERINFOFUNCTION)
+        asks_on = va_arg(args, curl_xferinfo_callback);
     va_end(args);
     return CURLE_OK;
 }
@@ -113,6 +120,11 @@ CURLcode curl_easy_perform(CURL *c)
     if (sent) {
         assert(!strcmp(sent->data, "Authorization: Bearer " SECRET)); /* curl still needs it here */
         assert(!holds_secret(header_source, strlen("Authorization: Bearer " SECRET)));
+    }
+    assert(!quiet && !asks_on(NULL, 0, 0, 0, 0));
+    if (leaves) {
+        __atomic_store_n(&calendar_cancelled, 1, __ATOMIC_RELEASE);
+        return asks_on(NULL, 0, 0, 0, 0) ? CURLE_ABORTED_BY_CALLBACK : outcome;
     }
     return outcome;
 }
@@ -155,6 +167,12 @@ int main(void)
     outcome = CURLE_OK;
     assert(calendar_request("https://helper.test", "/pair-native", NULL, 1, &body) == 200);
     assert(performed == 3 && freed == 2 && !sent);
+
+    leaves = 1; /* given up, and nothing of the credential stays behind */
+    assert(calendar_request("https://helper.test", "/status", SECRET, 0, &body) == 0 && !body);
+    assert(performed == 4 && freed == 3);
+    assert(calendar_request("https://helper.test", "/events-native", SECRET, 0, &body) == 0 && !body);
+    assert(performed == 4 && freed == 3); /* not even asked */
 
     puts("Calendar credential checks passed");
     return 0;

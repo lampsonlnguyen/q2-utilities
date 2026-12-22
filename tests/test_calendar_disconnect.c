@@ -43,6 +43,7 @@ int calendar_pair_begin(const char *base, char *url, unsigned size) { (void)base
 int calendar_pair_status(const char *base) { (void)base; return -1; }
 int calendar_pair_disconnect(const char *base) { (void)base; return helper; }
 int calendar_vault_get(char *token, unsigned size) { snprintf(token, size, "credential"); return 1; }
+int calendar_cancelled; /* calendar_http.c's */
 int calendar_request(const char *base, const char *endpoint, const char *token, int post, char **body)
 {
     (void)base; (void)token;
