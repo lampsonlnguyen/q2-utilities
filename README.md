@@ -124,7 +124,7 @@ have a Q2 sysroot, run `make SYSROOT=/actual/sysroot/location`.
 
 The manifest uses `name=Utilities`, `row=library`, `audio=1`, `stop=1`, and `needs=vault`. Use a compatible Q2 Pod firmware with native card pages and screen rows, and the Vault dependency.
 
-When upgrading from 2.1.8 or earlier, install the new card and launch it once before removing the old `.utilities-app/` directory. The launcher imports missing user files without overwriting existing data; the old directory remains as a backup. Reboot before launching the new card and remove the old card after verifying your data to avoid duplicate menu entries. Google Calendar may require pairing again if Vault credentials are scoped to the old app ID.
+When upgrading from 2.1.8 or earlier, install the new card and launch it once before removing the old `.utilities-app/` directory. The launcher imports missing user files once, without overwriting existing data; the old directory remains as a backup. Versions 2.1.9 to 2.2.0 left World Clock's cities behind. With the old directory still on the card, the next launch imports once more: your cities, unless you have added one since, and anything you have cleared since. Reboot before launching the new card and remove the old card after verifying your data to avoid duplicate menu entries. Google Calendar may require pairing again if Vault credentials are scoped to the old app ID.
 
 For upgrades, overwrite the shipped files without deleting saved data in `.utilities/`. Reboot after installing so the RAM-copied service and Weather worker are replaced.
 
