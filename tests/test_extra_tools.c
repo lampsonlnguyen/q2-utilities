@@ -488,15 +488,20 @@ static void test_binary(void) {
 
 /* What Q2 Pod's closing leaves of a tool: written as a line, read into a fresh one. */
 static void test_kept(void) {
-    static const ToolKind kinds[]={TOOL_CONVERTER,TOOL_ENGINEERING,TOOL_DATE,TOOL_BINARY};
+    static const ToolKind kinds[]={TOOL_CONVERTER,TOOL_ENGINEERING,TOOL_DATE,TOOL_BINARY,TOOL_METRONOME,TOOL_RANDOM};
     static const char *const damaged[][24]={
         {"","0 0 1 1","0 0 1 1 10 2","-1 0 1 1 10","99 0 1 1 10","0 -1 1 1 10","0 99 1 1 10","0 0 -1 1 10","0 0 99 1 10","0 0 1 2 10",
          "0 0 1 1 nan","0 0 1 1 -inf","0 0 1 1 1e5","0 0 1 1 0x10","0 0 1 1 12-3","0 0 1 1 1.2.3","0 0 1 1 -","0 0 1 1 123456789012345678"},
         {"","0 1 1","0 1 1 0 0","-1 1 1 1","3 1 1 1","0 -1 1 0","0 169 1 0","0 1 451 0","0 1 1 1","1 1 1 169","two 1 1 1"},
         {"","1 1","1 1 1 1","1201 0 0","-1201 0 0","0 1000 0","0 -1000 0","0 0 10000","0 0 -10000","0 0 x"},
         {"","2 1 1 0 1","2 1 1 0 1 1 1","0 1 1 0 1 1","8 1 1 0 1 1","2 65536 1 0 1 1","2 -1 1 0 1 1","2 1 65536 0 1 1","2 1 -1 0 1 1",
-         "2 1 1 1 1 1","2 1 1 23 1 1","2 1 1 25 1 1","2 1 1 30 1 1","2 1 1 0 2 1","2 1 1 0 1 2","2 1 1 0 -1 1"}};
-    for(int k=0;k<4;++k) {
+         "2 1 1 1 1 1","2 1 1 23 1 1","2 1 1 25 1 1","2 1 1 30 1 1","2 1 1 0 2 1","2 1 1 0 1 2","2 1 1 0 -1 1"},
+        {"","120 4","120 4 0 1","29 4 0","301 4 0","120 5 0","120 0 0","120 -4 0","120 4 2","fast 4 0","99999999999999999999 4 0"},
+        {"","0 1 9 5 2 1 1 0 0 0 0 0 0 0","0 1 9 5 2 1 1 0 0 0 0 0 0 0 0 0","3 1 9 5 2 1 1 0 0 0 0 0 0 0 0","0 9 1 5 2 1 1 0 0 0 0 0 0 0 0",
+         "0 -1 9 5 2 1 1 0 0 0 0 0 0 0 0","0 1 10000 5 2 1 1 0 0 0 0 0 0 0 0","0 1 9 -5 2 1 1 0 0 0 0 0 0 0 0","0 1 9 5 0 1 1 0 0 0 0 0 0 0 0",
+         "0 1 9 5 3 1 1 0 0 0 0 0 0 0 0","0 1 9 5 2 0 1 0 0 0 0 0 0 0 0","0 1 9 5 2 1 7 0 0 0 0 0 0 0 0","0 1 9 5 2 1 1 2 0 0 0 0 0 0 0",
+         "0 1 9 5 2 1 1 0 -1 0 0 0 0 0 0","0 1 9 5 2 1 1 0 0 10000000 0 0 0 0 0","0 1 9 5 2 1 1 0 0 0 5 0 0 0 0","0 1 9 5 2 1 1 0 0 0 4 0 0 0 10000"}};
+    for(int k=0;k<6;++k) {
         ExtraTools s,fresh,back;
         memset(&s,0,sizeof s);
         extra_init(&s,NULL);
@@ -511,6 +516,12 @@ static void test_kept(void) {
             press(&s,TOOL_ENGINEERING,10+ENG_DIVIDER,1,0);
             for(int card=0;card<3;++card) extra_adjust(&s,TOOL_ENGINEERING,card,card==1?-200:200);
             break;
+        case TOOL_METRONOME: press(&s,TOOL_METRONOME,4,9,0);press(&s,TOOL_METRONOME,1,3,0);press(&s,TOOL_METRONOME,5,1,0);press(&s,TOOL_METRONOME,7,1,0);break;
+        case TOOL_RANDOM:
+            extra_adjust(&s,TOOL_RANDOM,1,900);extra_adjust(&s,TOOL_RANDOM,0,499);press(&s,TOOL_RANDOM,0,6,0);
+            press(&s,TOOL_RANDOM,10+RANDOM_DICE,1,0);press(&s,TOOL_RANDOM,0,1,0);press(&s,TOOL_RANDOM,1,1,0);
+            press(&s,TOOL_RANDOM,10+RANDOM_COIN,1,0);press(&s,TOOL_RANDOM,0,20,0);
+            break;
         case TOOL_DATE: extra_adjust(&s,TOOL_DATE,0,-2000);extra_adjust(&s,TOOL_DATE,1,2000);extra_adjust(&s,TOOL_DATE,2,-20000);break;
         default:
             press(&s,TOOL_BINARY,BIN_BASE,2,0);press(&s,TOOL_BINARY,15,4,0);press(&s,TOOL_BINARY,BIN_XOR,1,0);press(&s,TOOL_BINARY,10,2,0);
@@ -518,14 +529,21 @@ static void test_kept(void) {
         }
         char text[96],again[96];
         assert(extra_write(&s,kinds[k],text,sizeof text) && text[strlen(text)-1]=='\n');
+        text[strlen(text)-1]=0; /* as typed_read() does */
         back=fresh;
-        assert(extra_read(&back,kinds[k],text) && extra_write(&back,kinds[k],again,sizeof again) && !strcmp(text,again));
+        assert(extra_read(&back,kinds[k],text) && extra_write(&back,kinds[k],again,sizeof again) && !strncmp(text,again,strlen(again)-1) && strlen(text)==strlen(again)-1);
+        if(kinds[k]==TOOL_METRONOME) assert(back.metro.bpm==207 && back.metro.beats_per_bar==6 && back.metro.muted && !back.metro.running);
+        if(kinds[k]==TOOL_RANDOM) {
+            const RandomState *a=&s.random,*b=&back.random;
+            assert(b->kind==RANDOM_COIN && b->lo==500 && b->hi==1000 && b->dice==1 && b->heads_count+b->tails_count==20 && b->before_count==4);
+            assert(b->result==a->result && !memcmp(b->before,a->before,sizeof a->before) && !memcmp(b->face,a->face,sizeof a->face) && b->heads==a->heads);
+        }
         if(kinds[k]==TOOL_BINARY) {
             press(&back,TOOL_BINARY,BIN_EQUALS,1,0);
             assert(back.binary.value==(0xffff^0xaa));
         }
         /* The rest of the app's tools stay as they are; so does everything when the line is damaged. */
-        assert(!memcmp(&back.pomo,&fresh.pomo,sizeof fresh.pomo) && back.metro.bpm==120);
+        assert(!memcmp(&back.pomo,&fresh.pomo,sizeof fresh.pomo) && (kinds[k]==TOOL_METRONOME || back.metro.bpm==120));
         for(int i=0;i<24 && damaged[k][i];++i) {
             back=s;
             assert(!extra_read(&back,kinds[k],damaged[k][i]) && !memcmp(&back,&s,sizeof s));
@@ -534,10 +552,12 @@ static void test_kept(void) {
     ExtraTools s;
     char text[96];
     extra_init(&s,NULL);
+    assert(extra_read(&s,TOOL_RANDOM,"0 1 9 5 2 1 1 0 0 0 4 0 0 0 9999") && s.random.before[3]==9999); /* the damaged ones, whole */
+    assert(extra_read(&s,TOOL_METRONOME,"300 3 0") && s.metro.bpm==300);
     press(&s,TOOL_BINARY,1,1,0);press(&s,TOOL_BINARY,BIN_DIV,1,0);press(&s,TOOL_BINARY,0,1,0);press(&s,TOOL_BINARY,BIN_EQUALS,1,0);
     assert(s.binary.error && !extra_write(&s,TOOL_BINARY,text,sizeof text)); /* nothing to go on with */
     for(int kind=0;kind<=TOOL_COUNTER;++kind)
-        if(kind!=TOOL_CONVERTER && kind!=TOOL_ENGINEERING && kind!=TOOL_DATE && kind!=TOOL_BINARY)
+        if(kind==TOOL_POMODORO || kind==TOOL_COUNTDOWN || kind==TOOL_COUNTER) /* kept elsewhere */
             assert(!extra_write(&s,(ToolKind)kind,text,sizeof text) && !extra_read(&s,(ToolKind)kind,"1 1 1 1"));
 }
 

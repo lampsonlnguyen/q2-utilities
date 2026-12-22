@@ -28,6 +28,7 @@
 #include "currency_fetch.h"
 #include "look.h"
 #include "metronome_audio.h"
+#include "worldclock.h"
 
 #define ROOT "build/host/main-loop"
 static unsigned line; /* pixels a row, of which HEIGHT are shown */
@@ -92,7 +93,9 @@ static int input_bind(int fd, const struct sockaddr *address, socklen_t size)
 #define SUM "/tmp/q2-utilities.sum" /* what was typed when Q2 Pod closed the tool */
 #define TASK "/tmp/q2-utilities.task"
 #define CLIP "/tmp/q2-utilities.clip"
-#define TOOLS "/tmp/q2-utilities.converter /tmp/q2-utilities.engineering /tmp/q2-utilities.date /tmp/q2-utilities.binary " CLIP
+#define MAP "/tmp/q2-utilities.map"
+#define TOOLS "/tmp/q2-utilities.converter /tmp/q2-utilities.engineering /tmp/q2-utilities.date /tmp/q2-utilities.binary " \
+              "/tmp/q2-utilities.metronome /tmp/q2-utilities.random /tmp/q2-utilities.amount " MAP " " CLIP
 static int input_unlink(const char *path)
 {
     if (strncmp(path, "/tmp/", 5)) return unlink(path);
@@ -162,7 +165,8 @@ bool menu_screen(const char *uri, enum screen *out)
     static const struct { const char *uri; enum screen screen; } known[] = {
         { "timer", COUNTDOWN }, { "stopwatch", STOPWATCH }, { "calendar", CALENDAR }, { "metronome", METRONOME },
         { "ringtone", RINGTONE }, { "converter", CONVERTER }, { "pomodoro", POMODORO }, { "currency", CURRENCY },
-        { "calculator", CALCULATOR }, { "todo", TODO }, { "engineering", ENGINEERING }, { "date", DATE_CALC }, { "binary", BINARY } };
+        { "calculator", CALCULATOR }, { "todo", TODO }, { "engineering", ENGINEERING }, { "date", DATE_CALC }, { "binary", BINARY },
+        { "random", RANDOMIZER }, { "world-clock", WORLD_CLOCK } };
     for (unsigned i = 0; i < sizeof known / sizeof *known; ++i)
         if (!strcmp(uri, known[i].uri)) { *out = known[i].screen; return true; }
     return false;
@@ -915,6 +919,11 @@ static const char *set_values(int at, int wait)
     }
     extra_action(&shown->extra, TOOL_BINARY, BIN_BASE, now_ms, NULL);
     extra_action(&shown->extra, TOOL_BINARY, 9, now_ms, NULL);
+    extra_action(&shown->extra, TOOL_METRONOME, 4, now_ms, NULL);
+    extra_adjust(&shown->extra, TOOL_RANDOM, 1, 23);
+    extra_action(&shown->extra, TOOL_RANDOM, 0, now_ms, NULL);
+    strcpy(shown->currency.keys.entry, "1250.5");
+    shown->currency.keys.fresh = false;
     set = shown->extra;
     shown->clip_start = from;
     shown->clip_length = length;
@@ -928,6 +937,9 @@ static const char *find_values(int at, int wait)
     if (shown->screen == CONVERTER) assert(!memcmp(&now->converter, &set.converter, sizeof set.converter));
     else if (shown->screen == ENGINEERING) assert(!memcmp(&now->engineering, &set.engineering, sizeof set.engineering));
     else if (shown->screen == DATE_CALC) assert(!memcmp(&now->date, &set.date, sizeof set.date));
+    else if (shown->screen == METRONOME) assert(now->metro.bpm == 130 && !now->metro.running);
+    else if (shown->screen == RANDOMIZER) assert(now->random.hi == 123 && now->random.result == set.random.result && now->random.before_count == 1);
+    else if (shown->screen == CURRENCY) assert(!strcmp(shown->currency.keys.entry, "1250.5") && !shown->currency.keys.fresh);
     else assert(shown->screen == BINARY && now->binary.base == 10 && now->binary.value == 9);
     return "k u 170";
 }
@@ -935,6 +947,7 @@ static const char *find_nothing_set(int at, int wait)
 {
     (void)at; (void)wait;
     assert(!shown->extra.converter.kind && shown->extra.engineering.at[0][0] == 48 && !shown->extra.date.months && shown->extra.binary.base == 2);
+    assert(shown->extra.metro.bpm == 120 && shown->extra.random.hi == 100 && !strcmp(shown->currency.keys.entry, "1"));
     return "k u 170";
 }
 static const char *find_clip(int at, int wait)
@@ -942,6 +955,37 @@ static const char *find_clip(int at, int wait)
     (void)at; (void)wait;
     assert(shown->screen == RINGTONE && shown->clip_start == from && shown->clip_length == length && !shown->clip_request);
     return "k u 170";
+}
+/* World Clock's map, which is not the tool's first page. */
+static int city; /* in the map's order, -1 for the list of cities */
+static const char *look_at_map(int at, int wait)
+{
+    (void)at; (void)wait;
+    shown->screen = WC_MAP;
+    shown->wc_map = city;
+    raise(SIGTERM);
+    return INTERRUPTED;
+}
+static const char *find_map(int at, int wait)
+{
+    (void)wait;
+    if (city >= 0 && !at) { assert(shown->screen == WC_MAP && shown->wc_map == city); return "k u 170"; }
+    assert(shown->screen == WORLD_CLOCK); /* Return leads from the map to the list, as ever */
+    return "k u 170";
+}
+static void check_map(void)
+{
+    static const char *const damaged[] = { "", "\n", "XXX\n", "TY\n", "TYO 1\n", "tyo\n", "TYO" };
+    for (city = 0; city < WC_MAP_COUNT; city += WC_MAP_COUNT - 1)
+        assert(run("world-clock", look_at_map) == 0 && run("world-clock", find_map) == 0);
+    city = -1;
+    assert(run("world-clock", find_map) == 0); /* once */
+    for (unsigned i = 0; i < sizeof damaged / sizeof *damaged; ++i) {
+        FILE *f = fopen(MAP, "w");
+        assert(f && fputs(damaged[i], f) >= 0 && !fclose(f));
+        assert(run("world-clock", find_map) == 0);
+    }
+    remove(MAP);
 }
 static void close_and_open(const char *song, int seconds, int start, int size)
 {
@@ -961,8 +1005,8 @@ static void close_and_open(const char *song, int seconds, int start, int size)
 }
 static void check_values(void)
 {
-    static const char *const tools[] = { "converter", "engineering", "date", "binary" };
-    for (unsigned i = 0; i < 4; ++i) {
+    static const char *const tools[] = { "converter", "engineering", "date", "binary", "metronome", "random", "currency" };
+    for (unsigned i = 0; i < sizeof tools / sizeof *tools; ++i) {
         assert(run(tools[i], set_values) == 0);
         assert(run(tools[i], find_values) == 0); /* and Return leaves nothing behind */
         assert(run(tools[i], find_nothing_set) == 0);
@@ -1024,6 +1068,7 @@ int main(void)
     check_currency();
     check_typed();
     check_values();
+    check_map();
     puts("Main loop checks passed");
     return 0;
 }
