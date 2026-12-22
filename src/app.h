@@ -62,7 +62,7 @@ struct app {
     const char *task_path;
     int wc_selected;
     int wc_count, wc_saved[64];
-    bool wc_save_failed;
+    bool wc_save_failed, wc_load_failed;
     int wc_map; /* Map picker: position in WC_MAP_ORDER (west to east) */
     double total;
     char op;

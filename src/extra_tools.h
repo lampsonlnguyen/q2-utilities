@@ -69,7 +69,7 @@ typedef struct {
 typedef struct {
     int selected, values[4];
     char path[320];
-    bool save_error;
+    bool save_error, load_failed;
 } EventCounterState;
 
 typedef struct {
