@@ -3,6 +3,7 @@
 
 Needs Flask and requests (tools/calendar_helper/requirements.txt) and skips cleanly without them.
 Google is never contacted: requests.post and requests.get are replaced in every test."""
+from contextlib import closing
 import importlib.util
 import os
 import sqlite3
@@ -55,7 +56,7 @@ def bearer(device):
 class HelperTest(unittest.TestCase):
     def setUp(self):
         helper.pairs.clear()
-        with sqlite3.connect(helper.DB) as db:
+        with closing(sqlite3.connect(helper.DB)) as db, db:
             db.execute("DELETE FROM sessions")
         self.client = helper.app.test_client()
 
@@ -69,6 +70,31 @@ class HelperTest(unittest.TestCase):
             done = self.client.get("/callback", query_string={"state": state, "code": "google-code"})
         self.assertEqual(done.status_code, 200)
         return data["device"]
+
+    def test_session_connections_close_after_success_and_failure(self):
+        connect = sqlite3.connect
+        opened = []
+
+        def track(*args, **kwargs):
+            db = connect(*args, **kwargs)
+            opened.append(db)  # keep a reference so garbage collection cannot close it
+            return db
+
+        with mock.patch.object(helper.sqlite3, "connect", side_effect=track):
+            device = self.connect()
+            self.assertEqual(self.client.get("/status", headers=bearer(device)).get_json(),
+                             {"status": "connected"})
+            with self.assertRaises(sqlite3.IntegrityError):
+                helper.session_put(device, None)
+            self.assertEqual(helper.session_get(device), "refresh-token")
+            with mock.patch.object(helper.requests, "post", return_value=Reply()):
+                self.assertEqual(self.client.post("/disconnect", headers=bearer(device)).status_code, 200)
+            self.assertIsNone(helper.session_get(device))
+
+        self.assertTrue(opened)
+        for db in opened:
+            with self.assertRaises(sqlite3.ProgrammingError):
+                db.execute("SELECT 1")
 
     def test_pair_then_connect(self):
         data = self.client.post("/pair").get_json()

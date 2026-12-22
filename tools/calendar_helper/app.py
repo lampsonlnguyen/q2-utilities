@@ -5,6 +5,7 @@ import time
 import threading
 import sqlite3
 import hashlib
+from contextlib import contextmanager
 from flask import Flask, request, redirect, jsonify, abort
 import requests
 
@@ -19,23 +20,34 @@ SCOPES = "https://www.googleapis.com/auth/calendar.events.readonly"
 pairs = {}
 DB = os.environ.get('CALENDAR_DB', 'calendar-sessions.sqlite3')
 os.umask(0o077)
-with sqlite3.connect(DB) as db:
+
+@contextmanager
+def database():
+    # A sqlite3 connection commits or rolls back on context exit, but stays open.
+    db = sqlite3.connect(DB)
+    try:
+        with db:
+            yield db
+    finally:
+        db.close()
+
+with database() as db:
     db.execute('CREATE TABLE IF NOT EXISTS sessions (device TEXT PRIMARY KEY, refresh TEXT NOT NULL)')
 
 def device_key(device):
     return hashlib.sha256(device.encode()).hexdigest()
 
 def session_get(device):
-    with sqlite3.connect(DB) as db:
+    with database() as db:
         row = db.execute('SELECT refresh FROM sessions WHERE device=?', (device_key(device),)).fetchone()
         return row[0] if row else None
 
 def session_put(device, refresh):
-    with sqlite3.connect(DB) as db:
+    with database() as db:
         db.execute('INSERT OR REPLACE INTO sessions VALUES (?,?)', (device_key(device), refresh))
 
 def session_pop(device):
-    with sqlite3.connect(DB) as db:
+    with database() as db:
         key = device_key(device)
         row = db.execute('SELECT refresh FROM sessions WHERE device=?', (key,)).fetchone()
         db.execute('DELETE FROM sessions WHERE device=?', (key,))
