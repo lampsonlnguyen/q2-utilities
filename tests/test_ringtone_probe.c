@@ -1,10 +1,11 @@
 /* SPDX-License-Identifier: GPL-3.0-only */
 #define _GNU_SOURCE
 #include <assert.h>
+#include <poll.h>
 #include <string.h>
 #include <unistd.h>
 
-static int failure;
+static int failure, late; /* late: nothing is read before FFmpeg has ended */
 static const char *diagnostic;
 
 static int test_pipe(int fd[2]) { return failure == 1 ? -1 : pipe(fd); }
@@ -17,7 +18,13 @@ static int test_exec(const char *path, char *const args[])
     _exit(write(STDERR_FILENO, diagnostic, n) == (ssize_t)n ? 1 : 127);
 }
 
+static int test_poll(struct pollfd *p, nfds_t n, int ms)
+{
+    return late ? usleep(1000), 0 : poll(p, n, ms);
+}
+
 #define pipe test_pipe
+#define poll test_poll
 #define fork test_fork
 #define execv test_exec
 #include "../src/browse.c"
@@ -50,10 +57,15 @@ int main(void)
         diagnostic = report;
         assert(song_length("song.flac") == 200);
     }
-    /* What there is no room for is left out, wherever in a read the room ends. */
+    /* What there is no room for is left out, wherever in a read the room ends. The pipe holds the whole report, so it
+     * can also all be read after FFmpeg has ended. */
     char log[1026];
-    for (size_t size = 1024; size <= sizeof log; ++size)
-        assert(ffmpeg(args, log, size) == 1 && strlen(log) == size - 1);
+    for (late = 0; late < 2; ++late) {
+        assert(song_length("song.flac") == 200);
+        for (size_t size = 1024; size <= sizeof log; ++size)
+            assert(ffmpeg(args, log, size) == 1 && strlen(log) == size - 1 && !strncmp(log, report, size - 1));
+    }
+    late = 0;
     diagnostic = "\n"; /* FFmpeg ends the last line of a tag with a write of its own. */
     assert(ffmpeg(args, log, sizeof log) == 1 && !strcmp(log, diagnostic));
     const char *invalid[] = {

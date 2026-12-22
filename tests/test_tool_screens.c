@@ -206,7 +206,7 @@ static void check_clip(void)
     /* The wheel: from the length over start and end to the two buttons. */
     clip_at(20, 10, 120);
     strcpy(app.clip_title, "one.mp3");
-    assert(shows("one.mp3") && shows("2:00") && shows("10 sec") && shows("Start 0:20") && shows("End 0:30") && shows("Playing the preview"));
+    assert(shows("one.mp3") && shows("2:00") && shows("10 sec") && shows("Start 0:20") && shows("End 0:30") && shows("Playing the preview") && shows("Preview") && shows("Save"));
     does(UP);
     assert(app.clip_focus == 0);
     does(CENTRE_PRESS);
