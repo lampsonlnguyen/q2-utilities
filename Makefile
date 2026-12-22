@@ -30,6 +30,14 @@ check-sysroot:
 		echo 'Q2 sysroot is incomplete at $(SYSROOT).' >&2; \
 		echo 'Run: bash tools/mksysroot.sh "Q2 Firmware V1.36.zip" "$(SYSROOT)"' >&2; exit 1; }
 
+.PHONY: check-calendar-worker
+check: check-calendar-worker
+check-calendar-worker: build/host/test_calendar_worker
+	./build/host/test_calendar_worker
+build/host/test_calendar_worker: tests/test_calendar_worker.c src/calendar_sync.c src/calendar_pair.c src/calendar_vault.c src/calendar_cache.c src/calendar_sync.h src/calendar_http.h src/q2_app_dir.h
+	mkdir -p $(@D)
+	$(CC) $(CFLAGS) -std=gnu11 -Isrc -o $@ tests/test_calendar_worker.c -lpthread
+
 build/q2/%.o: src/%.c src/app.h src/font.h src/look.h src/worldclock.h src/extra_tools.h src/browse.h | check-sysroot
 	mkdir -p $(@D)
 	$(Q2_CC) $(Q2_FLAGS) $(CFLAGS) -DMETRO_AUDIO $(WEATHER_CPPFLAGS) -std=gnu11 -c $< -o $@
