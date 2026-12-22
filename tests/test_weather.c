@@ -4,6 +4,7 @@
 #include <stdio.h>
 #include <string.h>
 typedef struct {
+    int daily, fail_first, fail_first_daily;
     int on, enabled, disabled, fail_online, fail_geo, fail_weather, requests, saved_first;
 } Fake;
 static int state(void *p) { return ((Fake *)p)->on; }
@@ -32,7 +33,7 @@ static int forecast(void *p, double a, double b, int *t, int *h, int *c, long *s
     assert(a >= -90 && a <= 90 && b >= -180 && b <= 180);
     if (!f->requests && a == 11.94 && b == 108.44) f->saved_first = 1;
     f->requests++;
-    if (f->fail_weather) return -1;
+    if (f->fail_weather || (f->fail_first && f->requests == 1)) return -1;
     *t = 22;
     *h = 65;
     *c = 3;
@@ -41,6 +42,8 @@ static int forecast(void *p, double a, double b, int *t, int *h, int *c, long *s
 }
 static int forecast_days(void *p, double lat, double lon, WeatherDay *days, int count) {
     Fake *f = p;
+    f->daily++;
+    if (f->fail_first_daily && f->daily == 1) return -1;
     assert(count == Q2_FORECAST_DAYS);
     assert(lat >= -90 && lon <= 180);
     if (f->fail_weather) return -1;
@@ -143,6 +146,39 @@ int main(void) {
     assert(f.enabled == 1 && f.disabled == 1);
     assert(weather_set_location(&app, 1, "oops", 100, 0) == WEATHER_INVALID);
     assert(weather_set_location(&app, 2, "Hanoi", 21.03, 105.85) == WEATHER_INVALID);
+    /* Two labels at the same coordinates need just one forecast per refresh. */
+    weather_init(&app);
+    assert(weather_set_location(&app, 1, "Saved", 33.77, -117.94) == WEATHER_OK);
+    f = (Fake){ 0 };
+    assert(weather_on_open(&app, &b) == WEATHER_OK);
+    assert(f.requests == 1 && f.daily == 1 && f.enabled == 1 && f.disabled == 1);
+    assert(weather_write(&app, buf, sizeof buf) > 0);
+    assert(weather_read(&restored, buf) == 0);
+    const WeatherLocation *home = &restored.locations[0];
+    assert(!strcmp(home->name, "Approximate City") && !strcmp(restored.locations[1].name, "Saved"));
+    assert(home->valid && home->temperature_c == 22 && home->updated_at == 1795000000);
+    assert(home->humidity == 65 && home->weather_code == 3);
+    assert(home->forecast_valid && home->days[6].high_c == 29);
+
+    /* A failed fetch for Saved must not lend stale data to Home. */
+    restored.locations[1].temperature_c = 1;
+    restored.locations[0].temperature_c = 2;
+    f = (Fake){ .fail_first = 1 };
+    assert(weather_refresh(&restored, &b, 0) == WEATHER_FETCH);
+    assert(f.requests == 2 && f.daily == 1 && home->temperature_c == 22);
+    assert(restored.locations[1].temperature_c == 1);
+
+    /* Current conditions alone do not make a cached weekly forecast fresh. */
+    restored.locations[1].days[6].high_c = 4;
+    f = (Fake){ .fail_first_daily = 1 };
+    assert(weather_refresh(&restored, &b, 0) == WEATHER_FETCH);
+    assert(f.requests == 2 && f.daily == 2 && home->days[6].high_c == 29);
+    assert(restored.locations[1].days[6].high_c == 4);
+
+    assert(weather_set_location(&restored, 0, "Nearby", 33.77, -117.95) == WEATHER_OK);
+    f = (Fake){ 0 };
+    assert(weather_refresh(&restored, &b, 0) == WEATHER_OK);
+    assert(f.requests == 2 && f.daily == 2);
     puts("weather state and Wi-Fi ownership tests passed");
     return 0;
 }
