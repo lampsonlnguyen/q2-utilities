@@ -178,6 +178,12 @@ int main(void) {
     assert(weather_geocode_parse("{\"results\":[{\"name\":\"Fake\","
                                  "\"latitude\":900,\"longitude\":0}]}",
                                  cities) == -1);
+
+    /* A reply that ends right after a key must not be searched past its terminator. The bytes
+     * after the NUL below are a valid "results" array: finding it means the scan left the string. */
+    static const char cut[] = "{\"results\"\0\"results\":[{\"name\":\"Beyond\","
+                              "\"latitude\":10,\"longitude\":20}]}";
+    assert(weather_geocode_parse(cut, cities) == 0);
     puts("Open-Meteo parser tests passed");
     return 0;
 }
