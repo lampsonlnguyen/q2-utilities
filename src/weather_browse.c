@@ -81,16 +81,31 @@ static void stop_server(int signo) {
     stopped = 1;
 }
 
+/* Length of the UTF-8 character at s, 0 when it is malformed or cut short. */
+static int character(const char *s) {
+    const unsigned char *b = (const unsigned char *)s;
+    int n = b[0] < 0x80 ? 1 : b[0] < 0xc2 ? 0 : b[0] < 0xe0 ? 2 : b[0] < 0xf0 ? 3 : b[0] < 0xf5 ? 4 : 0;
+    for (int i = 1; i < n; i++)
+        if ((b[i] & 0xc0) != 0x80) return 0;
+    if ((b[0] == 0xe0 && b[1] < 0xa0) || (b[0] == 0xed && b[1] > 0x9f) ||
+        (b[0] == 0xf0 && b[1] < 0x90) || (b[0] == 0xf4 && b[1] > 0x8f))
+        return 0;
+    return n;
+}
+
+/* Names come from the network and are cut to fit: only whole characters go on to the firmware. */
 static int escape(char *dst, size_t cap, const char *src) {
     size_t at = 0;
-    for (; *src; src++) {
+    for (int n; *src; src += n ? n : 1) {
         unsigned char c = (unsigned char)*src;
+        n = character(src);
         if (c == '%' || c == '\t' || c == '\n' || c == '\r') {
             if (at + 3 >= cap) return -1;
             at += (size_t)snprintf(dst + at, cap - at, "%%%02X", c);
         } else {
-            if (at + 1 >= cap) return -1;
-            dst[at++] = (char)c;
+            if (at + (size_t)n >= cap) return -1;
+            memcpy(dst + at, src, (size_t)n);
+            at += (size_t)n;
         }
     }
     if (at >= cap) return -1;
