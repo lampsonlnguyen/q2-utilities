@@ -200,15 +200,18 @@ static int load_state(void) {
     return weather_read(&rt.app, buf);
 }
 
-static void save_state(void) {
+/* 1 when the card has the state, 0 when it still has the one before. */
+static int save_state(void) {
     char buf[2048];
     int n = weather_write(&rt.app, buf, sizeof buf);
-    if (n < 0) return;
+    if (n < 0) return 0;
     FILE *f = fopen(R(STATE_TEMP), "wb");
-    if (!f) return;
+    if (!f) return 0;
     int ok = fwrite(buf, 1, (size_t)n, f) == (size_t)n && !fflush(f) && !fsync(fileno(f));
     if (fclose(f)) ok = 0;
-    if (!ok || rename(R(STATE_TEMP), R(STATE_PATH))) unlink(R(STATE_TEMP));
+    if (ok && !rename(R(STATE_TEMP), R(STATE_PATH))) return 1;
+    unlink(R(STATE_TEMP));
+    return 0;
 }
 
 /* Manual Home remains selected across refreshes and restarts. */
@@ -697,11 +700,16 @@ static void save_city(Reply *r, const char *arg) {
         return;
     }
     pthread_mutex_lock(&state_mutex);
+    WeatherLocation before = rt.app.locations[slot];
+    int by_hand = manual_home_enabled();
     int good = !(slot == 0 && enable_manual_home()) &&
-               weather_set_location(&rt.app, slot, city, lat, lon) == WEATHER_OK;
+               weather_set_location(&rt.app, slot, city, lat, lon) == WEATHER_OK && save_state();
     if (good) {
         rt.generation++;
-        save_state();
+    } else {
+        rt.app.locations[slot] = before;
+        /* Its existence is the setting, so a half-written mark has to go too. */
+        if (slot == 0 && !by_hand) unlink(R(MANUAL_HOME_PATH));
     }
     pthread_mutex_unlock(&state_mutex);
     if (good) {
@@ -756,15 +764,21 @@ static void handle(char **args, int count, Reply *r) {
         save_city(r, arg);
     else if (!strcmp(op, "clear")) {
         pthread_mutex_lock(&state_mutex);
+        WeatherLocation before = rt.app.locations[1];
         memset(&rt.app.locations[1], 0, sizeof rt.app.locations[1]);
-        rt.generation++;
-        save_state();
+        int good = save_state();
+        if (good) rt.generation++;
+        else rt.app.locations[1] = before;
         pthread_mutex_unlock(&state_mutex);
-        snprintf(r->message, sizeof r->message, "Saved City removed");
+        snprintf(r->message, sizeof r->message,
+                 good ? "Saved City removed" : "Can't remove the Saved City");
     } else if (!strcmp(op, "autohome")) {
-        unlink(R(MANUAL_HOME_PATH));
-        refresh();
-        snprintf(r->message, sizeof r->message, "Finding your location");
+        if (unlink(R(MANUAL_HOME_PATH)) && errno != ENOENT) {
+            snprintf(r->message, sizeof r->message, "Can't change the Home City");
+        } else {
+            refresh();
+            snprintf(r->message, sizeof r->message, "Finding your location");
+        }
     } else if (!strcmp(op, "units")) {
         /* The menu thread owns the preference. Publish it only after the rename. */
         int next = !rt.units_f;

@@ -133,6 +133,14 @@ weather-check: build/host/weather-pages build/host/weather-integrated build/host
 	python3 -I tests/test_pages.py build/host/weather-pages build/host/utilities-menu build/host/weather-integrated
 .PHONY: weather-check
 
+.PHONY: check-weather-save
+check: check-weather-save
+check-weather-save: build/host/test_weather_save
+	./build/host/test_weather_save
+build/host/test_weather_save: tests/test_weather_save.c src/weather_browse.c src/weather.c src/http.c src/art.c src/weather.h src/http.h src/art.h
+	mkdir -p $(@D)
+	$(CC) $(CFLAGS) -std=gnu11 -DHOST -Isrc -o $@ tests/test_weather_save.c src/weather.c src/http.c src/art.c -lcurl -lm -lpthread
+
 build/q2/weather_browse.o build/q2/weather.o build/q2/http.o build/q2/art.o: private WEATHER_CPPFLAGS = -D_GNU_SOURCE -DWEATHER_INTEGRATED
 build/q2/weather_browse.o build/q2/weather.o build/q2/http.o build/q2/art.o: src/weather.h src/http.h src/art.h
 build/q2/weather_proxy.o build/q2/browse.o: src/weather_proxy.h
