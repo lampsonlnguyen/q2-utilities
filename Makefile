@@ -56,6 +56,10 @@ build/host/check: tests/check.c src/app.c src/look.c src/worldclock.c src/extra_
 	mkdir -p $(@D)
 	$(CC) $(CPPFLAGS) $(CFLAGS) -std=gnu11 -Isrc -o $@ tests/check.c src/app.c src/look.c src/worldclock.c src/extra_tools.c
 
+build/host/test_app_logic: tests/test_app_logic.c src/app.c src/look.c src/worldclock.c src/extra_tools.c src/app.h src/look.h src/worldclock.h src/extra_tools.h src/font.h
+	mkdir -p $(@D)
+	$(CC) $(CPPFLAGS) $(CFLAGS) -std=gnu11 -Isrc -o $@ tests/test_app_logic.c src/look.c src/worldclock.c src/extra_tools.c
+
 build/host/test_look: tests/test_look.c src/look.c src/look.h
 	mkdir -p $(@D)
 	$(CC) $(CPPFLAGS) $(CFLAGS) -std=gnu11 -Isrc -o $@ tests/test_look.c src/look.c
@@ -68,8 +72,9 @@ build/host/test_extra_tools: tests/test_extra_tools.c src/extra_tools.c src/extr
 	mkdir -p $(@D)
 	$(CC) $(CPPFLAGS) $(CFLAGS) -std=gnu11 -Isrc -o $@ tests/test_extra_tools.c src/extra_tools.c
 
-check: weather-check build/host/check build/host/test_look build/host/test_worldclock build/host/test_extra_tools
+check: weather-check build/host/check build/host/test_app_logic build/host/test_look build/host/test_worldclock build/host/test_extra_tools
 	./build/host/check
+	./build/host/test_app_logic
 	./build/host/test_look
 	./build/host/test_worldclock
 	./build/host/test_extra_tools
@@ -83,7 +88,7 @@ clean:
 # Generate offline IANA data before compiling either host or device.
 src/worldclock_data.inc: tools/gen_worldclock.py
 	python3 $<
-build/q2/worldclock.o build/host/check build/host/test_worldclock: src/worldclock_data.inc
+build/q2/worldclock.o build/host/check build/host/test_app_logic build/host/test_worldclock: src/worldclock_data.inc
 
 $(WEATHER_ICONS) &: tools/weather_icons.py
 	mkdir -p $(CARD)/weather/icons
