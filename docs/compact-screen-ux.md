@@ -63,8 +63,8 @@ out. Each tool opens with the wheel on its main button.
 ## Limitations
 
 - Metronome is still visual-only (audio API not yet integrated).
-- Countdown remains bound to the app lifecycle (Pomodoro's session is kept in /tmp); Q2 Pod may
-  close idle card apps. No false promise of notifications after exit.
+- Q2 Pod may close idle card apps. A Pomodoro session and a Countdown go on without
+  their page (both are kept in /tmp). No false promise of notifications after exit.
 - No native Android app framework or Kotlin/Compose dependencies.
 - Physical Q2 touch and long-session battery testing remains desirable;
   GitHub host/MIPS tests do not prove device ergonomics.

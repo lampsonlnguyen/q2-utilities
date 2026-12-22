@@ -122,6 +122,20 @@ static void session_save(const struct app *app, char last[128])
         unlink(SESSION_FILE ".new");
 }
 
+/* The alarm of an earlier Timer page, which alarm_deadline() left for the menu service, goes on in this one. */
+static void timer_resume(struct app *app, int64_t now)
+{
+    char text[48];
+    long long due=0;
+    read_text("/tmp/q2-utilities.timer", text, sizeof text);
+    if(sscanf(text, "%lld", &due)!=1 || due<=now) return;
+    CountdownState *t=&app->extra.countdown;
+    t->due_ms=due;
+    t->preset_ms=(due-now+999)/1000*1000; /* whole seconds, as the pickers have; the file does not say how long it was: the bar starts full */
+    t->running=app->timer_started=true;
+    app->focus=4;
+}
+
 int main(int argc, char **argv)
 {
     if (argc > 1 && !strcmp(argv[1], "--menu"))
@@ -181,6 +195,7 @@ int main(int argc, char **argv)
             pair_to = app.currency.keys.to;
         }
         if(selected==RINGTONE) ringtone_load(&app,getenv("Q2_CONTEXT"));
+        if(selected==COUNTDOWN) timer_resume(&app,monotonic_ms());
         if (selected == CALENDAR) {
             time_t date = time(NULL);
             struct tm today = { .tm_year = 70, .tm_mday = 1 };
