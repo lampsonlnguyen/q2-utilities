@@ -4,7 +4,6 @@
 #include "calendar_cache.h"
 #include "calendar_vault.h"
 #include "calendar_pair.h"
-#include <unistd.h>
 #include <pthread.h>
 #include <curl/curl.h>
 #include <stdlib.h>
@@ -31,7 +30,7 @@ static void *worker(void *unused)
         else if(status==0 || status==3) next=CAL_SYNC_AUTH;
     } else if(operation==CAL_OP_DISCONNECT) {
         if(calendar_pair_disconnect(base_url)==1) {
-            if(unlink(cache_path)==0 || access(cache_path,F_OK)!=0) next=CAL_SYNC_AUTH;
+            if(calendar_cache_clear(cache_path)) next=CAL_SYNC_AUTH;
         }
     } else {
     char *body=NULL;

@@ -1,5 +1,6 @@
 /* SPDX-License-Identifier: GPL-3.0-only */
 #include "calendar_cache.h"
+#include <glob.h>
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
@@ -22,6 +23,20 @@ int calendar_cache_write(const char *path, const char *body)
     if(ok && rename(tmp,path)==0) return 1;
     unlink(tmp);
     return 0;
+}
+
+int calendar_cache_clear(const char *path)
+{
+    char pattern[512];
+    int n=snprintf(pattern,sizeof pattern,"%s.??????",path);
+    if(n<0 || n>=(int)sizeof pattern) return 0;
+    int ok=unlink(path)==0 || access(path,F_OK)!=0;
+    glob_t left={0};
+    int found=glob(pattern,0,NULL,&left);
+    for(size_t i=0;found==0 && i<left.gl_pathc;++i)
+        if(unlink(left.gl_pathv[i])) ok=0;
+    globfree(&left);
+    return ok && (found==0 || found==GLOB_NOMATCH);
 }
 
 char *calendar_cache_read(const char *path)

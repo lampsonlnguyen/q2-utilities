@@ -73,6 +73,14 @@ build/host/test_look: tests/test_look.c src/look.c src/look.h
 	mkdir -p $(@D)
 	$(CC) $(CPPFLAGS) $(CFLAGS) -std=gnu11 -Isrc -o $@ tests/test_look.c src/look.c
 
+.PHONY: check-calendar-disconnect
+check: check-calendar-disconnect
+check-calendar-disconnect: build/host/test_calendar_disconnect
+	./build/host/test_calendar_disconnect
+build/host/test_calendar_disconnect: tests/test_calendar_disconnect.c src/calendar_sync.c src/calendar_cache.c src/calendar_sync.h src/calendar_cache.h
+	mkdir -p $(@D)
+	$(CC) $(CFLAGS) -std=gnu11 -o $@ tests/test_calendar_disconnect.c -lcurl -lpthread
+
 build/host/test_worldclock: tests/test_worldclock.c src/worldclock.c src/worldclock.h
 	mkdir -p $(@D)
 	$(CC) $(CPPFLAGS) $(CFLAGS) -std=gnu11 -Isrc -o $@ tests/test_worldclock.c src/worldclock.c
