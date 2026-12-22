@@ -35,6 +35,7 @@ static const char *kept_path(char buf[512], const char *name) {
     return buf;
 }
 static char task_file[512], calendar_file[512], calendar_server_file[512];
+static char rates_file[512], pair_file[512], rates_log[512];
 #define ERROR_FILE q2_app_path("launch-error.txt")
 #define TASK_FILE kept_path(task_file, "tasks.tsv")
 
@@ -167,7 +168,6 @@ int main(int argc, char **argv)
     if (sock < 0)
         goto unmap;
     struct app app;
-    char rates_file[512], pair_file[512], rates_log[512];
     int pair_from = 0, pair_to = 0;
     bool rates_asked = false;
     app_init(&app, TASK_FILE);
