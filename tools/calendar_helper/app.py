@@ -87,7 +87,7 @@ def authorize():
     code = request.args.get("code", "")
     with lock:
         p = pairs.get(code)
-        if not p or p["expires"] < time.time() or "state" in p:
+        if not p or p["expires"] <= time.time() or "state" in p:
             abort(400)
         p["state"] = secrets.token_urlsafe(32)
         p["verifier"] = secrets.token_urlsafe(48)
@@ -95,25 +95,74 @@ def authorize():
         params = dict(client_id=CLIENT, redirect_uri=BASE+"/callback", response_type="code", scope=SCOPES, access_type="offline", prompt="consent", state=p["state"], code_challenge=challenge, code_challenge_method="S256")
     return redirect("https://accounts.google.com/o/oauth2/v2/auth?"+urlencode(params))
 
+def revoke_late_grant(value):
+    """Retire a grant that arrived after its local pairing ended."""
+    try:
+        res = requests.post("https://oauth2.googleapis.com/revoke", data={"token": value},
+                            timeout=15, allow_redirects=False)
+        if res.status_code == 200:
+            return
+        if res.status_code == 400:
+            body = res.json()
+            if isinstance(body, dict) and body.get("error") == "invalid_token":
+                return
+    except (requests.RequestException, ValueError):
+        pass
+    # Never include the token or provider response in the browser error.
+    abort(502, description="Pairing cancelled. Revocation could not be confirmed. "
+                           "Remove this app's access in your Google Account before reconnecting.")
+
 @app.get("/callback")
 def callback():
     state = request.args.get("state", "")
     auth = request.args.get("code", "")
-    if not state or not auth:
+    if not state:
         abort(400)
     with lock:
-        p = next((p for p in pairs.values() if p.get("state")==state and p["expires"]>time.time()), None)
-        if not p:
+        now = time.time()
+        key = next((k for k, p in pairs.items() if p.get("state") == state
+                    and "verifier" in p and p["expires"] > now), None)
+        if key is None:
             abort(400)
-        del p["state"]
-    res = requests.post("https://oauth2.googleapis.com/token", data=dict(client_id=CLIENT, client_secret=SECRET, code=auth, code_verifier=p["verifier"], redirect_uri=BASE+"/callback", grant_type="authorization_code"), timeout=15)
-    if not res.ok:
-        abort(502)
-    token = res.json()
-    if not token.get("refresh_token"):
-        abort(502)
-    with lock:
-        session_put(p["device"], token["refresh_token"])
+        pair = pairs[key]
+        # Claim this callback once. Keeping state set blocks a second authorization
+        # while the token exchange runs outside the lock.
+        verifier = pair.pop("verifier")
+    try:
+        if not auth or "error" in request.args:
+            abort(400)
+        try:
+            res = requests.post("https://oauth2.googleapis.com/token", data=dict(
+                client_id=CLIENT, client_secret=SECRET, code=auth, code_verifier=verifier,
+                redirect_uri=BASE+"/callback", grant_type="authorization_code"), timeout=15)
+            if res.status_code != 200:
+                abort(502)
+            token = res.json()
+        except (requests.RequestException, ValueError):
+            abort(502)
+        if not isinstance(token, dict):
+            abort(502)
+        refresh = token.get("refresh_token")
+        if not isinstance(refresh, str) or not refresh.strip():
+            refresh = None
+        with lock:
+            late = pairs.get(key) is not pair or pair["expires"] <= time.time()
+            if not late:
+                if not refresh:
+                    abort(502)
+                session_put(pair["device"], refresh)
+                del pairs[key]
+        if late:
+            # Only a cancelled pairing needs cleanup. Never hold the pairing lock
+            # across a provider request or store this grant as a connected device.
+            value = refresh or token.get("access_token")
+            if not isinstance(value, str) or not value.strip():
+                abort(502)
+            revoke_late_grant(value)
+            abort(400, description="Pairing expired or was disconnected. Start a new pairing to connect.")
+    finally:
+        with lock:
+            pair.pop("state", None)  # allow a fresh attempt after cancellation or failure
     return "Google Calendar connected. Return to your Q2."
 
 def credential():

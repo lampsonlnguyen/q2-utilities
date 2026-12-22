@@ -112,6 +112,112 @@ class HelperTest(unittest.TestCase):
         self.assertEqual(post.call_args.kwargs["data"]["code"], "google-code")
         self.assertEqual(self.client.get("/status", headers=bearer(data["device"])).get_json(), {"status": "connected"})
 
+    def test_cancel_retry_and_finish_pairing_once(self):
+        data = self.client.post("/pair").get_json()
+        url = data["url"]
+
+        def begin():
+            response = self.client.get(url)
+            self.assertEqual(response.status_code, 302)
+            return parse_qs(urlparse(response.location).query)["state"][0]
+
+        cancelled = begin()
+        with mock.patch.object(helper.requests, "post") as post:
+            reply = self.client.get("/callback", query_string={"state": cancelled, "error": "access_denied"})
+            self.assertEqual(reply.status_code, 400)
+            post.assert_not_called()
+        failed = begin()
+        self.assertNotEqual(failed, cancelled)
+        with mock.patch.object(helper.requests, "post", side_effect=requests.Timeout()):
+            reply = self.client.get("/callback", query_string={"state": failed, "code": "first"})
+            self.assertEqual(reply.status_code, 502)
+        state = begin()
+        self.assertNotEqual(state, failed)
+
+        during = []
+
+        def exchange(*args, **kwargs):
+            during.append(self.client.get(url).status_code)
+            return Reply(body={"refresh_token": "saved"})
+
+        with mock.patch.object(helper.requests, "post", side_effect=exchange) as post:
+            reply = self.client.get("/callback", query_string={"state": state, "code": "second"})
+            self.assertEqual(reply.status_code, 200)
+            self.assertEqual(self.client.get(url).status_code, 400)
+            post.assert_called_once()
+        self.assertEqual(during, [400])
+        self.assertEqual(helper.session_get(data["device"]), "saved")
+        self.assertEqual(self.client.get("/status", headers=bearer(data["device"])).get_json(),
+                         {"status": "connected"})
+
+    def late_callback(self, *, disconnect=False, grant=None, result=None):
+        data = self.client.post("/pair").get_json()
+        response = self.client.get(data["url"])
+        state = parse_qs(urlparse(response.location).query)["state"][0]
+        if grant is None:
+            grant = {"refresh_token": "late-refresh", "access_token": "late-access"}
+        revocations = []
+
+        def provider(url, **kwargs):
+            if url == "https://oauth2.googleapis.com/token":
+                if disconnect:
+                    reply = self.client.post("/disconnect", headers=bearer(data["device"]))
+                    self.assertEqual(reply.status_code, 200)
+                else:
+                    helper.pairs[data["code"]]["expires"] = 0
+                return Reply(body=grant)
+            revocations.append((url, kwargs, helper.lock.locked()))
+            if isinstance(result, Exception):
+                raise result
+            return result or Reply()
+
+        with mock.patch.object(helper.requests, "post", side_effect=provider) as post:
+            args = {"state": state, "code": "code"}
+            reply = self.client.get("/callback", query_string=args)
+            self.assertEqual(self.client.get("/callback", query_string=args).status_code, 400)
+            self.assertEqual(post.call_count, 2)
+        self.assertIsNone(helper.session_get(data["device"]))
+        self.assertEqual(self.client.get("/status", headers=bearer(data["device"])).status_code, 401)
+        self.assertEqual(len(revocations), 1)
+        url, options, locked = revocations[0]
+        self.assertFalse(locked)
+        self.assertEqual(url, "https://oauth2.googleapis.com/revoke")
+        self.assertIs(options.get("allow_redirects"), False)
+        self.assertEqual(options.get("timeout"), 15)
+        self.assertNotIn(b"late-refresh", reply.data)
+        self.assertNotIn(b"late-access", reply.data)
+        return reply, options["data"]
+
+    def test_disconnect_during_exchange_revokes_the_late_refresh_token(self):
+        reply, sent = self.late_callback(disconnect=True)
+        self.assertEqual(reply.status_code, 400)
+        self.assertEqual(sent, {"token": "late-refresh"})
+
+    def test_expiry_during_exchange_revokes_the_late_refresh_token(self):
+        reply, sent = self.late_callback()
+        self.assertEqual(reply.status_code, 400)
+        self.assertEqual(sent, {"token": "late-refresh"})
+
+    def test_late_access_only_grant_is_revoked(self):
+        reply, sent = self.late_callback(grant={"access_token": "late-access"})
+        self.assertEqual(reply.status_code, 400)
+        self.assertEqual(sent, {"token": "late-access"})
+
+    def test_already_revoked_late_grant_stays_cancelled(self):
+        reply, _ = self.late_callback(result=Reply(400, {"error": "invalid_token"}))
+        self.assertEqual(reply.status_code, 400)
+
+    def test_failed_late_revocation_reports_manual_cleanup_without_a_session(self):
+        unreadable = mock.Mock(status_code=400)
+        unreadable.json.side_effect = ValueError("late-access")
+        for result in (requests.Timeout("late-refresh"), Reply(503), Reply(307), unreadable,
+                       Reply(400, {"error": "invalid_request"}), Reply(400, [])):
+            with self.subTest(result=result):
+                reply, sent = self.late_callback(disconnect=True, result=result)
+                self.assertEqual(sent, {"token": "late-refresh"})
+                self.assertEqual(reply.status_code, 502)
+                self.assertIn(b"Google Account", reply.data)
+
     def test_unknown_pairing_code_and_state_are_rejected(self):
         self.assertEqual(self.client.get("/authorize", query_string={"code": "nope"}).status_code, 400)
         self.assertEqual(self.client.get("/callback", query_string={"state": "nope", "code": "x"}).status_code, 400)
