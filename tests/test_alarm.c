@@ -87,6 +87,7 @@ static int clock_now(clockid_t id, struct timespec *ts)
 static const char *says = "  Duration: 00:03:20.05, start: 0.0\n";
 static const char *mp3_encoder = "libmp3lame";
 static int ends, hangs, chatty;
+static long sound = 100000; /* the size of what it makes: a second of WAV is 88200 bytes, of MP3 12000 */
 static int fake_ffmpeg(const char *path, char *const args[])
 {
     const char *out = "", *codec = "";
@@ -109,7 +110,8 @@ static int fake_ffmpeg(const char *path, char *const args[])
     if (!raw && strcmp(strrchr(out, '.'), *codec == 'p' ? ".wav" : ".mp3")) _exit(1); /* its name says what a file is */
     if (!ends && !raw) {
         FILE *file = fopen(at(out), "w");
-        fprintf(file, "%s, padded to be longer than an empty WAV header, whatever it is", codec);
+        fputs(codec, file);
+        if (fflush(file) || ftruncate(fileno(file), sound)) _exit(1);
         fclose(file);
     }
     _exit(ends);
@@ -344,6 +346,16 @@ static void check_encoder(void)
     }
     ends = 0;
     says = probe;
+    /* Beyond the end of a damaged song FFmpeg succeeds and writes a header only: that must not become the alarm. */
+    static const struct { const char *mp3; long sound; bool save; } empty[] = {
+        { "libmp3lame", 45, true }, { "libmp3lame", 11999, true }, { "none", 78, true }, { "none", 88199, true }, { "none", 78, false } };
+    for (unsigned i = 0; i < sizeof empty / sizeof *empty; ++i) {
+        mp3_encoder = empty[i].mp3;
+        sound = empty[i].sound;
+        assert(!ringtone_apply(&app, empty[i].save) && !strcmp(app.clip_error, "No sound in this part of the song"));
+    }
+    mp3_encoder = "libmp3lame";
+    sound = 100000;
     hangs = 1;
     tick = 60000;
     assert(!ringtone_apply(&app, true) && !strcmp(app.clip_error, "Audio conversion timed out"));

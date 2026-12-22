@@ -113,7 +113,8 @@ static int fake_ffmpeg(const char *path, char *const args[])
     }
     if (!encoder) {
         FILE *file = fopen(at(out), "w");
-        fprintf(file, "%s %s %s, padded to be longer than an empty WAV header", song, start, length);
+        fprintf(file, "%s %s %s,", song, start, length);
+        if (fflush(file) || ftruncate(fileno(file), 100000)) _exit(1); /* more than a second of sound */
         fclose(file);
     }
     _exit(encoder);
