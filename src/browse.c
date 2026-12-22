@@ -125,7 +125,7 @@ static bool stage(const char *path,const char *value,char temp[PATH_SIZE])
     if(snprintf(temp,PATH_SIZE,"%s.%ld.tmp",path,(long)getpid()) >= PATH_SIZE) return false;
     FILE *f=fopen(temp,"w");
     if(!f) return false;
-    bool ok=fputs(value,f)>=0;
+    bool ok=fputs(value,f)>=0&&!fflush(f)&&!fsync(fileno(f));
     if(fclose(f)) ok=false;
     if(!ok) unlink(temp);
     return ok;
@@ -239,6 +239,15 @@ static int song_length(const char *path)
     int seconds=parts[0]*3600+parts[1]*60+parts[2];
     return seconds<=86400 ? seconds : 0;
 }
+/* FFmpeg closes its file without waiting for the card. */
+static bool flushed(const char *path)
+{
+    FILE *f=fopen(path,"rb");
+    if(!f) return false;
+    bool ok=!fsync(fileno(f));
+    fclose(f);
+    return ok;
+}
 static bool make_clip(const char *song,int start,int length,const char *dest,bool mp3,char *error,size_t error_size)
 {
     char offset[24],duration[24],temp[PATH_SIZE];
@@ -261,7 +270,7 @@ static bool make_clip(const char *song,int start,int length,const char *dest,boo
         unlink(temp);
         result=ffmpeg(args,log,sizeof log);
     }
-    if(result==0 && !file_info(temp,&mode,&size) && S_ISREG(mode) && size>44 && !rename(temp,dest)) return true;
+    if(result==0 && !file_info(temp,&mode,&size) && S_ISREG(mode) && size>44 && (!mp3||flushed(temp)) && !rename(temp,dest)) return true;
     if(error&&error_size) {
         const char *reason=strstr(log,"Unknown encoder")?"MP3 encoder unavailable":
             strstr(log,"Permission denied")?"Storage permission denied":
