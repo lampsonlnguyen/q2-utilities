@@ -4,6 +4,8 @@
 #endif
 #include "browse.h"
 #include "weather_proxy.h"
+#define Q2_APP_ID "utilities"
+#include "q2_app_dir.h"
 #include <errno.h>
 #include <dirent.h>
 #include <stdlib.h>
@@ -62,12 +64,13 @@ bool menu_screen(const char *uri, enum screen *out)
 
 
 #define CARD "/mnt/mmc"
-#define SONG_FILE CARD "/.utilities/alarm-song"
-#define CLIP CARD "/.utilities/alarm.mp3"
-#define OLD_CLIP CARD "/.utilities/alarm.wav"
-#define PREVIEW CARD "/.utilities/preview.wav"
-#define OFFSET CARD "/.utilities/alarm-offset"
-#define QUEUE CARD "/.utilities/alarm.m3u"
+#define SONG_FILE q2_app_path("alarm-song")
+#define CLIP q2_app_path("alarm.mp3")
+#define OLD_CLIP q2_app_path("alarm.wav")
+#define PREVIEW q2_app_path("preview.wav")
+#define OFFSET q2_app_path("alarm-offset")
+#define QUEUE q2_app_path("alarm.m3u")
+#define ERROR_LOG q2_app_path("ringtone-error.txt")
 #define PLAY "/tmp/q2-utilities.play"
 #define STATE "/tmp/q2-utilities.state"
 #define DEADLINE "/tmp/q2-utilities.timer"
@@ -266,7 +269,7 @@ static bool make_clip(const char *song,int start,int length,const char *dest,boo
             result==127?"FFmpeg unavailable":result<0?"Audio conversion timed out":
             result==0?"Cannot save audio file":"Audio conversion failed";
         snprintf(error,error_size,"%s",reason);
-        put(CARD "/.utilities/ringtone-error.txt",log);
+        put(ERROR_LOG,log);
     }
     unlink(temp);
     return false;
@@ -277,12 +280,23 @@ static bool make_clip(const char *song,int start,int length,const char *dest,boo
     if(f) { if(q2_fscanf(f,"%d %d",&n,&l)<1) n=0; fclose(f); }
     if(length) *length=l<5?5:l>30?30:l;
     return n<0?0:n;
-}static bool play_path(const char *song)
+}
+static bool line_is(const char *path,const char *line)
+{
+    char now[PATH_SIZE+2];
+    FILE *f=fopen(path,"r");
+    if(!f) return false;
+    bool same=fgets(now,sizeof now,f)&&!strcmp(now,line);
+    fclose(f);
+    return same;
+}
+static bool play_path(const char *song)
 {
     char line[128],list[PATH_SIZE+2];
     if(access(song,R_OK)) return false;
     if(snprintf(list,sizeof list,"%s\n",song)>=(int)sizeof list) return false;
-    if(!put(QUEUE,list)) return false;
+    /* Written only when it changes: on a full card the alarm still rings. */
+    if(!line_is(QUEUE,list)&&!put(QUEUE,list)) return false;
     struct timespec ts;
     clock_gettime(CLOCK_MONOTONIC,&ts);
     snprintf(line,sizeof line,"%ld%09ld %s\n",(long)ts.tv_sec,ts.tv_nsec,QUEUE);
@@ -348,7 +362,7 @@ bool ringtone_apply(struct app *app,bool save)
     }
     /* Write everything before replacing anything: a failed encoding or a full card
      * leaves the old ringtone, its song and its start as they were. */
-    const char *candidate=CARD "/.utilities/alarm.pending.mp3";
+    const char *candidate=q2_app_path("alarm.pending.mp3");
     if(!make_clip(app->clip_path,app->clip_start,app->clip_length,candidate,true,app->clip_error,sizeof app->clip_error)) return false;
     snprintf(value,sizeof value,"%d %d",app->clip_start,app->clip_length);
     if(!stage(SONG_FILE,app->clip_path,song)||!stage(OFFSET,value,offset)||rename(candidate,CLIP)) {
@@ -361,7 +375,7 @@ bool ringtone_apply(struct app *app,bool save)
     if(rename(song,SONG_FILE)) { unlink(song); unlink(SONG_FILE); }
     if(rename(offset,OFFSET)) { unlink(offset); unlink(OFFSET); }
     unlink(OLD_CLIP);
-    unlink(CARD "/.utilities/ringtone-error.txt");
+    unlink(ERROR_LOG);
     return true;
 }
 bool alarm_play(void)

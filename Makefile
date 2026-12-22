@@ -145,6 +145,14 @@ check: weather-check build/host/check build/host/test_app_logic build/host/test_
 	./build/host/test_extra_tools
 	python3 tests/test_calendar_helper.py
 
+.PHONY: check-alarm
+check: check-alarm
+check-alarm: build/host/test_alarm
+	./build/host/test_alarm
+build/host/test_alarm: tests/test_alarm.c src/browse.c src/browse.h src/app.h src/weather_proxy.h src/q2_app_dir.h
+	mkdir -p $(@D)
+	$(CC) $(CFLAGS) -std=gnu11 -Isrc -o $@ tests/test_alarm.c
+
 clean:
 	rm -rf build dist
 
