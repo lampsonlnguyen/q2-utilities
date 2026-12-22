@@ -45,6 +45,8 @@ int calendar_request(const char *base, const char *endpoint, const char *token,
     }
     curl_easy_setopt(c,CURLOPT_URL,url);
     curl_easy_setopt(c,CURLOPT_HTTPHEADER,headers);
+    /* The player's libcurl has no list of its own: without this it refuses every helper. */
+    curl_easy_setopt(c,CURLOPT_CAINFO,"/etc/scrobble-ca.pem");
     curl_easy_setopt(c,CURLOPT_SSL_VERIFYPEER,1L);
     curl_easy_setopt(c,CURLOPT_SSL_VERIFYHOST,2L);
     curl_easy_setopt(c,CURLOPT_FOLLOWLOCATION,0L);
