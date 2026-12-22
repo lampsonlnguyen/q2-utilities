@@ -350,6 +350,30 @@ static void check_old_week(void)
     assert(shows(got, "\tMonday 21\tOvercast" DOT "10" DEG) && !strstr(got, "\tTomorrow\tOvercast" DOT "11" DEG));
 }
 
+/* Without a link a far city's names go when its own day is over, not at the player's midnight. */
+static void check_far_city(void)
+{
+    static const struct { const char *name; double longitude; int hours, today; } looks_at[] = {
+        { "Tokyo", 139.7, 4, 1 },          /* 23:30 there */
+        { "Tokyo", 139.7, 7, 0 },          /* 02:30 */
+        { "Los Angeles", -118.2, 13, 1 },  /* 15:30, and 23:30 for the player */
+        { "Vorkuta", 64, 10, 1 },          /* 23:30: of all places its clock is furthest behind the sun */
+        { "Urumqi", 87.6, 5, 1 } };        /* 23:30: its clock is two hours ahead of the sun */
+    for (unsigned i = 0; i < sizeof looks_at / sizeof *looks_at; ++i) {
+        fresh();
+        assert(weather_set_location(&rt.app, 1, looks_at[i].name, 45, looks_at[i].longitude) == WEATHER_OK);
+        refresh();
+        assert(shows(page("location", "1", NULL), "\tToday\tOvercast" DOT "10" DEG));
+        wall += looks_at[i].hours * 3600;
+        answers = -1;
+        refresh();
+        const char *got = page("location", "1", NULL);
+        assert(shows(got, looks_at[i].today ? "\tToday\tOvercast" DOT "10" DEG : "\tMonday 21\tOvercast" DOT "10" DEG));
+        assert(!strstr(got, "\tTomorrow\t") == !looks_at[i].today);
+        assert(shows(page("location", "0", NULL), "\tToday\tOvercast" DOT "10" DEG));
+    }
+}
+
 static void choose_paris(void)
 {
     assert(shows(page("savecity", "1 48.000000 0.000000", NULL), "Paris is your Saved City"));
@@ -637,6 +661,7 @@ int main(void)
     assert(!strcmp(q2_app_dir(), HOME));
     check_pages();
     check_old_week();
+    check_far_city();
     check_choice();
     check_import();
     check_worker();

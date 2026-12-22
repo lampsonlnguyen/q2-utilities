@@ -502,11 +502,12 @@ static int is_today(time_t t) {
            then.tm_year == today.tm_year;
 }
 
-/* Whether a date is past at t even in UTC-12, the last time zone: the place's own is not saved. */
-static int day_over(const char *date, time_t t) {
+/* Whether a date is past at t for a clock this many seconds from UTC. The place's own is not saved. */
+#define LAST_ZONE (-12 * 3600)
+static int day_over(const char *date, time_t t, long offset) {
     char last[11];
     struct tm tm;
-    t -= 12 * 3600;
+    t += offset;
     return gmtime_r(&t, &tm) && strftime(last, sizeof last, "%Y-%m-%d", &tm) &&
            strcmp(date, last) < 0;
 }
@@ -615,7 +616,7 @@ static void page_location(Reply *r, const char *arg) {
         degrees(hi, sizeof hi, l->temperature_c);
         snprintf(title, sizeof title, "%s %s", hi, weather_condition(l->weather_code));
         /* Not beside a later day's reading: an update can come without a week. */
-        if (l->forecast_valid && !day_over(l->days[0].date, l->updated_at)) {
+        if (l->forecast_valid && !day_over(l->days[0].date, l->updated_at, LAST_ZONE)) {
             degrees(hi, sizeof hi, l->days[0].high_c);
             degrees(lo, sizeof lo, l->days[0].low_c);
             snprintf(sub, sizeof sub, "H %s  L %s" DOT "Humidity %d%%", hi, lo, l->humidity);
@@ -626,7 +627,12 @@ static void page_location(Reply *r, const char *arg) {
     } else
         info(r, l->name, why_none(pending, error));
     if (l->forecast_valid) {
-        int fresh = is_today(l->updated_at) && !day_over(l->days[0].date, time(NULL));
+        /* No clock is more than 90 minutes behind the sun: by then the place's day has ended. Not for a
+         * week whose first day had ended when it came: MET Norway's days are UTC's. */
+        const char *first = l->days[0].date;
+        long sun = (long)(l->longitude * 240) - 90 * 60;
+        int fresh = is_today(l->updated_at) && !day_over(first, time(NULL), LAST_ZONE) &&
+                    (!day_over(first, time(NULL), sun) || day_over(first, l->updated_at, sun));
         for (int i = 0; i < Q2_FORECAST_DAYS; i++) {
             WeatherDay *d = &l->days[i];
             char what[32];
