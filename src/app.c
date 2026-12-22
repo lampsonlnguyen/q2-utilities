@@ -1308,6 +1308,8 @@ bool typed_write(const struct app *app, char *text, size_t size)
         snprintf(text, size, "%s\n", WC_CITIES[WC_MAP_ORDER[app->wc_map]].code);
     else if (app->screen == CURRENCY)
         snprintf(text, size, "%d %s\n", app->currency.keys.fresh, app->currency.keys.entry);
+    else if (app->screen == COUNTDOWN && !app->extra.countdown.running && !app->timer_started && !app->timer_alarm)
+        snprintf(text, size, "%d\n", (int)(app->extra.countdown.remaining_ms / 1000));
     else
         return extra_write(&app->extra, tool_kind(app), text, size);
     return true;
@@ -1354,7 +1356,12 @@ void typed_read(struct app *app, char *text)
             }
     } else if (app->screen == CURRENCY)
         converter_read(&app->currency.keys, text);
-    else if (extra_read(&app->extra, tool_kind(app), text) && app->screen == BINARY)
+    else if (app->screen == COUNTDOWN) { /* whole seconds up to 23:59:59, as the pickers have */
+        char *end;
+        long seconds = strtol(text, &end, 10);
+        if (end != text && !*end && seconds >= 0 && seconds <= 86399 && !app->timer_started && !app->extra.countdown.running)
+            app->extra.countdown.remaining_ms = app->extra.countdown.preset_ms = seconds * INT64_C(1000);
+    } else if (extra_read(&app->extra, tool_kind(app), text) && app->screen == BINARY)
         tool_focus(app, 1); /* another base has other keys */
 }
 static void tool_action(struct app *app,const struct button *item,int64_t now,const struct tm *today)

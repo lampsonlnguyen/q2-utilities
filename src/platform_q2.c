@@ -161,6 +161,7 @@ static const char *typed_file(enum screen tool)
     case CURRENCY: return "/tmp/q2-utilities.amount"; /* the two currencies are on the card */
     case WORLD_CLOCK: return "/tmp/q2-utilities.map";
     case RINGTONE: return "/tmp/q2-utilities.clip";
+    case COUNTDOWN: return "/tmp/q2-utilities.set"; /* only a time that is not started */
     default: return NULL;
     }
 }
