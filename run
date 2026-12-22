@@ -11,17 +11,17 @@ if [ "$1" != --service ]; then
     dir=$Q2_APP_DIR
     # Import only user data; never copy the old launcher or executables.
     old=/mnt/mmc/.utilities-app   # the app's former id, always at the root
-    for name in tasks.tsv counters.tsv calendar.json calendar-server.txt alarm-song alarm.mp3 alarm.wav alarm-offset alarm.m3u; do
-        if [ -f "$old/$name" ] && [ ! -e "$dir/$name" ]; then
-            cp "$old/$name" "$dir/$name" || exit 1
-        fi
-    done
     mkdir -p "$dir/weather" || exit 1
-    for name in state units manual-home .migrated; do
-        if [ -f "$old/weather/$name" ] && [ ! -e "$dir/weather/$name" ]; then
-            cp "$old/weather/$name" "$dir/weather/$name" || exit 1
-        fi
-    done
+    # Once, or what the owner has removed since would come back while the old folder is kept.
+    if [ -d "$old" ] && [ ! -e "$dir/.imported" ]; then
+        for name in tasks.tsv tasks.tsv.clocks counters.tsv calendar.json calendar-server.txt alarm-song alarm.mp3 alarm.wav alarm-offset alarm.m3u weather/state weather/units weather/manual-home weather/.migrated; do
+            if [ -f "$old/$name" ] && [ ! -e "$dir/$name" ]; then
+                # Renamed when whole: at the next start a cut file would pass for the owner's.
+                cp "$old/$name" "$dir/import.tmp" && mv "$dir/import.tmp" "$dir/$name" || { rm -f "$dir/import.tmp"; exit 1; }
+            fi
+        done
+        echo > "$dir/.imported"
+    fi
     cp "$dir/q2-utilities" /tmp/q2-utilities.bin || exit 1
     chmod 755 /tmp/q2-utilities.bin || exit 1
     cp "$dir/q2-utilities-weather" /tmp/q2-utilities-weather.bin || exit 1
