@@ -102,13 +102,13 @@ static void load_config(struct app *app, int hour)
  * the clock that a restart resets with it. The stopwatch is kept in the same way. */
 #define SESSION_FILE "/tmp/q2-utilities.pomodoro"
 #define STOPWATCH_FILE "/tmp/q2-utilities.stopwatch"
-static void session_load(struct app *app, enum screen tool, int64_t now)
+static void session_load(struct app *app, enum screen tool, int64_t now, char text[128])
 {
-    char text[128];
-    read_text(tool == STOPWATCH ? STOPWATCH_FILE : SESSION_FILE, text, sizeof text);
-    if (tool == STOPWATCH)
-        stopwatch_read(app, text, now);
-    else
+    read_text(tool == STOPWATCH ? STOPWATCH_FILE : SESSION_FILE, text, 128);
+    if (tool == STOPWATCH) {
+        if (!*text) stopwatch_write(app, text, 128); /* opening and leaving an empty watch needs no file */
+        else stopwatch_read(app, text, now);
+    } else
         pomodoro_read(&app->extra.pomo, text, now);
 }
 static void session_save(const struct app *app, enum screen tool, char last[128])
@@ -120,13 +120,15 @@ static void session_save(const struct app *app, enum screen tool, char last[128]
         pomodoro_write(&app->extra.pomo, text, sizeof text);
     if (!strcmp(text, last))
         return;
-    strcpy(last, text);
-    FILE *file = fopen(SESSION_FILE ".new", "w");
+    const char *temp = tool == STOPWATCH ? STOPWATCH_FILE ".new" : SESSION_FILE ".new";
+    FILE *file = fopen(temp, "w");
     if (!file)
         return;
     bool ok = fputs(text, file) >= 0;
-    if (fclose(file) || !ok || rename(SESSION_FILE ".new", tool == STOPWATCH ? STOPWATCH_FILE : SESSION_FILE))
-        unlink(SESSION_FILE ".new");
+    if (fclose(file) || !ok || rename(temp, tool == STOPWATCH ? STOPWATCH_FILE : SESSION_FILE))
+        unlink(temp);
+    else
+        strcpy(last, text);
 }
 
 /* The alarm of an earlier Timer page, which alarm_deadline() left for the menu service, goes on in this one. */
@@ -190,12 +192,13 @@ int main(int argc, char **argv)
     if (sock < 0)
         goto unmap;
     struct app app;
+    char session[128] = "";
     int pair_from = 0, pair_to = 0;
     bool rates_asked = false;
     app_init(&app, TASK_FILE);
     if (uri) {
         app_open_tool(&app, selected);
-        if (selected == POMODORO || selected == STOPWATCH) session_load(&app, selected, monotonic_ms());
+        if (selected == POMODORO || selected == STOPWATCH) session_load(&app, selected, monotonic_ms(), session);
         if (selected == CURRENCY) {
             currency_load(kept_path(rates_file, "currency.txt"), &app.currency.rates);
             currency_pair_load(kept_path(pair_file, "currency-pair.txt"), &app.currency.keys.from, &app.currency.keys.to);
@@ -228,7 +231,6 @@ int main(int argc, char **argv)
     int64_t next_sync=0;
     app.calendar_auto=true;
     int theme_hour = -1;
-    char session[128] = "";
     error = "Q2 Pod input socket stopped responding";
     while (!stopping && !app.quit) {
         time_t date = time(NULL);
@@ -304,7 +306,7 @@ int main(int argc, char **argv)
         }
         if (!can_pan)
             app_draw(&app, memory + visible * stride, stride, now, date, &today);
-        if (selected == POMODORO || selected == STOPWATCH) session_save(&app, selected, session); /* drawing moves it on to the next part */
+        if (selected == POMODORO) session_save(&app, selected, session); /* drawing moves it on to the next part */
         int timeout = app.screen == STOPWATCH && app.running ? 50 : 1000;
         if (app.screen == COUNTDOWN && app.extra.countdown.running) {
             /* The display shows whole seconds: redraw at the next boundary. */

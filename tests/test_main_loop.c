@@ -120,10 +120,12 @@ static int new_socket(int domain, int type, int protocol)
     return no_bind == 2 ? -1 : socket(domain, type, protocol);
 }
 /* The player's settings, read when the app starts and at every full hour (a theme may follow the hour). */
-static int settings_read;
+#define STOPWATCH_KEPT "/tmp/q2-utilities.stopwatch"
+static int settings_read, stopwatch_writes;
 static FILE *settings_open(const char *path, const char *how)
 {
     if (!strcmp(path, LOOK_CONFIG)) ++settings_read;
+    if (!strcmp(path, STOPWATCH_KEPT ".new")) ++stopwatch_writes;
     if (!strcmp(path, "/tmp/q2-utilities.timer")) path = ROOT "/timer"; /* when the pending alarm rings */
     return fopen(path, how);
 }
@@ -461,7 +463,6 @@ static const char *use_stopwatch(int at, int wait)
 {
     if (at == 0) { assert(wait == 1000); return "k u 218"; }
     if (at == 1) { assert(wait == 50 && shown->running); return NULL; }
-    shown->running = false; /* no test after this one finds it running */
     return "k u 170";
 }
 static const char *use_metronome(int at, int wait)
@@ -497,7 +498,6 @@ static const char *find_break(int at, int wait)
     return "k u 170";
 }
 /* So does the stopwatch, with its laps: running, paused and set back. */
-#define STOPWATCH_KEPT "/tmp/q2-utilities.stopwatch"
 static int64_t first_start, stopped_at;
 static const char *start_laps(int at, int wait)
 {
@@ -547,13 +547,17 @@ static const char *find_nothing(int at, int wait)
 static void check_stopwatch(void)
 {
     remove(STOPWATCH_KEPT);
+    assert(run("stopwatch", leave) == 0 && !stopwatch_writes);
     assert(run("stopwatch", start_laps) == 0 && !access(STOPWATCH_KEPT, F_OK));
+    assert(stopwatch_writes == 3); /* Start and two laps */
     now_ms += 600000;
     assert(run("stopwatch", find_running) == 0 && turn == 2);
     now_ms += 3600000;
     assert(run("stopwatch", find_paused) == 0 && turn == 6);
     now_ms += 700;
+    int writes = stopwatch_writes;
     assert(run("stopwatch", find_again) == 0);
+    assert(stopwatch_writes == writes); /* looking at the time changes nothing */
     int64_t later = now_ms;
     now_ms = 1000; /* the clock starts again: what is left is not from now */
     assert(run("stopwatch", find_nothing) == 0);
@@ -562,10 +566,15 @@ static void check_stopwatch(void)
     /* Only what this app can have written is taken. */
     static const char *const broken[] = { "", "1 5000 0 0 0 0 0 0", "2 5000 0 0 0 0 0 0 0", "-1 5000 0 0 0 0 0 0 0", "1 9001 0 0 0 0 0 0 0",
         "1 -1 0 0 0 0 0 0 0", "0 5000 9001 0 0 0 0 0 0", "0 5000 -1 0 0 0 0 0 0", "0 5000 0 9001 0 0 0 0 0", "0 5000 0 -1 0 0 0 0 0",
-        "0 5000 0 0 4 9001 0 0 0", "0 5000 0 0 4 0 0 0 -1", "0 5000 0 0 4 0 0 0 0 1", "0 5000 0 0 4 0 0 0 0x\n", "Pomodoro" };
+        "0 5000 0 0 4 9001 0 0 0", "0 5000 0 0 4 0 0 0 -1", "0 5000 0 0 4 0 0 0 0 1", "0 5000 0 0 4 0 0 0 0x\n", "Pomodoro",
+        "1 8000 0 5000 1 5000 0 0 0", /* the next lap would be negative */
+        "0 5000 1000 1001 1 1001 0 0 0", "1 5000 5001 0 0 0 0 0 0",
+        "1 5000 0 0 -1 0 0 0 0", "1 5000 0 0 4294967296 0 0 0 0", "1 5000 0 0 999999999999999999999 0 0 0 0",
+        "1 5000 0 1000 2 500 499 0 0", "1 5000 0 1000 5 500 499 1 1" };
     struct app kept = { .elapsed = 77 };
     for (size_t i = 0; i < sizeof broken / sizeof *broken; ++i) assert(!stopwatch_read(&kept, broken[i], 9000) && kept.elapsed == 77 && !kept.running);
-    assert(stopwatch_read(&kept, "1 9000 9000 9000 5 9000 1 2 3\n", 9000) && kept.running && kept.elapsed == 9000 && kept.lap_count == 5 && kept.laps[3] == 3);
+    /* With five laps the oldest split has dropped off the list. */
+    assert(stopwatch_read(&kept, "1 9000 9000 9000 5 8000 1 2 3\n", 9000) && kept.running && kept.elapsed == 9000 && kept.lap_count == 5 && kept.laps[3] == 3);
 }
 /* How long it sleeps, and that a tool opened from Q2 Pod's menu closes back to it. */
 static void check_tools(void)
@@ -573,6 +582,7 @@ static void check_tools(void)
     assert(run("timer", use_timer) == 0 && turn == 7 && alarms == 3);
     check_pending_alarm();
     assert(run("stopwatch", use_stopwatch) == 0 && turn == 3);
+    remove(STOPWATCH_KEPT);
     assert(run_with(3, "metronome", use_metronome) == 0 && metro_starts == 1 && metro_stops == 1 && !strcmp(metro_device, "hw:7 40"));
     assert(run_with(2, "metronome", use_metronome) == 0 && !strcmp(metro_device, "hw:7 h"));
     assert(run("metronome", use_metronome) == 0 && !strcmp(metro_device, "plughw:0,0 h"));

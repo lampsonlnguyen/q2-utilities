@@ -8,7 +8,7 @@ Open **Library → Utilities** to access the following tools.
 
 | Tool | Features |
 | --- | --- |
-| Stopwatch | Start, pause, resume, and reset. Shows elapsed time in large digits (MM:SS.t, then H:MM:SS.t after an hour) that are readable at a glance. Records cumulative lap times and shows the latest four. Timing goes on when you leave it: the time and laps are kept in RAM, until the Q2 restarts. It stands still in Standby. |
+| Stopwatch | Start, pause, resume, and reset. Shows elapsed time to hundredths of a second and the latest four lap splits. A running stopwatch keeps counting when you leave it, except in Standby. Time and laps stay in RAM until you reset the stopwatch or restart the Q2. |
 | World Clock | Saved cities with local time, date, UTC offset, DST and day/night. Add time zones using the world map picker. |
 | Calendar | Monthly calendar, Today shortcut, and optional Google Calendar connection, cached events and agenda. Google sync requires a configured calendar service and Vault. |
 | To-Do List | Add, complete, reopen, and delete up to 32 tasks. Type names of up to 140 characters on the Q2's own T9 keypad (`, abc def Del / ghi jkl mno ABC / pqrs tuv wxyz 123 / .?! space Done Clear`): press a key again within 1.2 s to cycle its letters (the letters show above the keypad), ABC switches case, 123 types digits, and Done saves; a count above the keypad shows how many you have used, and long names end in "…" in the list and wrap in full on the task's page. Deleting a task asks first. Tasks are saved in `.utilities/tasks.tsv` on the SD card. |

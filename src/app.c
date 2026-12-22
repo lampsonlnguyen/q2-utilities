@@ -6,6 +6,7 @@
 
 #include <errno.h>
 #include <float.h>
+#include <limits.h>
 #include <math.h>
 #include <stdio.h>
 #include <stdlib.h>
@@ -324,23 +325,34 @@ void stopwatch_write(const struct app *app, char *text, size_t size)
 }
 bool stopwatch_read(struct app *app, const char *text, int64_t now)
 {
-    int running;
-    unsigned count;
-    long long ms[3 + LAP_LIMIT];
-    char more;
-    if (sscanf(text, "%d %lld %lld %lld %u %lld %lld %lld %lld %c", &running, &ms[0], &ms[1], &ms[2], &count,
-               &ms[3], &ms[4], &ms[5], &ms[6], &more) != 9 || running < 0 || running > 1)
+    enum { RUNNING, STARTED, ELAPSED, MARK, COUNT, LAPS };
+    int64_t value[LAPS + LAP_LIMIT];
+    for (int i = 0; i < LAPS + LAP_LIMIT; ++i) {
+        if (i && *text++ != ' ') return false;
+        if (*text < '0' || *text > '9') return false;
+        char *end;
+        errno = 0;
+        value[i] = strtoll(text, &end, 10);
+        if (errno) return false;
+        text = end;
+    }
+    if ((*text && strcmp(text, "\n")) || value[RUNNING] > 1 || value[COUNT] >= UINT_MAX ||
+        value[STARTED] > now || value[ELAPSED] > value[STARTED])
         return false;
-    for (int i = 0; i < 3 + LAP_LIMIT; ++i)
-        if (ms[i] < 0 || ms[i] > now) /* nothing lasted longer than the Q2 has been on */
-            return false;
-    app->running = running;
-    app->started = ms[0];
-    app->elapsed = ms[1];
-    app->lap_mark = ms[2];
-    app->lap_count = count;
-    for (int i = 0; i < LAP_LIMIT; ++i)
-        app->laps[i] = ms[3 + i];
+    /* The next split starts at the last mark. Only older laps can be missing from the sum. */
+    int64_t left = value[MARK];
+    if (left > value[ELAPSED] + (value[RUNNING] ? now - value[STARTED] : 0)) return false;
+    for (int i = 0; i < LAP_LIMIT; ++i) {
+        if (value[LAPS + i] > left || (i >= value[COUNT] && value[LAPS + i])) return false;
+        left -= value[LAPS + i];
+    }
+    if (value[COUNT] <= LAP_LIMIT && left) return false;
+    app->running = value[RUNNING];
+    app->started = value[STARTED];
+    app->elapsed = value[ELAPSED];
+    app->lap_mark = value[MARK];
+    app->lap_count = value[COUNT];
+    memcpy(app->laps, value + LAPS, sizeof app->laps);
     return true;
 }
 
@@ -918,7 +930,8 @@ static void activate(struct app *app, int code, int64_t now, const struct tm *to
             ++app->lap_count;
         } else if (code == 2) {
             app->running = false;
-            app->elapsed = app->lap_mark = app->lap_count = 0;
+            app->started = app->elapsed = app->lap_mark = app->lap_count = 0;
+            memset(app->laps, 0, sizeof app->laps);
         }
         break;
     case CAL_AGENDA:
