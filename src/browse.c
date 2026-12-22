@@ -73,7 +73,7 @@ bool menu_screen(const char *uri, enum screen *out)
 #define CARD "/mnt/mmc"
 #define SONG_FILE q2_app_path("alarm-song")
 #define CLIP q2_app_path("alarm.mp3")
-#define OLD_CLIP q2_app_path("alarm.wav")
+#define OLD_CLIP q2_app_path("alarm.wav") /* also today's, where FFmpeg makes no MP3 */
 #define PREVIEW q2_app_path("preview.wav")
 #define OFFSET q2_app_path("alarm-offset")
 #define QUEUE q2_app_path("alarm.m3u")
@@ -256,32 +256,31 @@ static bool flushed(const char *path)
     fclose(f);
     return ok;
 }
-static bool make_clip(const char *song,int start,int length,const char *dest,bool mp3,char *error,size_t error_size)
+/* Without mp3 a WAV; with it an MP3 where FFmpeg can make one, and *mp3 says what it became. */
+static bool make_clip(const char *song,int start,int length,const char *dest,bool *mp3,char *error,size_t error_size)
 {
     char offset[24],duration[24],temp[PATH_SIZE];
     if(start<0||length<5||length>30) return false;
     snprintf(offset,sizeof offset,"%d",start);
     snprintf(duration,sizeof duration,"%d",length);
-    if(snprintf(temp,sizeof temp,"%s.tmp.%s",dest,mp3?"mp3":"wav")>=(int)sizeof temp) return false;
-    /* Some stock FFmpeg builds ship libshine instead of libmp3lame.
+    /* Some FFmpeg builds ship libshine instead of libmp3lame, and the Q2's has neither.
      * Try both MP3 encoders, but never silently export a WAV as MP3. */
-    char *args[]={"ffmpeg","-nostdin","-v","error","-y","-ss",offset,"-i",(char *)song,
-                  "-t",duration,"-map","0:a:0","-vn","-ac","1","-ar","44100",
-                  "-c:a",mp3?"libmp3lame":"pcm_s16le","-b:a","96k","-map_metadata","-1",temp,NULL};
+    char *encoders[]={"libmp3lame","libshine","pcm_s16le"};
+    int i=mp3?0:2,result;
     unsigned mode;
     uint64_t size;
     char log[2048];
-    int result=ffmpeg(args,log,sizeof log);
-    if(mp3 && result!=0 && strstr(log,"Unknown encoder")) {
-        for(unsigned i=0;args[i];i++)
-            if(!strcmp(args[i],"libmp3lame")) { args[i]="libshine"; break; }
-        unlink(temp);
+    do {
+        if(snprintf(temp,sizeof temp,"%s.tmp.%s",dest,i<2?"mp3":"wav")>=(int)sizeof temp) return false;
+        char *args[]={"ffmpeg","-nostdin","-v","error","-y","-ss",offset,"-i",(char *)song,
+                      "-t",duration,"-map","0:a:0","-vn","-ac","1","-ar","44100",
+                      "-c:a",encoders[i],"-b:a","96k","-map_metadata","-1",temp,NULL};
         result=ffmpeg(args,log,sizeof log);
-    }
+    } while(result!=0 && strstr(log,"Unknown encoder") && ++i<3);
+    if(mp3) *mp3=i<2;
     if(result==0 && !file_info(temp,&mode,&size) && S_ISREG(mode) && size>44 && (!mp3||flushed(temp)) && !rename(temp,dest)) return true;
     if(error&&error_size) {
-        const char *reason=strstr(log,"Unknown encoder")?"MP3 encoder unavailable":
-            strstr(log,"Permission denied")?"Storage permission denied":
+        const char *reason=strstr(log,"Permission denied")?"Storage permission denied":
             strstr(log,"No space left")?"SD card full":
             result==127?"FFmpeg unavailable":result<0?"Audio conversion timed out":
             result==0?"Cannot save audio file":"Audio conversion failed";
@@ -313,6 +312,15 @@ static bool list_song(const char *queue,const char *song)
     char list[PATH_SIZE+2];
     if(snprintf(list,sizeof list,"%s\n",song)>=(int)sizeof list) return false;
     return line_is(queue,list)||put(queue,list);
+}
+/* The clip that rings: where a cut-off save left both, the one that the alarm's list names. */
+static const char *ringtone(void)
+{
+    const char *mp3=CLIP,*wav=OLD_CLIP;
+    char list[PATH_SIZE+2];
+    bool listed=snprintf(list,sizeof list,"%s\n",wav)<(int)sizeof list&&line_is(QUEUE,list);
+    if(!access(wav,R_OK)&&(listed||access(mp3,R_OK))) return wav;
+    return access(mp3,R_OK)?NULL:mp3;
 }
 static bool play_path(const char *song,const char *queue)
 {
@@ -376,17 +384,23 @@ bool ringtone_apply(struct app *app,bool save)
     if(!valid_path(app->clip_path,false)||app->clip_start<0||app->clip_length<5||
        app->clip_length>30||app->clip_start>app->clip_duration-app->clip_length) return false;
     if(!save) {
-        if(!make_clip(app->clip_path,app->clip_start,app->clip_length,PREVIEW,false,app->clip_error,sizeof app->clip_error)) return false;
+        if(!make_clip(app->clip_path,app->clip_start,app->clip_length,PREVIEW,NULL,app->clip_error,sizeof app->clip_error)) return false;
         if(play_path(PREVIEW,PREVIEW_QUEUE)) return true;
         snprintf(app->clip_error,sizeof app->clip_error,"Cannot request playback");
         return false;
     }
     /* Write everything before replacing anything: a failed encoding or a full card
      * leaves the old ringtone, its song and its start as they were. */
-    const char *candidate=q2_app_path("alarm.pending.mp3");
-    if(!make_clip(app->clip_path,app->clip_start,app->clip_length,candidate,true,app->clip_error,sizeof app->clip_error)) return false;
+    const char *candidate=q2_app_path("alarm.pending");
+    bool mp3=true;
+    if(!make_clip(app->clip_path,app->clip_start,app->clip_length,candidate,&mp3,app->clip_error,sizeof app->clip_error)) return false;
+    const char *clip=mp3?CLIP:OLD_CLIP,*other=mp3?OLD_CLIP:CLIP,*now=ringtone();
+    /* The list must always name a clip that is there: beside one in the other format, list the new one last. */
+    bool beside=now&&!strcmp(now,other);
     snprintf(value,sizeof value,"%d %d",app->clip_start,app->clip_length);
-    if(!stage(SONG_FILE,app->clip_path,song)||!stage(OFFSET,value,offset)||!list_song(QUEUE,CLIP)||rename(candidate,CLIP)) {
+    if(!stage(SONG_FILE,app->clip_path,song)||!stage(OFFSET,value,offset)||
+       (!beside&&!list_song(QUEUE,clip))||rename(candidate,clip)||(beside&&!list_song(QUEUE,clip))) {
+        if(beside&&access(candidate,F_OK)) unlink(clip); /* only one that this save put there */
         unlink(song); unlink(offset); unlink(candidate);
         snprintf(app->clip_error,sizeof app->clip_error,"Cannot save ringtone on SD card");
         return false;
@@ -395,15 +409,14 @@ bool ringtone_apply(struct app *app,bool save)
      * removed, never left describing the clip it replaced. */
     if(rename(song,SONG_FILE)) { unlink(song); unlink(SONG_FILE); }
     if(rename(offset,OFFSET)) { unlink(offset); unlink(OFFSET); }
-    unlink(OLD_CLIP);
+    unlink(other);
     unlink(ERROR_LOG);
     return true;
 }
 bool alarm_play(void)
 {
-    if(access(CLIP,R_OK)==0) return play_path(CLIP,QUEUE);
-    if(access(OLD_CLIP,R_OK)==0) return play_path(OLD_CLIP,QUEUE);
-    return false;
+    const char *clip=ringtone();
+    return clip&&play_path(clip,QUEUE);
 }
 void alarm_deadline(int64_t due)
 {
