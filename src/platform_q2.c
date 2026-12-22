@@ -226,7 +226,8 @@ int main(int argc, char **argv)
             int previous=app.calendar_status;
             int status=calendar_sync_poll();
             if(status!=CAL_SYNC_IDLE) app.calendar_status=status;
-            if(status==CAL_SYNC_PENDING) snprintf(app.calendar_url,sizeof app.calendar_url,"%s",calendar_pairing_url());
+            /* The worker forgets the link when Connect fails, but the pairing it belongs to may still be open. */
+            if(status==CAL_SYNC_PENDING && *calendar_pairing_url()) snprintf(app.calendar_url,sizeof app.calendar_url,"%s",calendar_pairing_url());
             else if(status==CAL_SYNC_CONNECTED || status==CAL_SYNC_OK || status==CAL_SYNC_AUTH) app.calendar_url[0]=0;
             if(status==CAL_SYNC_OK && previous!=status) {
                 size_t n=strftime(app.calendar_last,sizeof app.calendar_last,"Last Synced: %m/%d ",&today);
@@ -238,14 +239,16 @@ int main(int argc, char **argv)
                 enum calendar_operation op=request==1?CAL_OP_PAIR:request==2?CAL_OP_STATUS:request==3?CAL_OP_SYNC:CAL_OP_DISCONNECT;
                 app.calendar_status=calendar_base[0] && calendar_operation_start(op,calendar_base,calendar_cache)?CAL_SYNC_BUSY:CAL_SYNC_ERROR;
                 next_sync=now+(request==1?5000:900000);
-            } else if(status==CAL_SYNC_PENDING && calendar_base[0] && now>=next_sync) {
+            } else if(app.calendar_url[0] && status!=CAL_SYNC_BUSY && calendar_base[0] && now>=next_sync) {
+                /* Also after a failed check: only the helper's answer ends a pairing. */
                 calendar_operation_start(CAL_OP_STATUS,calendar_base,calendar_cache);
                 next_sync=now+5000;
             } else if(status==CAL_SYNC_CONNECTED && calendar_base[0]) {
                 calendar_sync_start(calendar_base,calendar_cache);
                 next_sync=now+900000;
             } else if(status!=CAL_SYNC_BUSY && status!=CAL_SYNC_AUTH && app.calendar_auto && calendar_base[0] && now>=next_sync) {
-                calendar_sync_start(calendar_base,calendar_cache);
+                /* Busy at once: it may be over before the next turn. */
+                if(calendar_sync_start(calendar_base,calendar_cache)) app.calendar_status=CAL_SYNC_BUSY;
                 next_sync=now+900000;
             }
         }
