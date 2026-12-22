@@ -1,0 +1,10 @@
+# The workflows name their actions by commit: once a month, propose the new versions in one pull request.
+version: 2
+updates:
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: monthly
+    groups:
+      actions:
+        patterns: ["*"]
