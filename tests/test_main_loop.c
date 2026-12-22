@@ -124,6 +124,7 @@ static int settings_read;
 static FILE *settings_open(const char *path, const char *how)
 {
     if (!strcmp(path, LOOK_CONFIG)) ++settings_read;
+    if (!strcmp(path, "/tmp/q2-utilities.timer")) path = ROOT "/timer"; /* when the pending alarm rings */
     return fopen(path, how);
 }
 static int no_dumps(int option, unsigned long a, unsigned long b, unsigned long c, unsigned long d)
@@ -364,6 +365,87 @@ static const char *use_timer(int at, int wait)
     default: assert(at < 12); return "k u 170";
     }
 }
+/* An alarm outlives the page that set it, and the next Timer page takes it over. */
+static const char *set_and_leave(int at, int wait)
+{
+    (void)wait;
+    if (at) return "k u 170";
+    shown->extra.countdown.remaining_ms = shown->extra.countdown.preset_ms = 600000;
+    shown->focus = 4;
+    return "k u 218";
+}
+static const char *set_and_end(int at, int wait)
+{
+    if (!at) return set_and_leave(at, wait);
+    raise(SIGTERM); /* Q2 Pod closes the page */
+    return INTERRUPTED;
+}
+static int64_t rings_at;
+static void still_running(void)
+{
+    const CountdownState *t = &shown->extra.countdown;
+    assert(t->running && shown->timer_started && t->due_ms == rings_at && !alarms);
+    assert(t->preset_ms >= rings_at - now_ms && t->preset_ms <= 600000); /* what the bar shows it against */
+}
+static const char *look_again(int at, int wait)
+{
+    static const char *const harmless[] = { "w 40", "w -40", "t d 187 10", "t u 187 10", "k u 170" };
+    still_running();
+    assert(at < 5 && wait == 250); /* to the next whole second */
+    return harmless[at];
+}
+static const char *pause_and_resume(int at, int wait)
+{
+    const CountdownState *t = &shown->extra.countdown;
+    (void)wait;
+    switch (at) {
+    case 0: still_running(); assert(shown->focus == 4); return "k u 218";
+    case 1: assert(!t->running && shown->timer_started && t->remaining_ms == rings_at - now_ms && alarms == 1 && alarm_due == 0); now_ms += 3000; return "k u 218";
+    default: assert(t->running && alarms == 2 && alarm_due == rings_at + 3000); return "k u 170";
+    }
+}
+static const char *cancel_alarm(int at, int wait)
+{
+    (void)wait;
+    if (at == 0) { still_running(); return "t d 95 245"; }
+    if (at == 1) return "t u 95 245";
+    /* What Start runs next is what the pickers show: whole seconds. */
+    assert(!shown->extra.countdown.running && !shown->timer_started && shown->extra.countdown.remaining_ms % 1000 == 0 && alarms == 1 && alarm_due == 0);
+    return "k u 170";
+}
+static const char *wait_for_alarm(int at, int wait)
+{
+    if (at == 0) { still_running(); now_ms = rings_at - wait; return NULL; }
+    assert(shown->timer_alarm && !alarms); /* "Time's Up"; the service rings */
+    return "k u 170";
+}
+static const char *no_alarm(int at, int wait)
+{
+    (void)at;
+    assert(!shown->extra.countdown.running && !shown->timer_started && !shown->timer_alarm && wait == 1000);
+    return "k u 170";
+}
+static void check_pending_alarm(void)
+{
+    assert(run("timer", set_and_end) == 0 && turn == 2 && alarms == 1 && alarm_due == now_ms + 600000);
+    assert(run("timer", set_and_leave) == 0 && turn == 2 && alarms == 1 && alarm_due == now_ms + 600000);
+    rings_at = alarm_due;
+    char text[32];
+    snprintf(text, sizeof text, "%lld\n", (long long)rings_at);
+    put("timer", text);
+    assert(run("timer", cancel_alarm) == 0 && turn == 3 && alarms == 1); /* at once: never offers more than was set */
+    now_ms += 99750;
+    assert(run("timer", look_again) == 0 && turn == 5 && !alarms && unlinked == 2); /* its own socket, not the alarm */
+    assert(run("timer", pause_and_resume) == 0 && turn == 3 && alarms == 2);
+    assert(run("timer", cancel_alarm) == 0 && turn == 3 && alarms == 1);
+    assert(run("timer", wait_for_alarm) == 0 && turn == 2 && !alarms);
+    assert(run("timer", no_alarm) == 0 && !alarms); /* it is over */
+    static const char *const damaged[] = { "", "soon\n", "0\n", "-5\n" };
+    for (unsigned i = 0; i < sizeof damaged / sizeof *damaged; ++i) {
+        put("timer", damaged[i]);
+        assert(run("timer", no_alarm) == 0 && !alarms);
+    }
+}
 static const char *use_stopwatch(int at, int wait)
 {
     if (at == 0) { assert(wait == 1000); return "k u 218"; }
@@ -405,7 +487,8 @@ static const char *find_break(int at, int wait)
 /* How long it sleeps, and that a tool opened from Q2 Pod's menu closes back to it. */
 static void check_tools(void)
 {
-    assert(run("timer", use_timer) == 0 && turn == 7);
+    assert(run("timer", use_timer) == 0 && turn == 7 && alarms == 3);
+    check_pending_alarm();
     assert(run("stopwatch", use_stopwatch) == 0 && turn == 3);
     assert(run_with(3, "metronome", use_metronome) == 0 && metro_starts == 1 && metro_stops == 1 && !strcmp(metro_device, "hw:7 40"));
     assert(run_with(2, "metronome", use_metronome) == 0 && !strcmp(metro_device, "hw:7 h"));
