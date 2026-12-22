@@ -140,6 +140,11 @@ int weather_write(const WeatherApp *app, char *out, size_t cap) {
     return count;
 }
 
+/* Read measurements as doubles so even oversized fields are checked before narrowing. */
+static int whole(double v, int low, int high) {
+    return v >= low && v <= high && v == (int)v;
+}
+
 int weather_read(WeatherApp *app, const char *data) {
     if (!app || !data) return -1;
     int v2 = !strncmp(data, "Q2W2\n", 5);
@@ -148,11 +153,12 @@ int weather_read(WeatherApp *app, const char *data) {
     weather_init(&next);
     const char *line = data + 5;
     for (int i = 0; i < Q2_WEATHER_SLOTS; i++) {
-        int idx, used, valid, temp, humidity, code, consumed = 0;
+        int idx, used, valid, consumed = 0;
+        double temp, humidity, code;
         char name[Q2_WEATHER_NAME] = { 0 };
         double latitude, longitude;
         long updated;
-        if (sscanf(line, "%d|%d|%63[^|]|%lf|%lf|%d|%d|%d|%d|%ld%n", &idx, &used, name, &latitude,
+        if (sscanf(line, "%d|%d|%63[^|]|%lf|%lf|%d|%lf|%lf|%lf|%ld%n", &idx, &used, name, &latitude,
                    &longitude, &valid, &temp, &humidity, &code, &updated, &consumed) != 10 ||
             idx != i || consumed <= 0 || (used != 0 && used != 1) || (valid != 0 && valid != 1) ||
             !coordinates(latitude, longitude))
@@ -163,19 +169,24 @@ int weather_read(WeatherApp *app, const char *data) {
         WeatherLocation *loc = &next.locations[i];
         if (used) {
             if (weather_set_location(&next, i, name, latitude, longitude)) return -1;
-            loc->valid = valid;
-            loc->temperature_c = temp;
-            loc->humidity = humidity;
-            loc->weather_code = code;
-            loc->updated_at = updated;
+            /* A bad measurement must not discard either saved location. */
+            if (valid && whole(temp, -Q2_TEMP_LIMIT, Q2_TEMP_LIMIT) &&
+                whole(humidity, 0, 100) && whole(code, 0, 99)) {
+                loc->valid = 1;
+                loc->temperature_c = (int)temp;
+                loc->humidity = (int)humidity;
+                loc->weather_code = (int)code;
+                loc->updated_at = updated;
+            }
         }
         if (!v2) continue;
-        int forecast = -1;
+        int forecast = -1, usable = 1;
         for (int day = 0; day < Q2_FORECAST_DAYS; day++) {
             char date[11] = { 0 };
-            int day_idx, enabled, high, low, rain, wmo;
+            int day_idx, enabled;
+            double high, low, rain, wmo;
             consumed = 0;
-            if (sscanf(line, "%d|%d|%10[^|]|%d|%d|%d|%d%n", &day_idx, &enabled, date, &high, &low,
+            if (sscanf(line, "%d|%d|%10[^|]|%lf|%lf|%lf|%lf%n", &day_idx, &enabled, date, &high, &low,
                        &rain, &wmo, &consumed) != 7 ||
                 day_idx != i || (enabled != 0 && enabled != 1) || consumed <= 0 ||
                 (forecast != -1 && forecast != enabled))
@@ -185,17 +196,22 @@ int weather_read(WeatherApp *app, const char *data) {
             line = end + 1;
             forecast = enabled;
             if (!enabled) continue;
-            if (!used || strlen(date) != 10 || date[4] != '-' || date[7] != '-' || rain < -1 ||
-                rain > 100)
-                return -1;
+            if (!used || strlen(date) != 10 || date[4] != '-' || date[7] != '-') return -1;
+            /* Older caches could store -1 for a missing condition code. Only
+             * precipitation supports that sentinel. Drop just the affected week. */
+            if (!whole(high, -Q2_TEMP_LIMIT, Q2_TEMP_LIMIT) || !whole(low, -Q2_TEMP_LIMIT, Q2_TEMP_LIMIT) ||
+                !whole(rain, -1, 100) || !whole(wmo, 0, 99)) {
+                usable = 0;
+                continue;
+            }
             WeatherDay *d = &loc->days[day];
             memcpy(d->date, date, sizeof d->date);
-            d->high_c = high;
-            d->low_c = low;
-            d->precipitation_pct = rain;
-            d->weather_code = wmo;
+            d->high_c = (int)high;
+            d->low_c = (int)low;
+            d->precipitation_pct = (int)rain;
+            d->weather_code = (int)wmo;
         }
-        if (used && forecast == 1) loc->forecast_valid = 1;
+        if (used && forecast == 1 && usable) loc->forecast_valid = 1;
     }
     if (*line) return -1;
     *app = next;

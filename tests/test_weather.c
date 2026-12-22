@@ -127,6 +127,30 @@ int main(void) {
     assert(restored.locations[0].valid && strcmp(restored.locations[1].name, "Da Lat") == 0);
     assert(restored.locations[1].forecast_valid);
     assert(restored.locations[1].days[6].high_c == 29);
+    /* A bad final day invalidates its week, not the cities or the current readings. */
+    WeatherApp broken = restored;
+    broken.locations[0].temperature_c = 31;
+    broken.locations[1].days[6].low_c = -201;
+    assert(weather_write(&broken, buf, sizeof buf) > 0);
+    WeatherApp recovered;
+    assert(!weather_read(&recovered, buf));
+    assert(recovered.locations[0].temperature_c == 31 && recovered.locations[0].forecast_valid);
+    assert(recovered.locations[1].valid && !recovered.locations[1].forecast_valid);
+    broken = restored;
+    broken.locations[1].days[0].weather_code = -1; /* legacy null */
+    assert(weather_write(&broken, buf, sizeof buf) > 0 && !weather_read(&recovered, buf));
+    assert(!recovered.locations[1].forecast_valid && !strcmp(recovered.locations[1].name, "Da Lat"));
+    assert(weather_write(&recovered, buf, sizeof buf) > 0 && !weather_read(&recovered, buf));
+    assert(recovered.locations[0].valid && recovered.locations[1].valid);
+    const char *legacy = "Q2W1\n0|1|City|1|2|1|201|50|1|10\n1|0|-|0|0|0|0|0|0|0\n";
+    assert(!weather_read(&recovered, legacy));
+    assert(!recovered.locations[0].valid && !strcmp(recovered.locations[0].name, "City"));
+    broken = restored;
+    broken.locations[0].humidity = 100;
+    broken.locations[0].temperature_c = -1;
+    broken.locations[1].days[6].precipitation_pct = -1;
+    assert(weather_write(&broken, buf, sizeof buf) > 0 && !weather_read(&restored, buf));
+    assert(restored.locations[0].temperature_c == -1 && restored.locations[0].humidity == 100);
     f = (Fake){ .on = 1 };
     b = backend(&f);
     assert(weather_refresh(&restored, &b, 0) == 0);

@@ -1,5 +1,6 @@
 /* SPDX-License-Identifier: MIT */
 #include "http.h"
+#include "weather.h"
 
 #include <ctype.h>
 #include <math.h>
@@ -135,12 +136,13 @@ static int value_string(const char *json, const char *key, char *out, size_t cap
     return 0;
 }
 
-static int number_array(const char *json, const char *key, int *out, int count) {
+static int number_array(const char *json, const char *key, int *out, int count,
+                        int min, int max, int nullable) {
     const char *p = key_at(json, key);
     if (!p || *p++ != '[') return -1;
     for (int i = 0; i < count; i++) {
         while (isspace((unsigned char)*p)) p++;
-        if (!strncmp(p, "null", 4)) {
+        if (nullable && !strncmp(p, "null", 4)) {
             out[i] = -1;
             p += 4;
             while (isspace((unsigned char)*p)) p++;
@@ -149,7 +151,7 @@ static int number_array(const char *json, const char *key, int *out, int count) 
         }
         char *end = NULL;
         double v = strtod(p, &end);
-        if (end == p || !isfinite(v) || v < -200 || v > 1000) return -1;
+        if (end == p || !isfinite(v) || v < min || v > max) return -1;
         out[i] = (int)lround(v);
         p = end;
         while (isspace((unsigned char)*p)) p++;
@@ -357,7 +359,8 @@ static int weather_open_meteo_request(double lat, double lon, int *temp, int *hu
     double t, h, w;
     if (value_number(current, "temperature_2m", &t) ||
         value_number(current, "relative_humidity_2m", &h) ||
-        value_number(current, "weather_code", &w)) {
+        value_number(current, "weather_code", &w) ||
+        t < -Q2_TEMP_LIMIT || t > Q2_TEMP_LIMIT || h < 0 || h > 100 || w < 0 || w > 99) {
         weather_log("PARSE", "Open-Meteo current temperature/humidity/weather_code invalid");
         return -1;
     }
@@ -366,13 +369,13 @@ static int weather_open_meteo_request(double lat, double lon, int *temp, int *hu
     *code = (int)lround(w);
     *updated = (long)time(NULL);
     if (!daily || *daily != '{' || date_array(daily, dates, day_count) ||
-        number_array(daily, "temperature_2m_max", highs, day_count) ||
-        number_array(daily, "temperature_2m_min", lows, day_count) ||
-        number_array(daily, "weather_code", codes, day_count)) {
+        number_array(daily, "temperature_2m_max", highs, day_count, -Q2_TEMP_LIMIT, Q2_TEMP_LIMIT, 0) ||
+        number_array(daily, "temperature_2m_min", lows, day_count, -Q2_TEMP_LIMIT, Q2_TEMP_LIMIT, 0) ||
+        number_array(daily, "weather_code", codes, day_count, 0, 99, 0)) {
         weather_log("PARSE", "Open-Meteo daily forecast missing or invalid");
         return 1; /* Current readings are still usable. */
     }
-    if (number_array(daily, "precipitation_probability_max", precip, day_count)) {
+    if (number_array(daily, "precipitation_probability_max", precip, day_count, 0, 100, 1)) {
         weather_log("PARSE", "Open-Meteo precipitation probabilities unavailable");
         for (int i = 0; i < day_count; i++) precip[i] = -1;
     }
@@ -410,8 +413,8 @@ static int weather_met_request(double lat, double lon, int *temp, int *humidity,
     if (!start || *start != '[') return -1;
     for (int i = 0; i < count; ++i) {
         dates[i][0] = 0;
-        highs[i] = -200;
-        lows[i] = 200;
+        highs[i] = -Q2_TEMP_LIMIT;
+        lows[i] = Q2_TEMP_LIMIT;
         precip[i] = -1;
         codes[i] = 3;
     }
@@ -428,13 +431,15 @@ static int weather_met_request(double lat, double lon, int *temp, int *humidity,
         char iso[40], symbol[96];
         double t, h, clouds;
         if (value_string(item, "time", iso, sizeof iso) || strlen(iso) < 10 ||
-            value_number(item, "air_temperature", &t)) {
+            value_number(item, "air_temperature", &t) || t < -Q2_TEMP_LIMIT || t > Q2_TEMP_LIMIT) {
+            if (first) return -1; /* A later day cannot stand in for current conditions. */
             if (!next) break;
             p = next;
             continue;
         }
         if (first) {
             if (value_number(item, "relative_humidity", &h)) h = 0;
+            if (h < 0 || h > 100) return -1;
             if (value_number(item, "cloud_area_fraction", &clouds)) clouds = 100;
             *temp = (int)lround(t);
             *humidity = (int)lround(h);

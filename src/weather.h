@@ -4,6 +4,8 @@
 #include <stddef.h>
 #define Q2_WEATHER_SLOTS 2
 #define Q2_FORECAST_DAYS 7
+/* Generous bounds for air temperatures, also used to seed MET's daily extrema. */
+#define Q2_TEMP_LIMIT 200
 /* Dates use ISO-8601 YYYY-MM-DD in the destination's local timezone. */
 typedef struct {
     char date[11];

@@ -96,6 +96,28 @@ int main(void) {
     response = "{\"error\":true,\"reason\":\"invalid response\"}";
     assert(weather_request(33.77, -117.94, &temp, &humidity, &weather_code, &updated, dates, highs,
                            lows, rain, codes, 7) == -1);
+    /* Invalid current conditions must not be reported as a successful update. */
+    const char *bad[] = {
+        "{\"current\":{\"temperature_2m\":201,\"relative_humidity_2m\":10,\"weather_code\":3}}",
+        "{\"current\":{\"temperature_2m\":12,\"relative_humidity_2m\":101,\"weather_code\":3}}",
+        "{\"current\":{\"temperature_2m\":12,\"relative_humidity_2m\":10,\"weather_code\":100}}",
+    };
+    for (size_t i = 0; i < sizeof bad / sizeof bad[0]; ++i) {
+        response = bad[i];
+        assert(weather_request(1, 2, &temp, &humidity, &weather_code, &updated, dates, highs,
+                               lows, rain, codes, 7) == -1);
+    }
+    /* Missing temperatures aren't -1 C. Null rain remains supported above. */
+    char partial[1024];
+    snprintf(partial, sizeof partial, "%s", complete);
+    char *first_high = strstr(partial, "[24,25,24");
+    assert(first_high);
+    memmove(first_high + 5, first_high + 3, strlen(first_high + 3) + 1);
+    memcpy(first_high + 1, "null", 4);
+    response = partial;
+    assert(weather_request(1, 2, &temp, &humidity, &weather_code, &updated, dates, highs,
+                           lows, rain, codes, 7) == 1 && temp == 22);
+
     /* If Open-Meteo is unreachable, use the independent MET Norway
      * timeseries API instead of inventing a forecast. */
     char met[16000];
@@ -119,7 +141,18 @@ int main(void) {
                            lows, rain, codes, 7) == 0);
     assert(strstr(requested_url, "api.met.no"));
     assert(temp == 19 && humidity == 60 && highs[6] == 25 && rain[0] == -1);
+    char *reading = strstr(met, "\"air_temperature\":19");
+    assert(reading);
+    char *value = strchr(reading, ':') + 1;
+    memmove(value + 3, value + 2, strlen(value + 2) + 1);
+    memcpy(value, "201", 3);
+    /* A bad first sample cannot become the current temperature. */
+    assert(weather_request(1, 2, &temp, &humidity, &weather_code, &updated, dates, highs,
+                           lows, rain, codes, 7) == -1);
     fail_open_meteo = 0;
+    response = "{\"current\":{\"temperature_2m\":18,\"relative_humidity_2m\":65,\"weather_code\":1}}";
+    assert(weather_request(1, 2, &temp, &humidity, &weather_code, &updated, dates, highs,
+                           lows, rain, codes, 7) == 1 && temp == 18 && humidity == 65);
     alternate_response = NULL;
 
     /* If IPWhois fails, ipapi.co can supply a matching city and coordinates. */
