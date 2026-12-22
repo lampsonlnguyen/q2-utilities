@@ -270,6 +270,15 @@ build/host/test_weather_save: tests/test_weather_save.c src/weather_browse.c src
 	$(CC) $(CFLAGS) -std=gnu11 -DHOST -Isrc -o $@ tests/test_weather_save.c src/weather.c src/http.c src/art.c -lcurl -lm -lpthread
 
 build/q2/weather_browse.o build/q2/weather.o build/q2/http.o build/q2/art.o: private WEATHER_CPPFLAGS = -D_GNU_SOURCE -DWEATHER_INTEGRATED
+
+.PHONY: check-calendar-certificates
+check: check-calendar-certificates
+check-calendar-certificates: build/host/test_calendar_certificates
+	./build/host/test_calendar_certificates
+build/host/test_calendar_certificates: tests/test_calendar_certificates.c src/calendar_http.c src/calendar_http.h
+	mkdir -p $(@D)
+	$(CC) $(CFLAGS) -std=gnu11 -o $@ tests/test_calendar_certificates.c
+
 build/q2/weather_browse.o build/q2/weather.o build/q2/http.o build/q2/art.o: src/weather.h src/http.h src/art.h
 build/q2/weather_proxy.o build/q2/browse.o: src/weather_proxy.h
 
