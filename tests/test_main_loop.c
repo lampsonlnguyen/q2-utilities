@@ -148,10 +148,29 @@ static void draw(struct app *app, uint32_t *pixels, unsigned stride, int64_t at,
     app_draw(app, pixels, stride, at, utc, day);
 }
 
+/* What a file in /tmp says, "" without one; and what Q2 Pod or the menu service writes there. */
+#define SOUND "/tmp/q2-utilities.audio"
+#define SONG "/tmp/q2-utilities.play"
+#define IN_USE "/tmp/q2-addon.seen"
+#define PAUSE "/tmp/q2-utilities.sleep"
+static const char *says(const char *path)
+{
+    static char text[64];
+    FILE *f = fopen(path, "r");
+    text[f ? fread(text, 1, sizeof text - 1, f) : 0] = 0;
+    if (f) fclose(f);
+    return text;
+}
+static void write_there(const char *path, const char *text)
+{
+    FILE *f = fopen(path, "w");
+    assert(f && fputs(text, f) >= 0 && !fclose(f));
+}
+
 /* The parts of the app next to the main loop. */
 static int alarms, loads, applies, apply_ok, metro_starts, metro_stops, metro_bpm, served;
-static int64_t alarm_due;
-static char metro_device[32];
+static int64_t alarm_due, metro_since;
+static char metro_device[128];
 bool menu_screen(const char *uri, enum screen *out)
 {
     static const struct { const char *uri; enum screen screen; } known[] = {
@@ -166,8 +185,8 @@ void alarm_deadline(int64_t due) { ++alarms; alarm_due = due; }
 bool ringtone_load(struct app *app, const char *context) { ++loads; app->clip_duration = 60; app->clip_length = 20; return context != NULL; }
 bool ringtone_apply(struct app *app, bool save) { assert(app->clip_status == 2 && app->clip_request == 1 + save); ++applies; return apply_ok; }
 int metro_worker_start(const char *device, const char *volume) { ++metro_starts; snprintf(metro_device, sizeof metro_device, "%s %s", device, volume); return 1; }
-void metro_worker_update(const MetronomeState *state) { metro_bpm = state->bpm; }
-void metro_worker_stop(void) { ++metro_stops; }
+void metro_worker_update(const MetronomeState *state) { metro_bpm = state->bpm; metro_since = state->start_ms; }
+void metro_worker_stop(void) { assert(!metro_starts || strcmp(says(SOUND), "music")); ++metro_stops; } /* before the sound goes back */
 
 /* The Calendar worker: every operation asked for, and how it ends. */
 static char asked[64];
@@ -465,12 +484,43 @@ static const char *use_stopwatch(int at, int wait)
     if (at == 1) { assert(wait == 50 && shown->running); return NULL; }
     return "k u 170";
 }
+/* It asks for the sound, waits for the answer, and gives the sound back when it is left alone or an alarm rings. */
 static const char *use_metronome(int at, int wait)
 {
-    if (at == 0) { assert(wait == 1000 && metro_bpm == 0 + shown->extra.metro.bpm); shown->extra.metro.running = true; shown->extra.metro.bpm = 77; return "w 0"; }
-    if (at == 1) { assert(wait == 40); return NULL; }
-    assert(metro_bpm == shown->extra.metro.bpm);
-    return "k u 170";
+    MetronomeState *m = &shown->extra.metro;
+    switch (at) {
+    case 0: assert(wait == 1000 && metro_bpm == m->bpm && !strcmp(says(SOUND), "game")); return INTERRUPTED;
+    case 1: /* no answer yet: Start works, without clicks */
+        assert(!metro_starts && !strcmp(says(SOUND), "game"));
+        m->running = true; m->bpm = 77; m->start_ms = now_ms;
+        remove(SOUND); /* Q2 Pod was still busy with an earlier "music" */
+        return "w 0";
+    case 2: assert(!metro_starts && wait == 40 && !strcmp(says(SOUND), "game")); m->running = false; now_ms += 120000; return INTERRUPTED;
+    case 3: /* what it has not got yet, it does not give back */
+        assert(!metro_starts && !metro_stops && !strcmp(says(SOUND), "game"));
+        write_there(SOUND, "plug:bluealsa 40\n");
+        m->running = true;
+        return INTERRUPTED;
+    case 4: /* the pendulum starts again with the first click */
+        assert(metro_starts == 1 && !strcmp(metro_device, "plug:bluealsa 40") && metro_bpm == 77 && m->start_ms == now_ms && metro_since == now_ms);
+        now_ms += 3600000;
+        return INTERRUPTED;
+    case 5: assert(m->running && metro_starts == 1 && !metro_stops && m->start_ms == now_ms - 3600000); m->running = false; return "w 0"; /* never while it runs */
+    case 6: now_ms += 119999; return INTERRUPTED;
+    case 7: assert(!metro_stops && !strcmp(says(SOUND), "plug:bluealsa 40\n")); ++now_ms; return INTERRUPTED;
+    case 8: assert(metro_stops == 1 && !strcmp(says(SOUND), "music")); return INTERRUPTED;
+    case 9: assert(metro_stops == 1 && !strcmp(says(SOUND), "music")); return "w 0"; /* used again */
+    case 10: assert(metro_starts == 1 && !strcmp(says(SOUND), "game")); write_there(SOUND, "plughw:0,0\n"); return INTERRUPTED;
+    case 11: assert(metro_starts == 2 && !strcmp(metro_device, "plughw:0,0 h")); m->running = true; return "w 0";
+    case 12: assert(m->running && metro_stops == 1 && access(IN_USE, F_OK)); write_there(SONG, "2000 alarm.m3u\n"); return INTERRUPTED;
+    case 13: assert(!m->running && metro_stops == 2 && !strcmp(says(SOUND), "music") && !strcmp(says(IN_USE), "1")); return INTERRUPTED;
+    case 14: assert(metro_starts == 2 && !strcmp(says(SOUND), "music")); return "w 0"; /* the alarm keeps it until the next input */
+    case 15: assert(!strcmp(says(SOUND), "game")); write_there(SOUND, "usb h40\n"); return INTERRUPTED;
+    case 16: assert(metro_starts == 3 && !strcmp(metro_device, "usb h40") && metro_stops == 2); m->running = true; remove(SONG); return "w 0";
+    case 17: assert(m->running && metro_starts == 3 && metro_stops == 2); return "k u 170"; /* that alarm is over */
+    }
+    assert(0);
+    return NULL;
 }
 /* A focus outlives the app, which Q2 Pod closes when it is left alone. */
 static int64_t focus_due;
@@ -583,15 +633,101 @@ static void check_tools(void)
     check_pending_alarm();
     assert(run("stopwatch", use_stopwatch) == 0 && turn == 3);
     remove(STOPWATCH_KEPT);
-    assert(run_with(3, "metronome", use_metronome) == 0 && metro_starts == 1 && metro_stops == 1 && !strcmp(metro_device, "hw:7 40"));
-    assert(run_with(2, "metronome", use_metronome) == 0 && !strcmp(metro_device, "hw:7 h"));
-    assert(run("metronome", use_metronome) == 0 && !strcmp(metro_device, "plughw:0,0 h"));
+    remove(SOUND);
+    remove(IN_USE);
+    write_there(SONG, "1000 alarm.m3u\n"); /* an earlier alarm */
+    assert(run_with(3, "metronome", use_metronome) == 0 && turn == 18 && metro_stops == 3);
+    remove(SONG);
+    remove(SOUND);
     remove("/tmp/q2-utilities.pomodoro");
     assert(run("pomodoro", start_focus) == 0);
     now_ms += 5 * 60000;
     assert(run("pomodoro", find_focus) == 0 && turn == 3 && run("pomodoro", find_break) == 0);
     remove("/tmp/q2-utilities.pomodoro");
     assert(run("converter", leave) == 0 && turn == 1 && metro_stops == 1 && !metro_starts);
+    assert(access(SOUND, F_OK)); /* the music plays on */
+}
+
+/* Q2 Pod closes a tool two minutes after its last input, or after IN_USE was last written. */
+static bool in_use(void) { bool yes = !strcmp(says(IN_USE), "1"); remove(IN_USE); return yes; }
+static const char *leave_stopwatch(int at, int wait)
+{
+    (void)wait;
+    switch (at) {
+    case 0: assert(!in_use()); return "k u 218";
+    case 1: assert(shown->running && in_use()); now_ms += 59999; return INTERRUPTED;
+    case 2: assert(!in_use()); ++now_ms; return INTERRUPTED;
+    case 3: assert(in_use()); return "k u 218";
+    case 4: assert(!shown->running); now_ms += 60000; return INTERRUPTED;
+    }
+    assert(at == 5 && !in_use());
+    return "k u 170";
+}
+static const char *leave_timer(int at, int wait)
+{
+    (void)wait;
+    CountdownState *t = &shown->extra.countdown;
+    switch (at) {
+    case 0: assert(!in_use()); t->remaining_ms = t->preset_ms = 90000; shown->focus = 4; return "k u 218";
+    case 1: assert(t->running && in_use()); now_ms += 60000; return "k u 218";
+    case 2: assert(!t->running && t->remaining_ms == 30000 && in_use()); return "k u 218"; /* paused: only this page knows the rest */
+    case 3: assert(t->running); now_ms += 30000; return INTERRUPTED;
+    case 4: in_use(); assert(shown->timer_alarm); now_ms += 60000; return INTERRUPTED;
+    }
+    assert(at == 5 && !in_use());
+    return "k u 170";
+}
+/* Dismiss and Done silence the alarm, but not the music when none rings. */
+static const char *dismiss_alarm(int at, int wait)
+{
+    (void)wait;
+    CountdownState *t = &shown->extra.countdown;
+    switch (at) {
+    case 0: t->remaining_ms = t->preset_ms = 90000; shown->focus = 4; return "k u 218";
+    case 1: case 6: case 9: assert(t->running && alarm_due == t->due_ms); now_ms += 90000; return INTERRUPTED;
+    case 2: assert(shown->timer_alarm); write_there(SONG, "3000 alarm.m3u\n"); return "w 0"; /* not what silences it */
+    case 3: assert(shown->timer_alarm && access(PAUSE, F_OK)); shown->focus = 4; return "k u 218"; /* Done */
+    case 4: assert(!shown->timer_alarm && !strcmp(says(PAUSE), "until 1797849000") && !alarm_due); remove(PAUSE); return INTERRUPTED;
+    case 5: assert(access(PAUSE, F_OK)); shown->focus = 4; return "k u 218";
+    case 7: assert(shown->timer_alarm); shown->focus = 3; return "k u 218"; /* Dismiss, with no ringtone or before it rings */
+    case 8: assert(!shown->timer_alarm && access(PAUSE, F_OK) && !alarm_due); shown->focus = 4; return "k u 218";
+    case 10: assert(shown->timer_alarm); write_there(SONG, "4000 alarm.m3u\n"); shown->focus = 3; return "k u 218";
+    }
+    assert(at == 11 && !shown->timer_alarm && !strcmp(says(PAUSE), "until 1797849000"));
+    return "k u 170";
+}
+static const char *leave_focus(int at, int wait)
+{
+    (void)wait;
+    if (!at) { assert(!in_use()); return "k u 218"; }
+    assert(at == 1 && shown->extra.pomo.running && in_use()); /* it makes no sound: its end has to be seen */
+    return "k u 170";
+}
+static const char *leave_pairing(int at, int wait)
+{
+    (void)wait;
+    switch (at) {
+    case 0: assert(!in_use()); outcome = CAL_SYNC_PENDING; return INTERRUPTED;
+    case 1: assert(in_use() && shown->calendar_url[0]); now_ms += 60000; return INTERRUPTED; /* the link is being typed on a phone */
+    case 2: assert(in_use()); outcome = CAL_SYNC_AUTH; now_ms += 60000; return INTERRUPTED;
+    }
+    assert(at == 3 && !in_use());
+    raise(SIGTERM);
+    return INTERRUPTED;
+}
+static void check_left_alone(void)
+{
+    remove(IN_USE);
+    assert(run("stopwatch", leave_stopwatch) == 0 && run("timer", leave_timer) == 0);
+    remove(PAUSE);
+    write_there(SONG, "2000 alarm.m3u\n");
+    assert(run("timer", dismiss_alarm) == 0 && turn == 12);
+    remove(PAUSE);
+    remove(IN_USE);
+    remove(SONG);
+    assert(run("pomodoro", leave_focus) == 0);
+    remove("/tmp/q2-utilities.pomodoro");
+    assert(run("calendar", leave_pairing) == 0);
 }
 
 static const char *use_clip(int at, int wait)
@@ -852,6 +988,7 @@ int main(void)
     check_pages();
     check_stopwatch();
     check_tools();
+    check_left_alone();
     check_ringtone();
     check_days();
     check_calendar();
