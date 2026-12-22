@@ -34,6 +34,14 @@ build/q2/%.o: src/%.c src/app.h src/font.h src/look.h src/worldclock.h src/extra
 	mkdir -p $(@D)
 	$(Q2_CC) $(Q2_FLAGS) $(CFLAGS) -DMETRO_AUDIO $(WEATHER_CPPFLAGS) -std=gnu11 -c $< -o $@
 
+.PHONY: check-metronome-audio
+check: check-metronome-audio
+check-metronome-audio: build/host/test_metronome_audio
+	./build/host/test_metronome_audio
+build/host/test_metronome_audio: tests/test_metronome_audio.c src/metronome_audio.c src/metronome_audio.h src/extra_tools.c src/extra_tools.h
+	mkdir -p $(@D)
+	$(CC) $(CFLAGS) -std=gnu11 -Isrc -o $@ tests/test_metronome_audio.c src/extra_tools.c -lm -lpthread
+
 $(CARD)/q2-utilities: $(Q2_OBJECTS)
 	mkdir -p $(@D)
 	$(Q2_LD) -m elf32ltsmip -e __start --dynamic-linker /lib/ld-linux-mipsn8.so.1 \
