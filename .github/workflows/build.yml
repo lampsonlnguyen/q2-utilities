@@ -107,7 +107,13 @@ jobs:
             echo 'publish=false' >> "$GITHUB_OUTPUT"
             exit 0
           fi
-          if ! gh api "repos/$GH_REPO/git/ref/tags/$tag" >/dev/null 2>&1; then
+          # A tag with no release is an unfinished one: only its own commit may finish it.
+          if commit="$(gh api "repos/$GH_REPO/commits/tags/$tag" --jq .sha 2>/dev/null)"; then
+            if [[ "$commit" != "$GITHUB_SHA" ]]; then
+              echo "::error::Tag $tag is on commit $commit, not on this one. Re-run that commit's workflow, or raise VERSION."
+              exit 1
+            fi
+          else
             gh api --method POST "repos/$GH_REPO/git/refs" \
               --field "ref=refs/tags/$tag" --field "sha=$GITHUB_SHA"
           fi
@@ -121,7 +127,8 @@ jobs:
         run: |
           install -m 0644 dist/.utilities.zip "dist/q2-utilities-$RELEASE_TAG.zip"
           if gh release view "$RELEASE_TAG" >/dev/null 2>&1; then
-            gh release upload "$RELEASE_TAG" "dist/q2-utilities-$RELEASE_TAG.zip" --clobber
+            # Adds the ZIP to a release made by hand. Fails if there is one: a published file is never replaced.
+            gh release upload "$RELEASE_TAG" "dist/q2-utilities-$RELEASE_TAG.zip"
           elif [[ -f "docs/releases/$RELEASE_TAG.md" ]]; then
             gh release create "$RELEASE_TAG" "dist/q2-utilities-$RELEASE_TAG.zip" \
               --verify-tag --latest --title "Utilities $RELEASE_TAG" \

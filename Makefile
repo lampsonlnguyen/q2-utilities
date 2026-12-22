@@ -102,6 +102,11 @@ clean:
 
 .PHONY: all check clean check-sysroot
 
+.PHONY: check-release
+check: check-release
+check-release:
+	python3 tests/test_release_workflow.py
+
 
 # Generate offline IANA data before compiling either host or device.
 src/worldclock_data.inc: tools/gen_worldclock.py
