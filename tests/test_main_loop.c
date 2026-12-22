@@ -744,12 +744,24 @@ static const char *leave_timer(int at, int wait)
     switch (at) {
     case 0: assert(!in_use()); t->remaining_ms = t->preset_ms = 90000; shown->focus = 4; return "k u 218";
     case 1: assert(t->running && in_use()); now_ms += 60000; return "k u 218";
-    case 2: assert(!t->running && t->remaining_ms == 30000 && in_use()); return "k u 218"; /* paused: only this page knows the rest */
-    case 3: assert(t->running); now_ms += 30000; return INTERRUPTED;
-    case 4: in_use(); assert(shown->timer_alarm); now_ms += 60000; return INTERRUPTED;
+    case 2: assert(!t->running && t->remaining_ms == 30000 && !in_use()); now_ms += 60000; return INTERRUPTED;
+    case 3: assert(!in_use()); return "k u 218";
+    case 4: assert(t->running && in_use()); now_ms += 30000; return INTERRUPTED;
+    case 5: assert(shown->timer_alarm && !in_use()); now_ms += 60000; return INTERRUPTED;
     }
-    assert(at == 5 && !in_use());
+    assert(at == 6 && !in_use());
     return "k u 170";
+}
+/* Q2 Pod closes a paused timer that is left alone; the pause is there in the next page. */
+static const char *leave_paused(int at, int wait)
+{
+    (void)wait;
+    if (!at) return set_and_leave(0, 0);
+    if (at == 1) { now_ms += 1250; return "k u 218"; }
+    left = 600000 - 1250;
+    still_paused();
+    raise(SIGTERM);
+    return INTERRUPTED;
 }
 /* Dismiss and Done silence the alarm, but not the music when none rings. */
 static const char *dismiss_alarm(int at, int wait)
@@ -793,6 +805,9 @@ static void check_left_alone(void)
 {
     remove(IN_USE);
     assert(run("stopwatch", leave_stopwatch) == 0 && run("timer", leave_timer) == 0);
+    assert(run("timer", leave_paused) == 0 && run("timer", go_on) == 0);
+    remove(IN_USE);
+    put("timer", "");
     remove(PAUSE);
     write_there(SONG, "2000 alarm.m3u\n");
     assert(run("timer", dismiss_alarm) == 0 && turn == 12);
