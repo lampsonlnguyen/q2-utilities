@@ -40,6 +40,22 @@ int main(void)
     assert(song_length("song.flac") == 86400);
     diagnostic = "  Duration: 00:00:05.01, start: 0\n";
     assert(song_length("song.flac") == 5);
+    /* FFmpeg prints the tags of FLAC, MP3 and M4A before the length, those of Ogg and Opus after it. */
+    static const char lyric[] = "                    : [01:02.03]  Duration: 00:00:08, said the clock, and then it rang\n";
+    static char report[65536];
+    for (int at = 0; at <= 400; at += 400) { /* the line that has the length */
+        char *end = report;
+        for (int i = 0; i <= 400; ++i)
+            end = stpcpy(end, i == at ? "  Duration: 00:03:20.05, start: 0.000000, bitrate: 900 kb/s\n" : lyric);
+        diagnostic = report;
+        assert(song_length("song.flac") == 200);
+    }
+    /* What there is no room for is left out, wherever in a read the room ends. */
+    char log[1026];
+    for (size_t size = 1024; size <= sizeof log; ++size)
+        assert(ffmpeg(args, log, size) == 1 && strlen(log) == size - 1);
+    diagnostic = "\n"; /* FFmpeg ends the last line of a tag with a write of its own. */
+    assert(ffmpeg(args, log, sizeof log) == 1 && !strcmp(log, diagnostic));
     const char *invalid[] = {
         "    comment : Duration: 00:00:08\n", "  Duration: N/A\n",
         "  Duration: 00:60:00\n", "  Duration: 00:00:60\n",
