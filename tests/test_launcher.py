@@ -11,7 +11,7 @@ import unittest
 from pathlib import Path
 
 RUN = (Path(__file__).resolve().parent.parent / "run").read_text(encoding="utf-8")
-PROGRAM = '#!/bin/sh\n: > "$STARTED"\nexec sleep 60\n'
+PROGRAM = '#!/bin/sh\necho "${Q2_IMPORT_FAILED:-}" > "$STARTED.new"\nmv "$STARTED.new" "$STARTED"\nexec sleep 60\n'
 CUT_CP = '#!/bin/sh\ncase $1 in */alarm.mp3) echo half > "$2"; exit 1;; esac\nPATH=${PATH#*:}\nexec cp "$@"\n'
 # All that 2.1.8 kept for its owner
 SAVED = {name: f"old {name}\n" for name in (
@@ -55,16 +55,16 @@ class Launcher(unittest.TestCase):
             time.sleep(.01)
 
     def launch(self, **env):
-        """Opens Utilities and stops it, as USB storage does. True when it came up."""
+        """Opens Utilities and stops it, as USB storage does. True when it came up with all its files."""
         started, pid = self.dir / "started", self.tmp / "q2-utilities"
         env = {**os.environ, "Q2_APP_DIR": "", "STARTED": str(started), **env}
-        if subprocess.run(["/bin/sh", str(self.app / "run")], env=env, timeout=60).returncode:
-            return False
+        self.assertEqual(subprocess.run(["/bin/sh", str(self.app / "run")], env=env, timeout=60).returncode, 0)
         self.wait(started.exists)
+        failed = started.read_text().strip()
         os.kill(int(pid.read_text()), signal.SIGTERM)
         self.wait(lambda: not any(self.tmp.iterdir()))
         started.unlink()
-        return True
+        return not failed
 
     def check(self, expected):
         now = files(self.app)
@@ -104,7 +104,9 @@ class Launcher(unittest.TestCase):
         put(self.dir / "bin", {"cp": CUT_CP})
         (self.dir / "bin/cp").chmod(0o755)
         self.assertFalse(self.launch(PATH=f"{self.dir / 'bin'}{os.pathsep}{os.environ['PATH']}"))
+        # The menu service is told, and says so; test_pages.py has its part.
         self.assertNotIn("half\n", files(self.app).values())
+        self.assertFalse((self.app / ".imported").exists())
         self.assertTrue(self.launch())
         self.check(SAVED)
 
