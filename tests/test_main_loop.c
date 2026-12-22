@@ -197,6 +197,8 @@ bool menu_screen(const char *uri, enum screen *out)
 int menu_serve(void) { ++served; return 7; }
 void alarm_deadline(int64_t due) { ++alarms; alarm_due = due; }
 static int song_seconds = 60;
+static bool ringtone_there = true;
+bool ringtone_saved(void) { return ringtone_there; }
 bool ringtone_load(struct app *app, const char *context)
 {
     ++loads;
@@ -447,6 +449,24 @@ static const char *set_and_end(int at, int wait)
     if (!at) return set_and_leave(at, wait);
     raise(SIGTERM); /* Q2 Pod closes the page */
     return INTERRUPTED;
+}
+/* Without a saved ringtone the alarm would be silent: the Timer says so on its page. */
+static uint32_t page[2]; /* a sum of the picture */
+static const char *sum_page(int at, int wait)
+{
+    (void)at; (void)wait;
+    assert(shown->timer_silent == !ringtone_there);
+    page[ringtone_there] = 0;
+    for (unsigned i = 0; i < WIDTH * line; ++i) page[ringtone_there] = page[ringtone_there] * 31 + drawn[i];
+    return "k u 170";
+}
+static void check_silent_timer(void)
+{
+    for (int there = 0; there < 2; ++there) {
+        ringtone_there = there;
+        assert(run("timer", sum_page) == 0 && turn == 1);
+    }
+    assert(page[0] != page[1]);
 }
 static int64_t rings_at;
 static void still_running(void)
@@ -732,6 +752,7 @@ static void check_stopwatch(void)
 static void check_tools(void)
 {
     assert(run("timer", use_timer) == 0 && turn == 7 && alarms == 3);
+    check_silent_timer();
     check_pending_alarm();
     check_pause();
     assert(run("stopwatch", use_stopwatch) == 0 && turn == 3);

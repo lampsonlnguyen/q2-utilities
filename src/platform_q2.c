@@ -327,7 +327,10 @@ int main(int argc, char **argv)
             pair_to = app.currency.keys.to;
         }
         if(selected==RINGTONE) ringtone_load(&app,getenv("Q2_CONTEXT"));
-        if(selected==COUNTDOWN) timer_resume(&app,monotonic_ms());
+        if(selected==COUNTDOWN) {
+            timer_resume(&app,monotonic_ms());
+            app.timer_silent=!ringtone_saved(); /* once: none is saved or cleared while the Timer is open */
+        }
         typed_take(&app, selected);
         if (selected == CALENDAR) {
             time_t date = time(NULL);
