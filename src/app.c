@@ -5,6 +5,7 @@
 #include "worldclock.h"
 
 #include <errno.h>
+#include <float.h>
 #include <math.h>
 #include <stdio.h>
 #include <stdlib.h>
@@ -367,6 +368,19 @@ static void move_month(struct app *app, int delta)
     }
 }
 
+/* Drop what the rounding of doubles leaves behind: without this 48.3 - 31.1 - 17.2 is -3.55e-15. */
+static double tidy_sum(double a, double b)
+{
+    double sum = a + b, size = fabs(a) + fabs(b);
+    int places = 0;
+    for (double left = size; left < 1e12 && places < 30; left *= 10) ++places;
+    char text[400]; /* the longest double has 309 digits before the point */
+    snprintf(text, sizeof text, "%.*f", places, sum);
+    double rounded = strtod(text, NULL);
+    /* A larger change would take real digits, such as the last ones of 10/3 - 3.333. */
+    return fabs(rounded - sum) <= size * 2 * DBL_EPSILON ? rounded : sum;
+}
+
 static void calculate(struct app *app, int key)
 {
     size_t length = strlen(app->number);
@@ -405,8 +419,8 @@ static void calculate(struct app *app, int key)
     if (app->entering || !app->op) {
         double value = app->entering ? strtod(app->number, NULL) : app->total;
         switch (app->op) {
-        case '+': app->total += value; break;
-        case '-': app->total -= value; break;
+        case '+': app->total = tidy_sum(app->total, value); break;
+        case '-': app->total = tidy_sum(app->total, -value); break;
         case '*': app->total *= value; break;
         case '/':
             if (value == 0) {

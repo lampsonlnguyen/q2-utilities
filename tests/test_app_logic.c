@@ -167,6 +167,22 @@ static void calculator_logic(void)
     calc(&app, "=", "9");
     calc(&app, "C8-5=-1=", "2");
 
+    /* A double only comes close to most decimals: a sum that is zero shows 0, not what was missed. */
+    calc(&app, "C48.3-31.1-17.2=", "0");
+    calc(&app, "C0.1+0.2-0.3=", "0");
+    calc(&app, "C20000-19999.9999-0.0001=", "0");
+    calc(&app, "C4.35*100-435=", "0");
+    calc(&app, "C1.1*1.1*1.1*1.1-1.4641=", "0");
+    calc(&app, "C1234.56-1234.5=", "0.06");
+    calc(&app, "C49000000000.35-49000000000.3=", "0.05");
+    calc(&app, "C0-1234.56+1234.5=", "-0.06");
+    /* Digits that are really there stay. */
+    calc(&app, "C1/3*3=", "1");
+    calc(&app, "C10/3-3.333=", "0.000333333333333");
+    calc(&app, "C0.000001-0.0000005=", "5e-07");
+    calc(&app, "C100000000-0.01=", "99999999.99");
+    calc(&app, "C99999999999999-99999999999998=", "1");
+
     /* A result keeps being used, and typing after = starts a new number. */
     calc(&app, "C2+2=*3=", "12");
     calc(&app, "C2+2=7", "7");
