@@ -417,6 +417,27 @@ static void check_rows(void)
     }
 }
 
+/* Cities and counters that could not be read, here links to themselves, are not shown as if there were none. */
+static void check_unread(void)
+{
+    open_tool(WORLD_CLOCK);
+    assert(hides("Not Loaded"));
+    open_tool(EVENT_COUNTER);
+    assert(shows("Counter A\nCounter A") && hides("Not Loaded")); /* put together, then drawn */
+    assert(!system("mkdir -p build/host/unread && cd build/host/unread && ln -sfn tasks.tsv.clocks tasks.tsv.clocks && ln -sfn counters.tsv counters.tsv"));
+    app_init(&app, "build/host/unread/tasks.tsv");
+    app.screen = WORLD_CLOCK;
+    assert(shows("Not Loaded"));
+    typed_read(&app, (char[]){ "TYO\n" });
+    assert(app.screen == WORLD_CLOCK); /* where it says so, not on the map that was left */
+    does(CENTRE_PRESS); does(CENTRE_PRESS); /* the map, and its city */
+    assert(shows("Not Saved") && hides("Not Loaded"));
+    app_open_tool(&app, EVENT_COUNTER);
+    assert(shows("Not Loaded"));
+    does(CENTRE_PRESS);
+    assert(app.extra.counter.values[0] == 1 && shows("Not Saved") && hides("Not Loaded"));
+}
+
 static void press(int code)
 {
     struct layout layout;
@@ -845,6 +866,7 @@ int main(void)
     check_map();
     check_times();
     check_rows();
+    check_unread();
     check_calendar();
     check_cards();
     check_more();
