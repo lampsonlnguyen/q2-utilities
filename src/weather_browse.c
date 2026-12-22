@@ -407,12 +407,14 @@ static int load_units(void) {
     return unit;
 }
 
-static void save_units(int unit) {
+static int save_units(int unit) {
     FILE *f = fopen(R(UNITS_TEMP), "wb");
-    if (!f) return;
+    if (!f) return 0;
     int ok = fputc(unit ? '1' : '0', f) != EOF && !fflush(f) && !fsync(fileno(f));
     if (fclose(f)) ok = 0;
-    if (!ok || rename(R(UNITS_TEMP), R(UNITS_PATH))) unlink(R(UNITS_TEMP));
+    if (ok && !rename(R(UNITS_TEMP), R(UNITS_PATH))) return 1;
+    unlink(R(UNITS_TEMP));
+    return 0;
 }
 
 static int has_cap(const char *word) {
@@ -761,11 +763,12 @@ static void handle(char **args, int count, Reply *r) {
         refresh();
         snprintf(r->message, sizeof r->message, "Finding your location");
     } else if (!strcmp(op, "units")) {
-        pthread_mutex_lock(&state_mutex);
-        rt.units_f = !rt.units_f;
-        pthread_mutex_unlock(&state_mutex);
-        save_units(rt.units_f);
-        /* no message: the live list shows the new choice at once */
+        /* The menu thread owns the preference. Publish it only after the rename. */
+        int next = !rt.units_f;
+        if (save_units(next))
+            rt.units_f = next;
+        else
+            snprintf(r->message, sizeof r->message, "Could not save temperature units");
     } else if (!strcmp(op, "refresh")) {
         refresh();
     } else
