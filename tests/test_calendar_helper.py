@@ -323,6 +323,17 @@ class HelperTest(unittest.TestCase):
             with mock.patch.object(helper.requests, "get", return_value=first):  # there is always one more page
                 self.assertEqual(self.client.get("/events-native", headers=bearer(device)).status_code, 413)
 
+    def test_half_a_character_in_a_title_does_not_stop_the_other_events(self):
+        device = self.connect()
+        titles = ["A", "cut \ud83d", "\U0001f389 Tiệc sinh nhật 誕生日", "\udc00", "B"]
+        items = [{"summary": title, "start": {"date": "2026-12-24"}, "end": {"date": "2026-12-25"}} for title in titles]
+        with mock.patch.object(helper.requests, "post", return_value=Reply(body={"access_token": "at"})), \
+             mock.patch.object(helper.requests, "get", return_value=Reply(body={"items": items})):
+            reply = self.client.get("/events-native", headers=bearer(device))
+        self.assertEqual(reply.status_code, 200)
+        self.assertEqual([row.split("\t")[-1] for row in reply.data.decode("utf-8").splitlines()[1:]],
+                         ["A", "cut ?", titles[2], "?", "B"])
+
     def test_a_list_of_several_pages_arrives_whole_and_in_order(self):
         device = self.connect()
         now, hour = dt.datetime.now(dt.timezone.utc), dt.timedelta(hours=1)
