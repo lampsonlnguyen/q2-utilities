@@ -88,6 +88,7 @@ $(CARD)/lang/%.q2l: lang/%.q2l
 check: check-languages
 check-languages: build/host/lang_check
 	python3 tools/langpack.py check
+	python3 tests/test_langpack.py
 	./build/host/lang_check lang
 build/host/lang_check: tests/lang_check.c src/q2_lang.c src/q2_lang.h
 	mkdir -p $(@D)
