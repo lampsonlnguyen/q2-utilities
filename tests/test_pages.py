@@ -243,6 +243,26 @@ def integration(menu_binary, helper_binary):
             diagnostics = log.read_bytes()
             assert b"Weather worker started" in diagnostics
             assert b"request received" not in diagnostics and b"reply sent" not in diagnostics
+            # A worker that hangs, with no room for another connection: the menu service, which rings the
+            # timer's alarm too, says so soon instead of trying for a minute.
+            worker = int(Path(f"/proc/{app.pid}/task/{app.pid}/children").read_text())
+            os.kill(worker, signal.SIGSTOP)
+            waiting = []
+            try:
+                while len(waiting) < 50:
+                    waiting.append(socket.socket(socket.AF_UNIX, socket.SOCK_STREAM))
+                    waiting[-1].setblocking(False)
+                    if waiting[-1].connect_ex(f"{root}/tmp/q2-utilities-weather.browse.sock"):
+                        break
+                assert len(waiting) < 50
+                begin = time.monotonic()
+                assert firmware_ask(sock, "weather")[0] == "error"
+                assert time.monotonic() - begin < 10, time.monotonic() - begin
+            finally:
+                for one in waiting:
+                    one.close()
+                os.kill(worker, signal.SIGCONT)
+            assert firmware_ask(sock, "weather")[0] == "ok"
             log.write_bytes(b"x" * 65536)
             # Remove executable, kill the worker, and verify the parent
             # handles both an abnormal exit and a failed restart.

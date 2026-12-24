@@ -127,6 +127,9 @@ static int open_weather(int client)
     for (int i = 0; i < 30; ++i) {
         int fd = connect_weather();
         if (fd >= 0) return fd;
+        /* It runs but takes no more connections, or this service is asked to end. Each try would wait two seconds,
+         * and the timer's alarm with it. One that is only starting refuses at once. */
+        if (errno == EAGAIN || errno == EINTR) break;
         weather_browse_tick();
         if (!child) break;
         pause_short();
