@@ -200,7 +200,9 @@ bool currency_load(const char *path, CurrencyRates *out)
     if (!f) return false;
     bool ok = fscanf(f, "Q2FX/1 %lld %lld %d", &published, &fetched, &next.source) == 3 && published > 0 && fetched > 0 &&
               next.source >= 0 && next.source < CURRENCY_SOURCES;
-    while (ok && fscanf(f, "%7s %lf", code, &rate) == 2) {
+    char line[64], rest;
+    while (ok && fgets(line, sizeof line, f)) { /* a damaged line costs its own rate, not those after it */
+        if (!strchr(line, '\n') || sscanf(line, "%7s %lf %c", code, &rate, &rest) != 2) continue; /* nor is half a number a rate */
         int i = strlen(code) == 3 ? currency_find(code) : -1;
         if (i >= 0 && sound(rate)) next.rate[i] = rate;
     }
