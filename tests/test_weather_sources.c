@@ -266,7 +266,7 @@ static void check_forecast(void)
     }
     /* What it is now, without a whole week: used only if the other service has nothing. */
     static const struct { const char *right, *damaged; } days[] = { { "[1,2,3,", "[1,2,3,3," }, { "[1,2,3,", "[1,2," }, { "[1,2,3,", "[1;2,3," }, { "[1,2,3,", "[1,nan,3," }, { "[1,2,3,", "1,2,3," },
-        { "2026-12-22", "2026/12-22" }, { "2026-12-22", "2026-12/22" }, { "2026-12-22", "2026-12-2" }, { "2026-12-22", "2026-12-22T00" }, { "\"2026-12-22\",", "" }, { "\"daily\":", "\"weekly\":" } };
+        { "2026-12-22", "2026/12-22" }, { "2026-12-22", "2026-12/22" }, { "2026-12-22", "2026-12-2" }, { "2026-12-22", "20|6-12-22" }, { "2026-12-22", "2026-1\n-22" }, { "2026-12-22", "2026-12-2x" }, { "2026-12-22", "2026-12-22T00" }, { "\"2026-12-22\",", "" }, { "\"daily\":", "\"weekly\":" } };
     static const char whole[] = NOW("5", "50", "3") WEEK("[0,0,0,0,0,0,0]");
     for (unsigned i = 0; i < sizeof days / sizeof *days; ++i) {
         static char damaged[1000];
@@ -307,6 +307,7 @@ static void check_forecast(void)
         assert(forecast() == 1 && temp == 1 && code == now[i].code && humidity == now[i].humidity);
     }
     static const char *const nothing[] = { "{\"timeseries\":[" SAMPLE("today", "\"air_temperature\":1", "") "{}]}",
+        "{\"timeseries\":[" SAMPLE("20261221T000000Z", "\"air_temperature\":1", "") "{}]}", "{\"timeseries\":[" SAMPLE("20|6-12-21T00:00:00Z", "\"air_temperature\":1", "") "{}]}",
         "{\"timeseries\":[]}", "{\"timeseries\":{}}", "{}" };
     for (unsigned i = 0; i < sizeof nothing / sizeof *nothing; ++i) {
         body[MET] = nothing[i];

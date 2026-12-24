@@ -161,18 +161,23 @@ static int number_array(const char *json, const char *key, int *out, int count,
     return 0;
 }
 
+/* Ten characters as in "2026-12-22". A '|', a line break or a missing dash in weather/state would make all of it
+ * unreadable, the cities too. */
+static int is_date(const char *s) {
+    for (int i = 0; i < 10; i++)
+        if (i == 4 || i == 7 ? s[i] != '-' : !isdigit((unsigned char)s[i])) return 0;
+    return 1;
+}
+
 static int date_array(const char *json, char dates[][11], int count) {
     const char *p = key_at(json, "time");
     if (!p || *p++ != '[') return -1;
     for (int i = 0; i < count; i++) {
         while (isspace((unsigned char)*p)) p++;
         if (*p++ != '"') return -1;
-        for (int j = 0; j < 10; j++) {
-            if (!p[j]) return -1;
-            dates[i][j] = p[j];
-        }
+        if (!is_date(p) || p[10] != '"') return -1;
+        memcpy(dates[i], p, 10);
         dates[i][10] = 0;
-        if (dates[i][4] != '-' || dates[i][7] != '-' || p[10] != '"') return -1;
         p += 11;
         while (isspace((unsigned char)*p)) p++;
         if (*p++ != (i + 1 == count ? ']' : ',')) return -1;
@@ -431,7 +436,7 @@ static int weather_met_request(double lat, double lon, int *temp, int *humidity,
         item[length] = 0;
         char iso[40], symbol[96];
         double t, h, clouds;
-        if (value_string(item, "time", iso, sizeof iso) || strlen(iso) < 10 ||
+        if (value_string(item, "time", iso, sizeof iso) || !is_date(iso) ||
             value_number(item, "air_temperature", &t) || t < -Q2_TEMP_LIMIT || t > Q2_TEMP_LIMIT) {
             if (first) return -1; /* A later day cannot stand in for current conditions. */
             if (!next) break;
