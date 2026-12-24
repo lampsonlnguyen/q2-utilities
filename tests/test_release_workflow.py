@@ -5,6 +5,7 @@ Runs the job's own scripts, taken out of the workflow, with a stand-in for `gh` 
 repository's tags and releases in a file. Nothing leaves the machine."""
 import json
 import os
+import re
 import subprocess
 import sys
 import tempfile
@@ -193,6 +194,20 @@ class ReleaseJob(unittest.TestCase):
                 self.version(text)
                 self.assertFalse(self.run_job())
                 self.assertEqual(self.repo["calls"], [])
+
+
+class BuildJob(unittest.TestCase):
+    """The job whose ZIP is released runs nothing that was downloaded without a checksum or a signature."""
+    jobs = dict(re.findall(r"^  ([\w-]+):\n((?:    .*\n|\s*\n|  #.*\n)+)", WORKFLOW.split("\njobs:\n", 1)[1] + "\n", re.M))
+
+    def test_no_python_package_is_installed_where_the_zip_is_built(self):
+        self.assertEqual([name for name, job in self.jobs.items() if "upload-artifact@" in job], ["build"])
+        self.assertNotRegex(self.jobs["build"], r"\bpip3?\b|\bvenv\b|python3-venv")
+
+    def test_the_helper_is_tested_before_and_stops_the_build(self):
+        self.assertRegex(self.jobs["calendar-helper"], r'pip" install -r tools/calendar_helper/requirements\.txt')
+        self.assertIn("tests/test_calendar_helper.py", self.jobs["calendar-helper"])
+        self.assertIn("    needs: calendar-helper\n", self.jobs["build"])
 
 
 if __name__ == "__main__":
