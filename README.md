@@ -148,6 +148,10 @@ Utilities follows Q2 Pod’s saved theme (Minimal, Modern, Classic or Classic Mo
 
 Every screen is flat: the theme’s page and title bar with the title centred, its rows at its heights with its own chosen row, buttons and keys grey at rest and lit under the wheel. Clocks follow the Q2’s time format. Deleting a task and disconnecting Google Calendar ask first in Q2 Pod’s pop-up (`Q2_POPUP`). There is no on-screen back label: the wheel's Return key goes back. To-Do List and World Clock scroll with the wheel or a drag. Full-screen tool layouts are drawn directly; packaged launcher images are retained for firmware compatibility.
 
+## Languages
+
+Utilities shows the language Q2 Pod is set to (System settings → Language), in 33 languages besides English: menus, tools, units, currencies, dates and weather. Its translations are its own, in `lang/`, so it needs nothing else on the card. City names from a weather search, and most cities on the World Clock map, stay as the service gives them. [lang/README.md](lang/README.md) says how to correct a translation.
+
 ## Automatic builds and releases
 
 GitHub Actions tests and builds each push to `main` and every pull request. Download the **q2-utilities-card-app** artifact from a successful run, or start a build with **Actions → q2-utilities → Run workflow**.

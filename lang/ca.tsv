@@ -1,0 +1,716 @@
+# Català
+Utilities	Utilities	Utilitats
+Calendar	Calendar	Calendari
+Previous	Previous	Anterior
+Today	Today	Avui
+Tomorrow	Tomorrow	Demà
+Day	Day	Dia
+Night	Night	Nit
+Offline	Offline	Fora de línia
+No Connection	No Connection	Sense connexió
+Try Again	Try Again	Torna-ho a intentar
+Disconnect	Disconnect	Desconnecta
+Unavailable	Unavailable	No disponible
+Stop	Stop	Atura
+Running	Running	En marxa
+End	End	Final
+Preview	Preview	Escolta
+Weather	Weather	El temps
+Playing	Playing	S’està reproduint
+Searching…	Searching…	S’està cercant…
+Overcast	Overcast	Ennuvolat
+Drizzle	Drizzle	Plugims
+Rain	Rain	Pluja
+Snow	Snow	Neu
+Snow showers	Snow showers	Pluges de neu
+Energy	Energy	Energia
+Speed	Speed	Velocitat
+Time	Time	Temps
+Temperature	Temperature	Temperatura
+Skip	Skip	Omet
+Lap	Lap	Volta
+No Events	No Events	Cap esdeveniment
+Delete Task	Delete Task	Suprimeix la tasca
+Updated	Updated	Actualitzat
+Saved	Saved	Desat
+Reset	Reset	Restableix
+Pause	Pause	Pausa
+Cancel	Cancel	Cancel·la
+Save	Save	Desa
+Delete	Delete	Elimina
+Done	Done	Fet
+None	None	Cap
+Song	Song	Cançó
+Settings	Settings	Ajustos
+Connected	Connected	Connectat
+Paused	Paused	En pausa
+Frequency	Frequency	Freqüència
+Brightness	Brightness	Luminància
+Places	Places	Llocs
+Resume	Resume	Reprèn
+Start	Start	Comença
+Stopped	Stopped	Aturat
+Next	Next	Següent
+clip:Start	clip:Start	Inici
+clip:End	clip:End	Final
+World Clock	World Clock	Rellotge mundial
+Stopwatch	Stopwatch	Cronòmetre
+Timer	Timer	Temporitzador
+To-Do List	To-Do List	Llista de tasques
+Unit Converter	Unit Converter	Convertidor d’unitats
+Currency Converter	Currency Converter	Convertidor de monedes
+Metronome	Metronome	Metrònom
+Date Calculator	Date Calculator	Calculadora de dates
+Binary Calculator	Binary Calculator	Calculadora binària
+Engineering	Engineering	Enginyeria
+Event Counter	Event Counter	Comptador
+Random Generator	Random Generator	Generador aleatori
+Timer Ringtone	Timer Ringtone	To del temporitzador
+Edit Ringtone	Edit Ringtone	Edita el to
+Choose Song	Choose Song	Tria una cançó
+Preview Ringtone	Preview Ringtone	Escolta el to
+Clear Ringtone	Clear Ringtone	Treu el to
+No Ringtone	No Ringtone	Sense to
+Set Timer	Set Timer	Posa el temporitzador
+Add Time Zone	Add Time Zone	Afegeix un fus horari
+Sync Now	Sync Now	Sincronitza ara
+Swap	Swap	Intercanvia
+Updating	Updating	S’està actualitzant
+Get Rates	Get Rates	Obtén canvis
+Rates of %s	Rates of %s	Canvis del %s
+Roll	Roll	Tira
+1 Die	1 Die	1 dau
+2 Dice	2 Dice	2 daus
+Flip	Flip	Llança
+Dice	Dice	Daus
+Coin	Coin	Moneda
+Heads	Heads	Cara
+Tails	Tails	Creu
+Ohm's Law	Ohm's Law	Llei d’Ohm
+Dismiss	Dismiss	Descarta
+Mark Open	Mark Open	Pendent
+Mark Done	Mark Done	Feta
+Reset Counter?	Reset Counter?	Vols posar a zero?
+Same time as %s	Same time as %s	Mateixa hora que %s
+Daylight Saving	Daylight Saving	Horari d’estiu
+Standard Time	Standard Time	Horari estàndard
+Break	Break	Descans
+Focus	Focus	Concentració
+Runs About	Runs About	Dura uns
+Ideal, without losses	Ideal, without losses	Ideal, sense pèrdues
+Generate	Generate	Genera
+Number	Number	Nombre
+Not Saved	Not Saved	No desat
+Not Loaded	Not Loaded	No carregat
+Decimal	Decimal	Decimal
+No Rate for %s	No Rate for %s	Sense canvi per a %s
+Resistance	Resistance	Resistència
+Time's Up	Time's Up	S’ha acabat el temps
+Digital	Digital	Digital
+Analog	Analog	Analògic
+Hybrid	Hybrid	Híbrid
+That did not work	That did not work	No ha funcionat
+Playing the preview	Playing the preview	Reproduint el to
+Preparing audio	Preparing audio	Preparant l’àudio
+No waveform	No waveform	Sense forma d’ona
+Task name	Task name	Nom de la tasca
+Not Connected	Not Connected	No connectat
+Working	Working	En curs
+Synced	Synced	Sincronitzat
+Authorize on Your Phone	Authorize on Your Phone	Autoritza-ho al mòbil
+Beats	Beats	Temps
+Tap	Tap	Marca
+Mute	Mute	Silencia
+Unmute	Unmute	Activa el so
+Muted	Muted	Silenciat
+Not yet	Not yet	Encara no
+No weather yet	No weather yet	Encara no hi ha el temps
+Find a City	Find a City	Cerca una ciutat
+Saved City	Saved City	Ciutat desada
+Home City	Home City	Ciutat principal
+My Location	My Location	La meva ubicació
+Add a City	Add a City	Afegeix una ciutat
+Update Now	Update Now	Actualitza ara
+Humidity	Humidity	Humitat
+Could not search	Could not search	No s’ha pogut cercar
+No place has that name	No place has that name	Cap lloc té aquest nom
+Check the spelling	Check the spelling	Comprova l’ortografia
+Search for a place by name	Search for a place by name	Cerca un lloc pel nom
+Wi-Fi is off	Wi-Fi is off	El Wi-Fi està apagat
+Turn on Wi-Fi to get the weather	Turn on Wi-Fi to get the weather	Activa el Wi-Fi per veure el temps
+Couldn't reach the weather service	Couldn't reach the weather service	No es pot accedir al servei del temps
+Check the SD card	Check the SD card	Comprova la targeta SD
+Last update failed	Last update failed	Ha fallat l’última actualització
+Forecasts	Forecasts	Previsions
+Clear	Clear	Cel serè
+Mostly clear	Mostly clear	Majoritàriament serè
+Partly cloudy	Partly cloudy	Parcialment ennuvolat
+Cloudy	Cloudy	Ennuvolat
+Showers	Showers	Ruixats
+Thunderstorms	Thunderstorms	Tempestes
+Fog	Fog	Boira
+Automatic, from your Wi-Fi	Automatic, from your Wi-Fi	Automàtic, pel Wi-Fi
+Find My Location Automatically	Find My Location Automatically	Troba la meva ubicació
+By your internet address, not GPS	By your internet address, not GPS	Per l’adreça d’internet, no GPS
+Remove Saved City	Remove Saved City	Treu la ciutat desada
+Choose your Home City	Choose your Home City	Tria la ciutat principal
+No Saved City	No Saved City	Cap ciutat desada
+Length	Length	Longitud
+Mass	Mass	Massa
+Volume	Volume	Volum
+Area	Area	Àrea
+Data	Data	Dades
+Data Rate	Data Rate	Velocitat de dades
+Pressure	Pressure	Pressió
+Force	Force	Força
+Torque	Torque	Parell
+Fuel Economy	Fuel Economy	Consum
+Angle	Angle	Angle
+Flow	Flow	Cabal
+Density	Density	Densitat
+Acceleration	Acceleration	Acceleració
+Electric Charge	Electric Charge	Càrrega elèctrica
+Magnetic Field	Magnetic Field	Camp magnètic
+Radiation Dose	Radiation Dose	Dosi de radiació
+Countdown running	Countdown running	Compte enrere en marxa
+Paused / ready	Paused / ready	En pausa / a punt
+Keeps time while Utilities stays open	Keeps time while Utilities stays open	Compta mentre l’app és oberta
+Must be above 0	Must be above 0	Ha de ser més gran que 0
+Below absolute zero	Below absolute zero	Sota el zero absolut
+Divide by zero	Divide by zero	Divisió per zero
+Out of range	Out of range	Fora de rang
+Voltage	Voltage	Tensió
+Output	Output	Sortida
+Capacity	Capacity	Capacitat
+Battery	Battery	Bateria
+Task	Task	Tasca
+New Task	New Task	Tasca nova
+Delete Task?	Delete Task?	Vols suprimir la tasca?
+Calculator	Calculator	Calculadora
+Current	Current	Corrent
+Load	Load	Càrrega
+Power	Power	Potència
+Light	Light	Il·luminació
+Silent: No Ringtone Saved	Silent: No Ringtone Saved	Sense to: en silenci
+Divider	Divider	Divisor
+Cleared	Cleared	To tret
+Connect Google Calendar	Connect Google Calendar	Connecta Google Calendar
+Ringtone Editor	Ringtone Editor	Edita el to
+Not readable, or shorter than 5 seconds	Not readable, or shorter than 5 seconds	Menys de 5 segons, o no llegible
+Time elapsed	Time elapsed	Temps acabat
+Updating…	Updating…	S’està actualitzant…
+Working…	Working…	En curs…
+Preparing audio…	Preparing audio…	Preparant l’àudio…
+Input	Input	Entrada
+City name:	City name:	Nom de la ciutat:
+Type a place to search for	Type a place to search for	Cerca un lloc pel nom
+Disconnect?	Disconnect?	Desconnecta?
+Total %d	Total %d	Total: %d
+Before:	Before:	Abans:
+Counter %c	Counter %c	Comptador %c
+Lap %u	Lap %u	Volta %u
+Heads %d	Heads %d	Cara %d
+Tails %d	Tails %d	Creu %d
+Decimal %s	Decimal %s	Decimal %s
+Hex %s	Hex %s	Hex %s
+Binary %s	Binary %s	Binari %s
+%s ahead of %s	%s ahead of %s	%s per davant de %s
+%s behind %s	%s behind %s	%s per darrere de %s
+From Today, %s	From Today, %s	Des d’avui, %s
+Last Synced: %s	Last Synced: %s	Sincronitzat: %s
+Last Synced: Never	Last Synced: Never	Sincronitzat: —
+%u of %u	%u of %u	%u de %u
+Finding where you are…	Finding where you are…	S’està cercant…
+Where you are isn't known	Where you are isn't known	La meva ubicació
+Add one from Weather's first page	Add one from Weather's first page	Afegeix una ciutat
+Choose your Home City in Settings	Choose your Home City in Settings	Tria la ciutat principal
+Turn on Wi-Fi to search	Turn on Wi-Fi to search	El Wi-Fi està apagat
+Refresh forecasts	Refresh forecasts	Previsions
+Try again	Try again	Torna-ho a intentar
+Cities not loaded	Cities not loaded	No carregat
+Weather shows what it last got	Weather shows what it last got	Ha fallat l’última actualització
+Search again: the results changed	Search again: the results changed	No s’ha pogut cercar
+Can't save that place	Can't save that place	No desat
+Can't remove the Saved City	Can't remove the Saved City	No desat
+Can't change the Home City	Can't change the Home City	No desat
+Could not save temperature units	Could not save temperature units	No desat
+Saved City removed	Saved City removed	Cap ciutat desada
+Finding your location	Finding your location	S’està cercant…
+%.60s is your %s	%.60s is your %s	%.60s: %s
+H %s  L %s · Humidity %d%%	H %s  L %s · Humidity %d%%	%s / %s · Humitat %d%%
+Humidity %d%%	Humidity %d%%	Humitat %d%%
+%s · %s / %s · Rain %d%%	%s · %s / %s · Rain %d%%	%s · %s / %s · Pluja %d%%
+Weather unavailable - try again	Weather unavailable - try again	Temps no disponible. Torna-ho a provar
+No Songs	No Songs	—
+Folder unavailable	Folder unavailable	No disponible
+key:Clear	key:Clear	Neteja
+From	From	Min.
+To	To	Max.
+Kilometers	Kilometers	Quilòmetres
+Miles	Miles	Milles
+Meters	Meters	Metres
+Feet	Feet	Peus
+Centimeters	Centimeters	Centímetres
+Inches	Inches	Polzades
+Millimeters	Millimeters	Mil·límetres
+Yards	Yards	Iardes
+Nautical Miles	Nautical Miles	Milles nàutiques
+Micrometers	Micrometers	Micròmetres
+Nanometers	Nanometers	Nanòmetre
+Points	Points	Punts
+Fathoms	Fathoms	Braces
+Furlongs	Furlongs	Estadis
+Astronomical Units	Astronomical Units	Unitats astronòmiques
+Light-Years	Light-Years	Anys llum
+Parsecs	Parsecs	Parsecs
+Kilograms	Kilograms	Quilograms
+Pounds	Pounds	Lliures
+Grams	Grams	Grams
+Ounces	Ounces	Unces
+Milligrams	Milligrams	Mil·ligrams
+Micrograms	Micrograms	Micrograms
+Metric Tons	Metric Tons	Tones mètriques
+Stones	Stones	Pedres
+Carats	Carats	Quirats
+Grains	Grains	Grans
+Troy Ounces	Troy Ounces	Unces troy
+Celsius	Celsius	Graus Celsius
+Fahrenheit	Fahrenheit	Graus Fahrenheit
+Kelvin	Kelvin	Kelvin
+Square Meters	Square Meters	Metres quadrats
+Square Feet	Square Feet	Peus quadrats
+Square Kilometers	Square Kilometers	Quilòmetres quadrats
+Square Miles	Square Miles	Milles quadrades
+Hectares	Hectares	Hectàrees
+Acres	Acres	Acres
+Square Yards	Square Yards	Iardes quadrades
+Square Centimeters	Square Centimeters	Centímetres quadrats
+Square Inches	Square Inches	Polzades quadrades
+Liters	Liters	Litres
+US Gallons	US Gallons	Galons
+Milliliters	Milliliters	Mil·lilitres
+US Fluid Ounces	US Fluid Ounces	Unces líquides
+US Cups	US Cups	Tasses
+US Pints	US Pints	Pintes
+US Quarts	US Quarts	Quarts
+US Tablespoons	US Tablespoons	Cullerades
+US Teaspoons	US Teaspoons	Culleradetes
+Metric Cups	Metric Cups	Tasses mètriques
+UK Gallons	UK Gallons	Galons imperials
+UK Quarts	UK Quarts	Quarts imperials
+UK Fluid Ounces	UK Fluid Ounces	Unces líquides imperials
+Cubic Meters	Cubic Meters	Metres cúbics
+Cubic Centimeters	Cubic Centimeters	Centímetres cúbics
+Cubic Feet	Cubic Feet	Peus cúbics
+Cubic Inches	Cubic Inches	Polzades cúbiques
+Cubic Yards	Cubic Yards	Iardes cúbiques
+Oil Barrels	Oil Barrels	Barrils
+Kilometers/Hour	Kilometers/Hour	Quilòmetres per hora
+Miles/Hour	Miles/Hour	Milles per hora
+Meters/Second	Meters/Second	Metres per segon
+Knots	Knots	Nusos
+Speed of Light	Speed of Light	Llum
+Hours	Hours	Hores
+Minutes	Minutes	Minuts
+Seconds	Seconds	Segons
+Milliseconds	Milliseconds	Mil·lisegons
+Microseconds	Microseconds	Microsegons
+Nanoseconds	Nanoseconds	Nanosegons
+Days	Days	Dies
+Weeks	Weeks	Setmanes
+Average Months	Average Months	Ø mesos
+Average Years	Average Years	Ø anys
+Decades	Decades	Dècades
+Centuries	Centuries	Segles
+Megabytes	Megabytes	Megabytes
+Bits	Bits	Bits
+Bytes	Bytes	Bytes
+Kilobits	Kilobits	Kilobits
+Kilobytes	Kilobytes	Kilobytes
+Megabits	Megabits	Megabits
+Gigabits	Gigabits	Gigabits
+Gigabytes	Gigabytes	Gigabytes
+Terabytes	Terabytes	Terabytes
+Petabytes	Petabytes	Petabytes
+Bar	Bar	Bars
+Pounds/Sq Inch	Pounds/Sq Inch	Lliures per polzada quadrada
+Pascals	Pascals	Pascals
+Hectopascals	Hectopascals	Hectopascals
+Kilopascals	Kilopascals	Quilopascals
+Megapascals	Megapascals	Megapascals
+Millibars	Millibars	Mil·libars
+Atmospheres	Atmospheres	Atmosferes
+mm of Mercury	mm of Mercury	Mil·límetres de mercuri
+Inches of Mercury	Inches of Mercury	Polzades de mercuri
+Kilojoules	Kilojoules	Quilojoules
+Kilocalories	Kilocalories	Quilocalories
+Joules	Joules	Joules
+Calories	Calories	Calories
+Kilowatt-Hours	Kilowatt-Hours	Quilowatts hora
+US Therms	US Therms	Unitats tèrmiques americanes
+Electronvolts	Electronvolts	Electrons-volt
+Kilowatts	Kilowatts	Quilowatts
+Horsepower	Horsepower	Cavalls de vapor
+Watts	Watts	Watts
+Milliwatts	Milliwatts	Mil·liwatts
+Megawatts	Megawatts	Megawatts
+Newtons	Newtons	Newtons
+Pounds-Force	Pounds-Force	Lliures de força
+Newton-Meters	Newton-Meters	Newtons-metre
+Pound-Feet	Pound-Feet	Lliures-peu
+Degrees	Degrees	Graus
+Radians	Radians	Radiants
+Arcminutes	Arcminutes	Minuts d’arc
+Arcseconds	Arcseconds	Segons d’arc
+Turns	Turns	Revolució
+Hertz	Hertz	Hertz
+Kilohertz	Kilohertz	Quilohertz
+Megahertz	Megahertz	Megahertz
+Gigahertz	Gigahertz	Gigahertz
+US Miles/Gallon	US Miles/Gallon	Milles per galó
+Liters/100 km	Liters/100 km	Litres per 100 quilòmetres
+UK Miles/Gallon	UK Miles/Gallon	Milles per galó imperial
+Meters/Second Sq	Meters/Second Sq	Metres per segon al quadrat
+Standard Gravity	Standard Gravity	Força G
+Lux	Lux	Lux
+Months	Months	Mesos
+Square Millimeters	Square Millimeters	mm²
+Feet/Second	Feet/Second	ft/s
+Centimeters/Second	Centimeters/Second	cm/s
+Mebibytes	Mebibytes	MiB
+Kibibytes	Kibibytes	KiB
+Gibibytes	Gibibytes	GiB
+Tebibytes	Tebibytes	TiB
+Pebibytes	Pebibytes	PiB
+Megabits/Second	Megabits/Second	Mbit/s
+Megabytes/Second	Megabytes/Second	MB/s
+Bits/Second	Bits/Second	bit/s
+Kilobits/Second	Kilobits/Second	kbit/s
+Kilobytes/Second	Kilobytes/Second	kB/s
+Mebibytes/Second	Mebibytes/Second	MiB/s
+Gigabits/Second	Gigabits/Second	Gbit/s
+Gigabytes/Second	Gigabytes/Second	GB/s
+Inches of Water	Inches of Water	inH2O
+Megajoules	Megajoules	MJ
+Watt-Hours	Watt-Hours	Wh
+Foot-Pounds	Foot-Pounds	ft-lbf
+BTU/Hour	BTU/Hour	BTU/h
+Foot-Pounds/Second	Foot-Pounds/Second	ft-lbf/s
+Kilonewtons	Kilonewtons	kN
+Kilograms-Force	Kilograms-Force	kgf
+Grams-Force	Grams-Force	gf
+Ounces-Force	Ounces-Force	ozf
+Pound-Inches	Pound-Inches	lbf-in
+Ounce-Inches	Ounce-Inches	ozf-in
+Kilogram-Meters	Kilogram-Meters	kgf-m
+Kilogram-Centimeters	Kilogram-Centimeters	kgf-cm
+Milliradians	Milliradians	mrad
+Gradians	Gradians	gon
+Radians/Second	Radians/Second	rad/s
+Kilometers/Liter	Kilometers/Liter	km/L
+Kilograms/Cubic m	Kilograms/Cubic m	kg/m³
+Pounds/Cubic Foot	Pounds/Cubic Foot	lb/ft³
+Grams/Cubic cm	Grams/Cubic cm	g/cm³
+Pounds/Cubic Inch	Pounds/Cubic Inch	lb/in³
+Pounds/US Gallon	Pounds/US Gallon	lb/gal (US)
+Liters/Minute	Liters/Minute	L/min
+US Gallons/Minute	US Gallons/Minute	gal/min (US)
+Liters/Second	Liters/Second	L/s
+Milliliters/Minute	Milliliters/Minute	mL/min
+Cubic Meters/Hour	Cubic Meters/Hour	m³/h
+Cubic Feet/Minute	Cubic Feet/Minute	ft³/min
+Feet/Second Sq	Feet/Second Sq	ft/s²
+Milliamp-Hours	Milliamp-Hours	mAh
+Coulombs	Coulombs	C
+Amp-Hours	Amp-Hours	Ah
+Foot-Candles	Foot-Candles	fc
+Nits	Nits	cd/m²
+Teslas	Teslas	T
+Milliteslas	Milliteslas	mT
+Microteslas	Microteslas	µT
+Millisieverts	Millisieverts	mSv
+Sieverts	Sieverts	Sv
+Microsieverts	Microsieverts	µSv
+Turns/Minute (RPM)	Turns/Minute (RPM)	RPM
+Beats/Minute (BPM)	Beats/Minute (BPM)	BPM
+UK Pints	UK Pints	pt (UK)
+US Tons	US Tons	t (US)
+UK Tons	UK Tons	t (UK)
+%dh	%dh	%d h
+%dh %02dm	%dh %02dm	%d h %02d min
+%.3g min	%.3g min	%.3g min
+%.3g hours	%.3g hours	%.3g h
+%.3g days	%.3g days	%.3g dies
+%.3g years	%.3g years	%.3g anys
++1 Day	+1 Day	+1 dia
+-1 Day	-1 Day	-1 dia
+%d sec	%d sec	%d s
+In %lld days	In %lld days	D’aquí a %lld dies
+%lld days ago	%lld days ago	Fa %lld dies
+month:January	month:January	de gener
+title:January	title:January	Gener
+mon:Jan	mon:Jan	de gen.
+month:February	month:February	de febrer
+title:February	title:February	Febrer
+mon:Feb	mon:Feb	de febr.
+month:March	month:March	de març
+title:March	title:March	Març
+mon:Mar	mon:Mar	de març
+month:April	month:April	d’abril
+title:April	title:April	Abril
+mon:Apr	mon:Apr	d’abr.
+month:May	month:May	de maig
+title:May	title:May	Maig
+mon:May	mon:May	de maig
+month:June	month:June	de juny
+title:June	title:June	Juny
+mon:Jun	mon:Jun	de juny
+month:July	month:July	de juliol
+title:July	title:July	Juliol
+mon:Jul	mon:Jul	de jul.
+month:August	month:August	d’agost
+title:August	title:August	Agost
+mon:Aug	mon:Aug	d’ag.
+month:September	month:September	de setembre
+title:September	title:September	Setembre
+mon:Sep	mon:Sep	de set.
+month:October	month:October	d’octubre
+title:October	title:October	Octubre
+mon:Oct	mon:Oct	d’oct.
+month:November	month:November	de novembre
+title:November	title:November	Novembre
+mon:Nov	mon:Nov	de nov.
+month:December	month:December	de desembre
+title:December	title:December	Desembre
+mon:Dec	mon:Dec	de des.
+day:Monday	day:Monday	Dilluns
+wd:Mon	wd:Mon	dl.
+col:Mo	col:Mo	dl.
+day:Tuesday	day:Tuesday	Dimarts
+wd:Tue	wd:Tue	dt.
+col:Tu	col:Tu	dt.
+day:Wednesday	day:Wednesday	Dimecres
+wd:Wed	wd:Wed	dc.
+col:We	col:We	dc.
+day:Thursday	day:Thursday	Dijous
+wd:Thu	wd:Thu	dj.
+col:Th	col:Th	dj.
+day:Friday	day:Friday	Divendres
+wd:Fri	wd:Fri	dv.
+col:Fr	col:Fr	dv.
+day:Saturday	day:Saturday	Dissabte
+wd:Sat	wd:Sat	ds.
+col:Sa	col:Sa	ds.
+day:Sunday	day:Sunday	Diumenge
+wd:Sun	wd:Sun	dg.
+col:Su	col:Su	dg.
+AM	AM	a. m.
+PM	PM	p. m.
+%d %s %d	%d %s %d	%d %s %d
+%d %s	%d %s	%d %s
+title:%s %d	title:%s %d	%s %d
+US Dollar	US Dollar	Dòlar dels Estats Units
+Euro	Euro	Euro
+British Pound	British Pound	Lliura esterlina
+Japanese Yen	Japanese Yen	Ien
+Chinese Yuan	Chinese Yuan	Iuan
+Vietnamese Dong	Vietnamese Dong	Dong vietnamita
+South Korean Won	South Korean Won	Won sud-coreà
+Australian Dollar	Australian Dollar	Dòlar australià
+Canadian Dollar	Canadian Dollar	Dòlar canadenc
+Singapore Dollar	Singapore Dollar	Dòlar de Singapur
+Hong Kong Dollar	Hong Kong Dollar	Dòlar de Hong Kong
+Taiwan Dollar	Taiwan Dollar	Nou dòlar de Taiwan
+Thai Baht	Thai Baht	Baht
+Indian Rupee	Indian Rupee	Rupia índia
+Swiss Franc	Swiss Franc	Franc suís
+Mexican Peso	Mexican Peso	Peso mexicà
+Philippine Peso	Philippine Peso	Peso filipí
+Malaysian Ringgit	Malaysian Ringgit	Ringgit
+Indonesian Rupiah	Indonesian Rupiah	Rupia indonèsia
+NZ Dollar	NZ Dollar	Dòlar neozelandès
+Afghan Afghani	Afghan Afghani	Afgani afganès
+Albanian Lek	Albanian Lek	Lek
+Algerian Dinar	Algerian Dinar	Dinar algerià
+Angolan Kwanza	Angolan Kwanza	Kwanza angolès
+Argentine Peso	Argentine Peso	Peso argentí
+Armenian Dram	Armenian Dram	Dram
+Aruban Florin	Aruban Florin	Florí d’Aruba
+Azerbaijani Manat	Azerbaijani Manat	Manat azerbaidjanès
+Bahamian Dollar	Bahamian Dollar	Dòlar de les Bahames
+Bahraini Dinar	Bahraini Dinar	Dinar de Bahrain
+Bangladeshi Taka	Bangladeshi Taka	Taka
+Barbadian Dollar	Barbadian Dollar	Dòlar de Barbados
+Belarusian Ruble	Belarusian Ruble	Ruble belarús
+Belize Dollar	Belize Dollar	Dòlar de Belize
+Bermudian Dollar	Bermudian Dollar	Dòlar de les Bermudes
+Bhutan Ngultrum	Bhutan Ngultrum	Ngultrum de Bhutan
+Bolivian Boliviano	Bolivian Boliviano	Bolivià
+Bosnian Mark	Bosnian Mark	Marc convertible de Bòsnia i Hercegovina
+Botswana Pula	Botswana Pula	Pula de Botswana
+Brazilian Real	Brazilian Real	Real brasiler
+Brunei Dollar	Brunei Dollar	Dòlar de Brunei
+Burundian Franc	Burundian Franc	Franc de Burundi
+Cambodian Riel	Cambodian Riel	Riel cambodjà
+Cape Verde	Cape Verde	Cap Verd
+Cayman Dollar	Cayman Dollar	Dòlar de les illes Caiman
+Central Africa	Central Africa	Franc CFA BEAC
+CFP Franc	CFP Franc	Franc CFP
+Chilean Peso	Chilean Peso	Peso xilè
+Colombian Peso	Colombian Peso	Peso colombià
+Comorian Franc	Comorian Franc	Franc de les Comores
+Congolese Franc	Congolese Franc	Franc congolès
+Costa Rican Colon	Costa Rican Colon	Colon costa-riqueny
+Cuban Peso	Cuban Peso	Peso cubà
+Czech Koruna	Czech Koruna	Corona txeca
+Danish Krone	Danish Krone	Corona danesa
+Djibouti Franc	Djibouti Franc	Franc de Djibouti
+Dominican Peso	Dominican Peso	Peso dominicà
+East Caribbean	East Caribbean	Dòlar del Carib Oriental
+Egyptian Pound	Egyptian Pound	Lliura egípcia
+Eritrean Nakfa	Eritrean Nakfa	Nakfa eritreu
+Eswatini Lilangeni	Eswatini Lilangeni	Lilangeni swazi
+Ethiopian Birr	Ethiopian Birr	Birr etíop
+Falkland Pound	Falkland Pound	Lliura de les illes Malvines
+Fijian Dollar	Fijian Dollar	Dòlar fijià
+Gambian Dalasi	Gambian Dalasi	Dalasi gambià
+Georgian Lari	Georgian Lari	Lari
+Ghanaian Cedi	Ghanaian Cedi	Cedi ghanès
+Gibraltar Pound	Gibraltar Pound	Lliura de Gibraltar
+Guatemala	Guatemala	Quetzal
+Guinean Franc	Guinean Franc	Franc guineà
+Guyanese Dollar	Guyanese Dollar	Dòlar de Guyana
+Haitian Gourde	Haitian Gourde	Gourde
+Honduran Lempira	Honduran Lempira	Lempira
+Hungarian Forint	Hungarian Forint	Fòrint
+Icelandic Krona	Icelandic Krona	Corona islandesa
+Iranian Rial	Iranian Rial	Rial iranià
+Iraqi Dinar	Iraqi Dinar	Dinar iraquià
+Israeli Shekel	Israeli Shekel	Nou xéquel israelià
+Jamaican Dollar	Jamaican Dollar	Dòlar jamaicà
+Jordanian Dinar	Jordanian Dinar	Dinar jordà
+Kazakh Tenge	Kazakh Tenge	Tenge
+Kenyan Shilling	Kenyan Shilling	Xíling kenyà
+Kuwaiti Dinar	Kuwaiti Dinar	Dinar kuwaitià
+Kyrgyz Som	Kyrgyz Som	Som kirguís
+Lao Kip	Lao Kip	Kip laosià
+Lebanese Pound	Lebanese Pound	Lliura libanesa
+Lesotho Loti	Lesotho Loti	Loti
+Liberian Dollar	Liberian Dollar	Dòlar liberià
+Libyan Dinar	Libyan Dinar	Dinar libi
+Macanese Pataca	Macanese Pataca	Pataca de Macau
+Macedonian Denar	Macedonian Denar	Dinar macedoni
+Malagasy Ariary	Malagasy Ariary	Ariary malgaix
+Malawian Kwacha	Malawian Kwacha	Kwacha malawià
+Maldivian Rufiyaa	Maldivian Rufiyaa	Rupia de les Maldives
+Mauritania	Mauritania	Ouguiya maurità
+Mauritian Rupee	Mauritian Rupee	Rupia mauriciana
+Moldovan Leu	Moldovan Leu	Leu moldau
+Mongolian Tugrik	Mongolian Tugrik	Tögrög mongol
+Moroccan Dirham	Moroccan Dirham	Dírham marroquí
+Mozambique	Mozambique	Metical moçambiquès
+Myanmar Kyat	Myanmar Kyat	Kyat de Myanmar
+Namibian Dollar	Namibian Dollar	Dòlar namibià
+Nepalese Rupee	Nepalese Rupee	Rupia nepalesa
+Nicaragua	Nicaragua	Córdoba nicaragüenc
+Nigerian Naira	Nigerian Naira	Naira nigerià
+Norwegian Krone	Norwegian Krone	Corona noruega
+Omani Rial	Omani Rial	Rial omanita
+Pakistani Rupee	Pakistani Rupee	Rupia pakistanesa
+Panama	Panama	Balboa
+Papua Kina	Papua Kina	Kina
+Paraguay Guarani	Paraguay Guarani	Guaraní
+Peruvian Sol	Peruvian Sol	Sol
+Polish Zloty	Polish Zloty	Zloty
+Qatari Riyal	Qatari Riyal	Rial de Qatar
+Romanian Leu	Romanian Leu	Leu romanès
+Russian Ruble	Russian Ruble	Ruble
+Rwandan Franc	Rwandan Franc	Franc de Ruanda
+Saint Helena	Saint Helena	Lliura de Santa Helena
+Samoan Tala	Samoan Tala	Tala samoà
+Sao Tome Dobra	Sao Tome Dobra	Dobra de São Tomé i Príncipe
+Saudi Riyal	Saudi Riyal	Rial saudita
+Serbian Dinar	Serbian Dinar	Dinar serbi
+Seychelles Rupee	Seychelles Rupee	Rupia de les Seychelles
+Sierra Leone	Sierra Leone	Leone de Sierra Leone
+Solomon Dollar	Solomon Dollar	Dòlar de les illes Salomó
+Somali Shilling	Somali Shilling	Xíling somali
+South African Rand	South African Rand	Rand sud-africà
+South Sudan	South Sudan	Lliura del Sudan del Sud
+Sri Lankan Rupee	Sri Lankan Rupee	Rupia de Sri Lanka
+Sudanese Pound	Sudanese Pound	Lliura sudanesa
+Suriname Dollar	Suriname Dollar	Dòlar de Surinam
+Swedish Krona	Swedish Krona	Corona sueca
+Syrian Pound	Syrian Pound	Lliura siriana
+Tajik Somoni	Tajik Somoni	Somoni tadjik
+Tanzanian Shilling	Tanzanian Shilling	Xíling tanzà
+Tongan Paanga	Tongan Paanga	Pa‘anga tongà
+Trinidad Dollar	Trinidad Dollar	Dòlar de Trinitat i Tobago
+Tunisian Dinar	Tunisian Dinar	Dinar tunisià
+Turkish Lira	Turkish Lira	Lira turca
+Turkmen Manat	Turkmen Manat	Manat turcman
+UAE Dirham	UAE Dirham	Dírham dels Emirats Àrabs Units
+Ugandan Shilling	Ugandan Shilling	Xíling ugandès
+Ukrainian Hryvnia	Ukrainian Hryvnia	Hrívnia
+Uruguayan Peso	Uruguayan Peso	Peso uruguaià
+Uzbek Som	Uzbek Som	Som uzbek
+Vanuatu Vatu	Vanuatu Vatu	Vatu de Vanuatu
+Venezuelan Bolivar	Venezuelan Bolivar	Bolívar veneçolà
+West African Franc	West African Franc	Franc CFA BCEAO
+Yemeni Rial	Yemeni Rial	Rial iemenita
+Zambian Kwacha	Zambian Kwacha	Kwacha zambià
+Honolulu	Honolulu	Honolulu
+Moscow	Moscow	Moscou
+Ho Chi Minh City	Ho Chi Minh City	Hồ Chí Minh
+South Georgia	South Georgia	Geòrgia del Sud
+Kathmandu	Kathmandu	Katmandú
+Yangon	Yangon	Yangon
+United States	United States	Estats Units
+United Kingdom	United Kingdom	Regne Unit
+France	France	França
+Germany	Germany	Alemanya
+Russia	Russia	Rússia
+United Arab Emirates	United Arab Emirates	Emirats Àrabs Units
+India	India	Índia
+Vietnam	Vietnam	Vietnam
+Singapore	Singapore	Singapur
+Japan	Japan	Japó
+Australia	Australia	Austràlia
+New Zealand	New Zealand	Nova Zelanda
+Los Angeles	Los Angeles	Los Angeles
+New York	New York	Nova York
+Chicago	Chicago	Chicago
+Denver	Denver	Denver
+London	London	Londres
+Paris	Paris	París
+Berlin	Berlin	Berlín
+Dubai	Dubai	Dubai
+Mumbai	Mumbai	Mumbai
+Tokyo	Tokyo	Tòquio
+Sydney	Sydney	Sydney
+Auckland	Auckland	Auckland
+Pago Pago	Pago Pago	Pago Pago
+Marquesas	Marquesas	Marqueses
+Gambier Islands	Gambier Islands	Gambier Islands
+Pitcairn	Pitcairn	Pitcairn
+Phoenix	Phoenix	Phoenix
+Bogota	Bogota	Bogotà
+San Juan	San Juan	San Juan
+Buenos Aires	Buenos Aires	Buenos Aires
+Accra	Accra	Accra
+Lagos	Lagos	Lagos
+Johannesburg	Johannesburg	Johannesburg
+Nairobi	Nairobi	Nairobi
+Tehran	Tehran	Teheran
+Muscat	Muscat	Masqat
+Kabul	Kabul	Kabul
+Karachi	Karachi	Karachi
+Dhaka	Dhaka	Dhaka
+Eucla	Eucla	Eucla
+Darwin	Darwin	Darwin
+Brisbane	Brisbane	Brisbane
+Noumea	Noumea	Nouméa
+Tarawa	Tarawa	Tarawa
+Apia	Apia	Apia
+Kiritimati	Kiritimati	Kiritimati
+Caribbean Guilder	Caribbean Guilder	Caribbean Guilder

@@ -1,0 +1,716 @@
+# Română
+Utilities	Utilities	Utilități
+Calendar	Calendar	Calendar
+Previous	Previous	Precedent
+Today	Today	Astăzi
+Tomorrow	Tomorrow	Mâine
+Day	Day	Zi
+Night	Night	Noapte
+Offline	Offline	Offline
+No Connection	No Connection	Fără conexiune
+Try Again	Try Again	Reîncearcă
+Disconnect	Disconnect	Deconectează
+Unavailable	Unavailable	Indisponibil
+Stop	Stop	Oprește
+Running	Running	În curs
+End	End	Sfârșit
+Preview	Preview	Ascultă
+Weather	Weather	Vremea
+Playing	Playing	Redare
+Searching…	Searching…	Se caută…
+Overcast	Overcast	Înnorat
+Drizzle	Drizzle	Burniță
+Rain	Rain	Ploaie
+Snow	Snow	Zăpadă
+Snow showers	Snow showers	Averse de ninsoare
+Energy	Energy	Energie
+Speed	Speed	Viteză
+Time	Time	Timp
+Temperature	Temperature	Temperatură
+Skip	Skip	Sari
+Lap	Lap	Tură
+No Events	No Events	Niciun eveniment
+Delete Task	Delete Task	Șterge sarcina
+Updated	Updated	Actualizat
+Saved	Saved	Salvat
+Reset	Reset	Resetare
+Pause	Pause	Pauză
+Cancel	Cancel	Anulează
+Save	Save	Salvează
+Delete	Delete	Şterge
+Done	Done	Gata
+None	None	Niciuna
+Song	Song	Melodie
+Settings	Settings	Setări
+Connected	Connected	Conectat
+Paused	Paused	Pauză
+Frequency	Frequency	Frecvenţă
+Brightness	Brightness	Luminanță
+Places	Places	Locuri
+Resume	Resume	Reia
+Start	Start	Începe
+Stopped	Stopped	Oprit
+Next	Next	Următorul
+clip:Start	clip:Start	Început
+clip:End	clip:End	Sfârșit
+World Clock	World Clock	Ceas mondial
+Stopwatch	Stopwatch	Cronometru
+Timer	Timer	Temporizator
+To-Do List	To-Do List	Listă de sarcini
+Unit Converter	Unit Converter	Convertor de unități
+Currency Converter	Currency Converter	Convertor valutar
+Metronome	Metronome	Metronom
+Date Calculator	Date Calculator	Calculator de date
+Binary Calculator	Binary Calculator	Calculator binar
+Engineering	Engineering	Inginerie
+Event Counter	Event Counter	Contor
+Random Generator	Random Generator	Generator aleatoriu
+Timer Ringtone	Timer Ringtone	Sunet temporizator
+Edit Ringtone	Edit Ringtone	Editează sunetul
+Choose Song	Choose Song	Alege melodia
+Preview Ringtone	Preview Ringtone	Ascultă sunetul
+Clear Ringtone	Clear Ringtone	Elimină sunetul
+No Ringtone	No Ringtone	Fără sunet
+Set Timer	Set Timer	Setează temporizatorul
+Add Time Zone	Add Time Zone	Adaugă fus orar
+Sync Now	Sync Now	Sincronizează acum
+Swap	Swap	Schimbă
+Updating	Updating	Se actualizează
+Get Rates	Get Rates	Preia cursurile
+Rates of %s	Rates of %s	Cursuri din %s
+Roll	Roll	Aruncă
+1 Die	1 Die	1 zar
+2 Dice	2 Dice	2 zaruri
+Flip	Flip	Aruncă
+Dice	Dice	Zaruri
+Coin	Coin	Monedă
+Heads	Heads	Cap
+Tails	Tails	Pajură
+Ohm's Law	Ohm's Law	Legea lui Ohm
+Dismiss	Dismiss	Închide
+Mark Open	Mark Open	Nefăcută
+Mark Done	Mark Done	Făcută
+Reset Counter?	Reset Counter?	Resetezi contorul?
+Same time as %s	Same time as %s	Aceeași oră ca %s
+Daylight Saving	Daylight Saving	Ora de vară
+Standard Time	Standard Time	Ora standard
+Break	Break	Pauză
+Focus	Focus	Concentrare
+Runs About	Runs About	Ține cam
+Ideal, without losses	Ideal, without losses	Ideal, fără pierderi
+Generate	Generate	Generează
+Number	Number	Număr
+Not Saved	Not Saved	Nesalvat
+Not Loaded	Not Loaded	Neîncărcat
+Decimal	Decimal	Zecimal
+No Rate for %s	No Rate for %s	Fără curs pentru %s
+Resistance	Resistance	Rezistență
+Time's Up	Time's Up	Timpul a expirat
+Digital	Digital	Digital
+Analog	Analog	Analogic
+Hybrid	Hybrid	Hibrid
+That did not work	That did not work	Nu a mers
+Playing the preview	Playing the preview	Se redă sunetul
+Preparing audio	Preparing audio	Se pregătește sunetul
+No waveform	No waveform	Fără formă de undă
+Task name	Task name	Numele sarcinii
+Not Connected	Not Connected	Neconectat
+Working	Working	În lucru
+Synced	Synced	Sincronizat
+Authorize on Your Phone	Authorize on Your Phone	Autorizează pe telefon
+Beats	Beats	Bătăi
+Tap	Tap	Atinge
+Mute	Mute	Fără sunet
+Unmute	Unmute	Pornește sunetul
+Muted	Muted	Fără sunet
+Not yet	Not yet	Încă nu
+No weather yet	No weather yet	Încă nu există date meteo
+Find a City	Find a City	Caută un oraș
+Saved City	Saved City	Oraș salvat
+Home City	Home City	Orașul meu
+My Location	My Location	Locația mea
+Add a City	Add a City	Adaugă un oraș
+Update Now	Update Now	Actualizează
+Humidity	Humidity	Umiditate
+Could not search	Could not search	Căutarea a eșuat
+No place has that name	No place has that name	Niciun loc cu acest nume
+Check the spelling	Check the spelling	Verifică ortografia
+Search for a place by name	Search for a place by name	Caută un loc după nume
+Wi-Fi is off	Wi-Fi is off	Wi-Fi este oprit
+Turn on Wi-Fi to get the weather	Turn on Wi-Fi to get the weather	Pornește Wi-Fi pentru vreme
+Couldn't reach the weather service	Couldn't reach the weather service	Serviciul meteo nu răspunde
+Check the SD card	Check the SD card	Verifică cardul SD
+Last update failed	Last update failed	Ultima actualizare a eșuat
+Forecasts	Forecasts	Prognoze
+Clear	Clear	Senin
+Mostly clear	Mostly clear	Mai mult senin
+Partly cloudy	Partly cloudy	Parțial noros
+Cloudy	Cloudy	Noros
+Showers	Showers	Averse
+Thunderstorms	Thunderstorms	Furtuni
+Fog	Fog	Ceață
+Automatic, from your Wi-Fi	Automatic, from your Wi-Fi	Automat, prin Wi-Fi
+Find My Location Automatically	Find My Location Automatically	Găsește-mi locația automat
+By your internet address, not GPS	By your internet address, not GPS	După adresa de internet, nu GPS
+Remove Saved City	Remove Saved City	Elimină orașul salvat
+Choose your Home City	Choose your Home City	Alege orașul tău
+No Saved City	No Saved City	Niciun oraș salvat
+Length	Length	Lungime
+Mass	Mass	Masă
+Volume	Volume	Volum
+Area	Area	Suprafață
+Data	Data	Date
+Data Rate	Data Rate	Rată de date
+Pressure	Pressure	Presiune
+Force	Force	Forță
+Torque	Torque	Cuplu
+Fuel Economy	Fuel Economy	Consum
+Angle	Angle	Unghi
+Flow	Flow	Debit
+Density	Density	Densitate
+Acceleration	Acceleration	Accelerație
+Electric Charge	Electric Charge	Sarcină electrică
+Magnetic Field	Magnetic Field	Câmp magnetic
+Radiation Dose	Radiation Dose	Doză de radiații
+Countdown running	Countdown running	Numărătoare în curs
+Paused / ready	Paused / ready	În pauză / gata
+Keeps time while Utilities stays open	Keeps time while Utilities stays open	Numără cât aplicația e deschisă
+Must be above 0	Must be above 0	Trebuie să fie peste 0
+Below absolute zero	Below absolute zero	Sub zero absolut
+Divide by zero	Divide by zero	Împărțire la zero
+Out of range	Out of range	În afara intervalului
+Voltage	Voltage	Tensiune
+Output	Output	Ieșire
+Capacity	Capacity	Capacitate
+Battery	Battery	Baterie
+Task	Task	Sarcină
+New Task	New Task	Sarcină nouă
+Delete Task?	Delete Task?	Ștergi sarcina?
+Calculator	Calculator	Calculator
+Current	Current	Curent
+Load	Load	Sarcină
+Power	Power	Putere
+Light	Light	Iluminare
+Silent: No Ringtone Saved	Silent: No Ringtone Saved	Fără sunet: silențios
+Divider	Divider	Divizor
+Cleared	Cleared	Sunet eliminat
+Connect Google Calendar	Connect Google Calendar	Conectează Google Calendar
+Ringtone Editor	Ringtone Editor	Editează sunetul
+Not readable, or shorter than 5 seconds	Not readable, or shorter than 5 seconds	Sub 5 secunde sau ilizibil
+Time elapsed	Time elapsed	Timpul a expirat
+Updating…	Updating…	Se actualizează…
+Working…	Working…	În lucru…
+Preparing audio…	Preparing audio…	Se pregătește sunetul…
+Input	Input	Intrare
+City name:	City name:	Numele orașului:
+Type a place to search for	Type a place to search for	Caută un loc după nume
+Disconnect?	Disconnect?	Deconectează?
+Total %d	Total %d	Total: %d
+Before:	Before:	Înainte:
+Counter %c	Counter %c	Contor %c
+Lap %u	Lap %u	Tură %u
+Heads %d	Heads %d	Cap %d
+Tails %d	Tails %d	Pajură %d
+Decimal %s	Decimal %s	Zecimal %s
+Hex %s	Hex %s	Hex %s
+Binary %s	Binary %s	Binar %s
+%s ahead of %s	%s ahead of %s	%s înaintea: %s
+%s behind %s	%s behind %s	%s în urma: %s
+From Today, %s	From Today, %s	De azi, %s
+Last Synced: %s	Last Synced: %s	Sincronizat: %s
+Last Synced: Never	Last Synced: Never	Sincronizat: —
+%u of %u	%u of %u	%u din %u
+Finding where you are…	Finding where you are…	Se caută…
+Where you are isn't known	Where you are isn't known	Locația mea
+Add one from Weather's first page	Add one from Weather's first page	Adaugă un oraș
+Choose your Home City in Settings	Choose your Home City in Settings	Alege orașul tău
+Turn on Wi-Fi to search	Turn on Wi-Fi to search	Wi-Fi este oprit
+Refresh forecasts	Refresh forecasts	Prognoze
+Try again	Try again	Reîncearcă
+Cities not loaded	Cities not loaded	Neîncărcat
+Weather shows what it last got	Weather shows what it last got	Ultima actualizare a eșuat
+Search again: the results changed	Search again: the results changed	Căutarea a eșuat
+Can't save that place	Can't save that place	Nesalvat
+Can't remove the Saved City	Can't remove the Saved City	Nesalvat
+Can't change the Home City	Can't change the Home City	Nesalvat
+Could not save temperature units	Could not save temperature units	Nesalvat
+Saved City removed	Saved City removed	Niciun oraș salvat
+Finding your location	Finding your location	Se caută…
+%.60s is your %s	%.60s is your %s	%.60s: %s
+H %s  L %s · Humidity %d%%	H %s  L %s · Humidity %d%%	%s / %s · Umiditate %d%%
+Humidity %d%%	Humidity %d%%	Umiditate %d%%
+%s · %s / %s · Rain %d%%	%s · %s / %s · Rain %d%%	%s · %s / %s · Ploaie %d%%
+Weather unavailable - try again	Weather unavailable - try again	Vremea nu e disponibilă. Încearcă din nou
+No Songs	No Songs	—
+Folder unavailable	Folder unavailable	Indisponibil
+key:Clear	key:Clear	Goleşte
+From	From	Min.
+To	To	Max.
+Kilometers	Kilometers	Kilometri
+Miles	Miles	Mile
+Meters	Meters	Metri
+Feet	Feet	Picioare
+Centimeters	Centimeters	Centimetri
+Inches	Inches	Inchi
+Millimeters	Millimeters	Milimetri
+Yards	Yards	Iarzi
+Nautical Miles	Nautical Miles	Mile nautice
+Micrometers	Micrometers	Micrometri
+Nanometers	Nanometers	Nanometri
+Points	Points	Puncte
+Fathoms	Fathoms	Fathomi
+Furlongs	Furlongs	Furlongi
+Astronomical Units	Astronomical Units	Unități astronomice
+Light-Years	Light-Years	Ani lumină
+Parsecs	Parsecs	Parseci
+Kilograms	Kilograms	Kilograme
+Pounds	Pounds	Livre
+Grams	Grams	Grame
+Ounces	Ounces	Uncii
+Milligrams	Milligrams	Miligrame
+Micrograms	Micrograms	Micrograme
+Metric Tons	Metric Tons	Tone metrice
+Stones	Stones	Stone
+Carats	Carats	Carate
+Grains	Grains	Boabă
+Troy Ounces	Troy Ounces	Uncii monetare
+Celsius	Celsius	Grade Celsius
+Fahrenheit	Fahrenheit	Grade Fahrenheit
+Kelvin	Kelvin	Kelvini
+Square Meters	Square Meters	Metri pătrați
+Square Feet	Square Feet	Picioare pătrate
+Square Kilometers	Square Kilometers	Kilometri pătrați
+Square Miles	Square Miles	Mile pătrate
+Hectares	Hectares	Hectare
+Acres	Acres	Acri
+Square Yards	Square Yards	Iarzi pătrați
+Square Centimeters	Square Centimeters	Centimetri pătrați
+Square Inches	Square Inches	Inchi pătrați
+Liters	Liters	Litri
+US Gallons	US Gallons	Galoane
+Milliliters	Milliliters	Mililitri
+US Fluid Ounces	US Fluid Ounces	Uncii lichide
+US Cups	US Cups	Căni
+US Pints	US Pints	Pinte
+US Quarts	US Quarts	Quarte
+US Tablespoons	US Tablespoons	Linguri
+US Teaspoons	US Teaspoons	Lingurițe
+Metric Cups	Metric Cups	Căni metrice
+UK Gallons	UK Gallons	Galoane imperiale
+UK Quarts	UK Quarts	Quart imperial
+UK Fluid Ounces	UK Fluid Ounces	Uncii lichide imperiale
+Cubic Meters	Cubic Meters	Metri cubi
+Cubic Centimeters	Cubic Centimeters	Centimetri cubi
+Cubic Feet	Cubic Feet	Picioare cubice
+Cubic Inches	Cubic Inches	Inchi cubici
+Cubic Yards	Cubic Yards	Iarzi cubici
+Oil Barrels	Oil Barrels	Barili
+Kilometers/Hour	Kilometers/Hour	Kilometri pe oră
+Miles/Hour	Miles/Hour	Mile pe oră
+Meters/Second	Meters/Second	Metri pe secundă
+Knots	Knots	Nod
+Speed of Light	Speed of Light	Lumină
+Hours	Hours	Ore
+Minutes	Minutes	Minute
+Seconds	Seconds	Secunde
+Milliseconds	Milliseconds	Milisecunde
+Microseconds	Microseconds	Microsecunde
+Nanoseconds	Nanoseconds	Nanosecunde
+Days	Days	Zile
+Weeks	Weeks	Săptămâni
+Average Months	Average Months	Ø luni
+Average Years	Average Years	Ø ani
+Decades	Decades	Decenii
+Centuries	Centuries	Secole
+Megabytes	Megabytes	Megabyți
+Bits	Bits	Biți
+Bytes	Bytes	Byți
+Kilobits	Kilobits	Kilobiți
+Kilobytes	Kilobytes	Kilobyți
+Megabits	Megabits	Megabiți
+Gigabits	Gigabits	Gigabiți
+Gigabytes	Gigabytes	Gigabyți
+Terabytes	Terabytes	Terabyți
+Petabytes	Petabytes	Petabyți
+Bar	Bar	Bari
+Pounds/Sq Inch	Pounds/Sq Inch	Livre pe inch pătrat
+Pascals	Pascals	Pascali
+Hectopascals	Hectopascals	Hectopascali
+Kilopascals	Kilopascals	Kilopascali
+Megapascals	Megapascals	Megapascali
+Millibars	Millibars	Milibari
+Atmospheres	Atmospheres	Atmosfere
+mm of Mercury	mm of Mercury	Milimetri coloană de mercur
+Inches of Mercury	Inches of Mercury	Inchi coloană de mercur
+Kilojoules	Kilojoules	Kilojouli
+Kilocalories	Kilocalories	Kilocalorii
+Joules	Joules	Jouli
+Calories	Calories	Calorii
+Kilowatt-Hours	Kilowatt-Hours	Kilowați-oră
+US Therms	US Therms	Thermi S.U.A.
+Electronvolts	Electronvolts	Electronvolți
+Kilowatts	Kilowatts	Kilowați
+Horsepower	Horsepower	Cai putere
+Watts	Watts	Wați
+Milliwatts	Milliwatts	Miliwați
+Megawatts	Megawatts	Megawați
+Newtons	Newtons	Newtoni
+Pounds-Force	Pounds-Force	Livre-forță
+Newton-Meters	Newton-Meters	Newton-metri
+Pound-Feet	Pound-Feet	Livră-forță picioare
+Degrees	Degrees	Grade
+Radians	Radians	Radiani
+Arcminutes	Arcminutes	Minute de arc
+Arcseconds	Arcseconds	Secunde de arc
+Turns	Turns	Revoluție
+Hertz	Hertz	Hertz
+Kilohertz	Kilohertz	Kilohertz
+Megahertz	Megahertz	Megahertz
+Gigahertz	Gigahertz	Gigahertz
+US Miles/Gallon	US Miles/Gallon	Mile pe galon
+Liters/100 km	Liters/100 km	Litri la suta de kilometri
+UK Miles/Gallon	UK Miles/Gallon	Mile pe galon imperial
+Meters/Second Sq	Meters/Second Sq	Metri pe secundă la pătrat
+Standard Gravity	Standard Gravity	Forță g
+Lux	Lux	Lucși
+Months	Months	Luni
+Square Millimeters	Square Millimeters	mm²
+Feet/Second	Feet/Second	ft/s
+Centimeters/Second	Centimeters/Second	cm/s
+Mebibytes	Mebibytes	MiB
+Kibibytes	Kibibytes	KiB
+Gibibytes	Gibibytes	GiB
+Tebibytes	Tebibytes	TiB
+Pebibytes	Pebibytes	PiB
+Megabits/Second	Megabits/Second	Mbit/s
+Megabytes/Second	Megabytes/Second	MB/s
+Bits/Second	Bits/Second	bit/s
+Kilobits/Second	Kilobits/Second	kbit/s
+Kilobytes/Second	Kilobytes/Second	kB/s
+Mebibytes/Second	Mebibytes/Second	MiB/s
+Gigabits/Second	Gigabits/Second	Gbit/s
+Gigabytes/Second	Gigabytes/Second	GB/s
+Inches of Water	Inches of Water	inH2O
+Megajoules	Megajoules	MJ
+Watt-Hours	Watt-Hours	Wh
+Foot-Pounds	Foot-Pounds	ft-lbf
+BTU/Hour	BTU/Hour	BTU/h
+Foot-Pounds/Second	Foot-Pounds/Second	ft-lbf/s
+Kilonewtons	Kilonewtons	kN
+Kilograms-Force	Kilograms-Force	kgf
+Grams-Force	Grams-Force	gf
+Ounces-Force	Ounces-Force	ozf
+Pound-Inches	Pound-Inches	lbf-in
+Ounce-Inches	Ounce-Inches	ozf-in
+Kilogram-Meters	Kilogram-Meters	kgf-m
+Kilogram-Centimeters	Kilogram-Centimeters	kgf-cm
+Milliradians	Milliradians	mrad
+Gradians	Gradians	gon
+Radians/Second	Radians/Second	rad/s
+Kilometers/Liter	Kilometers/Liter	km/L
+Kilograms/Cubic m	Kilograms/Cubic m	kg/m³
+Pounds/Cubic Foot	Pounds/Cubic Foot	lb/ft³
+Grams/Cubic cm	Grams/Cubic cm	g/cm³
+Pounds/Cubic Inch	Pounds/Cubic Inch	lb/in³
+Pounds/US Gallon	Pounds/US Gallon	lb/gal (US)
+Liters/Minute	Liters/Minute	L/min
+US Gallons/Minute	US Gallons/Minute	gal/min (US)
+Liters/Second	Liters/Second	L/s
+Milliliters/Minute	Milliliters/Minute	mL/min
+Cubic Meters/Hour	Cubic Meters/Hour	m³/h
+Cubic Feet/Minute	Cubic Feet/Minute	ft³/min
+Feet/Second Sq	Feet/Second Sq	ft/s²
+Milliamp-Hours	Milliamp-Hours	mAh
+Coulombs	Coulombs	C
+Amp-Hours	Amp-Hours	Ah
+Foot-Candles	Foot-Candles	fc
+Nits	Nits	cd/m²
+Teslas	Teslas	T
+Milliteslas	Milliteslas	mT
+Microteslas	Microteslas	µT
+Millisieverts	Millisieverts	mSv
+Sieverts	Sieverts	Sv
+Microsieverts	Microsieverts	µSv
+Turns/Minute (RPM)	Turns/Minute (RPM)	RPM
+Beats/Minute (BPM)	Beats/Minute (BPM)	BPM
+UK Pints	UK Pints	pt (UK)
+US Tons	US Tons	t (US)
+UK Tons	UK Tons	t (UK)
+%dh	%dh	%d h
+%dh %02dm	%dh %02dm	%d h %02d m
+%.3g min	%.3g min	%.3g min.
+%.3g hours	%.3g hours	%.3g ore
+%.3g days	%.3g days	%.3g zile
+%.3g years	%.3g years	%.3g ani
++1 Day	+1 Day	+1 zi
+-1 Day	-1 Day	-1 zi
+%d sec	%d sec	%d s
+In %lld days	In %lld days	Peste %lld zile
+%lld days ago	%lld days ago	Acum %lld zile
+month:January	month:January	ianuarie
+title:January	title:January	Ianuarie
+mon:Jan	mon:Jan	ian.
+month:February	month:February	februarie
+title:February	title:February	Februarie
+mon:Feb	mon:Feb	feb.
+month:March	month:March	martie
+title:March	title:March	Martie
+mon:Mar	mon:Mar	mar.
+month:April	month:April	aprilie
+title:April	title:April	Aprilie
+mon:Apr	mon:Apr	apr.
+month:May	month:May	mai
+title:May	title:May	Mai
+mon:May	mon:May	mai
+month:June	month:June	iunie
+title:June	title:June	Iunie
+mon:Jun	mon:Jun	iun.
+month:July	month:July	iulie
+title:July	title:July	Iulie
+mon:Jul	mon:Jul	iul.
+month:August	month:August	august
+title:August	title:August	August
+mon:Aug	mon:Aug	aug.
+month:September	month:September	septembrie
+title:September	title:September	Septembrie
+mon:Sep	mon:Sep	sept.
+month:October	month:October	octombrie
+title:October	title:October	Octombrie
+mon:Oct	mon:Oct	oct.
+month:November	month:November	noiembrie
+title:November	title:November	Noiembrie
+mon:Nov	mon:Nov	nov.
+month:December	month:December	decembrie
+title:December	title:December	Decembrie
+mon:Dec	mon:Dec	dec.
+day:Monday	day:Monday	Luni
+wd:Mon	wd:Mon	lun.
+col:Mo	col:Mo	lu.
+day:Tuesday	day:Tuesday	Marți
+wd:Tue	wd:Tue	mar.
+col:Tu	col:Tu	ma.
+day:Wednesday	day:Wednesday	Miercuri
+wd:Wed	wd:Wed	mie.
+col:We	col:We	mi.
+day:Thursday	day:Thursday	Joi
+wd:Thu	wd:Thu	joi
+col:Th	col:Th	joi
+day:Friday	day:Friday	Vineri
+wd:Fri	wd:Fri	vin.
+col:Fr	col:Fr	vi.
+day:Saturday	day:Saturday	Sâmbătă
+wd:Sat	wd:Sat	sâm.
+col:Sa	col:Sa	sâ.
+day:Sunday	day:Sunday	Duminică
+wd:Sun	wd:Sun	dum.
+col:Su	col:Su	du.
+AM	AM	a.m.
+PM	PM	p.m.
+%d %s %d	%d %s %d	%d %s %d
+%d %s	%d %s	%d %s
+title:%s %d	title:%s %d	%s %d
+US Dollar	US Dollar	Dolar american
+Euro	Euro	Euro
+British Pound	British Pound	Liră sterlină
+Japanese Yen	Japanese Yen	Yen japonez
+Chinese Yuan	Chinese Yuan	Yuan chinezesc
+Vietnamese Dong	Vietnamese Dong	Dong vietnamez
+South Korean Won	South Korean Won	Won sud-coreean
+Australian Dollar	Australian Dollar	Dolar australian
+Canadian Dollar	Canadian Dollar	Dolar canadian
+Singapore Dollar	Singapore Dollar	Dolar singaporez
+Hong Kong Dollar	Hong Kong Dollar	Dolar din Hong Kong
+Taiwan Dollar	Taiwan Dollar	Dolar nou din Taiwan
+Thai Baht	Thai Baht	Baht thailandez
+Indian Rupee	Indian Rupee	Rupie indiană
+Swiss Franc	Swiss Franc	Franc elvețian
+Mexican Peso	Mexican Peso	Peso mexican
+Philippine Peso	Philippine Peso	Peso filipinez
+Malaysian Ringgit	Malaysian Ringgit	Ringgit malaiezian
+Indonesian Rupiah	Indonesian Rupiah	Rupie indoneziană
+NZ Dollar	NZ Dollar	Dolar neozeelandez
+Afghan Afghani	Afghan Afghani	Afgani afgan
+Albanian Lek	Albanian Lek	Lek
+Algerian Dinar	Algerian Dinar	Dinar algerian
+Angolan Kwanza	Angolan Kwanza	Kwanza angoleză
+Argentine Peso	Argentine Peso	Peso argentinian
+Armenian Dram	Armenian Dram	Dram armenesc
+Aruban Florin	Aruban Florin	Florin aruban
+Azerbaijani Manat	Azerbaijani Manat	Manat azer
+Bahamian Dollar	Bahamian Dollar	Dolar din Bahamas
+Bahraini Dinar	Bahraini Dinar	Dinar din Bahrain
+Bangladeshi Taka	Bangladeshi Taka	Taka din Bangladesh
+Barbadian Dollar	Barbadian Dollar	Dolar din Barbados
+Belarusian Ruble	Belarusian Ruble	Rublă belarusă
+Belize Dollar	Belize Dollar	Dolar din Belize
+Bermudian Dollar	Bermudian Dollar	Dolar din Bermuda
+Bhutan Ngultrum	Bhutan Ngultrum	Ngultrum din Bhutan
+Bolivian Boliviano	Bolivian Boliviano	Boliviano
+Bosnian Mark	Bosnian Mark	Marcă convertibilă
+Botswana Pula	Botswana Pula	Pula Botswana
+Brazilian Real	Brazilian Real	Real
+Brunei Dollar	Brunei Dollar	Dolar din Brunei
+Burundian Franc	Burundian Franc	Franc burundez
+Cambodian Riel	Cambodian Riel	Riel cambodgian
+Cape Verde	Cape Verde	Capul Verde
+Cayman Dollar	Cayman Dollar	Dolar din Insulele Cayman
+Central Africa	Central Africa	Franc CFA BEAC
+CFP Franc	CFP Franc	Franc CFP
+Chilean Peso	Chilean Peso	Peso chilian
+Colombian Peso	Colombian Peso	Peso columbian
+Comorian Franc	Comorian Franc	Franc comorian
+Congolese Franc	Congolese Franc	Franc congolez
+Costa Rican Colon	Costa Rican Colon	Colón costarican
+Cuban Peso	Cuban Peso	Peso cubanez
+Czech Koruna	Czech Koruna	Coroană cehă
+Danish Krone	Danish Krone	Coroană daneză
+Djibouti Franc	Djibouti Franc	Franc djiboutian
+Dominican Peso	Dominican Peso	Peso dominican
+East Caribbean	East Caribbean	Dolar est-caraib
+Egyptian Pound	Egyptian Pound	Liră egipteană
+Eritrean Nakfa	Eritrean Nakfa	Nakfa eritreeană
+Eswatini Lilangeni	Eswatini Lilangeni	Lilangeni din Swaziland
+Ethiopian Birr	Ethiopian Birr	Birr etiopian
+Falkland Pound	Falkland Pound	Liră din Insulele Falkland
+Fijian Dollar	Fijian Dollar	Dolar fijian
+Gambian Dalasi	Gambian Dalasi	Dalasi din Gambia
+Georgian Lari	Georgian Lari	Lari georgian
+Ghanaian Cedi	Ghanaian Cedi	Cedi ghanez
+Gibraltar Pound	Gibraltar Pound	Liră din Gibraltar
+Guatemala	Guatemala	Quetzal guatemalez
+Guinean Franc	Guinean Franc	Franc guineean
+Guyanese Dollar	Guyanese Dollar	Dolar guyanez
+Haitian Gourde	Haitian Gourde	Gourde din Haiti
+Honduran Lempira	Honduran Lempira	Lempira honduriană
+Hungarian Forint	Hungarian Forint	Forint
+Icelandic Krona	Icelandic Krona	Coroană islandeză
+Iranian Rial	Iranian Rial	Rial iranian
+Iraqi Dinar	Iraqi Dinar	Dinar irakian
+Israeli Shekel	Israeli Shekel	Shekel israelian nou
+Jamaican Dollar	Jamaican Dollar	Dolar jamaican
+Jordanian Dinar	Jordanian Dinar	Dinar iordanian
+Kazakh Tenge	Kazakh Tenge	Tenge kazahă
+Kenyan Shilling	Kenyan Shilling	Șiling kenyan
+Kuwaiti Dinar	Kuwaiti Dinar	Dinar kuweitian
+Kyrgyz Som	Kyrgyz Som	Som kârgâz
+Lao Kip	Lao Kip	Kip laoțian
+Lebanese Pound	Lebanese Pound	Liră libaneză
+Lesotho Loti	Lesotho Loti	Loti lesothian
+Liberian Dollar	Liberian Dollar	Dolar liberian
+Libyan Dinar	Libyan Dinar	Dinar libian
+Macanese Pataca	Macanese Pataca	Pataca din Macao
+Macedonian Denar	Macedonian Denar	Denar
+Malagasy Ariary	Malagasy Ariary	Ariary malgaș
+Malawian Kwacha	Malawian Kwacha	Kwacha malawiană
+Maldivian Rufiyaa	Maldivian Rufiyaa	Rufiyaa maldiviană
+Mauritania	Mauritania	Ouguiya mauritană
+Mauritian Rupee	Mauritian Rupee	Rupie mauritiană
+Moldovan Leu	Moldovan Leu	Leu moldovenesc
+Mongolian Tugrik	Mongolian Tugrik	Tugrik mongol
+Moroccan Dirham	Moroccan Dirham	Dirham marocan
+Mozambique	Mozambique	Metical mozambican
+Myanmar Kyat	Myanmar Kyat	Kyat din Myanmar
+Namibian Dollar	Namibian Dollar	Dolar namibian
+Nepalese Rupee	Nepalese Rupee	Rupie nepaleză
+Nicaragua	Nicaragua	Córdoba oro
+Nigerian Naira	Nigerian Naira	Naira nigeriană
+Norwegian Krone	Norwegian Krone	Coroană norvegiană
+Omani Rial	Omani Rial	Rial omanez
+Pakistani Rupee	Pakistani Rupee	Rupie pakistaneză
+Panama	Panama	Balboa panameză
+Papua Kina	Papua Kina	Kina din Papua-Noua Guinee
+Paraguay Guarani	Paraguay Guarani	Guarani
+Peruvian Sol	Peruvian Sol	Sol
+Polish Zloty	Polish Zloty	Zlot
+Qatari Riyal	Qatari Riyal	Rial qatarian
+Romanian Leu	Romanian Leu	Leu românesc
+Russian Ruble	Russian Ruble	Rublă rusească
+Rwandan Franc	Rwandan Franc	Franc rwandez
+Saint Helena	Saint Helena	Liră din Sfânta Elena (Sfânta Elena și Ascension)
+Samoan Tala	Samoan Tala	Tala samoană
+Sao Tome Dobra	Sao Tome Dobra	Dobra din São Tomé și Príncipe
+Saudi Riyal	Saudi Riyal	Rial saudit
+Serbian Dinar	Serbian Dinar	Dinar sârbesc
+Seychelles Rupee	Seychelles Rupee	Rupie seychelleză
+Sierra Leone	Sierra Leone	Leone din Sierra Leone
+Solomon Dollar	Solomon Dollar	Dolar din Insulele Solomon
+Somali Shilling	Somali Shilling	Șiling somalez
+South African Rand	South African Rand	Rand sud-african
+South Sudan	South Sudan	Liră din Sudanul de Sud
+Sri Lankan Rupee	Sri Lankan Rupee	Rupie srilankeză
+Sudanese Pound	Sudanese Pound	Liră sudaneză
+Suriname Dollar	Suriname Dollar	Dolar surinamez
+Swedish Krona	Swedish Krona	Coroană suedeză
+Syrian Pound	Syrian Pound	Liră siriană
+Tajik Somoni	Tajik Somoni	Somoni tadjic
+Tanzanian Shilling	Tanzanian Shilling	Șiling tanzanian
+Tongan Paanga	Tongan Paanga	Pa’anga tongană
+Trinidad Dollar	Trinidad Dollar	Dolar din Trinidad și Tobago
+Tunisian Dinar	Tunisian Dinar	Dinar tunisian
+Turkish Lira	Turkish Lira	Liră turcească
+Turkmen Manat	Turkmen Manat	Manat turkmen
+UAE Dirham	UAE Dirham	Dirham din Emiratele Arabe Unite
+Ugandan Shilling	Ugandan Shilling	Șiling ugandez
+Ukrainian Hryvnia	Ukrainian Hryvnia	Grivnă
+Uruguayan Peso	Uruguayan Peso	Peso uruguayan
+Uzbek Som	Uzbek Som	Sum Uzbekistan
+Vanuatu Vatu	Vanuatu Vatu	Vatu din Vanuatu
+Venezuelan Bolivar	Venezuelan Bolivar	Bolívar soberano
+West African Franc	West African Franc	Franc CFA BCEAO
+Yemeni Rial	Yemeni Rial	Rial yemenit
+Zambian Kwacha	Zambian Kwacha	Kwacha zambian
+Honolulu	Honolulu	Honolulu
+Moscow	Moscow	Moscova
+Ho Chi Minh City	Ho Chi Minh City	Ho Și Min
+South Georgia	South Georgia	Georgia de Sud
+Kathmandu	Kathmandu	Kathmandu
+Yangon	Yangon	Yangon
+United States	United States	Statele Unite ale Americii
+United Kingdom	United Kingdom	Regatul Unit
+France	France	Franța
+Germany	Germany	Germania
+Russia	Russia	Rusia
+United Arab Emirates	United Arab Emirates	Emiratele Arabe Unite
+India	India	India
+Vietnam	Vietnam	Vietnam
+Singapore	Singapore	Singapore
+Japan	Japan	Japonia
+Australia	Australia	Australia
+New Zealand	New Zealand	Noua Zeelandă
+Los Angeles	Los Angeles	Los Angeles
+New York	New York	New York
+Chicago	Chicago	Chicago
+Denver	Denver	Denver
+London	London	Londra
+Paris	Paris	Paris
+Berlin	Berlin	Berlin
+Dubai	Dubai	Dubai
+Mumbai	Mumbai	Mumbai
+Tokyo	Tokyo	Tokyo
+Sydney	Sydney	Sydney
+Auckland	Auckland	Auckland
+Pago Pago	Pago Pago	Pago Pago
+Marquesas	Marquesas	Marchize
+Gambier Islands	Gambier Islands	Gambier Islands
+Pitcairn	Pitcairn	Insula Pitcairn
+Phoenix	Phoenix	Phoenix
+Bogota	Bogota	Bogota
+San Juan	San Juan	San Juan
+Buenos Aires	Buenos Aires	Buenos Aires
+Accra	Accra	Accra
+Lagos	Lagos	Lagos
+Johannesburg	Johannesburg	Johannesburg
+Nairobi	Nairobi	Nairobi
+Tehran	Tehran	Teheran
+Muscat	Muscat	Muscat
+Kabul	Kabul	Kabul
+Karachi	Karachi	Karachi
+Dhaka	Dhaka	Dacca
+Eucla	Eucla	Eucla
+Darwin	Darwin	Darwin
+Brisbane	Brisbane	Brisbane
+Noumea	Noumea	Noumea
+Tarawa	Tarawa	Tarawa
+Apia	Apia	Apia
+Kiritimati	Kiritimati	Kiritimati
+Caribbean Guilder	Caribbean Guilder	Caribbean Guilder

@@ -1,0 +1,716 @@
+# 简体中文
+Utilities	Utilities	工具
+Calendar	Calendar	日历
+Previous	Previous	上一页
+Today	Today	今天
+Tomorrow	Tomorrow	明天
+Day	Day	白天
+Night	Night	夜晚
+Offline	Offline	离线
+No Connection	No Connection	无连接
+Try Again	Try Again	重试
+Disconnect	Disconnect	断开连接
+Unavailable	Unavailable	不可用
+Stop	Stop	停止
+Running	Running	计时中
+End	End	结束
+Preview	Preview	试听
+Weather	Weather	天气
+Playing	Playing	播放中
+Searching…	Searching…	正在搜索…
+Overcast	Overcast	阴天
+Drizzle	Drizzle	毛毛雨
+Rain	Rain	雨
+Snow	Snow	雪
+Snow showers	Snow showers	阵雪
+Energy	Energy	能量
+Speed	Speed	速度
+Time	Time	时间
+Temperature	Temperature	温度
+Skip	Skip	跳过
+Lap	Lap	计次
+No Events	No Events	无日程
+Delete Task	Delete Task	删除任务
+Updated	Updated	已更新
+Saved	Saved	已保存
+Reset	Reset	重置
+Pause	Pause	暂停
+Cancel	Cancel	取消
+Save	Save	保存
+Delete	Delete	删除
+Done	Done	完成
+None	None	无
+Song	Song	歌曲
+Settings	Settings	设置
+Connected	Connected	已连接
+Paused	Paused	已暂停
+Frequency	Frequency	频率
+Brightness	Brightness	亮度
+Places	Places	地点
+Resume	Resume	继续
+Start	Start	开始
+Stopped	Stopped	已停止
+Next	Next	下一个
+clip:Start	clip:Start	开始
+clip:End	clip:End	结束
+World Clock	World Clock	世界时钟
+Stopwatch	Stopwatch	秒表
+Timer	Timer	计时器
+To-Do List	To-Do List	待办事项
+Unit Converter	Unit Converter	单位换算
+Currency Converter	Currency Converter	货币换算
+Metronome	Metronome	节拍器
+Date Calculator	Date Calculator	日期计算
+Binary Calculator	Binary Calculator	二进制计算器
+Engineering	Engineering	工程
+Event Counter	Event Counter	事件计数器
+Random Generator	Random Generator	随机生成器
+Timer Ringtone	Timer Ringtone	计时器铃声
+Edit Ringtone	Edit Ringtone	编辑铃声
+Choose Song	Choose Song	选择歌曲
+Preview Ringtone	Preview Ringtone	试听铃声
+Clear Ringtone	Clear Ringtone	清除铃声
+No Ringtone	No Ringtone	无铃声
+Set Timer	Set Timer	设置计时器
+Add Time Zone	Add Time Zone	添加时区
+Sync Now	Sync Now	立即同步
+Swap	Swap	交换
+Updating	Updating	正在更新
+Get Rates	Get Rates	获取汇率
+Rates of %s	Rates of %s	%s 的汇率
+Roll	Roll	掷骰子
+1 Die	1 Die	1 个骰子
+2 Dice	2 Dice	2 个骰子
+Flip	Flip	抛硬币
+Dice	Dice	骰子
+Coin	Coin	硬币
+Heads	Heads	正面
+Tails	Tails	反面
+Ohm's Law	Ohm's Law	欧姆定律
+Dismiss	Dismiss	关闭
+Mark Open	Mark Open	标为未完成
+Mark Done	Mark Done	标为已完成
+Reset Counter?	Reset Counter?	重置计数器？
+Same time as %s	Same time as %s	与%s时间相同
+Daylight Saving	Daylight Saving	夏令时
+Standard Time	Standard Time	标准时间
+Break	Break	休息
+Focus	Focus	专注
+Runs About	Runs About	约可使用
+Ideal, without losses	Ideal, without losses	理想值，无损耗
+Generate	Generate	生成
+Number	Number	数字
+Not Saved	Not Saved	未保存
+Not Loaded	Not Loaded	未载入
+Decimal	Decimal	十进制
+No Rate for %s	No Rate for %s	没有 %s 的汇率
+Resistance	Resistance	电阻
+Time's Up	Time's Up	时间到
+Digital	Digital	数字
+Analog	Analog	指针
+Hybrid	Hybrid	混合
+That did not work	That did not work	未成功
+Playing the preview	Playing the preview	正在试听
+Preparing audio	Preparing audio	正在准备音频
+No waveform	No waveform	无波形
+Task name	Task name	任务名称
+Not Connected	Not Connected	未连接
+Working	Working	处理中
+Synced	Synced	已同步
+Authorize on Your Phone	Authorize on Your Phone	请在手机上授权
+Beats	Beats	拍数
+Tap	Tap	轻点
+Mute	Mute	静音
+Unmute	Unmute	取消静音
+Muted	Muted	已静音
+Not yet	Not yet	尚未更新
+No weather yet	No weather yet	暂无天气
+Find a City	Find a City	查找城市
+Saved City	Saved City	已保存的城市
+Home City	Home City	我的城市
+My Location	My Location	我的位置
+Add a City	Add a City	添加城市
+Update Now	Update Now	立即更新
+Humidity	Humidity	湿度
+Could not search	Could not search	无法搜索
+No place has that name	No place has that name	没有这个地名
+Check the spelling	Check the spelling	请检查拼写
+Search for a place by name	Search for a place by name	按名称搜索地点
+Wi-Fi is off	Wi-Fi is off	Wi-Fi 已关闭
+Turn on Wi-Fi to get the weather	Turn on Wi-Fi to get the weather	打开 Wi-Fi 以获取天气
+Couldn't reach the weather service	Couldn't reach the weather service	无法连接天气服务
+Check the SD card	Check the SD card	请检查 SD 卡
+Last update failed	Last update failed	上次更新失败
+Forecasts	Forecasts	预报
+Clear	Clear	晴
+Mostly clear	Mostly clear	大致晴朗
+Partly cloudy	Partly cloudy	局部多云
+Cloudy	Cloudy	多云
+Showers	Showers	阵雨
+Thunderstorms	Thunderstorms	雷暴
+Fog	Fog	雾
+Automatic, from your Wi-Fi	Automatic, from your Wi-Fi	自动，根据 Wi-Fi
+Find My Location Automatically	Find My Location Automatically	自动查找我的位置
+By your internet address, not GPS	By your internet address, not GPS	根据网络地址，而非 GPS
+Remove Saved City	Remove Saved City	移除已保存的城市
+Choose your Home City	Choose your Home City	选择你的城市
+No Saved City	No Saved City	没有已保存的城市
+Length	Length	长度
+Mass	Mass	质量
+Volume	Volume	体积
+Area	Area	面积
+Data	Data	数据
+Data Rate	Data Rate	数据速率
+Pressure	Pressure	压力
+Force	Force	力
+Torque	Torque	扭矩
+Fuel Economy	Fuel Economy	油耗
+Angle	Angle	角度
+Flow	Flow	流量
+Density	Density	密度
+Acceleration	Acceleration	加速度
+Electric Charge	Electric Charge	电荷
+Magnetic Field	Magnetic Field	磁场
+Radiation Dose	Radiation Dose	辐射剂量
+Countdown running	Countdown running	倒计时中
+Paused / ready	Paused / ready	已暂停 / 就绪
+Keeps time while Utilities stays open	Keeps time while Utilities stays open	仅在应用打开时计时
+Must be above 0	Must be above 0	必须大于 0
+Below absolute zero	Below absolute zero	低于绝对零度
+Divide by zero	Divide by zero	除以零
+Out of range	Out of range	超出范围
+Voltage	Voltage	电压
+Output	Output	输出
+Capacity	Capacity	容量
+Battery	Battery	电池
+Task	Task	任务
+New Task	New Task	新任务
+Delete Task?	Delete Task?	删除任务？
+Calculator	Calculator	计算器
+Current	Current	电流
+Load	Load	负载
+Power	Power	功率
+Light	Light	照度
+Silent: No Ringtone Saved	Silent: No Ringtone Saved	无铃声：静音
+Divider	Divider	分压
+Cleared	Cleared	已清除铃声
+Connect Google Calendar	Connect Google Calendar	连接 Google 日历
+Ringtone Editor	Ringtone Editor	编辑铃声
+Not readable, or shorter than 5 seconds	Not readable, or shorter than 5 seconds	短于 5 秒，或无法读取
+Time elapsed	Time elapsed	时间已到
+Updating…	Updating…	正在更新…
+Working…	Working…	处理中…
+Preparing audio…	Preparing audio…	正在准备音频…
+Input	Input	输入
+City name:	City name:	城市名称：
+Type a place to search for	Type a place to search for	按名称搜索地点
+Disconnect?	Disconnect?	断开连接？
+Total %d	Total %d	总计：%d
+Before:	Before:	之前：
+Counter %c	Counter %c	事件计数器 %c
+Lap %u	Lap %u	计次 %u
+Heads %d	Heads %d	正面 %d
+Tails %d	Tails %d	反面 %d
+Decimal %s	Decimal %s	十进制 %s
+Hex %s	Hex %s	十六进制 %s
+Binary %s	Binary %s	二进制 %s
+%s ahead of %s	%s ahead of %s	比%2$s早 %1$s
+%s behind %s	%s behind %s	比%2$s晚 %1$s
+From Today, %s	From Today, %s	从今天起，%s
+Last Synced: %s	Last Synced: %s	上次同步：%s
+Last Synced: Never	Last Synced: Never	上次同步：—
+%u of %u	%u of %u	%u / %u
+Finding where you are…	Finding where you are…	正在搜索…
+Where you are isn't known	Where you are isn't known	我的位置
+Add one from Weather's first page	Add one from Weather's first page	添加城市
+Choose your Home City in Settings	Choose your Home City in Settings	选择你的城市
+Turn on Wi-Fi to search	Turn on Wi-Fi to search	Wi-Fi 已关闭
+Refresh forecasts	Refresh forecasts	预报
+Try again	Try again	重试
+Cities not loaded	Cities not loaded	未载入
+Weather shows what it last got	Weather shows what it last got	上次更新失败
+Search again: the results changed	Search again: the results changed	无法搜索
+Can't save that place	Can't save that place	未保存
+Can't remove the Saved City	Can't remove the Saved City	未保存
+Can't change the Home City	Can't change the Home City	未保存
+Could not save temperature units	Could not save temperature units	未保存
+Saved City removed	Saved City removed	没有已保存的城市
+Finding your location	Finding your location	正在搜索…
+%.60s is your %s	%.60s is your %s	%.60s: %s
+H %s  L %s · Humidity %d%%	H %s  L %s · Humidity %d%%	%s / %s · 湿度 %d%%
+Humidity %d%%	Humidity %d%%	湿度 %d%%
+%s · %s / %s · Rain %d%%	%s · %s / %s · Rain %d%%	%s · %s / %s · 雨 %d%%
+Weather unavailable - try again	Weather unavailable - try again	天气不可用。请重试
+No Songs	No Songs	—
+Folder unavailable	Folder unavailable	不可用
+key:Clear	key:Clear	清除
+From	From	最小
+To	To	最大
+Kilometers	Kilometers	公里
+Miles	Miles	英里
+Meters	Meters	米
+Feet	Feet	英尺
+Centimeters	Centimeters	厘米
+Inches	Inches	英寸
+Millimeters	Millimeters	毫米
+Yards	Yards	码
+Nautical Miles	Nautical Miles	海里
+Micrometers	Micrometers	微米
+Nanometers	Nanometers	纳米
+Points	Points	Pt
+Fathoms	Fathoms	英寻
+Furlongs	Furlongs	弗隆
+Astronomical Units	Astronomical Units	天文单位
+Light-Years	Light-Years	光年
+Parsecs	Parsecs	秒差距
+Kilograms	Kilograms	千克
+Pounds	Pounds	磅
+Grams	Grams	克
+Ounces	Ounces	盎司
+Milligrams	Milligrams	毫克
+Micrograms	Micrograms	微克
+Metric Tons	Metric Tons	公吨
+Stones	Stones	英石
+Carats	Carats	克拉
+Grains	Grains	格令
+Troy Ounces	Troy Ounces	金衡制盎司
+Celsius	Celsius	摄氏度
+Fahrenheit	Fahrenheit	华氏度
+Kelvin	Kelvin	开尔文
+Square Meters	Square Meters	平方米
+Square Feet	Square Feet	平方英尺
+Square Kilometers	Square Kilometers	平方公里
+Square Miles	Square Miles	平方英里
+Hectares	Hectares	公顷
+Acres	Acres	英亩
+Square Yards	Square Yards	平方码
+Square Centimeters	Square Centimeters	平方厘米
+Square Inches	Square Inches	平方英寸
+Liters	Liters	升
+US Gallons	US Gallons	加仑
+Milliliters	Milliliters	毫升
+US Fluid Ounces	US Fluid Ounces	液盎司
+US Cups	US Cups	杯
+US Pints	US Pints	品脱
+US Quarts	US Quarts	夸脱
+US Tablespoons	US Tablespoons	汤匙
+US Teaspoons	US Teaspoons	茶匙
+Metric Cups	Metric Cups	公制杯
+UK Gallons	UK Gallons	英制加仑
+UK Quarts	UK Quarts	英制夸脱
+UK Fluid Ounces	UK Fluid Ounces	英制液盎司
+Cubic Meters	Cubic Meters	立方米
+Cubic Centimeters	Cubic Centimeters	立方厘米
+Cubic Feet	Cubic Feet	立方英尺
+Cubic Inches	Cubic Inches	立方英寸
+Cubic Yards	Cubic Yards	立方码
+Oil Barrels	Oil Barrels	桶
+Kilometers/Hour	Kilometers/Hour	公里/小时
+Miles/Hour	Miles/Hour	英里/小时
+Meters/Second	Meters/Second	米/秒
+Knots	Knots	节
+Speed of Light	Speed of Light	光
+Hours	Hours	小时
+Minutes	Minutes	分钟
+Seconds	Seconds	秒钟
+Milliseconds	Milliseconds	毫秒
+Microseconds	Microseconds	微秒
+Nanoseconds	Nanoseconds	纳秒
+Days	Days	天
+Weeks	Weeks	周
+Average Months	Average Months	Ø 个月
+Average Years	Average Years	Ø 年
+Decades	Decades	个十年
+Centuries	Centuries	个世纪
+Megabytes	Megabytes	兆字节
+Bits	Bits	比特
+Bytes	Bytes	字节
+Kilobits	Kilobits	千比特
+Kilobytes	Kilobytes	千字节
+Megabits	Megabits	兆比特
+Gigabits	Gigabits	吉比特
+Gigabytes	Gigabytes	吉字节
+Terabytes	Terabytes	太字节
+Petabytes	Petabytes	拍字节
+Bar	Bar	巴
+Pounds/Sq Inch	Pounds/Sq Inch	磅/平方英寸
+Pascals	Pascals	帕斯卡
+Hectopascals	Hectopascals	百帕斯卡
+Kilopascals	Kilopascals	千帕斯卡
+Megapascals	Megapascals	兆帕斯卡
+Millibars	Millibars	毫巴
+Atmospheres	Atmospheres	标准大气压
+mm of Mercury	mm of Mercury	毫米汞柱
+Inches of Mercury	Inches of Mercury	英寸汞柱
+Kilojoules	Kilojoules	千焦
+Kilocalories	Kilocalories	千卡
+Joules	Joules	焦耳
+Calories	Calories	卡路里
+Kilowatt-Hours	Kilowatt-Hours	千瓦时
+US Therms	US Therms	美制克卡
+Electronvolts	Electronvolts	电子伏特
+Kilowatts	Kilowatts	千瓦
+Horsepower	Horsepower	马力
+Watts	Watts	瓦特
+Milliwatts	Milliwatts	毫瓦
+Megawatts	Megawatts	兆瓦
+Newtons	Newtons	牛顿
+Pounds-Force	Pounds-Force	磅力
+Newton-Meters	Newton-Meters	牛顿米
+Pound-Feet	Pound-Feet	磅英尺
+Degrees	Degrees	度
+Radians	Radians	弧度
+Arcminutes	Arcminutes	弧分
+Arcseconds	Arcseconds	弧秒
+Turns	Turns	转
+Hertz	Hertz	赫兹
+Kilohertz	Kilohertz	千赫
+Megahertz	Megahertz	兆赫
+Gigahertz	Gigahertz	吉赫
+US Miles/Gallon	US Miles/Gallon	英里/加仑
+Liters/100 km	Liters/100 km	升/100千米
+UK Miles/Gallon	UK Miles/Gallon	英里/英制加仑
+Meters/Second Sq	Meters/Second Sq	米/秒²
+Standard Gravity	Standard Gravity	G力
+Lux	Lux	勒克斯
+Months	Months	个月
+Square Millimeters	Square Millimeters	mm²
+Feet/Second	Feet/Second	ft/s
+Centimeters/Second	Centimeters/Second	cm/s
+Mebibytes	Mebibytes	MiB
+Kibibytes	Kibibytes	KiB
+Gibibytes	Gibibytes	GiB
+Tebibytes	Tebibytes	TiB
+Pebibytes	Pebibytes	PiB
+Megabits/Second	Megabits/Second	Mbit/s
+Megabytes/Second	Megabytes/Second	MB/s
+Bits/Second	Bits/Second	bit/s
+Kilobits/Second	Kilobits/Second	kbit/s
+Kilobytes/Second	Kilobytes/Second	kB/s
+Mebibytes/Second	Mebibytes/Second	MiB/s
+Gigabits/Second	Gigabits/Second	Gbit/s
+Gigabytes/Second	Gigabytes/Second	GB/s
+Inches of Water	Inches of Water	inH2O
+Megajoules	Megajoules	MJ
+Watt-Hours	Watt-Hours	Wh
+Foot-Pounds	Foot-Pounds	ft-lbf
+BTU/Hour	BTU/Hour	BTU/h
+Foot-Pounds/Second	Foot-Pounds/Second	ft-lbf/s
+Kilonewtons	Kilonewtons	kN
+Kilograms-Force	Kilograms-Force	kgf
+Grams-Force	Grams-Force	gf
+Ounces-Force	Ounces-Force	ozf
+Pound-Inches	Pound-Inches	lbf-in
+Ounce-Inches	Ounce-Inches	ozf-in
+Kilogram-Meters	Kilogram-Meters	kgf-m
+Kilogram-Centimeters	Kilogram-Centimeters	kgf-cm
+Milliradians	Milliradians	mrad
+Gradians	Gradians	gon
+Radians/Second	Radians/Second	rad/s
+Kilometers/Liter	Kilometers/Liter	km/L
+Kilograms/Cubic m	Kilograms/Cubic m	kg/m³
+Pounds/Cubic Foot	Pounds/Cubic Foot	lb/ft³
+Grams/Cubic cm	Grams/Cubic cm	g/cm³
+Pounds/Cubic Inch	Pounds/Cubic Inch	lb/in³
+Pounds/US Gallon	Pounds/US Gallon	lb/gal (US)
+Liters/Minute	Liters/Minute	L/min
+US Gallons/Minute	US Gallons/Minute	gal/min (US)
+Liters/Second	Liters/Second	L/s
+Milliliters/Minute	Milliliters/Minute	mL/min
+Cubic Meters/Hour	Cubic Meters/Hour	m³/h
+Cubic Feet/Minute	Cubic Feet/Minute	ft³/min
+Feet/Second Sq	Feet/Second Sq	ft/s²
+Milliamp-Hours	Milliamp-Hours	mAh
+Coulombs	Coulombs	C
+Amp-Hours	Amp-Hours	Ah
+Foot-Candles	Foot-Candles	fc
+Nits	Nits	cd/m²
+Teslas	Teslas	T
+Milliteslas	Milliteslas	mT
+Microteslas	Microteslas	µT
+Millisieverts	Millisieverts	mSv
+Sieverts	Sieverts	Sv
+Microsieverts	Microsieverts	µSv
+Turns/Minute (RPM)	Turns/Minute (RPM)	RPM
+Beats/Minute (BPM)	Beats/Minute (BPM)	BPM
+UK Pints	UK Pints	pt (UK)
+US Tons	US Tons	t (US)
+UK Tons	UK Tons	t (UK)
+%dh	%dh	%d小时
+%dh %02dm	%dh %02dm	%d小时 %02d分钟
+%.3g min	%.3g min	%.3g分钟
+%.3g hours	%.3g hours	%.3g小时
+%.3g days	%.3g days	%.3g天
+%.3g years	%.3g years	%.3g年
++1 Day	+1 Day	+1天
+-1 Day	-1 Day	-1天
+%d sec	%d sec	%d秒
+In %lld days	In %lld days	%lld 天后
+%lld days ago	%lld days ago	%lld 天前
+month:January	month:January	一月
+title:January	title:January	1月
+mon:Jan	mon:Jan	1月
+month:February	month:February	二月
+title:February	title:February	2月
+mon:Feb	mon:Feb	2月
+month:March	month:March	三月
+title:March	title:March	3月
+mon:Mar	mon:Mar	3月
+month:April	month:April	四月
+title:April	title:April	4月
+mon:Apr	mon:Apr	4月
+month:May	month:May	五月
+title:May	title:May	5月
+mon:May	mon:May	5月
+month:June	month:June	六月
+title:June	title:June	6月
+mon:Jun	mon:Jun	6月
+month:July	month:July	七月
+title:July	title:July	7月
+mon:Jul	mon:Jul	7月
+month:August	month:August	八月
+title:August	title:August	8月
+mon:Aug	mon:Aug	8月
+month:September	month:September	九月
+title:September	title:September	9月
+mon:Sep	mon:Sep	9月
+month:October	month:October	十月
+title:October	title:October	10月
+mon:Oct	mon:Oct	10月
+month:November	month:November	十一月
+title:November	title:November	11月
+mon:Nov	mon:Nov	11月
+month:December	month:December	十二月
+title:December	title:December	12月
+mon:Dec	mon:Dec	12月
+day:Monday	day:Monday	星期一
+wd:Mon	wd:Mon	周一
+col:Mo	col:Mo	周一
+day:Tuesday	day:Tuesday	星期二
+wd:Tue	wd:Tue	周二
+col:Tu	col:Tu	周二
+day:Wednesday	day:Wednesday	星期三
+wd:Wed	wd:Wed	周三
+col:We	col:We	周三
+day:Thursday	day:Thursday	星期四
+wd:Thu	wd:Thu	周四
+col:Th	col:Th	周四
+day:Friday	day:Friday	星期五
+wd:Fri	wd:Fri	周五
+col:Fr	col:Fr	周五
+day:Saturday	day:Saturday	星期六
+wd:Sat	wd:Sat	周六
+col:Sa	col:Sa	周六
+day:Sunday	day:Sunday	星期日
+wd:Sun	wd:Sun	周日
+col:Su	col:Su	周日
+AM	AM	上午
+PM	PM	下午
+%d %s %d	%d %s %d	%3$d年%2$s%1$d日
+%d %s	%d %s	%2$s%1$d日
+title:%s %d	title:%s %d	%2$d年%1$s
+US Dollar	US Dollar	美元
+Euro	Euro	欧元
+British Pound	British Pound	英镑
+Japanese Yen	Japanese Yen	日元
+Chinese Yuan	Chinese Yuan	人民币
+Vietnamese Dong	Vietnamese Dong	越南盾
+South Korean Won	South Korean Won	韩元
+Australian Dollar	Australian Dollar	澳大利亚元
+Canadian Dollar	Canadian Dollar	加拿大元
+Singapore Dollar	Singapore Dollar	新加坡元
+Hong Kong Dollar	Hong Kong Dollar	港元
+Taiwan Dollar	Taiwan Dollar	新台币
+Thai Baht	Thai Baht	泰铢
+Indian Rupee	Indian Rupee	印度卢比
+Swiss Franc	Swiss Franc	瑞士法郎
+Mexican Peso	Mexican Peso	墨西哥比索
+Philippine Peso	Philippine Peso	菲律宾比索
+Malaysian Ringgit	Malaysian Ringgit	马来西亚林吉特
+Indonesian Rupiah	Indonesian Rupiah	印度尼西亚卢比
+NZ Dollar	NZ Dollar	新西兰元
+Afghan Afghani	Afghan Afghani	阿富汗尼
+Albanian Lek	Albanian Lek	阿尔巴尼亚列克
+Algerian Dinar	Algerian Dinar	阿尔及利亚第纳尔
+Angolan Kwanza	Angolan Kwanza	安哥拉宽扎
+Argentine Peso	Argentine Peso	阿根廷比索
+Armenian Dram	Armenian Dram	亚美尼亚德拉姆
+Aruban Florin	Aruban Florin	阿鲁巴弗罗林
+Azerbaijani Manat	Azerbaijani Manat	阿塞拜疆马纳特
+Bahamian Dollar	Bahamian Dollar	巴哈马元
+Bahraini Dinar	Bahraini Dinar	巴林第纳尔
+Bangladeshi Taka	Bangladeshi Taka	孟加拉塔卡
+Barbadian Dollar	Barbadian Dollar	巴巴多斯元
+Belarusian Ruble	Belarusian Ruble	白俄罗斯卢布
+Belize Dollar	Belize Dollar	伯利兹元
+Bermudian Dollar	Bermudian Dollar	百慕大元
+Bhutan Ngultrum	Bhutan Ngultrum	不丹努尔特鲁姆
+Bolivian Boliviano	Bolivian Boliviano	玻利维亚诺
+Bosnian Mark	Bosnian Mark	波斯尼亚-黑塞哥维那可兑换马克
+Botswana Pula	Botswana Pula	博茨瓦纳普拉
+Brazilian Real	Brazilian Real	巴西雷亚尔
+Brunei Dollar	Brunei Dollar	文莱元
+Burundian Franc	Burundian Franc	布隆迪法郎
+Cambodian Riel	Cambodian Riel	柬埔寨瑞尔
+Cape Verde	Cape Verde	佛得角
+Cayman Dollar	Cayman Dollar	开曼元
+Central Africa	Central Africa	中非法郎
+CFP Franc	CFP Franc	太平洋法郎
+Chilean Peso	Chilean Peso	智利比索
+Colombian Peso	Colombian Peso	哥伦比亚比索
+Comorian Franc	Comorian Franc	科摩罗法郎
+Congolese Franc	Congolese Franc	刚果法郎
+Costa Rican Colon	Costa Rican Colon	哥斯达黎加科朗
+Cuban Peso	Cuban Peso	古巴比索
+Czech Koruna	Czech Koruna	捷克克朗
+Danish Krone	Danish Krone	丹麦克朗
+Djibouti Franc	Djibouti Franc	吉布提法郎
+Dominican Peso	Dominican Peso	多米尼加比索
+East Caribbean	East Caribbean	东加勒比元
+Egyptian Pound	Egyptian Pound	埃及镑
+Eritrean Nakfa	Eritrean Nakfa	厄立特里亚纳克法
+Eswatini Lilangeni	Eswatini Lilangeni	斯威士兰里兰吉尼
+Ethiopian Birr	Ethiopian Birr	埃塞俄比亚比尔
+Falkland Pound	Falkland Pound	福克兰群岛镑
+Fijian Dollar	Fijian Dollar	斐济元
+Gambian Dalasi	Gambian Dalasi	冈比亚达拉西
+Georgian Lari	Georgian Lari	格鲁吉亚拉里
+Ghanaian Cedi	Ghanaian Cedi	加纳塞地
+Gibraltar Pound	Gibraltar Pound	直布罗陀镑
+Guatemala	Guatemala	危地马拉
+Guinean Franc	Guinean Franc	几内亚法郎
+Guyanese Dollar	Guyanese Dollar	圭亚那元
+Haitian Gourde	Haitian Gourde	海地古德
+Honduran Lempira	Honduran Lempira	洪都拉斯伦皮拉
+Hungarian Forint	Hungarian Forint	匈牙利福林
+Icelandic Krona	Icelandic Krona	冰岛克朗
+Iranian Rial	Iranian Rial	伊朗里亚尔
+Iraqi Dinar	Iraqi Dinar	伊拉克第纳尔
+Israeli Shekel	Israeli Shekel	以色列新谢克尔
+Jamaican Dollar	Jamaican Dollar	牙买加元
+Jordanian Dinar	Jordanian Dinar	约旦第纳尔
+Kazakh Tenge	Kazakh Tenge	哈萨克斯坦坚戈
+Kenyan Shilling	Kenyan Shilling	肯尼亚先令
+Kuwaiti Dinar	Kuwaiti Dinar	科威特第纳尔
+Kyrgyz Som	Kyrgyz Som	吉尔吉斯斯坦索姆
+Lao Kip	Lao Kip	老挝基普
+Lebanese Pound	Lebanese Pound	黎巴嫩镑
+Lesotho Loti	Lesotho Loti	莱索托洛蒂
+Liberian Dollar	Liberian Dollar	利比里亚元
+Libyan Dinar	Libyan Dinar	利比亚第纳尔
+Macanese Pataca	Macanese Pataca	澳门币
+Macedonian Denar	Macedonian Denar	马其顿第纳尔
+Malagasy Ariary	Malagasy Ariary	马达加斯加阿里亚里
+Malawian Kwacha	Malawian Kwacha	马拉维克瓦查
+Maldivian Rufiyaa	Maldivian Rufiyaa	马尔代夫卢菲亚
+Mauritania	Mauritania	毛里塔尼亚乌吉亚
+Mauritian Rupee	Mauritian Rupee	毛里求斯卢比
+Moldovan Leu	Moldovan Leu	摩尔多瓦列伊
+Mongolian Tugrik	Mongolian Tugrik	蒙古图格里克
+Moroccan Dirham	Moroccan Dirham	摩洛哥迪拉姆
+Mozambique	Mozambique	莫桑比克美提卡
+Myanmar Kyat	Myanmar Kyat	缅甸元
+Namibian Dollar	Namibian Dollar	纳米比亚元
+Nepalese Rupee	Nepalese Rupee	尼泊尔卢比
+Nicaragua	Nicaragua	尼加拉瓜科多巴
+Nigerian Naira	Nigerian Naira	尼日利亚奈拉
+Norwegian Krone	Norwegian Krone	挪威克朗
+Omani Rial	Omani Rial	阿曼里亚尔
+Pakistani Rupee	Pakistani Rupee	巴基斯坦卢比
+Panama	Panama	巴拿马巴波亚
+Papua Kina	Papua Kina	巴布亚新几内亚基那
+Paraguay Guarani	Paraguay Guarani	巴拉圭瓜拉尼
+Peruvian Sol	Peruvian Sol	秘鲁索尔
+Polish Zloty	Polish Zloty	波兰兹罗提
+Qatari Riyal	Qatari Riyal	卡塔尔里亚尔
+Romanian Leu	Romanian Leu	罗马尼亚列伊
+Russian Ruble	Russian Ruble	俄罗斯卢布
+Rwandan Franc	Rwandan Franc	卢旺达法郎
+Saint Helena	Saint Helena	圣赫勒拿群岛磅
+Samoan Tala	Samoan Tala	萨摩亚塔拉
+Sao Tome Dobra	Sao Tome Dobra	圣多美和普林西比多布拉
+Saudi Riyal	Saudi Riyal	沙特里亚尔
+Serbian Dinar	Serbian Dinar	塞尔维亚第纳尔
+Seychelles Rupee	Seychelles Rupee	塞舌尔卢比
+Sierra Leone	Sierra Leone	塞拉利昂新利昂
+Solomon Dollar	Solomon Dollar	所罗门群岛元
+Somali Shilling	Somali Shilling	索马里先令
+South African Rand	South African Rand	南非兰特
+South Sudan	South Sudan	南苏丹镑
+Sri Lankan Rupee	Sri Lankan Rupee	斯里兰卡卢比
+Sudanese Pound	Sudanese Pound	苏丹镑
+Suriname Dollar	Suriname Dollar	苏里南元
+Swedish Krona	Swedish Krona	瑞典克朗
+Syrian Pound	Syrian Pound	叙利亚镑
+Tajik Somoni	Tajik Somoni	塔吉克斯坦索莫尼
+Tanzanian Shilling	Tanzanian Shilling	坦桑尼亚先令
+Tongan Paanga	Tongan Paanga	汤加潘加
+Trinidad Dollar	Trinidad Dollar	特立尼达和多巴哥元
+Tunisian Dinar	Tunisian Dinar	突尼斯第纳尔
+Turkish Lira	Turkish Lira	土耳其里拉
+Turkmen Manat	Turkmen Manat	土库曼斯坦马纳特
+UAE Dirham	UAE Dirham	阿联酋迪拉姆
+Ugandan Shilling	Ugandan Shilling	乌干达先令
+Ukrainian Hryvnia	Ukrainian Hryvnia	乌克兰格里夫纳
+Uruguayan Peso	Uruguayan Peso	乌拉圭比索
+Uzbek Som	Uzbek Som	乌兹别克斯坦苏姆
+Vanuatu Vatu	Vanuatu Vatu	瓦努阿图瓦图
+Venezuelan Bolivar	Venezuelan Bolivar	委内瑞拉玻利瓦尔
+West African Franc	West African Franc	西非法郎
+Yemeni Rial	Yemeni Rial	也门里亚尔
+Zambian Kwacha	Zambian Kwacha	赞比亚克瓦查
+Honolulu	Honolulu	檀香山
+Moscow	Moscow	莫斯科
+Ho Chi Minh City	Ho Chi Minh City	胡志明市
+South Georgia	South Georgia	南乔治亚
+Kathmandu	Kathmandu	加德满都
+Yangon	Yangon	仰光
+United States	United States	美国
+United Kingdom	United Kingdom	英国
+France	France	法国
+Germany	Germany	德国
+Russia	Russia	俄罗斯
+United Arab Emirates	United Arab Emirates	阿拉伯联合酋长国
+India	India	印度
+Vietnam	Vietnam	越南
+Singapore	Singapore	新加坡
+Japan	Japan	日本
+Australia	Australia	澳大利亚
+New Zealand	New Zealand	新西兰
+Los Angeles	Los Angeles	洛杉矶
+New York	New York	纽约
+Chicago	Chicago	芝加哥
+Denver	Denver	丹佛
+London	London	伦敦
+Paris	Paris	巴黎
+Berlin	Berlin	柏林
+Dubai	Dubai	迪拜
+Mumbai	Mumbai	孟买
+Tokyo	Tokyo	东京
+Sydney	Sydney	悉尼
+Auckland	Auckland	奥克兰
+Pago Pago	Pago Pago	帕果帕果
+Marquesas	Marquesas	马克萨斯
+Gambier Islands	Gambier Islands	甘比尔
+Pitcairn	Pitcairn	皮特凯恩
+Phoenix	Phoenix	凤凰城
+Bogota	Bogota	波哥大
+San Juan	San Juan	波多黎各
+Buenos Aires	Buenos Aires	布宜诺斯艾利斯
+Accra	Accra	阿克拉
+Lagos	Lagos	拉各斯
+Johannesburg	Johannesburg	约翰内斯堡
+Nairobi	Nairobi	内罗毕
+Tehran	Tehran	德黑兰
+Muscat	Muscat	马斯喀特
+Kabul	Kabul	喀布尔
+Karachi	Karachi	卡拉奇
+Dhaka	Dhaka	达卡
+Eucla	Eucla	尤克拉
+Darwin	Darwin	达尔文
+Brisbane	Brisbane	布里斯班
+Noumea	Noumea	努美阿
+Tarawa	Tarawa	塔拉瓦
+Apia	Apia	阿皮亚
+Kiritimati	Kiritimati	基里地马地岛
+Caribbean Guilder	Caribbean Guilder	Caribbean Guilder

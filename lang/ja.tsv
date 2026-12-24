@@ -1,0 +1,716 @@
+# 日本語
+Utilities	Utilities	ユーティリティ
+Calendar	Calendar	カレンダー
+Previous	Previous	前へ
+Today	Today	今日
+Tomorrow	Tomorrow	明日
+Day	Day	昼
+Night	Night	夜
+Offline	Offline	オフライン
+No Connection	No Connection	接続なし
+Try Again	Try Again	再試行
+Disconnect	Disconnect	切断
+Unavailable	Unavailable	利用できません
+Stop	Stop	停止
+Running	Running	計測中
+End	End	終わり
+Preview	Preview	試聴
+Weather	Weather	天気
+Playing	Playing	再生中
+Searching…	Searching…	検索中…
+Overcast	Overcast	本曇り
+Drizzle	Drizzle	霧雨
+Rain	Rain	雨
+Snow	Snow	雪
+Snow showers	Snow showers	にわか雪
+Energy	Energy	エネルギー
+Speed	Speed	速度
+Time	Time	時間
+Temperature	Temperature	温度
+Skip	Skip	スキップ
+Lap	Lap	ラップ
+No Events	No Events	予定なし
+Delete Task	Delete Task	タスクを削除
+Updated	Updated	更新済み
+Saved	Saved	保存済み
+Reset	Reset	リセット
+Pause	Pause	一時停止
+Cancel	Cancel	キャンセル
+Save	Save	保存
+Delete	Delete	削除
+Done	Done	完了
+None	None	なし
+Song	Song	曲
+Settings	Settings	設定
+Connected	Connected	接続済み
+Paused	Paused	一時停止中
+Frequency	Frequency	周波数
+Brightness	Brightness	輝度
+Places	Places	地名
+Resume	Resume	再開
+Start	Start	開始
+Stopped	Stopped	停止しました
+Next	Next	次へ
+clip:Start	clip:Start	開始
+clip:End	clip:End	終わり
+World Clock	World Clock	世界時計
+Stopwatch	Stopwatch	ストップウォッチ
+Timer	Timer	タイマー
+To-Do List	To-Do List	ToDoリスト
+Unit Converter	Unit Converter	単位換算
+Currency Converter	Currency Converter	通貨換算
+Metronome	Metronome	メトロノーム
+Date Calculator	Date Calculator	日付計算
+Binary Calculator	Binary Calculator	2進数電卓
+Engineering	Engineering	工学
+Event Counter	Event Counter	イベントカウンター
+Random Generator	Random Generator	乱数
+Timer Ringtone	Timer Ringtone	タイマー音
+Edit Ringtone	Edit Ringtone	音を編集
+Choose Song	Choose Song	曲を選ぶ
+Preview Ringtone	Preview Ringtone	音を試聴
+Clear Ringtone	Clear Ringtone	音を削除
+No Ringtone	No Ringtone	音なし
+Set Timer	Set Timer	タイマーをセット
+Add Time Zone	Add Time Zone	タイムゾーンを追加
+Sync Now	Sync Now	今すぐ同期
+Swap	Swap	入れ替え
+Updating	Updating	更新中
+Get Rates	Get Rates	レートを取得
+Rates of %s	Rates of %s	%sのレート
+Roll	Roll	振る
+1 Die	1 Die	1個
+2 Dice	2 Dice	2個
+Flip	Flip	投げる
+Dice	Dice	サイコロ
+Coin	Coin	コイン
+Heads	Heads	表
+Tails	Tails	裏
+Ohm's Law	Ohm's Law	オームの法則
+Dismiss	Dismiss	閉じる
+Mark Open	Mark Open	未完了にする
+Mark Done	Mark Done	完了にする
+Reset Counter?	Reset Counter?	カウンターをリセットしますか？
+Same time as %s	Same time as %s	%sと同じ時刻
+Daylight Saving	Daylight Saving	夏時間
+Standard Time	Standard Time	標準時
+Break	Break	休憩
+Focus	Focus	集中
+Runs About	Runs About	持続時間の目安
+Ideal, without losses	Ideal, without losses	損失なしの理想値
+Generate	Generate	生成
+Number	Number	数字
+Not Saved	Not Saved	未保存
+Not Loaded	Not Loaded	読み込み失敗
+Decimal	Decimal	10進
+No Rate for %s	No Rate for %s	%sのレートなし
+Resistance	Resistance	抵抗
+Time's Up	Time's Up	時間です
+Digital	Digital	デジタル
+Analog	Analog	アナログ
+Hybrid	Hybrid	ハイブリッド
+That did not work	That did not work	うまくいきませんでした
+Playing the preview	Playing the preview	試聴中
+Preparing audio	Preparing audio	音声を準備中
+No waveform	No waveform	波形なし
+Task name	Task name	タスク名
+Not Connected	Not Connected	未接続
+Working	Working	処理中
+Synced	Synced	同期済み
+Authorize on Your Phone	Authorize on Your Phone	スマホで許可してください
+Beats	Beats	拍子
+Tap	Tap	タップ
+Mute	Mute	ミュート
+Unmute	Unmute	ミュート解除
+Muted	Muted	ミュート中
+Not yet	Not yet	未更新
+No weather yet	No weather yet	天気はまだありません
+Find a City	Find a City	都市を探す
+Saved City	Saved City	保存した都市
+Home City	Home City	ホーム都市
+My Location	My Location	現在地
+Add a City	Add a City	都市を追加
+Update Now	Update Now	今すぐ更新
+Humidity	Humidity	湿度
+Could not search	Could not search	検索できませんでした
+No place has that name	No place has that name	その名前の場所はありません
+Check the spelling	Check the spelling	つづりを確認してください
+Search for a place by name	Search for a place by name	名前で場所を検索
+Wi-Fi is off	Wi-Fi is off	Wi-Fiがオフです
+Turn on Wi-Fi to get the weather	Turn on Wi-Fi to get the weather	天気の取得にはWi-Fiをオンに
+Couldn't reach the weather service	Couldn't reach the weather service	天気サービスに接続できません
+Check the SD card	Check the SD card	SDカードを確認してください
+Last update failed	Last update failed	前回の更新に失敗しました
+Forecasts	Forecasts	予報
+Clear	Clear	晴れ
+Mostly clear	Mostly clear	おおむね晴れ
+Partly cloudy	Partly cloudy	晴れ時々曇り
+Cloudy	Cloudy	曇り
+Showers	Showers	にわか雨
+Thunderstorms	Thunderstorms	雷雨
+Fog	Fog	霧
+Automatic, from your Wi-Fi	Automatic, from your Wi-Fi	自動（Wi-Fiから）
+Find My Location Automatically	Find My Location Automatically	現在地を自動で探す
+By your internet address, not GPS	By your internet address, not GPS	GPSではなくIPアドレスで判定
+Remove Saved City	Remove Saved City	保存した都市を削除
+Choose your Home City	Choose your Home City	ホーム都市を選んでください
+No Saved City	No Saved City	保存した都市なし
+Length	Length	長さ
+Mass	Mass	質量
+Volume	Volume	体積
+Area	Area	面積
+Data	Data	データ
+Data Rate	Data Rate	データ速度
+Pressure	Pressure	圧力
+Force	Force	力
+Torque	Torque	トルク
+Fuel Economy	Fuel Economy	燃費
+Angle	Angle	角度
+Flow	Flow	流量
+Density	Density	密度
+Acceleration	Acceleration	加速度
+Electric Charge	Electric Charge	電荷
+Magnetic Field	Magnetic Field	磁場
+Radiation Dose	Radiation Dose	放射線量
+Countdown running	Countdown running	カウントダウン中
+Paused / ready	Paused / ready	一時停止／準備完了
+Keeps time while Utilities stays open	Keeps time while Utilities stays open	アプリを開いている間だけ計測します
+Must be above 0	Must be above 0	0より大きくしてください
+Below absolute zero	Below absolute zero	絶対零度未満です
+Divide by zero	Divide by zero	ゼロ除算
+Out of range	Out of range	範囲外
+Voltage	Voltage	電圧
+Output	Output	出力
+Capacity	Capacity	容量
+Battery	Battery	電池
+Task	Task	タスク
+New Task	New Task	新しいタスク
+Delete Task?	Delete Task?	タスクを削除しますか？
+Calculator	Calculator	電卓
+Current	Current	電流
+Load	Load	負荷
+Power	Power	電力
+Light	Light	照度
+Silent: No Ringtone Saved	Silent: No Ringtone Saved	音なし：無音
+Divider	Divider	分圧
+Cleared	Cleared	音を削除しました
+Connect Google Calendar	Connect Google Calendar	Google カレンダーに接続
+Ringtone Editor	Ringtone Editor	音を編集
+Not readable, or shorter than 5 seconds	Not readable, or shorter than 5 seconds	5秒未満、または読み取れません
+Time elapsed	Time elapsed	時間になりました
+Updating…	Updating…	更新中…
+Working…	Working…	処理中…
+Preparing audio…	Preparing audio…	音声を準備中…
+Input	Input	入力
+City name:	City name:	都市名：
+Type a place to search for	Type a place to search for	名前で場所を検索
+Disconnect?	Disconnect?	切断？
+Total %d	Total %d	合計：%d
+Before:	Before:	前回：
+Counter %c	Counter %c	イベントカウンター %c
+Lap %u	Lap %u	ラップ %u
+Heads %d	Heads %d	表 %d
+Tails %d	Tails %d	裏 %d
+Decimal %s	Decimal %s	10進 %s
+Hex %s	Hex %s	16進 %s
+Binary %s	Binary %s	バイナリー %s
+%s ahead of %s	%s ahead of %s	%2$sより%1$s進み
+%s behind %s	%s behind %s	%2$sより%1$s遅れ
+From Today, %s	From Today, %s	今日から、%s
+Last Synced: %s	Last Synced: %s	最終同期：%s
+Last Synced: Never	Last Synced: Never	最終同期：—
+%u of %u	%u of %u	%u / %u
+Finding where you are…	Finding where you are…	検索中…
+Where you are isn't known	Where you are isn't known	現在地
+Add one from Weather's first page	Add one from Weather's first page	都市を追加
+Choose your Home City in Settings	Choose your Home City in Settings	ホーム都市を選んでください
+Turn on Wi-Fi to search	Turn on Wi-Fi to search	Wi-Fiがオフです
+Refresh forecasts	Refresh forecasts	予報
+Try again	Try again	再試行
+Cities not loaded	Cities not loaded	読み込み失敗
+Weather shows what it last got	Weather shows what it last got	前回の更新に失敗しました
+Search again: the results changed	Search again: the results changed	検索できませんでした
+Can't save that place	Can't save that place	未保存
+Can't remove the Saved City	Can't remove the Saved City	未保存
+Can't change the Home City	Can't change the Home City	未保存
+Could not save temperature units	Could not save temperature units	未保存
+Saved City removed	Saved City removed	保存した都市なし
+Finding your location	Finding your location	検索中…
+%.60s is your %s	%.60s is your %s	%.60s: %s
+H %s  L %s · Humidity %d%%	H %s  L %s · Humidity %d%%	%s / %s · 湿度 %d%%
+Humidity %d%%	Humidity %d%%	湿度 %d%%
+%s · %s / %s · Rain %d%%	%s · %s / %s · Rain %d%%	%s · %s / %s · 雨 %d%%
+Weather unavailable - try again	Weather unavailable - try again	天気を取得できません。再試行してください
+No Songs	No Songs	—
+Folder unavailable	Folder unavailable	利用できません
+key:Clear	key:Clear	クリア
+From	From	最小
+To	To	最大
+Kilometers	Kilometers	キロメートル
+Miles	Miles	マイル
+Meters	Meters	メートル
+Feet	Feet	フィート
+Centimeters	Centimeters	センチメートル
+Inches	Inches	インチ
+Millimeters	Millimeters	ミリメートル
+Yards	Yards	ヤード
+Nautical Miles	Nautical Miles	海里
+Micrometers	Micrometers	マイクロメートル
+Nanometers	Nanometers	ナノメートル
+Points	Points	ポイント
+Fathoms	Fathoms	ファゾム
+Furlongs	Furlongs	ハロン
+Astronomical Units	Astronomical Units	天文単位
+Light-Years	Light-Years	光年
+Parsecs	Parsecs	パーセク
+Kilograms	Kilograms	キログラム
+Pounds	Pounds	ポンド
+Grams	Grams	グラム
+Ounces	Ounces	オンス
+Milligrams	Milligrams	ミリグラム
+Micrograms	Micrograms	マイクログラム
+Metric Tons	Metric Tons	トン
+Stones	Stones	ストーン
+Carats	Carats	カラット
+Grains	Grains	グレーン
+Troy Ounces	Troy Ounces	トロイオンス
+Celsius	Celsius	摂氏
+Fahrenheit	Fahrenheit	華氏
+Kelvin	Kelvin	ケルビン
+Square Meters	Square Meters	平方メートル
+Square Feet	Square Feet	平方フィート
+Square Kilometers	Square Kilometers	平方キロメートル
+Square Miles	Square Miles	平方マイル
+Hectares	Hectares	ヘクタール
+Acres	Acres	エーカー
+Square Yards	Square Yards	平方ヤード
+Square Centimeters	Square Centimeters	平方センチメートル
+Square Inches	Square Inches	平方インチ
+Liters	Liters	リットル
+US Gallons	US Gallons	ガロン
+Milliliters	Milliliters	ミリリットル
+US Fluid Ounces	US Fluid Ounces	液量オンス
+US Cups	US Cups	カップ - 米国
+US Pints	US Pints	パイント
+US Quarts	US Quarts	クォート
+US Tablespoons	US Tablespoons	テーブルスプーン
+US Teaspoons	US Teaspoons	ティースプーン
+Metric Cups	Metric Cups	メトリックカップ
+UK Gallons	UK Gallons	英ガロン
+UK Quarts	UK Quarts	英クォート
+UK Fluid Ounces	UK Fluid Ounces	英液量オンス
+Cubic Meters	Cubic Meters	立方メートル
+Cubic Centimeters	Cubic Centimeters	立方センチメートル
+Cubic Feet	Cubic Feet	立方フィート
+Cubic Inches	Cubic Inches	立方インチ
+Cubic Yards	Cubic Yards	立方ヤード
+Oil Barrels	Oil Barrels	バレル
+Kilometers/Hour	Kilometers/Hour	キロメートル毎時
+Miles/Hour	Miles/Hour	マイル毎時
+Meters/Second	Meters/Second	メートル毎秒
+Knots	Knots	ノット
+Speed of Light	Speed of Light	光
+Hours	Hours	時間
+Minutes	Minutes	分
+Seconds	Seconds	秒
+Milliseconds	Milliseconds	ミリ秒
+Microseconds	Microseconds	マイクロ秒
+Nanoseconds	Nanoseconds	ナノ秒
+Days	Days	日
+Weeks	Weeks	週間
+Average Months	Average Months	Ø か月
+Average Years	Average Years	Ø 年
+Decades	Decades	十年
+Centuries	Centuries	世紀
+Megabytes	Megabytes	メガバイト
+Bits	Bits	ビット
+Bytes	Bytes	バイト
+Kilobits	Kilobits	キロビット
+Kilobytes	Kilobytes	キロバイト
+Megabits	Megabits	メガビット
+Gigabits	Gigabits	ギガビット
+Gigabytes	Gigabytes	ギガバイト
+Terabytes	Terabytes	テラバイト
+Petabytes	Petabytes	ペタバイト
+Bar	Bar	バール
+Pounds/Sq Inch	Pounds/Sq Inch	重量ポンド毎平方インチ
+Pascals	Pascals	パスカル
+Hectopascals	Hectopascals	ヘクトパスカル
+Kilopascals	Kilopascals	キロパスカル
+Megapascals	Megapascals	メガパスカル
+Millibars	Millibars	ミリバール
+Atmospheres	Atmospheres	気圧
+mm of Mercury	mm of Mercury	水銀柱ミリメートル
+Inches of Mercury	Inches of Mercury	水銀柱インチ
+Kilojoules	Kilojoules	キロジュール
+Kilocalories	Kilocalories	キロカロリー
+Joules	Joules	ジュール
+Calories	Calories	カロリー
+Kilowatt-Hours	Kilowatt-Hours	キロワット時
+US Therms	US Therms	米サーム
+Electronvolts	Electronvolts	電子ボルト
+Kilowatts	Kilowatts	キロワット
+Horsepower	Horsepower	馬力
+Watts	Watts	ワット
+Milliwatts	Milliwatts	ミリワット
+Megawatts	Megawatts	メガワット
+Newtons	Newtons	ニュートン
+Pounds-Force	Pounds-Force	重量ポンド
+Newton-Meters	Newton-Meters	ニュートンメートル
+Pound-Feet	Pound-Feet	ポンドフィート
+Degrees	Degrees	度
+Radians	Radians	ラジアン
+Arcminutes	Arcminutes	分
+Arcseconds	Arcseconds	秒
+Turns	Turns	回転
+Hertz	Hertz	ヘルツ
+Kilohertz	Kilohertz	キロヘルツ
+Megahertz	Megahertz	メガヘルツ
+Gigahertz	Gigahertz	ギガヘルツ
+US Miles/Gallon	US Miles/Gallon	マイル毎ガロン
+Liters/100 km	Liters/100 km	リットル毎100キロメートル
+UK Miles/Gallon	UK Miles/Gallon	マイル毎英ガロン
+Meters/Second Sq	Meters/Second Sq	メートル毎秒毎秒
+Standard Gravity	Standard Gravity	重力加速度
+Lux	Lux	ルクス
+Months	Months	か月
+Square Millimeters	Square Millimeters	mm²
+Feet/Second	Feet/Second	ft/s
+Centimeters/Second	Centimeters/Second	cm/s
+Mebibytes	Mebibytes	MiB
+Kibibytes	Kibibytes	KiB
+Gibibytes	Gibibytes	GiB
+Tebibytes	Tebibytes	TiB
+Pebibytes	Pebibytes	PiB
+Megabits/Second	Megabits/Second	Mbit/s
+Megabytes/Second	Megabytes/Second	MB/s
+Bits/Second	Bits/Second	bit/s
+Kilobits/Second	Kilobits/Second	kbit/s
+Kilobytes/Second	Kilobytes/Second	kB/s
+Mebibytes/Second	Mebibytes/Second	MiB/s
+Gigabits/Second	Gigabits/Second	Gbit/s
+Gigabytes/Second	Gigabytes/Second	GB/s
+Inches of Water	Inches of Water	inH2O
+Megajoules	Megajoules	MJ
+Watt-Hours	Watt-Hours	Wh
+Foot-Pounds	Foot-Pounds	ft-lbf
+BTU/Hour	BTU/Hour	BTU/h
+Foot-Pounds/Second	Foot-Pounds/Second	ft-lbf/s
+Kilonewtons	Kilonewtons	kN
+Kilograms-Force	Kilograms-Force	kgf
+Grams-Force	Grams-Force	gf
+Ounces-Force	Ounces-Force	ozf
+Pound-Inches	Pound-Inches	lbf-in
+Ounce-Inches	Ounce-Inches	ozf-in
+Kilogram-Meters	Kilogram-Meters	kgf-m
+Kilogram-Centimeters	Kilogram-Centimeters	kgf-cm
+Milliradians	Milliradians	mrad
+Gradians	Gradians	gon
+Radians/Second	Radians/Second	rad/s
+Kilometers/Liter	Kilometers/Liter	km/L
+Kilograms/Cubic m	Kilograms/Cubic m	kg/m³
+Pounds/Cubic Foot	Pounds/Cubic Foot	lb/ft³
+Grams/Cubic cm	Grams/Cubic cm	g/cm³
+Pounds/Cubic Inch	Pounds/Cubic Inch	lb/in³
+Pounds/US Gallon	Pounds/US Gallon	lb/gal (US)
+Liters/Minute	Liters/Minute	L/min
+US Gallons/Minute	US Gallons/Minute	gal/min (US)
+Liters/Second	Liters/Second	L/s
+Milliliters/Minute	Milliliters/Minute	mL/min
+Cubic Meters/Hour	Cubic Meters/Hour	m³/h
+Cubic Feet/Minute	Cubic Feet/Minute	ft³/min
+Feet/Second Sq	Feet/Second Sq	ft/s²
+Milliamp-Hours	Milliamp-Hours	mAh
+Coulombs	Coulombs	C
+Amp-Hours	Amp-Hours	Ah
+Foot-Candles	Foot-Candles	fc
+Nits	Nits	cd/m²
+Teslas	Teslas	T
+Milliteslas	Milliteslas	mT
+Microteslas	Microteslas	µT
+Millisieverts	Millisieverts	mSv
+Sieverts	Sieverts	Sv
+Microsieverts	Microsieverts	µSv
+Turns/Minute (RPM)	Turns/Minute (RPM)	RPM
+Beats/Minute (BPM)	Beats/Minute (BPM)	BPM
+UK Pints	UK Pints	pt (UK)
+US Tons	US Tons	t (US)
+UK Tons	UK Tons	t (UK)
+%dh	%dh	%dh
+%dh %02dm	%dh %02dm	%dh %02dm
+%.3g min	%.3g min	%.3g 分
+%.3g hours	%.3g hours	%.3g 時間
+%.3g days	%.3g days	%.3g 日
+%.3g years	%.3g years	%.3g 年
++1 Day	+1 Day	+1 日
+-1 Day	-1 Day	-1 日
+%d sec	%d sec	%d 秒
+In %lld days	In %lld days	%lld日後
+%lld days ago	%lld days ago	%lld日前
+month:January	month:January	1月
+title:January	title:January	1月
+mon:Jan	mon:Jan	1月
+month:February	month:February	2月
+title:February	title:February	2月
+mon:Feb	mon:Feb	2月
+month:March	month:March	3月
+title:March	title:March	3月
+mon:Mar	mon:Mar	3月
+month:April	month:April	4月
+title:April	title:April	4月
+mon:Apr	mon:Apr	4月
+month:May	month:May	5月
+title:May	title:May	5月
+mon:May	mon:May	5月
+month:June	month:June	6月
+title:June	title:June	6月
+mon:Jun	mon:Jun	6月
+month:July	month:July	7月
+title:July	title:July	7月
+mon:Jul	mon:Jul	7月
+month:August	month:August	8月
+title:August	title:August	8月
+mon:Aug	mon:Aug	8月
+month:September	month:September	9月
+title:September	title:September	9月
+mon:Sep	mon:Sep	9月
+month:October	month:October	10月
+title:October	title:October	10月
+mon:Oct	mon:Oct	10月
+month:November	month:November	11月
+title:November	title:November	11月
+mon:Nov	mon:Nov	11月
+month:December	month:December	12月
+title:December	title:December	12月
+mon:Dec	mon:Dec	12月
+day:Monday	day:Monday	月曜日
+wd:Mon	wd:Mon	月
+col:Mo	col:Mo	月
+day:Tuesday	day:Tuesday	火曜日
+wd:Tue	wd:Tue	火
+col:Tu	col:Tu	火
+day:Wednesday	day:Wednesday	水曜日
+wd:Wed	wd:Wed	水
+col:We	col:We	水
+day:Thursday	day:Thursday	木曜日
+wd:Thu	wd:Thu	木
+col:Th	col:Th	木
+day:Friday	day:Friday	金曜日
+wd:Fri	wd:Fri	金
+col:Fr	col:Fr	金
+day:Saturday	day:Saturday	土曜日
+wd:Sat	wd:Sat	土
+col:Sa	col:Sa	土
+day:Sunday	day:Sunday	日曜日
+wd:Sun	wd:Sun	日
+col:Su	col:Su	日
+AM	AM	午前
+PM	PM	午後
+%d %s %d	%d %s %d	%3$d年%2$s%1$d日
+%d %s	%d %s	%2$s%1$d日
+title:%s %d	title:%s %d	%2$d年%1$s
+US Dollar	US Dollar	米ドル
+Euro	Euro	ユーロ
+British Pound	British Pound	英国ポンド
+Japanese Yen	Japanese Yen	日本円
+Chinese Yuan	Chinese Yuan	中国人民元
+Vietnamese Dong	Vietnamese Dong	ベトナム ドン
+South Korean Won	South Korean Won	韓国ウォン
+Australian Dollar	Australian Dollar	オーストラリア ドル
+Canadian Dollar	Canadian Dollar	カナダ ドル
+Singapore Dollar	Singapore Dollar	シンガポール ドル
+Hong Kong Dollar	Hong Kong Dollar	香港ドル
+Taiwan Dollar	Taiwan Dollar	新台湾ドル
+Thai Baht	Thai Baht	タイ バーツ
+Indian Rupee	Indian Rupee	インド ルピー
+Swiss Franc	Swiss Franc	スイス フラン
+Mexican Peso	Mexican Peso	メキシコ ペソ
+Philippine Peso	Philippine Peso	フィリピン ペソ
+Malaysian Ringgit	Malaysian Ringgit	マレーシア リンギット
+Indonesian Rupiah	Indonesian Rupiah	インドネシア ルピア
+NZ Dollar	NZ Dollar	ニュージーランド ドル
+Afghan Afghani	Afghan Afghani	アフガニスタン アフガニー
+Albanian Lek	Albanian Lek	アルバニア レク
+Algerian Dinar	Algerian Dinar	アルジェリア ディナール
+Angolan Kwanza	Angolan Kwanza	アンゴラ クワンザ
+Argentine Peso	Argentine Peso	アルゼンチン ペソ
+Armenian Dram	Armenian Dram	アルメニア ドラム
+Aruban Florin	Aruban Florin	アルバ フロリン
+Azerbaijani Manat	Azerbaijani Manat	アゼルバイジャン マナト
+Bahamian Dollar	Bahamian Dollar	バハマ ドル
+Bahraini Dinar	Bahraini Dinar	バーレーン ディナール
+Bangladeshi Taka	Bangladeshi Taka	バングラデシュ タカ
+Barbadian Dollar	Barbadian Dollar	バルバドス ドル
+Belarusian Ruble	Belarusian Ruble	ベラルーシ ルーブル
+Belize Dollar	Belize Dollar	ベリーズ ドル
+Bermudian Dollar	Bermudian Dollar	バミューダ ドル
+Bhutan Ngultrum	Bhutan Ngultrum	ブータン ニュルタム
+Bolivian Boliviano	Bolivian Boliviano	ボリビア ボリビアーノ
+Bosnian Mark	Bosnian Mark	ボスニア・ヘルツェゴビナ 兌換マルク (BAM)
+Botswana Pula	Botswana Pula	ボツワナ プラ
+Brazilian Real	Brazilian Real	ブラジル レアル
+Brunei Dollar	Brunei Dollar	ブルネイ ドル
+Burundian Franc	Burundian Franc	ブルンジ フラン
+Cambodian Riel	Cambodian Riel	カンボジア リエル
+Cape Verde	Cape Verde	カーボベルデ
+Cayman Dollar	Cayman Dollar	ケイマン諸島 ドル
+Central Africa	Central Africa	中央アフリカ CFA フラン
+CFP Franc	CFP Franc	CFP フラン
+Chilean Peso	Chilean Peso	チリ ペソ
+Colombian Peso	Colombian Peso	コロンビア ペソ
+Comorian Franc	Comorian Franc	コモロ フラン
+Congolese Franc	Congolese Franc	コンゴ フラン
+Costa Rican Colon	Costa Rican Colon	コスタリカ コロン
+Cuban Peso	Cuban Peso	キューバ ペソ
+Czech Koruna	Czech Koruna	チェコ コルナ
+Danish Krone	Danish Krone	デンマーク クローネ
+Djibouti Franc	Djibouti Franc	ジブチ フラン
+Dominican Peso	Dominican Peso	ドミニカ ペソ
+East Caribbean	East Caribbean	東カリブ ドル
+Egyptian Pound	Egyptian Pound	エジプト ポンド
+Eritrean Nakfa	Eritrean Nakfa	エリトリア ナクファ
+Eswatini Lilangeni	Eswatini Lilangeni	スワジランド リランゲニ
+Ethiopian Birr	Ethiopian Birr	エチオピア ブル
+Falkland Pound	Falkland Pound	フォークランド（マルビナス）諸島 ポンド
+Fijian Dollar	Fijian Dollar	フィジー ドル
+Gambian Dalasi	Gambian Dalasi	ガンビア ダラシ
+Georgian Lari	Georgian Lari	ジョージア ラリ
+Ghanaian Cedi	Ghanaian Cedi	ガーナ セディ
+Gibraltar Pound	Gibraltar Pound	ジブラルタル ポンド
+Guatemala	Guatemala	グアテマラ
+Guinean Franc	Guinean Franc	ギニア フラン
+Guyanese Dollar	Guyanese Dollar	ガイアナ ドル
+Haitian Gourde	Haitian Gourde	ハイチ グールド
+Honduran Lempira	Honduran Lempira	ホンジュラス レンピラ
+Hungarian Forint	Hungarian Forint	ハンガリー フォリント
+Icelandic Krona	Icelandic Krona	アイスランド クローナ
+Iranian Rial	Iranian Rial	イラン リアル
+Iraqi Dinar	Iraqi Dinar	イラク ディナール
+Israeli Shekel	Israeli Shekel	イスラエル新シェケル
+Jamaican Dollar	Jamaican Dollar	ジャマイカ ドル
+Jordanian Dinar	Jordanian Dinar	ヨルダン ディナール
+Kazakh Tenge	Kazakh Tenge	カザフスタン テンゲ
+Kenyan Shilling	Kenyan Shilling	ケニア シリング
+Kuwaiti Dinar	Kuwaiti Dinar	クウェート ディナール
+Kyrgyz Som	Kyrgyz Som	キルギス ソム
+Lao Kip	Lao Kip	ラオス キープ
+Lebanese Pound	Lebanese Pound	レバノン ポンド
+Lesotho Loti	Lesotho Loti	レソト ロティ
+Liberian Dollar	Liberian Dollar	リベリア ドル
+Libyan Dinar	Libyan Dinar	リビア ディナール
+Macanese Pataca	Macanese Pataca	マカオ パタカ
+Macedonian Denar	Macedonian Denar	マケドニア デナル
+Malagasy Ariary	Malagasy Ariary	マダガスカル アリアリ
+Malawian Kwacha	Malawian Kwacha	マラウィ クワチャ
+Maldivian Rufiyaa	Maldivian Rufiyaa	モルディブ ルフィア
+Mauritania	Mauritania	モーリタニア ウギア
+Mauritian Rupee	Mauritian Rupee	モーリシャス ルピー
+Moldovan Leu	Moldovan Leu	モルドバ レイ
+Mongolian Tugrik	Mongolian Tugrik	モンゴル トグログ
+Moroccan Dirham	Moroccan Dirham	モロッコ ディルハム
+Mozambique	Mozambique	モザンビーク メティカル
+Myanmar Kyat	Myanmar Kyat	ミャンマー チャット
+Namibian Dollar	Namibian Dollar	ナミビア ドル
+Nepalese Rupee	Nepalese Rupee	ネパール ルピー
+Nicaragua	Nicaragua	ニカラグア コルドバ オロ
+Nigerian Naira	Nigerian Naira	ナイジェリア ナイラ
+Norwegian Krone	Norwegian Krone	ノルウェー クローネ
+Omani Rial	Omani Rial	オマーン リアル
+Pakistani Rupee	Pakistani Rupee	パキスタン ルピー
+Panama	Panama	パナマ バルボア
+Papua Kina	Papua Kina	パプアニューギニア キナ
+Paraguay Guarani	Paraguay Guarani	パラグアイ グアラニ
+Peruvian Sol	Peruvian Sol	ペルー ソル
+Polish Zloty	Polish Zloty	ポーランド ズウォティ
+Qatari Riyal	Qatari Riyal	カタール リアル
+Romanian Leu	Romanian Leu	ルーマニア レイ
+Russian Ruble	Russian Ruble	ロシア ルーブル
+Rwandan Franc	Rwandan Franc	ルワンダ フラン
+Saint Helena	Saint Helena	セントヘレナ ポンド
+Samoan Tala	Samoan Tala	サモア タラ
+Sao Tome Dobra	Sao Tome Dobra	サントメ・プリンシペ ドブラ
+Saudi Riyal	Saudi Riyal	サウジ リヤル
+Serbian Dinar	Serbian Dinar	セルビア ディナール
+Seychelles Rupee	Seychelles Rupee	セーシェル ルピー
+Sierra Leone	Sierra Leone	シエラレオネ レオン
+Solomon Dollar	Solomon Dollar	ソロモン諸島 ドル
+Somali Shilling	Somali Shilling	ソマリア シリング
+South African Rand	South African Rand	南アフリカ ランド
+South Sudan	South Sudan	南スーダン ポンド
+Sri Lankan Rupee	Sri Lankan Rupee	スリランカ ルピー
+Sudanese Pound	Sudanese Pound	スーダン ポンド
+Suriname Dollar	Suriname Dollar	スリナム ドル
+Swedish Krona	Swedish Krona	スウェーデン クローナ
+Syrian Pound	Syrian Pound	シリア ポンド
+Tajik Somoni	Tajik Somoni	タジキスタン ソモニ
+Tanzanian Shilling	Tanzanian Shilling	タンザニア シリング
+Tongan Paanga	Tongan Paanga	トンガ パ・アンガ
+Trinidad Dollar	Trinidad Dollar	トリニダード・トバゴ ドル
+Tunisian Dinar	Tunisian Dinar	チュニジア ディナール
+Turkish Lira	Turkish Lira	トルコ リラ
+Turkmen Manat	Turkmen Manat	トルクメニスタン マナト
+UAE Dirham	UAE Dirham	アラブ首長国連邦ディルハム
+Ugandan Shilling	Ugandan Shilling	ウガンダ シリング
+Ukrainian Hryvnia	Ukrainian Hryvnia	ウクライナ フリヴニャ
+Uruguayan Peso	Uruguayan Peso	ウルグアイ ペソ
+Uzbek Som	Uzbek Som	ウズベキスタン スム
+Vanuatu Vatu	Vanuatu Vatu	バヌアツ バツ
+Venezuelan Bolivar	Venezuelan Bolivar	ベネズエラ ボリバル
+West African Franc	West African Franc	西アフリカ CFA フラン
+Yemeni Rial	Yemeni Rial	イエメン リアル
+Zambian Kwacha	Zambian Kwacha	ザンビア クワチャ
+Honolulu	Honolulu	ホノルル
+Moscow	Moscow	モスクワ
+Ho Chi Minh City	Ho Chi Minh City	ホーチミン
+South Georgia	South Georgia	サウスジョージア
+Kathmandu	Kathmandu	カトマンズ
+Yangon	Yangon	ヤンゴン
+United States	United States	アメリカ合衆国
+United Kingdom	United Kingdom	イギリス
+France	France	フランス
+Germany	Germany	ドイツ
+Russia	Russia	ロシア
+United Arab Emirates	United Arab Emirates	アラブ首長国連邦
+India	India	インド
+Vietnam	Vietnam	ベトナム
+Singapore	Singapore	シンガポール
+Japan	Japan	日本
+Australia	Australia	オーストラリア
+New Zealand	New Zealand	ニュージーランド
+Los Angeles	Los Angeles	ロサンゼルス
+New York	New York	ニューヨーク
+Chicago	Chicago	シカゴ
+Denver	Denver	デンバー
+London	London	ロンドン
+Paris	Paris	パリ
+Berlin	Berlin	ベルリン
+Dubai	Dubai	ドバイ
+Mumbai	Mumbai	ムンバイ
+Tokyo	Tokyo	東京
+Sydney	Sydney	シドニー
+Auckland	Auckland	オークランド
+Pago Pago	Pago Pago	パゴパゴ
+Marquesas	Marquesas	マルキーズ
+Gambier Islands	Gambier Islands	ガンビエ諸島
+Pitcairn	Pitcairn	ピトケアン諸島
+Phoenix	Phoenix	フェニックス
+Bogota	Bogota	ボゴタ
+San Juan	San Juan	プエルトリコ
+Buenos Aires	Buenos Aires	ブエノスアイレス
+Accra	Accra	アクラ
+Lagos	Lagos	ラゴス
+Johannesburg	Johannesburg	ヨハネスブルグ
+Nairobi	Nairobi	ナイロビ
+Tehran	Tehran	テヘラン
+Muscat	Muscat	マスカット
+Kabul	Kabul	カブール
+Karachi	Karachi	カラチ
+Dhaka	Dhaka	ダッカ
+Eucla	Eucla	ユークラ
+Darwin	Darwin	ダーウィン
+Brisbane	Brisbane	ブリスベン
+Noumea	Noumea	ヌメア
+Tarawa	Tarawa	タラワ
+Apia	Apia	アピア
+Kiritimati	Kiritimati	キリスィマスィ島
+Caribbean Guilder	Caribbean Guilder	Caribbean Guilder

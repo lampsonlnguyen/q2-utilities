@@ -1,0 +1,716 @@
+# Norsk bokmål
+Utilities	Utilities	Verktøy
+Calendar	Calendar	Kalender
+Previous	Previous	Forrige
+Today	Today	I dag
+Tomorrow	Tomorrow	I morgen
+Day	Day	Dag
+Night	Night	Natt
+Offline	Offline	Offline
+No Connection	No Connection	Ingen forbindelse
+Try Again	Try Again	Prøv igjen
+Disconnect	Disconnect	Koble fra
+Unavailable	Unavailable	Ikke tilgjengelig
+Stop	Stop	Stopp
+Running	Running	Går
+End	End	Slutt
+Preview	Preview	Hør
+Weather	Weather	Vær
+Playing	Playing	Spiller
+Searching…	Searching…	Søker…
+Overcast	Overcast	Overskyet
+Drizzle	Drizzle	Yr
+Rain	Rain	Regn
+Snow	Snow	Snø
+Snow showers	Snow showers	Snøbyger
+Energy	Energy	Energi
+Speed	Speed	Hastighet
+Time	Time	Tid
+Temperature	Temperature	Temperatur
+Skip	Skip	Hopp over
+Lap	Lap	Runde
+No Events	No Events	Ingen hendelser
+Delete Task	Delete Task	Slett oppgave
+Updated	Updated	Oppdatert
+Saved	Saved	Lagret
+Reset	Reset	Tilbakestill
+Pause	Pause	Pause
+Cancel	Cancel	Avbryt
+Save	Save	Lagre
+Delete	Delete	Slett
+Done	Done	Ferdig
+None	None	Ingen
+Song	Song	Sang
+Settings	Settings	Innstillinger
+Connected	Connected	Tilkoblet
+Paused	Paused	Pause
+Frequency	Frequency	Frekvens
+Brightness	Brightness	Luminans
+Places	Places	Steder
+Resume	Resume	Gjenoppta
+Start	Start	Start
+Stopped	Stopped	Stoppet
+Next	Next	Neste
+clip:Start	clip:Start	Start
+clip:End	clip:End	Slutt
+World Clock	World Clock	Verdensklokke
+Stopwatch	Stopwatch	Stoppeklokke
+Timer	Timer	Nedtelling
+To-Do List	To-Do List	Oppgaveliste
+Unit Converter	Unit Converter	Enhetsomregner
+Currency Converter	Currency Converter	Valutaomregner
+Metronome	Metronome	Metronom
+Date Calculator	Date Calculator	Datokalkulator
+Binary Calculator	Binary Calculator	Binær kalkulator
+Engineering	Engineering	Teknikk
+Event Counter	Event Counter	Teller
+Random Generator	Random Generator	Tilfeldig generator
+Timer Ringtone	Timer Ringtone	Nedtellingstone
+Edit Ringtone	Edit Ringtone	Rediger tone
+Choose Song	Choose Song	Velg sang
+Preview Ringtone	Preview Ringtone	Hør tone
+Clear Ringtone	Clear Ringtone	Fjern tone
+No Ringtone	No Ringtone	Ingen tone
+Set Timer	Set Timer	Still nedtelling
+Add Time Zone	Add Time Zone	Legg til tidssone
+Sync Now	Sync Now	Synkroniser nå
+Swap	Swap	Bytt
+Updating	Updating	Oppdaterer
+Get Rates	Get Rates	Hent kurser
+Rates of %s	Rates of %s	Kurser fra %s
+Roll	Roll	Kast
+1 Die	1 Die	1 terning
+2 Dice	2 Dice	2 terninger
+Flip	Flip	Kast
+Dice	Dice	Terninger
+Coin	Coin	Mynt
+Heads	Heads	Mynt opp
+Tails	Tails	Krone opp
+Ohm's Law	Ohm's Law	Ohms lov
+Dismiss	Dismiss	Lukk
+Mark Open	Mark Open	Ikke ferdig
+Mark Done	Mark Done	Ferdig
+Reset Counter?	Reset Counter?	Nullstille telleren?
+Same time as %s	Same time as %s	Samme tid som %s
+Daylight Saving	Daylight Saving	Sommertid
+Standard Time	Standard Time	Normaltid
+Break	Break	Pause
+Focus	Focus	Fokus
+Runs About	Runs About	Varer ca.
+Ideal, without losses	Ideal, without losses	Ideelt, uten tap
+Generate	Generate	Lag
+Number	Number	Tall
+Not Saved	Not Saved	Ikke lagret
+Not Loaded	Not Loaded	Ikke lastet
+Decimal	Decimal	Desimal
+No Rate for %s	No Rate for %s	Ingen kurs for %s
+Resistance	Resistance	Motstand
+Time's Up	Time's Up	Tiden er ute
+Digital	Digital	Digital
+Analog	Analog	Analog
+Hybrid	Hybrid	Hybrid
+That did not work	That did not work	Det virket ikke
+Playing the preview	Playing the preview	Spiller av tonen
+Preparing audio	Preparing audio	Klargjør lyd
+No waveform	No waveform	Ingen bølgeform
+Task name	Task name	Oppgavenavn
+Not Connected	Not Connected	Ikke tilkoblet
+Working	Working	Arbeider
+Synced	Synced	Synkronisert
+Authorize on Your Phone	Authorize on Your Phone	Godkjenn på telefonen
+Beats	Beats	Slag
+Tap	Tap	Trykk
+Mute	Mute	Lyd av
+Unmute	Unmute	Lyd på
+Muted	Muted	Lydløs
+Not yet	Not yet	Ikke ennå
+No weather yet	No weather yet	Ikke noe vær ennå
+Find a City	Find a City	Finn en by
+Saved City	Saved City	Lagret by
+Home City	Home City	Hjemby
+My Location	My Location	Min posisjon
+Add a City	Add a City	Legg til en by
+Update Now	Update Now	Oppdater nå
+Humidity	Humidity	Fuktighet
+Could not search	Could not search	Søket mislyktes
+No place has that name	No place has that name	Ingen steder heter det
+Check the spelling	Check the spelling	Sjekk stavemåten
+Search for a place by name	Search for a place by name	Søk etter et sted
+Wi-Fi is off	Wi-Fi is off	Wi-Fi er av
+Turn on Wi-Fi to get the weather	Turn on Wi-Fi to get the weather	Slå på Wi-Fi for å hente været
+Couldn't reach the weather service	Couldn't reach the weather service	Værtjenesten svarer ikke
+Check the SD card	Check the SD card	Sjekk SD-kortet
+Last update failed	Last update failed	Siste oppdatering mislyktes
+Forecasts	Forecasts	Værmeldinger
+Clear	Clear	Klart
+Mostly clear	Mostly clear	For det meste klart
+Partly cloudy	Partly cloudy	Delvis skyet
+Cloudy	Cloudy	Skyet
+Showers	Showers	Byger
+Thunderstorms	Thunderstorms	Tordenvær
+Fog	Fog	Tåke
+Automatic, from your Wi-Fi	Automatic, from your Wi-Fi	Automatisk, fra Wi-Fi
+Find My Location Automatically	Find My Location Automatically	Finn posisjonen min automatisk
+By your internet address, not GPS	By your internet address, not GPS	Fra internettadressen, ikke GPS
+Remove Saved City	Remove Saved City	Fjern lagret by
+Choose your Home City	Choose your Home City	Velg hjembyen din
+No Saved City	No Saved City	Ingen lagret by
+Length	Length	Lengde
+Mass	Mass	Masse
+Volume	Volume	Volum
+Area	Area	Areal
+Data	Data	Data
+Data Rate	Data Rate	Datahastighet
+Pressure	Pressure	Trykk
+Force	Force	Kraft
+Torque	Torque	Moment
+Fuel Economy	Fuel Economy	Drivstofforbruk
+Angle	Angle	Vinkel
+Flow	Flow	Strømning
+Density	Density	Tetthet
+Acceleration	Acceleration	Akselerasjon
+Electric Charge	Electric Charge	Elektrisk ladning
+Magnetic Field	Magnetic Field	Magnetfelt
+Radiation Dose	Radiation Dose	Stråledose
+Countdown running	Countdown running	Nedtelling pågår
+Paused / ready	Paused / ready	Pause / klar
+Keeps time while Utilities stays open	Keeps time while Utilities stays open	Teller mens appen er åpen
+Must be above 0	Must be above 0	Må være over 0
+Below absolute zero	Below absolute zero	Under det absolutte nullpunkt
+Divide by zero	Divide by zero	Deling på null
+Out of range	Out of range	Utenfor området
+Voltage	Voltage	Spenning
+Output	Output	Utgang
+Capacity	Capacity	Kapasitet
+Battery	Battery	Batteri
+Task	Task	Oppgave
+New Task	New Task	Ny oppgave
+Delete Task?	Delete Task?	Slette oppgaven?
+Calculator	Calculator	Kalkulator
+Current	Current	Strøm
+Load	Load	Last
+Power	Power	Effekt
+Light	Light	Belysning
+Silent: No Ringtone Saved	Silent: No Ringtone Saved	Ingen tone: lydløs
+Divider	Divider	Spenningsdeler
+Cleared	Cleared	Tone fjernet
+Connect Google Calendar	Connect Google Calendar	Koble til Google Kalender
+Ringtone Editor	Ringtone Editor	Rediger tone
+Not readable, or shorter than 5 seconds	Not readable, or shorter than 5 seconds	Under 5 sekunder, eller uleselig
+Time elapsed	Time elapsed	Tiden er ute
+Updating…	Updating…	Oppdaterer…
+Working…	Working…	Arbeider…
+Preparing audio…	Preparing audio…	Klargjør lyd…
+Input	Input	Inngang
+City name:	City name:	Bynavn:
+Type a place to search for	Type a place to search for	Søk etter et sted
+Disconnect?	Disconnect?	Koble fra?
+Total %d	Total %d	Totalt: %d
+Before:	Before:	Før:
+Counter %c	Counter %c	Teller %c
+Lap %u	Lap %u	Runde %u
+Heads %d	Heads %d	Mynt opp %d
+Tails %d	Tails %d	Krone opp %d
+Decimal %s	Decimal %s	Desimal %s
+Hex %s	Hex %s	Hex %s
+Binary %s	Binary %s	Binær %s
+%s ahead of %s	%s ahead of %s	%s foran %s
+%s behind %s	%s behind %s	%s bak %s
+From Today, %s	From Today, %s	Fra i dag, %s
+Last Synced: %s	Last Synced: %s	Synkronisert: %s
+Last Synced: Never	Last Synced: Never	Synkronisert: —
+%u of %u	%u of %u	%u av %u
+Finding where you are…	Finding where you are…	Søker…
+Where you are isn't known	Where you are isn't known	Min posisjon
+Add one from Weather's first page	Add one from Weather's first page	Legg til en by
+Choose your Home City in Settings	Choose your Home City in Settings	Velg hjembyen din
+Turn on Wi-Fi to search	Turn on Wi-Fi to search	Wi-Fi er av
+Refresh forecasts	Refresh forecasts	Værmeldinger
+Try again	Try again	Prøv igjen
+Cities not loaded	Cities not loaded	Ikke lastet
+Weather shows what it last got	Weather shows what it last got	Siste oppdatering mislyktes
+Search again: the results changed	Search again: the results changed	Søket mislyktes
+Can't save that place	Can't save that place	Ikke lagret
+Can't remove the Saved City	Can't remove the Saved City	Ikke lagret
+Can't change the Home City	Can't change the Home City	Ikke lagret
+Could not save temperature units	Could not save temperature units	Ikke lagret
+Saved City removed	Saved City removed	Ingen lagret by
+Finding your location	Finding your location	Søker…
+%.60s is your %s	%.60s is your %s	%.60s: %s
+H %s  L %s · Humidity %d%%	H %s  L %s · Humidity %d%%	%s / %s · Fuktighet %d%%
+Humidity %d%%	Humidity %d%%	Fuktighet %d%%
+%s · %s / %s · Rain %d%%	%s · %s / %s · Rain %d%%	%s · %s / %s · Regn %d%%
+Weather unavailable - try again	Weather unavailable - try again	Været er utilgjengelig. Prøv igjen
+No Songs	No Songs	—
+Folder unavailable	Folder unavailable	Ikke tilgjengelig
+key:Clear	key:Clear	Tøm
+From	From	Min.
+To	To	Max.
+Kilometers	Kilometers	Kilometer
+Miles	Miles	Miles
+Meters	Meters	Meter
+Feet	Feet	Fot
+Centimeters	Centimeters	Centimeter
+Inches	Inches	Tommer
+Millimeters	Millimeters	Millimeter
+Yards	Yards	Yard
+Nautical Miles	Nautical Miles	Nautiske mil
+Micrometers	Micrometers	Mikrometer
+Nanometers	Nanometers	Nanometer
+Points	Points	Typografiske punkter
+Fathoms	Fathoms	Favner
+Furlongs	Furlongs	Furlong
+Astronomical Units	Astronomical Units	Astronomiske enheter
+Light-Years	Light-Years	Lysår
+Parsecs	Parsecs	Parsec
+Kilograms	Kilograms	Kilogram
+Pounds	Pounds	Pund
+Grams	Grams	Gram
+Ounces	Ounces	Unser
+Milligrams	Milligrams	Milligram
+Micrograms	Micrograms	Mikrogram
+Metric Tons	Metric Tons	Tonn
+Stones	Stones	Stone
+Carats	Carats	Karat
+Grains	Grains	Grain
+Troy Ounces	Troy Ounces	Troy ounce
+Celsius	Celsius	Grader celsius
+Fahrenheit	Fahrenheit	Grader fahrenheit
+Kelvin	Kelvin	Kelvin
+Square Meters	Square Meters	Kvadratmeter
+Square Feet	Square Feet	Kvadratfot
+Square Kilometers	Square Kilometers	Kvadratkilometer
+Square Miles	Square Miles	Kvadratmile
+Hectares	Hectares	Hektar
+Acres	Acres	Acre
+Square Yards	Square Yards	Kvadratyard
+Square Centimeters	Square Centimeters	Kvadratcentimeter
+Square Inches	Square Inches	Kvadrattommer
+Liters	Liters	Liter
+US Gallons	US Gallons	Gallon
+Milliliters	Milliliters	Milliliter
+US Fluid Ounces	US Fluid Ounces	Væskeunser
+US Cups	US Cups	Kopper
+US Pints	US Pints	Pint
+US Quarts	US Quarts	Quart
+US Tablespoons	US Tablespoons	Spiseskjeer
+US Teaspoons	US Teaspoons	Teskjeer
+Metric Cups	Metric Cups	Metriske kopper
+UK Gallons	UK Gallons	Britiske gallon
+UK Quarts	UK Quarts	Britisk quart
+UK Fluid Ounces	UK Fluid Ounces	Britiske væskeunser
+Cubic Meters	Cubic Meters	Kubikkmeter
+Cubic Centimeters	Cubic Centimeters	Kubikkcentimeter
+Cubic Feet	Cubic Feet	Kubikkfot
+Cubic Inches	Cubic Inches	Kubikktommer
+Cubic Yards	Cubic Yards	Kubikkyard
+Oil Barrels	Oil Barrels	Fat
+Kilometers/Hour	Kilometers/Hour	Kilometer per time
+Miles/Hour	Miles/Hour	Mile per time
+Meters/Second	Meters/Second	Meter per sekund
+Knots	Knots	Knop
+Speed of Light	Speed of Light	Lys
+Hours	Hours	Timer
+Minutes	Minutes	Minutter
+Seconds	Seconds	Sekunder
+Milliseconds	Milliseconds	Millisekunder
+Microseconds	Microseconds	Mikrosekunder
+Nanoseconds	Nanoseconds	Nanosekunder
+Days	Days	Døgn
+Weeks	Weeks	Uker
+Average Months	Average Months	Ø måneder
+Average Years	Average Years	Ø år
+Decades	Decades	Tiår
+Centuries	Centuries	Århundrer
+Megabytes	Megabytes	Megabyte
+Bits	Bits	Bit
+Bytes	Bytes	Byte
+Kilobits	Kilobits	Kilobit
+Kilobytes	Kilobytes	Kilobyte
+Megabits	Megabits	Megabit
+Gigabits	Gigabits	Gigabit
+Gigabytes	Gigabytes	Gigabyte
+Terabytes	Terabytes	Terabyte
+Petabytes	Petabytes	Petabyte
+Bar	Bar	Bar
+Pounds/Sq Inch	Pounds/Sq Inch	Pund per kvadrattomme
+Pascals	Pascals	Pascal
+Hectopascals	Hectopascals	Hektopascal
+Kilopascals	Kilopascals	Kilopascal
+Megapascals	Megapascals	Megapascal
+Millibars	Millibars	Millibar
+Atmospheres	Atmospheres	Atmosfærer
+mm of Mercury	mm of Mercury	Millimeter kvikksølv
+Inches of Mercury	Inches of Mercury	Tommer kvikksølv
+Kilojoules	Kilojoules	Kilojoule
+Kilocalories	Kilocalories	Kilokalorier
+Joules	Joules	Joule
+Calories	Calories	Kalorier
+Kilowatt-Hours	Kilowatt-Hours	Kilowattimer
+US Therms	US Therms	Therm
+Electronvolts	Electronvolts	Elektronvolt
+Kilowatts	Kilowatts	Kilowatt
+Horsepower	Horsepower	Hestekrefter
+Watts	Watts	Watt
+Milliwatts	Milliwatts	Milliwatt
+Megawatts	Megawatts	Megawatt
+Newtons	Newtons	Newton
+Pounds-Force	Pounds-Force	Pound-force
+Newton-Meters	Newton-Meters	Newtonmeter
+Pound-Feet	Pound-Feet	Pound-foot
+Degrees	Degrees	Grader
+Radians	Radians	Radianer
+Arcminutes	Arcminutes	Bueminutter
+Arcseconds	Arcseconds	Buesekunder
+Turns	Turns	Omdreininger
+Hertz	Hertz	Hertz
+Kilohertz	Kilohertz	Kilohertz
+Megahertz	Megahertz	Megahertz
+Gigahertz	Gigahertz	Gigahertz
+US Miles/Gallon	US Miles/Gallon	Miles per gallon
+Liters/100 km	Liters/100 km	Liter per 100 kilometer
+UK Miles/Gallon	UK Miles/Gallon	Miles per britisk gallon
+Meters/Second Sq	Meters/Second Sq	Meter per sekund²
+Standard Gravity	Standard Gravity	G-kraft
+Lux	Lux	Lux
+Months	Months	Måneder
+Square Millimeters	Square Millimeters	mm²
+Feet/Second	Feet/Second	ft/s
+Centimeters/Second	Centimeters/Second	cm/s
+Mebibytes	Mebibytes	MiB
+Kibibytes	Kibibytes	KiB
+Gibibytes	Gibibytes	GiB
+Tebibytes	Tebibytes	TiB
+Pebibytes	Pebibytes	PiB
+Megabits/Second	Megabits/Second	Mbit/s
+Megabytes/Second	Megabytes/Second	MB/s
+Bits/Second	Bits/Second	bit/s
+Kilobits/Second	Kilobits/Second	kbit/s
+Kilobytes/Second	Kilobytes/Second	kB/s
+Mebibytes/Second	Mebibytes/Second	MiB/s
+Gigabits/Second	Gigabits/Second	Gbit/s
+Gigabytes/Second	Gigabytes/Second	GB/s
+Inches of Water	Inches of Water	inH2O
+Megajoules	Megajoules	MJ
+Watt-Hours	Watt-Hours	Wh
+Foot-Pounds	Foot-Pounds	ft-lbf
+BTU/Hour	BTU/Hour	BTU/h
+Foot-Pounds/Second	Foot-Pounds/Second	ft-lbf/s
+Kilonewtons	Kilonewtons	kN
+Kilograms-Force	Kilograms-Force	kgf
+Grams-Force	Grams-Force	gf
+Ounces-Force	Ounces-Force	ozf
+Pound-Inches	Pound-Inches	lbf-in
+Ounce-Inches	Ounce-Inches	ozf-in
+Kilogram-Meters	Kilogram-Meters	kgf-m
+Kilogram-Centimeters	Kilogram-Centimeters	kgf-cm
+Milliradians	Milliradians	mrad
+Gradians	Gradians	gon
+Radians/Second	Radians/Second	rad/s
+Kilometers/Liter	Kilometers/Liter	km/L
+Kilograms/Cubic m	Kilograms/Cubic m	kg/m³
+Pounds/Cubic Foot	Pounds/Cubic Foot	lb/ft³
+Grams/Cubic cm	Grams/Cubic cm	g/cm³
+Pounds/Cubic Inch	Pounds/Cubic Inch	lb/in³
+Pounds/US Gallon	Pounds/US Gallon	lb/gal (US)
+Liters/Minute	Liters/Minute	L/min
+US Gallons/Minute	US Gallons/Minute	gal/min (US)
+Liters/Second	Liters/Second	L/s
+Milliliters/Minute	Milliliters/Minute	mL/min
+Cubic Meters/Hour	Cubic Meters/Hour	m³/h
+Cubic Feet/Minute	Cubic Feet/Minute	ft³/min
+Feet/Second Sq	Feet/Second Sq	ft/s²
+Milliamp-Hours	Milliamp-Hours	mAh
+Coulombs	Coulombs	C
+Amp-Hours	Amp-Hours	Ah
+Foot-Candles	Foot-Candles	fc
+Nits	Nits	cd/m²
+Teslas	Teslas	T
+Milliteslas	Milliteslas	mT
+Microteslas	Microteslas	µT
+Millisieverts	Millisieverts	mSv
+Sieverts	Sieverts	Sv
+Microsieverts	Microsieverts	µSv
+Turns/Minute (RPM)	Turns/Minute (RPM)	RPM
+Beats/Minute (BPM)	Beats/Minute (BPM)	BPM
+UK Pints	UK Pints	pt (UK)
+US Tons	US Tons	t (US)
+UK Tons	UK Tons	t (UK)
+%dh	%dh	%dt
+%dh %02dm	%dh %02dm	%dt %02dm
+%.3g min	%.3g min	%.3g min
+%.3g hours	%.3g hours	%.3g t
+%.3g days	%.3g days	%.3g d
+%.3g years	%.3g years	%.3g år
++1 Day	+1 Day	+1 d
+-1 Day	-1 Day	-1 d
+%d sec	%d sec	%d sek
+In %lld days	In %lld days	Om %lld dager
+%lld days ago	%lld days ago	For %lld dager siden
+month:January	month:January	januar
+title:January	title:January	Januar
+mon:Jan	mon:Jan	jan.
+month:February	month:February	februar
+title:February	title:February	Februar
+mon:Feb	mon:Feb	feb.
+month:March	month:March	mars
+title:March	title:March	Mars
+mon:Mar	mon:Mar	mars
+month:April	month:April	april
+title:April	title:April	April
+mon:Apr	mon:Apr	apr.
+month:May	month:May	mai
+title:May	title:May	Mai
+mon:May	mon:May	mai
+month:June	month:June	juni
+title:June	title:June	Juni
+mon:Jun	mon:Jun	juni
+month:July	month:July	juli
+title:July	title:July	Juli
+mon:Jul	mon:Jul	juli
+month:August	month:August	august
+title:August	title:August	August
+mon:Aug	mon:Aug	aug.
+month:September	month:September	september
+title:September	title:September	September
+mon:Sep	mon:Sep	sep.
+month:October	month:October	oktober
+title:October	title:October	Oktober
+mon:Oct	mon:Oct	okt.
+month:November	month:November	november
+title:November	title:November	November
+mon:Nov	mon:Nov	nov.
+month:December	month:December	desember
+title:December	title:December	Desember
+mon:Dec	mon:Dec	des.
+day:Monday	day:Monday	Mandag
+wd:Mon	wd:Mon	man.
+col:Mo	col:Mo	ma.
+day:Tuesday	day:Tuesday	Tirsdag
+wd:Tue	wd:Tue	tir.
+col:Tu	col:Tu	ti.
+day:Wednesday	day:Wednesday	Onsdag
+wd:Wed	wd:Wed	ons.
+col:We	col:We	on.
+day:Thursday	day:Thursday	Torsdag
+wd:Thu	wd:Thu	tor.
+col:Th	col:Th	to.
+day:Friday	day:Friday	Fredag
+wd:Fri	wd:Fri	fre.
+col:Fr	col:Fr	fr.
+day:Saturday	day:Saturday	Lørdag
+wd:Sat	wd:Sat	lør.
+col:Sa	col:Sa	lø.
+day:Sunday	day:Sunday	Søndag
+wd:Sun	wd:Sun	søn.
+col:Su	col:Su	sø.
+AM	AM	a.m.
+PM	PM	p.m.
+%d %s %d	%d %s %d	%d. %s %d
+%d %s	%d %s	%d. %s
+title:%s %d	title:%s %d	%s %d
+US Dollar	US Dollar	Amerikanske dollar
+Euro	Euro	Euro
+British Pound	British Pound	Britiske pund
+Japanese Yen	Japanese Yen	Japanske yen
+Chinese Yuan	Chinese Yuan	Kinesiske yuan
+Vietnamese Dong	Vietnamese Dong	Vietnamesiske dong
+South Korean Won	South Korean Won	Sørkoreanske won
+Australian Dollar	Australian Dollar	Australske dollar
+Canadian Dollar	Canadian Dollar	Kanadiske dollar
+Singapore Dollar	Singapore Dollar	Singaporske dollar
+Hong Kong Dollar	Hong Kong Dollar	Hongkong-dollar
+Taiwan Dollar	Taiwan Dollar	Nye taiwanske dollar
+Thai Baht	Thai Baht	Thailandske baht
+Indian Rupee	Indian Rupee	Indiske rupier
+Swiss Franc	Swiss Franc	Sveitsiske franc
+Mexican Peso	Mexican Peso	Meksikanske pesos
+Philippine Peso	Philippine Peso	Filippinske pesos
+Malaysian Ringgit	Malaysian Ringgit	Malaysiske ringgit
+Indonesian Rupiah	Indonesian Rupiah	Indonesiske rupier
+NZ Dollar	NZ Dollar	Newzealandske dollar
+Afghan Afghani	Afghan Afghani	Afghanske afghani
+Albanian Lek	Albanian Lek	Albanske lek
+Algerian Dinar	Algerian Dinar	Algeriske dinarer
+Angolan Kwanza	Angolan Kwanza	Angolanske kwanza
+Argentine Peso	Argentine Peso	Argentinske pesos
+Armenian Dram	Armenian Dram	Armenske dram
+Aruban Florin	Aruban Florin	Arubiske floriner
+Azerbaijani Manat	Azerbaijani Manat	Aserbajdsjanske manat
+Bahamian Dollar	Bahamian Dollar	Bahamanske dollar
+Bahraini Dinar	Bahraini Dinar	Bahrainske dinarer
+Bangladeshi Taka	Bangladeshi Taka	Bangladeshiske taka
+Barbadian Dollar	Barbadian Dollar	Barbadiske dollar
+Belarusian Ruble	Belarusian Ruble	Nye belarusiske rubler
+Belize Dollar	Belize Dollar	Beliziske dollar
+Bermudian Dollar	Bermudian Dollar	Bermudiske dollar
+Bhutan Ngultrum	Bhutan Ngultrum	Bhutanske ngultrum
+Bolivian Boliviano	Bolivian Boliviano	Bolivianske boliviano
+Bosnian Mark	Bosnian Mark	Bosnisk-hercegovinske konvertible mark
+Botswana Pula	Botswana Pula	Botswanske pula
+Brazilian Real	Brazilian Real	Brasilianske real
+Brunei Dollar	Brunei Dollar	Bruneiske dollar
+Burundian Franc	Burundian Franc	Burundiske franc
+Cambodian Riel	Cambodian Riel	Kambodsjanske riel
+Cape Verde	Cape Verde	Kapp Verde
+Cayman Dollar	Cayman Dollar	Caymanske dollar
+Central Africa	Central Africa	Sentralafrikanske CFA-franc
+CFP Franc	CFP Franc	CFP-franc
+Chilean Peso	Chilean Peso	Chilenske pesos
+Colombian Peso	Colombian Peso	Colombianske pesos
+Comorian Franc	Comorian Franc	Komoriske franc
+Congolese Franc	Congolese Franc	Kongolesiske franc
+Costa Rican Colon	Costa Rican Colon	Costaricanske colón
+Cuban Peso	Cuban Peso	Kubanske pesos
+Czech Koruna	Czech Koruna	Tsjekkiske koruna
+Danish Krone	Danish Krone	Danske kroner
+Djibouti Franc	Djibouti Franc	Djiboutiske franc
+Dominican Peso	Dominican Peso	Dominikanske pesos
+East Caribbean	East Caribbean	Østkaribiske dollar
+Egyptian Pound	Egyptian Pound	Egyptiske pund
+Eritrean Nakfa	Eritrean Nakfa	Eritreiske nakfa
+Eswatini Lilangeni	Eswatini Lilangeni	Swazilandske lilangeni
+Ethiopian Birr	Ethiopian Birr	Etiopiske birr
+Falkland Pound	Falkland Pound	Falklandspund
+Fijian Dollar	Fijian Dollar	Fijianske dollar
+Gambian Dalasi	Gambian Dalasi	Gambiske dalasi
+Georgian Lari	Georgian Lari	Georgiske lari
+Ghanaian Cedi	Ghanaian Cedi	Ghanesiske cedi
+Gibraltar Pound	Gibraltar Pound	Gibraltarske pund
+Guatemala	Guatemala	Guatemalanske quetzal
+Guinean Franc	Guinean Franc	Guineanske franc
+Guyanese Dollar	Guyanese Dollar	Guyanske dollar
+Haitian Gourde	Haitian Gourde	Haitiske gourde
+Honduran Lempira	Honduran Lempira	Honduranske lempira
+Hungarian Forint	Hungarian Forint	Ungarske forinter
+Icelandic Krona	Icelandic Krona	Islandske kroner
+Iranian Rial	Iranian Rial	Iranske rialer
+Iraqi Dinar	Iraqi Dinar	Irakske dinarer
+Israeli Shekel	Israeli Shekel	Nye israelske shekler
+Jamaican Dollar	Jamaican Dollar	Jamaikanske dollar
+Jordanian Dinar	Jordanian Dinar	Jordanske dinarer
+Kazakh Tenge	Kazakh Tenge	Kasakhstanske tenge
+Kenyan Shilling	Kenyan Shilling	Kenyanske shilling
+Kuwaiti Dinar	Kuwaiti Dinar	Kuwaitiske dinarer
+Kyrgyz Som	Kyrgyz Som	Kirgisiske som
+Lao Kip	Lao Kip	Laotiske kip
+Lebanese Pound	Lebanese Pound	Libanesiske pund
+Lesotho Loti	Lesotho Loti	Lesothiske loti
+Liberian Dollar	Liberian Dollar	Liberiske dollar
+Libyan Dinar	Libyan Dinar	Libyske dinarer
+Macanese Pataca	Macanese Pataca	Makaoiske pataca
+Macedonian Denar	Macedonian Denar	Makedonske denarer
+Malagasy Ariary	Malagasy Ariary	Madagassiske ariary
+Malawian Kwacha	Malawian Kwacha	Malawiske kwacha
+Maldivian Rufiyaa	Maldivian Rufiyaa	Maldiviske rufiyaa
+Mauritania	Mauritania	Mauritanske ouguiya
+Mauritian Rupee	Mauritian Rupee	Mauritiske rupier
+Moldovan Leu	Moldovan Leu	Moldovske leu
+Mongolian Tugrik	Mongolian Tugrik	Mongolske tugrik
+Moroccan Dirham	Moroccan Dirham	Marokkanske dirham
+Mozambique	Mozambique	Mosambikiske metical
+Myanmar Kyat	Myanmar Kyat	Myanmarske kyat
+Namibian Dollar	Namibian Dollar	Namibiske dollar
+Nepalese Rupee	Nepalese Rupee	Nepalske rupier
+Nicaragua	Nicaragua	Nicaraguanske córdoba
+Nigerian Naira	Nigerian Naira	Nigerianske naira
+Norwegian Krone	Norwegian Krone	Norske kroner
+Omani Rial	Omani Rial	Omanske rialer
+Pakistani Rupee	Pakistani Rupee	Pakistanske rupier
+Panama	Panama	Panamanske balboa
+Papua Kina	Papua Kina	Papuanske kina
+Paraguay Guarani	Paraguay Guarani	Paraguayanske guarani
+Peruvian Sol	Peruvian Sol	Peruanske sol
+Polish Zloty	Polish Zloty	Polske zloty
+Qatari Riyal	Qatari Riyal	Qatarske rialer
+Romanian Leu	Romanian Leu	Rumenske leu
+Russian Ruble	Russian Ruble	Russiske rubler
+Rwandan Franc	Rwandan Franc	Rwandiske franc
+Saint Helena	Saint Helena	Sankthelenske pund
+Samoan Tala	Samoan Tala	Samoanske tala
+Sao Tome Dobra	Sao Tome Dobra	Saotomesiske dobra
+Saudi Riyal	Saudi Riyal	Saudiarabiske riyaler
+Serbian Dinar	Serbian Dinar	Serbiske dinarer
+Seychelles Rupee	Seychelles Rupee	Seychelliske rupier
+Sierra Leone	Sierra Leone	Sierraleonsk leone
+Solomon Dollar	Solomon Dollar	Salomonske dollar
+Somali Shilling	Somali Shilling	Somaliske shilling
+South African Rand	South African Rand	Sørafrikanske rand
+South Sudan	South Sudan	Sørsudanske pund
+Sri Lankan Rupee	Sri Lankan Rupee	Srilankiske rupier
+Sudanese Pound	Sudanese Pound	Sudanske pund
+Suriname Dollar	Suriname Dollar	Surinamske dollar
+Swedish Krona	Swedish Krona	Svenske kroner
+Syrian Pound	Syrian Pound	Syriske pund
+Tajik Somoni	Tajik Somoni	Tadsjikiske somoni
+Tanzanian Shilling	Tanzanian Shilling	Tanzanianske shilling
+Tongan Paanga	Tongan Paanga	Tonganske paʻanga
+Trinidad Dollar	Trinidad Dollar	Trinidadiske dollar
+Tunisian Dinar	Tunisian Dinar	Tunisiske dinarer
+Turkish Lira	Turkish Lira	Tyrkiske lire
+Turkmen Manat	Turkmen Manat	Turkmenske manat
+UAE Dirham	UAE Dirham	Emiratarabiske dirham
+Ugandan Shilling	Ugandan Shilling	Ugandiske shilling
+Ukrainian Hryvnia	Ukrainian Hryvnia	Ukrainske hryvnia
+Uruguayan Peso	Uruguayan Peso	Uruguayanske pesos
+Uzbek Som	Uzbek Som	Usbekiske som
+Vanuatu Vatu	Vanuatu Vatu	Vanuatiske vatu
+Venezuelan Bolivar	Venezuelan Bolivar	Venezuelanske bolivar
+West African Franc	West African Franc	Vestafrikanske CFA-franc
+Yemeni Rial	Yemeni Rial	Jemenittiske rialer
+Zambian Kwacha	Zambian Kwacha	Zambiske kwacha
+Honolulu	Honolulu	Honolulu
+Moscow	Moscow	Moskva
+Ho Chi Minh City	Ho Chi Minh City	Ho Chi Minh-byen
+South Georgia	South Georgia	Sør-Georgia
+Kathmandu	Kathmandu	Katmandu
+Yangon	Yangon	Yangon
+United States	United States	USA
+United Kingdom	United Kingdom	Storbritannia
+France	France	Frankrike
+Germany	Germany	Tyskland
+Russia	Russia	Russland
+United Arab Emirates	United Arab Emirates	De forente arabiske emirater
+India	India	India
+Vietnam	Vietnam	Vietnam
+Singapore	Singapore	Singapore
+Japan	Japan	Japan
+Australia	Australia	Australia
+New Zealand	New Zealand	New Zealand
+Los Angeles	Los Angeles	Los Angeles
+New York	New York	New York
+Chicago	Chicago	Chicago
+Denver	Denver	Denver
+London	London	London
+Paris	Paris	Paris
+Berlin	Berlin	Berlin
+Dubai	Dubai	Dubai
+Mumbai	Mumbai	Mumbai
+Tokyo	Tokyo	Tokyo
+Sydney	Sydney	Sydney
+Auckland	Auckland	Auckland
+Pago Pago	Pago Pago	Pago Pago
+Marquesas	Marquesas	Marquesas
+Gambier Islands	Gambier Islands	Gambier Islands
+Pitcairn	Pitcairn	Pitcairn
+Phoenix	Phoenix	Phoenix
+Bogota	Bogota	Bogotá
+San Juan	San Juan	San Juan
+Buenos Aires	Buenos Aires	Buenos Aires
+Accra	Accra	Accra
+Lagos	Lagos	Lagos
+Johannesburg	Johannesburg	Johannesburg
+Nairobi	Nairobi	Nairobi
+Tehran	Tehran	Teheran
+Muscat	Muscat	Muskat
+Kabul	Kabul	Kabul
+Karachi	Karachi	Karachi
+Dhaka	Dhaka	Dhaka
+Eucla	Eucla	Eucla
+Darwin	Darwin	Darwin
+Brisbane	Brisbane	Brisbane
+Noumea	Noumea	Nouméa
+Tarawa	Tarawa	Tarawa
+Apia	Apia	Apia
+Kiritimati	Kiritimati	Kiritimati
+Caribbean Guilder	Caribbean Guilder	Caribbean Guilder

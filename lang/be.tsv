@@ -1,0 +1,716 @@
+# Беларуская
+Utilities	Utilities	Утыліты
+Calendar	Calendar	Каляндар
+Previous	Previous	Папярэдні
+Today	Today	Сёння
+Tomorrow	Tomorrow	Заўтра
+Day	Day	Дзень
+Night	Night	Ноч
+Offline	Offline	Па-за сеткай
+No Connection	No Connection	Няма злучэння
+Try Again	Try Again	Паўтарыць
+Disconnect	Disconnect	Адключыць
+Unavailable	Unavailable	Недаступна
+Stop	Stop	Спыніць
+Running	Running	Ідзе
+End	End	Канец
+Preview	Preview	Перадпрагляд
+Weather	Weather	Надвор’е
+Playing	Playing	Прайграванне
+Searching…	Searching…	Пошук…
+Overcast	Overcast	Пахмурна
+Drizzle	Drizzle	Імжа
+Rain	Rain	Дождж
+Snow	Snow	Снег
+Snow showers	Snow showers	Снегапад
+Energy	Energy	Энергія
+Speed	Speed	Хуткасць
+Time	Time	Час
+Temperature	Temperature	Тэмпература
+Skip	Skip	Прапусціць
+Lap	Lap	Круг
+No Events	No Events	Няма падзей
+Delete Task	Delete Task	Выдаліць задачу
+Updated	Updated	Абноўлена
+Saved	Saved	Захавана
+Reset	Reset	Скінуць
+Pause	Pause	Паўза
+Cancel	Cancel	Скасаваць
+Save	Save	Захаваць
+Delete	Delete	Выдаліць
+Done	Done	Гатова
+None	None	Няма
+Song	Song	Песня
+Settings	Settings	Налады
+Connected	Connected	Падключана
+Paused	Paused	Паўза
+Frequency	Frequency	Частата
+Brightness	Brightness	Яркасць
+Places	Places	Месцы
+Resume	Resume	Працягнуць
+Start	Start	Пачаць
+Stopped	Stopped	Спынена
+Next	Next	Далей
+clip:Start	clip:Start	Пачатак
+clip:End	clip:End	Канец
+World Clock	World Clock	Сусветны гадзіннік
+Stopwatch	Stopwatch	Секундамер
+Timer	Timer	Таймер
+To-Do List	To-Do List	Спіс спраў
+Unit Converter	Unit Converter	Канвертар адзінак
+Currency Converter	Currency Converter	Канвертар валют
+Metronome	Metronome	Метраном
+Date Calculator	Date Calculator	Калькулятар дат
+Binary Calculator	Binary Calculator	Двайковы калькулятар
+Engineering	Engineering	Інжынерыя
+Event Counter	Event Counter	Лічыльнік падзей
+Random Generator	Random Generator	Генератар выпадковасці
+Timer Ringtone	Timer Ringtone	Мелодыя таймера
+Edit Ringtone	Edit Ringtone	Змяніць мелодыю
+Choose Song	Choose Song	Выбраць песню
+Preview Ringtone	Preview Ringtone	Праслухаць мелодыю
+Clear Ringtone	Clear Ringtone	Выдаліць мелодыю
+No Ringtone	No Ringtone	Няма мелодыі
+Set Timer	Set Timer	Наставіць таймер
+Add Time Zone	Add Time Zone	Дадаць часавы пояс
+Sync Now	Sync Now	Сінхранізаваць
+Swap	Swap	Памяняць
+Updating	Updating	Абнаўленне
+Get Rates	Get Rates	Атрымаць курсы
+Rates of %s	Rates of %s	Курсы за %s
+Roll	Roll	Кінуць
+1 Die	1 Die	1 косць
+2 Dice	2 Dice	2 косці
+Flip	Flip	Кінуць
+Dice	Dice	Косці
+Coin	Coin	Манета
+Heads	Heads	Арол
+Tails	Tails	Рэшка
+Ohm's Law	Ohm's Law	Закон Ома
+Dismiss	Dismiss	Закрыць
+Mark Open	Mark Open	Не выканана
+Mark Done	Mark Done	Выканана
+Reset Counter?	Reset Counter?	Скінуць лічыльнік?
+Same time as %s	Same time as %s	Той жа час, што і %s
+Daylight Saving	Daylight Saving	Летні час
+Standard Time	Standard Time	Стандартны час
+Break	Break	Перапынак
+Focus	Focus	Праца
+Runs About	Runs About	Хопіць на
+Ideal, without losses	Ideal, without losses	Ідэальна, без страт
+Generate	Generate	Стварыць
+Number	Number	Лік
+Not Saved	Not Saved	Не захавана
+Not Loaded	Not Loaded	Не загружана
+Decimal	Decimal	Дзесятковая
+No Rate for %s	No Rate for %s	Няма курсу для %s
+Resistance	Resistance	Супраціўленне
+Time's Up	Time's Up	Час скончыўся
+Digital	Digital	Лічбавы
+Analog	Analog	Стрэлачны
+Hybrid	Hybrid	Гібрыдны
+That did not work	That did not work	Не атрымалася
+Playing the preview	Playing the preview	Праслухоўванне
+Preparing audio	Preparing audio	Падрыхтоўка гуку
+No waveform	No waveform	Няма хвалі
+Task name	Task name	Назва задачы
+Not Connected	Not Connected	Не падключана
+Working	Working	Працуе
+Synced	Synced	Сінхранізавана
+Authorize on Your Phone	Authorize on Your Phone	Дазвольце на тэлефоне
+Beats	Beats	Долі
+Tap	Tap	Такт
+Mute	Mute	Без гуку
+Unmute	Unmute	Уключыць гук
+Muted	Muted	Без гуку
+Not yet	Not yet	Яшчэ не
+No weather yet	No weather yet	Надвор’я яшчэ няма
+Find a City	Find a City	Знайсці горад
+Saved City	Saved City	Захаваны горад
+Home City	Home City	Родны горад
+My Location	My Location	Маё месца
+Add a City	Add a City	Дадаць горад
+Update Now	Update Now	Абнавіць
+Humidity	Humidity	Вільготнасць
+Could not search	Could not search	Не ўдалося шукаць
+No place has that name	No place has that name	Няма такога месца
+Check the spelling	Check the spelling	Праверце напісанне
+Search for a place by name	Search for a place by name	Пошук месца па назве
+Wi-Fi is off	Wi-Fi is off	Wi-Fi выключаны
+Turn on Wi-Fi to get the weather	Turn on Wi-Fi to get the weather	Уключыце Wi-Fi, каб атрымаць надвор’е
+Couldn't reach the weather service	Couldn't reach the weather service	Служба надвор’я недаступная
+Check the SD card	Check the SD card	Праверце SD-карту
+Last update failed	Last update failed	Апошняе абнаўленне не ўдалося
+Forecasts	Forecasts	Прагнозы
+Clear	Clear	Ясна
+Mostly clear	Mostly clear	Пераважна ясна
+Partly cloudy	Partly cloudy	Пераменная воблачнасць
+Cloudy	Cloudy	Воблачна
+Showers	Showers	Ліўні
+Thunderstorms	Thunderstorms	Навальніцы
+Fog	Fog	Туман
+Automatic, from your Wi-Fi	Automatic, from your Wi-Fi	Аўтаматычна, праз Wi-Fi
+Find My Location Automatically	Find My Location Automatically	Вызначаць маё месца
+By your internet address, not GPS	By your internet address, not GPS	Па інтэрнэт-адрасе, не GPS
+Remove Saved City	Remove Saved City	Выдаліць захаваны горад
+Choose your Home City	Choose your Home City	Выберыце родны горад
+No Saved City	No Saved City	Няма захаванага горада
+Length	Length	Даўжыня
+Mass	Mass	Маса
+Volume	Volume	Аб’ём
+Area	Area	Плошча
+Data	Data	Даныя
+Data Rate	Data Rate	Хуткасць даных
+Pressure	Pressure	Ціск
+Force	Force	Сіла
+Torque	Torque	Момант сілы
+Fuel Economy	Fuel Economy	Расход паліва
+Angle	Angle	Вугал
+Flow	Flow	Паток
+Density	Density	Шчыльнасць
+Acceleration	Acceleration	Паскарэнне
+Electric Charge	Electric Charge	Электрычны зарад
+Magnetic Field	Magnetic Field	Магнітнае поле
+Radiation Dose	Radiation Dose	Доза выпрамянення
+Countdown running	Countdown running	Адлік ідзе
+Paused / ready	Paused / ready	Паўза / гатова
+Keeps time while Utilities stays open	Keeps time while Utilities stays open	Лічыць, пакуль праграма адкрытая
+Must be above 0	Must be above 0	Павінна быць больш за 0
+Below absolute zero	Below absolute zero	Ніжэй за абсалютны нуль
+Divide by zero	Divide by zero	Дзяленне на нуль
+Out of range	Out of range	Па-за межамі
+Voltage	Voltage	Напружанне
+Output	Output	Выхад
+Capacity	Capacity	Ёмістасць
+Battery	Battery	Батарэя
+Task	Task	Задача
+New Task	New Task	Новая задача
+Delete Task?	Delete Task?	Выдаліць задачу?
+Calculator	Calculator	Калькулятар
+Current	Current	Ток
+Load	Load	Нагрузка
+Power	Power	Магутнасць
+Light	Light	Асветленасць
+Silent: No Ringtone Saved	Silent: No Ringtone Saved	Без мелодыі: ціха
+Divider	Divider	Дзельнік
+Cleared	Cleared	Мелодыя выдалена
+Connect Google Calendar	Connect Google Calendar	Падключыць Google Calendar
+Ringtone Editor	Ringtone Editor	Змяніць мелодыю
+Not readable, or shorter than 5 seconds	Not readable, or shorter than 5 seconds	Карацей за 5 секунд або не чытаецца
+Time elapsed	Time elapsed	Час скончыўся
+Updating…	Updating…	Абнаўленне…
+Working…	Working…	Працуе…
+Preparing audio…	Preparing audio…	Падрыхтоўка гуку…
+Input	Input	Уваход
+City name:	City name:	Назва горада:
+Type a place to search for	Type a place to search for	Пошук месца па назве
+Disconnect?	Disconnect?	Адключыць?
+Total %d	Total %d	Сума: %d
+Before:	Before:	Раней:
+Counter %c	Counter %c	Лічыльнік падзей %c
+Lap %u	Lap %u	Круг %u
+Heads %d	Heads %d	Арол %d
+Tails %d	Tails %d	Рэшка %d
+Decimal %s	Decimal %s	Дзесятковая %s
+Hex %s	Hex %s	Шаснац. %s
+Binary %s	Binary %s	Двайковы %s
+%s ahead of %s	%s ahead of %s	на %s наперадзе: %s
+%s behind %s	%s behind %s	на %s ззаду: %s
+From Today, %s	From Today, %s	Ад сёння, %s
+Last Synced: %s	Last Synced: %s	Сінхранізацыя: %s
+Last Synced: Never	Last Synced: Never	Сінхранізацыя: —
+%u of %u	%u of %u	%u з %u
+Finding where you are…	Finding where you are…	Пошук…
+Where you are isn't known	Where you are isn't known	Маё месца
+Add one from Weather's first page	Add one from Weather's first page	Дадаць горад
+Choose your Home City in Settings	Choose your Home City in Settings	Выберыце родны горад
+Turn on Wi-Fi to search	Turn on Wi-Fi to search	Wi-Fi выключаны
+Refresh forecasts	Refresh forecasts	Прагнозы
+Try again	Try again	Паўтарыць
+Cities not loaded	Cities not loaded	Не загружана
+Weather shows what it last got	Weather shows what it last got	Апошняе абнаўленне не ўдалося
+Search again: the results changed	Search again: the results changed	Не ўдалося шукаць
+Can't save that place	Can't save that place	Не захавана
+Can't remove the Saved City	Can't remove the Saved City	Не захавана
+Can't change the Home City	Can't change the Home City	Не захавана
+Could not save temperature units	Could not save temperature units	Не захавана
+Saved City removed	Saved City removed	Няма захаванага горада
+Finding your location	Finding your location	Пошук…
+%.60s is your %s	%.60s is your %s	%.60s: %s
+H %s  L %s · Humidity %d%%	H %s  L %s · Humidity %d%%	%s / %s · Вільготнасць %d%%
+Humidity %d%%	Humidity %d%%	Вільготнасць %d%%
+%s · %s / %s · Rain %d%%	%s · %s / %s · Rain %d%%	%s · %s / %s · Дождж %d%%
+Weather unavailable - try again	Weather unavailable - try again	Надвор’е недаступнае. Паўтарыце
+No Songs	No Songs	—
+Folder unavailable	Folder unavailable	Недаступна
+key:Clear	key:Clear	Ачысціць
+From	From	Мін.
+To	To	Макс.
+Kilometers	Kilometers	Кіламетры
+Miles	Miles	Мілі
+Meters	Meters	Метры
+Feet	Feet	Футы
+Centimeters	Centimeters	Сантыметры
+Inches	Inches	Цалі
+Millimeters	Millimeters	Міліметры
+Yards	Yards	Ярды
+Nautical Miles	Nautical Miles	Марскія мілі
+Micrometers	Micrometers	Мікраметры
+Nanometers	Nanometers	Нанаметры
+Points	Points	Пункты
+Fathoms	Fathoms	Фатамы
+Furlongs	Furlongs	Фурлонгі
+Astronomical Units	Astronomical Units	Астранамічныя адзінкі
+Light-Years	Light-Years	Светлавыя гады
+Parsecs	Parsecs	Парсекі
+Kilograms	Kilograms	Кілаграмы
+Pounds	Pounds	Фунты
+Grams	Grams	Грамы
+Ounces	Ounces	Унцыі
+Milligrams	Milligrams	Міліграмы
+Micrograms	Micrograms	Мікраграмы
+Metric Tons	Metric Tons	Тоны
+Stones	Stones	Стоны
+Carats	Carats	Караты
+Grains	Grains	Граны
+Troy Ounces	Troy Ounces	Тройскія унцыі
+Celsius	Celsius	Градусы Цэльсія
+Fahrenheit	Fahrenheit	Градусы Фарэнгейта
+Kelvin	Kelvin	Кельвіны
+Square Meters	Square Meters	Квадратныя метры
+Square Feet	Square Feet	Квадратны фут
+Square Kilometers	Square Kilometers	Квадратныя кіламетры
+Square Miles	Square Miles	Квадратныя мілі
+Hectares	Hectares	Гектары
+Acres	Acres	Акры
+Square Yards	Square Yards	Квадратны ярд
+Square Centimeters	Square Centimeters	Квадратныя сантыметры
+Square Inches	Square Inches	Квадратныя цалі
+Liters	Liters	Літры
+US Gallons	US Gallons	Галоны
+Milliliters	Milliliters	Мілілітры
+US Fluid Ounces	US Fluid Ounces	Вадкія унцыі
+US Cups	US Cups	Кубкі
+US Pints	US Pints	Пінты
+US Quarts	US Quarts	Кварты
+US Tablespoons	US Tablespoons	Сталовыя лыжкі
+US Teaspoons	US Teaspoons	Чайныя лыжкі
+Metric Cups	Metric Cups	Метрычныя кубкі
+UK Gallons	UK Gallons	Імп. галоны
+UK Quarts	UK Quarts	Брыт. кварты
+UK Fluid Ounces	UK Fluid Ounces	Імп. вадкія унцыі
+Cubic Meters	Cubic Meters	Кубічныя метры
+Cubic Centimeters	Cubic Centimeters	Кубічныя сантыметры
+Cubic Feet	Cubic Feet	Кубічныя футы
+Cubic Inches	Cubic Inches	Кубічныя цалі
+Cubic Yards	Cubic Yards	Кубічныя ярды
+Oil Barrels	Oil Barrels	Барэлі
+Kilometers/Hour	Kilometers/Hour	Кіламетры за гадзіну
+Miles/Hour	Miles/Hour	Мілі за гадзіну
+Meters/Second	Meters/Second	Метры за секунду
+Knots	Knots	Вузел
+Speed of Light	Speed of Light	c
+Hours	Hours	Гадзіны
+Minutes	Minutes	Хвіліны
+Seconds	Seconds	Секунды
+Milliseconds	Milliseconds	Мілісекунды
+Microseconds	Microseconds	Мікрасекунды
+Nanoseconds	Nanoseconds	Нанасекунды
+Days	Days	Суткі
+Weeks	Weeks	Тыдні
+Average Months	Average Months	Ø месяцы
+Average Years	Average Years	Ø гады
+Decades	Decades	Дзесяцігоддзі
+Centuries	Centuries	Стагоддзі
+Megabytes	Megabytes	Мегабайты
+Bits	Bits	Біты
+Bytes	Bytes	Байты
+Kilobits	Kilobits	Кілабіты
+Kilobytes	Kilobytes	Кілабайты
+Megabits	Megabits	Мегабіты
+Gigabits	Gigabits	Гігабіты
+Gigabytes	Gigabytes	Гігабайты
+Terabytes	Terabytes	Тэрабайты
+Petabytes	Petabytes	Петабайты
+Bar	Bar	Бары
+Pounds/Sq Inch	Pounds/Sq Inch	Фунты на квадратную цалю
+Pascals	Pascals	Паскалі
+Hectopascals	Hectopascals	Гектапаскалі
+Kilopascals	Kilopascals	Кілапаскалі
+Megapascals	Megapascals	Мегапаскалі
+Millibars	Millibars	Мілібары
+Atmospheres	Atmospheres	Атмасферы
+mm of Mercury	mm of Mercury	Міліметры ртутнага слупа
+Inches of Mercury	Inches of Mercury	Цалі ртутнага слупа
+Kilojoules	Kilojoules	Кіладжоўлі
+Kilocalories	Kilocalories	Кілакалорыі
+Joules	Joules	Джоўлі
+Calories	Calories	Калорыі
+Kilowatt-Hours	Kilowatt-Hours	Кілават-гадзіны
+US Therms	US Therms	Амерыканскія тэрмы
+Electronvolts	Electronvolts	Электрон-вольты
+Kilowatts	Kilowatts	Кілаваты
+Horsepower	Horsepower	Конская сіла
+Watts	Watts	Ваты
+Milliwatts	Milliwatts	Міліваты
+Megawatts	Megawatts	Мегаваты
+Newtons	Newtons	Ньютаны
+Pounds-Force	Pounds-Force	Фунт-сілы
+Newton-Meters	Newton-Meters	Ньютан-метры
+Pound-Feet	Pound-Feet	Фунт-футы
+Degrees	Degrees	Градусы
+Radians	Radians	Радыяны
+Arcminutes	Arcminutes	Вуглавыя мінуты
+Arcseconds	Arcseconds	Вуглавыя секунды
+Turns	Turns	Абароты
+Hertz	Hertz	Герцы
+Kilohertz	Kilohertz	Кілагерцы
+Megahertz	Megahertz	Мегагерцы
+Gigahertz	Gigahertz	Гігагерцы
+US Miles/Gallon	US Miles/Gallon	Мілі на галон
+Liters/100 km	Liters/100 km	Літры на 100 кіламетраў
+UK Miles/Gallon	UK Miles/Gallon	Міль на імп. галон
+Meters/Second Sq	Meters/Second Sq	Метры ў секунду ў квадраце
+Standard Gravity	Standard Gravity	Паскарэнне свабоднага падзення
+Lux	Lux	Люкс
+Months	Months	Месяцы
+Square Millimeters	Square Millimeters	mm²
+Feet/Second	Feet/Second	ft/s
+Centimeters/Second	Centimeters/Second	cm/s
+Mebibytes	Mebibytes	MiB
+Kibibytes	Kibibytes	KiB
+Gibibytes	Gibibytes	GiB
+Tebibytes	Tebibytes	TiB
+Pebibytes	Pebibytes	PiB
+Megabits/Second	Megabits/Second	Mbit/s
+Megabytes/Second	Megabytes/Second	MB/s
+Bits/Second	Bits/Second	bit/s
+Kilobits/Second	Kilobits/Second	kbit/s
+Kilobytes/Second	Kilobytes/Second	kB/s
+Mebibytes/Second	Mebibytes/Second	MiB/s
+Gigabits/Second	Gigabits/Second	Gbit/s
+Gigabytes/Second	Gigabytes/Second	GB/s
+Inches of Water	Inches of Water	inH2O
+Megajoules	Megajoules	MJ
+Watt-Hours	Watt-Hours	Wh
+Foot-Pounds	Foot-Pounds	ft-lbf
+BTU/Hour	BTU/Hour	BTU/h
+Foot-Pounds/Second	Foot-Pounds/Second	ft-lbf/s
+Kilonewtons	Kilonewtons	kN
+Kilograms-Force	Kilograms-Force	kgf
+Grams-Force	Grams-Force	gf
+Ounces-Force	Ounces-Force	ozf
+Pound-Inches	Pound-Inches	lbf-in
+Ounce-Inches	Ounce-Inches	ozf-in
+Kilogram-Meters	Kilogram-Meters	kgf-m
+Kilogram-Centimeters	Kilogram-Centimeters	kgf-cm
+Milliradians	Milliradians	mrad
+Gradians	Gradians	gon
+Radians/Second	Radians/Second	rad/s
+Kilometers/Liter	Kilometers/Liter	km/L
+Kilograms/Cubic m	Kilograms/Cubic m	kg/m³
+Pounds/Cubic Foot	Pounds/Cubic Foot	lb/ft³
+Grams/Cubic cm	Grams/Cubic cm	g/cm³
+Pounds/Cubic Inch	Pounds/Cubic Inch	lb/in³
+Pounds/US Gallon	Pounds/US Gallon	lb/gal (US)
+Liters/Minute	Liters/Minute	L/min
+US Gallons/Minute	US Gallons/Minute	gal/min (US)
+Liters/Second	Liters/Second	L/s
+Milliliters/Minute	Milliliters/Minute	mL/min
+Cubic Meters/Hour	Cubic Meters/Hour	m³/h
+Cubic Feet/Minute	Cubic Feet/Minute	ft³/min
+Feet/Second Sq	Feet/Second Sq	ft/s²
+Milliamp-Hours	Milliamp-Hours	mAh
+Coulombs	Coulombs	C
+Amp-Hours	Amp-Hours	Ah
+Foot-Candles	Foot-Candles	fc
+Nits	Nits	cd/m²
+Teslas	Teslas	T
+Milliteslas	Milliteslas	mT
+Microteslas	Microteslas	µT
+Millisieverts	Millisieverts	mSv
+Sieverts	Sieverts	Sv
+Microsieverts	Microsieverts	µSv
+Turns/Minute (RPM)	Turns/Minute (RPM)	RPM
+Beats/Minute (BPM)	Beats/Minute (BPM)	BPM
+UK Pints	UK Pints	pt (UK)
+US Tons	US Tons	t (US)
+UK Tons	UK Tons	t (UK)
+%dh	%dh	%d гадз
+%dh %02dm	%dh %02dm	%d гадз %02d хв
+%.3g min	%.3g min	%.3g хв
+%.3g hours	%.3g hours	%.3g гадз
+%.3g days	%.3g days	%.3g сут
+%.3g years	%.3g years	%.3g г.
++1 Day	+1 Day	+1 сут
+-1 Day	-1 Day	-1 сут
+%d sec	%d sec	%d с
+In %lld days	In %lld days	Праз %lld дз.
+%lld days ago	%lld days ago	%lld дз. таму
+month:January	month:January	студзеня
+title:January	title:January	Студзень
+mon:Jan	mon:Jan	сту
+month:February	month:February	лютага
+title:February	title:February	Люты
+mon:Feb	mon:Feb	лют
+month:March	month:March	сакавіка
+title:March	title:March	Сакавік
+mon:Mar	mon:Mar	сак
+month:April	month:April	красавіка
+title:April	title:April	Красавік
+mon:Apr	mon:Apr	кра
+month:May	month:May	мая
+title:May	title:May	Май
+mon:May	mon:May	мая
+month:June	month:June	чэрвеня
+title:June	title:June	Чэрвень
+mon:Jun	mon:Jun	чэр
+month:July	month:July	ліпеня
+title:July	title:July	Ліпень
+mon:Jul	mon:Jul	ліп
+month:August	month:August	жніўня
+title:August	title:August	Жнівень
+mon:Aug	mon:Aug	жні
+month:September	month:September	верасня
+title:September	title:September	Верасень
+mon:Sep	mon:Sep	вер
+month:October	month:October	кастрычніка
+title:October	title:October	Кастрычнік
+mon:Oct	mon:Oct	кас
+month:November	month:November	лістапада
+title:November	title:November	Лістапад
+mon:Nov	mon:Nov	ліс
+month:December	month:December	снежня
+title:December	title:December	Снежань
+mon:Dec	mon:Dec	сне
+day:Monday	day:Monday	Панядзелак
+wd:Mon	wd:Mon	пн
+col:Mo	col:Mo	пн
+day:Tuesday	day:Tuesday	Аўторак
+wd:Tue	wd:Tue	аў
+col:Tu	col:Tu	аў
+day:Wednesday	day:Wednesday	Серада
+wd:Wed	wd:Wed	ср
+col:We	col:We	ср
+day:Thursday	day:Thursday	Чацвер
+wd:Thu	wd:Thu	чц
+col:Th	col:Th	чц
+day:Friday	day:Friday	Пятніца
+wd:Fri	wd:Fri	пт
+col:Fr	col:Fr	пт
+day:Saturday	day:Saturday	Субота
+wd:Sat	wd:Sat	сб
+col:Sa	col:Sa	сб
+day:Sunday	day:Sunday	Нядзеля
+wd:Sun	wd:Sun	нд
+col:Su	col:Su	нд
+AM	AM	AM
+PM	PM	PM
+%d %s %d	%d %s %d	%d %s %d
+%d %s	%d %s	%d %s
+title:%s %d	title:%s %d	%s %d
+US Dollar	US Dollar	Долар ЗША
+Euro	Euro	Еўра
+British Pound	British Pound	Брытанскі фунт стэрлінгаў
+Japanese Yen	Japanese Yen	Японская іена
+Chinese Yuan	Chinese Yuan	Кітайскі юань
+Vietnamese Dong	Vietnamese Dong	В’етнамскі донг
+South Korean Won	South Korean Won	Паўднёвакарэйская вона
+Australian Dollar	Australian Dollar	Аўстралійскі долар
+Canadian Dollar	Canadian Dollar	Канадскі долар
+Singapore Dollar	Singapore Dollar	Сінгапурскі долар
+Hong Kong Dollar	Hong Kong Dollar	Ганконгскі долар
+Taiwan Dollar	Taiwan Dollar	Новы тайваньскі долар
+Thai Baht	Thai Baht	Тайскі бат
+Indian Rupee	Indian Rupee	Індыйская рупія
+Swiss Franc	Swiss Franc	Швейцарскі франк
+Mexican Peso	Mexican Peso	Мексіканскае песа
+Philippine Peso	Philippine Peso	Філіпінскае песа
+Malaysian Ringgit	Malaysian Ringgit	Малайзійскі рынгіт
+Indonesian Rupiah	Indonesian Rupiah	Інданезійская рупія
+NZ Dollar	NZ Dollar	Новазеландскі долар
+Afghan Afghani	Afghan Afghani	Афганскі афгані
+Albanian Lek	Albanian Lek	Албанскі лек
+Algerian Dinar	Algerian Dinar	Алжырскі дынар
+Angolan Kwanza	Angolan Kwanza	Ангольская кванза
+Argentine Peso	Argentine Peso	Аргенцінскае песа
+Armenian Dram	Armenian Dram	Армянскі драм
+Aruban Florin	Aruban Florin	Арубанскі фларын
+Azerbaijani Manat	Azerbaijani Manat	Азербайджанскі манат
+Bahamian Dollar	Bahamian Dollar	Багамскі долар
+Bahraini Dinar	Bahraini Dinar	Бахрэйнскі дынар
+Bangladeshi Taka	Bangladeshi Taka	Бангладэшская така
+Barbadian Dollar	Barbadian Dollar	Барбадаскі долар
+Belarusian Ruble	Belarusian Ruble	Беларускі рубель
+Belize Dollar	Belize Dollar	Белізскі долар
+Bermudian Dollar	Bermudian Dollar	Бермудскі долар
+Bhutan Ngultrum	Bhutan Ngultrum	Бутанскі нгултрум
+Bolivian Boliviano	Bolivian Boliviano	Балівіяна
+Bosnian Mark	Bosnian Mark	Канверсоўная марка Босніі і Герцагавіны
+Botswana Pula	Botswana Pula	Батсванская пула
+Brazilian Real	Brazilian Real	Бразільскі рэал
+Brunei Dollar	Brunei Dollar	Брунейскі долар
+Burundian Franc	Burundian Franc	Бурундзійскі франк
+Cambodian Riel	Cambodian Riel	Камбаджыйскі рыель
+Cape Verde	Cape Verde	Каба-Вердэ
+Cayman Dollar	Cayman Dollar	Долар Кайманавых астравоў
+Central Africa	Central Africa	Цэнтральнаафрыканскі франк КФА
+CFP Franc	CFP Franc	Французскі ціхаакіянскі франк
+Chilean Peso	Chilean Peso	Чылійскае песа
+Colombian Peso	Colombian Peso	Калумбійскае песа
+Comorian Franc	Comorian Franc	Каморскі франк
+Congolese Franc	Congolese Franc	Кангалезскі франк
+Costa Rican Colon	Costa Rican Colon	Коста-рыканскі калон
+Cuban Peso	Cuban Peso	Кубінскае песа
+Czech Koruna	Czech Koruna	Чэшская крона
+Danish Krone	Danish Krone	Дацкая крона
+Djibouti Franc	Djibouti Franc	Джыбуційскі франк
+Dominican Peso	Dominican Peso	Дамініканскае песа
+East Caribbean	East Caribbean	Усходнекарыбскі долар
+Egyptian Pound	Egyptian Pound	Егіпецкі фунт
+Eritrean Nakfa	Eritrean Nakfa	Эрытрэйская накфа
+Eswatini Lilangeni	Eswatini Lilangeni	Свазілендскі лілангені
+Ethiopian Birr	Ethiopian Birr	Эфіопскі быр
+Falkland Pound	Falkland Pound	Фунт Фалклендскіх астравоў
+Fijian Dollar	Fijian Dollar	Фіджыйскі долар
+Gambian Dalasi	Gambian Dalasi	Гамбійскі даласі
+Georgian Lari	Georgian Lari	Грузінскі лары
+Ghanaian Cedi	Ghanaian Cedi	Ганскі седзі
+Gibraltar Pound	Gibraltar Pound	Гібралтарскі фунт
+Guatemala	Guatemala	Гватэмала
+Guinean Franc	Guinean Franc	Гвінейскі франк
+Guyanese Dollar	Guyanese Dollar	Гаянскі долар
+Haitian Gourde	Haitian Gourde	Гаіцянскі гурд
+Honduran Lempira	Honduran Lempira	Гандураская лемпіра
+Hungarian Forint	Hungarian Forint	Венгерскі форынт
+Icelandic Krona	Icelandic Krona	Ісландская крона
+Iranian Rial	Iranian Rial	Іранскі рыял
+Iraqi Dinar	Iraqi Dinar	Іракскі дынар
+Israeli Shekel	Israeli Shekel	Новы ізраільскі шэкель
+Jamaican Dollar	Jamaican Dollar	Ямайскі долар
+Jordanian Dinar	Jordanian Dinar	Іарданскі дынар
+Kazakh Tenge	Kazakh Tenge	Казахстанскі тэнге
+Kenyan Shilling	Kenyan Shilling	Кенійскі шылінг
+Kuwaiti Dinar	Kuwaiti Dinar	Кувейцкі дынар
+Kyrgyz Som	Kyrgyz Som	Кіргізскі сом
+Lao Kip	Lao Kip	Лаоскі кіп
+Lebanese Pound	Lebanese Pound	Ліванскі фунт
+Lesotho Loti	Lesotho Loti	Лесоцкі лоці
+Liberian Dollar	Liberian Dollar	Ліберыйскі долар
+Libyan Dinar	Libyan Dinar	Лівійскі дынар
+Macanese Pataca	Macanese Pataca	Патака Макаа
+Macedonian Denar	Macedonian Denar	Македонскі дэнар
+Malagasy Ariary	Malagasy Ariary	Малагасійскі арыяры
+Malawian Kwacha	Malawian Kwacha	Малавійская квача
+Maldivian Rufiyaa	Maldivian Rufiyaa	Мальдыўская руфія
+Mauritania	Mauritania	Маўрытанская угія
+Mauritian Rupee	Mauritian Rupee	Маўрыкійская рупія
+Moldovan Leu	Moldovan Leu	Малдаўскі лей
+Mongolian Tugrik	Mongolian Tugrik	Мангольскі тугрык
+Moroccan Dirham	Moroccan Dirham	Мараканскі дырхам
+Mozambique	Mozambique	Мазамбікскі метыкал
+Myanmar Kyat	Myanmar Kyat	М’янманскі к’ят
+Namibian Dollar	Namibian Dollar	Намібійскі долар
+Nepalese Rupee	Nepalese Rupee	Непальская рупія
+Nicaragua	Nicaragua	Нікарагуанская кордаба
+Nigerian Naira	Nigerian Naira	Нігерыйская наіра
+Norwegian Krone	Norwegian Krone	Нарвежская крона
+Omani Rial	Omani Rial	Аманскі рыял
+Pakistani Rupee	Pakistani Rupee	Пакістанская рупія
+Panama	Panama	Панамскае бальбоа
+Papua Kina	Papua Kina	Кіна Папуа-Новай Гвінеі
+Paraguay Guarani	Paraguay Guarani	Парагвайскі гуарані
+Peruvian Sol	Peruvian Sol	Перуанскі соль
+Polish Zloty	Polish Zloty	Польскі злоты
+Qatari Riyal	Qatari Riyal	Катарскі рыял
+Romanian Leu	Romanian Leu	Румынскі лей
+Russian Ruble	Russian Ruble	Расійскі рубель
+Rwandan Franc	Rwandan Franc	Руандыйскі франк
+Saint Helena	Saint Helena	Фунт в-ва Святой Алены
+Samoan Tala	Samoan Tala	Самаанская тала
+Sao Tome Dobra	Sao Tome Dobra	Добра Сан-Тамэ і Прынсіпі
+Saudi Riyal	Saudi Riyal	Саудаўскі рыял
+Serbian Dinar	Serbian Dinar	Сербскі дынар
+Seychelles Rupee	Seychelles Rupee	Сейшэльская рупія
+Sierra Leone	Sierra Leone	Сьера-леонскі леонэ
+Solomon Dollar	Solomon Dollar	Долар Саламонавых астравоў
+Somali Shilling	Somali Shilling	Самалійскі шылінг
+South African Rand	South African Rand	Паўднёваафрыканскі рэнд
+South Sudan	South Sudan	Паўднёвасуданскі фунт
+Sri Lankan Rupee	Sri Lankan Rupee	Шры-ланкійская рупія
+Sudanese Pound	Sudanese Pound	Суданскі фунт
+Suriname Dollar	Suriname Dollar	Сурынамскі долар
+Swedish Krona	Swedish Krona	Шведская крона
+Syrian Pound	Syrian Pound	Сірыйскі фунт
+Tajik Somoni	Tajik Somoni	Таджыкскі самані
+Tanzanian Shilling	Tanzanian Shilling	Танзанійскі шылінг
+Tongan Paanga	Tongan Paanga	Танганская паанга
+Trinidad Dollar	Trinidad Dollar	Долар Трынідада і Табага
+Tunisian Dinar	Tunisian Dinar	Туніскі дынар
+Turkish Lira	Turkish Lira	Турэцкая ліра
+Turkmen Manat	Turkmen Manat	Туркменскі манат
+UAE Dirham	UAE Dirham	Дырхам ААЭ
+Ugandan Shilling	Ugandan Shilling	Угандыйскі шылінг
+Ukrainian Hryvnia	Ukrainian Hryvnia	Украінская грыўня
+Uruguayan Peso	Uruguayan Peso	Уругвайскае песа
+Uzbek Som	Uzbek Som	Узбекскі сум
+Vanuatu Vatu	Vanuatu Vatu	Вануацкі вату
+Venezuelan Bolivar	Venezuelan Bolivar	Венесуэльскі балівар
+West African Franc	West African Franc	Заходнеафрыканскі франк КФА
+Yemeni Rial	Yemeni Rial	Еменскі рыал
+Zambian Kwacha	Zambian Kwacha	Замбійская квача
+Honolulu	Honolulu	Ганалулу
+Moscow	Moscow	Масква
+Ho Chi Minh City	Ho Chi Minh City	Хашымін
+South Georgia	South Georgia	Паўднёвая Георгія
+Kathmandu	Kathmandu	Катманду
+Yangon	Yangon	Рангун
+United States	United States	Злучаныя Штаты Амерыкі
+United Kingdom	United Kingdom	Вялікабрытанія
+France	France	Францыя
+Germany	Germany	Германія
+Russia	Russia	Расія
+United Arab Emirates	United Arab Emirates	Аб’яднаныя Арабскія Эміраты
+India	India	Індыя
+Vietnam	Vietnam	В’етнам
+Singapore	Singapore	Сінгапур
+Japan	Japan	Японія
+Australia	Australia	Аўстралія
+New Zealand	New Zealand	Новая Зеландыя
+Los Angeles	Los Angeles	Лос-Анджэлес
+New York	New York	Нью-Ёрк
+Chicago	Chicago	Чыкага
+Denver	Denver	Дэнвер
+London	London	Лондан
+Paris	Paris	Парыж
+Berlin	Berlin	Берлін
+Dubai	Dubai	Дубай
+Mumbai	Mumbai	Мумбаі
+Tokyo	Tokyo	Токіа
+Sydney	Sydney	Сідней
+Auckland	Auckland	Окленд
+Pago Pago	Pago Pago	Пага-Пага
+Marquesas	Marquesas	Маркізскія астравы
+Gambier Islands	Gambier Islands	Астравы Гамб’е
+Pitcairn	Pitcairn	Піткэрн
+Phoenix	Phoenix	Фінікс
+Bogota	Bogota	Багата
+San Juan	San Juan	Пуэрта-Рыка
+Buenos Aires	Buenos Aires	Буэнас-Айрэс
+Accra	Accra	Акра
+Lagos	Lagos	Лагас
+Johannesburg	Johannesburg	Яганэсбург
+Nairobi	Nairobi	Найробі
+Tehran	Tehran	Тэгеран
+Muscat	Muscat	Маскат
+Kabul	Kabul	Кабул
+Karachi	Karachi	Карачы
+Dhaka	Dhaka	Дака
+Eucla	Eucla	Юкла
+Darwin	Darwin	Дарвін
+Brisbane	Brisbane	Брысбен
+Noumea	Noumea	Нумеа
+Tarawa	Tarawa	Тарава
+Apia	Apia	Апія
+Kiritimati	Kiritimati	Кірыцімаці
+Caribbean Guilder	Caribbean Guilder	Caribbean Guilder

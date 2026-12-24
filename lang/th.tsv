@@ -1,0 +1,716 @@
+# ภาษาไทย
+Utilities	Utilities	เครื่องมือ
+Calendar	Calendar	ปฏิทิน
+Previous	Previous	ก่อนหน้า
+Today	Today	วันนี้
+Tomorrow	Tomorrow	พรุ่งนี้
+Day	Day	กลางวัน
+Night	Night	กลางคืน
+Offline	Offline	ออฟไลน์
+No Connection	No Connection	ไม่มีการเชื่อมต่อ
+Try Again	Try Again	ลองอีกครั้ง
+Disconnect	Disconnect	ตัดการเชื่อมต่อ
+Unavailable	Unavailable	ใช้งานไม่ได้
+Stop	Stop	หยุด
+Running	Running	กำลังเดิน
+End	End	จบ
+Preview	Preview	ฟังตัวอย่าง
+Weather	Weather	สภาพอากาศ
+Playing	Playing	กำลังเล่น
+Searching…	Searching…	กำลังค้นหา…
+Overcast	Overcast	ฟ้าครึ้ม
+Drizzle	Drizzle	ฝนละออง
+Rain	Rain	ฝน
+Snow	Snow	หิมะ
+Snow showers	Snow showers	หิมะตกเป็นช่วง
+Energy	Energy	พลังงาน
+Speed	Speed	ความเร็ว
+Time	Time	เวลา
+Temperature	Temperature	อุณหภูมิ
+Skip	Skip	ข้าม
+Lap	Lap	รอบ
+No Events	No Events	ไม่มีกิจกรรม
+Delete Task	Delete Task	ลบงาน
+Updated	Updated	อัปเดตแล้ว
+Saved	Saved	บันทึกแล้ว
+Reset	Reset	รีเซ็ต
+Pause	Pause	หยุดชั่วคราว
+Cancel	Cancel	ยกเลิก
+Save	Save	บันทึก
+Delete	Delete	ลบ
+Done	Done	เสร็จ
+None	None	ไม่มี
+Song	Song	เพลง
+Settings	Settings	ตั้งค่า
+Connected	Connected	เชื่อมต่อแล้ว
+Paused	Paused	หยุดชั่วคราว
+Frequency	Frequency	ความถี่
+Brightness	Brightness	ความส่องสว่าง
+Places	Places	สถานที่
+Resume	Resume	เล่นต่อ
+Start	Start	เริ่ม
+Stopped	Stopped	หยุดแล้ว
+Next	Next	ถัดไป
+clip:Start	clip:Start	เริ่ม
+clip:End	clip:End	จบ
+World Clock	World Clock	นาฬิกาโลก
+Stopwatch	Stopwatch	นาฬิกาจับเวลา
+Timer	Timer	ตัวจับเวลา
+To-Do List	To-Do List	รายการสิ่งที่ต้องทำ
+Unit Converter	Unit Converter	แปลงหน่วย
+Currency Converter	Currency Converter	แปลงสกุลเงิน
+Metronome	Metronome	เมโทรนอม
+Date Calculator	Date Calculator	คำนวณวันที่
+Binary Calculator	Binary Calculator	เครื่องคิดเลขฐานสอง
+Engineering	Engineering	วิศวกรรม
+Event Counter	Event Counter	ตัวนับเหตุการณ์
+Random Generator	Random Generator	ตัวสุ่ม
+Timer Ringtone	Timer Ringtone	เสียงตัวจับเวลา
+Edit Ringtone	Edit Ringtone	แก้ไขเสียง
+Choose Song	Choose Song	เลือกเพลง
+Preview Ringtone	Preview Ringtone	ฟังตัวอย่างเสียง
+Clear Ringtone	Clear Ringtone	ลบเสียง
+No Ringtone	No Ringtone	ไม่มีเสียง
+Set Timer	Set Timer	ตั้งเวลา
+Add Time Zone	Add Time Zone	เพิ่มเขตเวลา
+Sync Now	Sync Now	ซิงค์ตอนนี้
+Swap	Swap	สลับ
+Updating	Updating	กำลังอัปเดต
+Get Rates	Get Rates	รับอัตรา
+Rates of %s	Rates of %s	อัตราเมื่อ %s
+Roll	Roll	ทอย
+1 Die	1 Die	ลูกเต๋า 1 ลูก
+2 Dice	2 Dice	ลูกเต๋า 2 ลูก
+Flip	Flip	โยน
+Dice	Dice	ลูกเต๋า
+Coin	Coin	เหรียญ
+Heads	Heads	หัว
+Tails	Tails	ก้อย
+Ohm's Law	Ohm's Law	กฎของโอห์ม
+Dismiss	Dismiss	ปิด
+Mark Open	Mark Open	ยังไม่เสร็จ
+Mark Done	Mark Done	เสร็จแล้ว
+Reset Counter?	Reset Counter?	รีเซ็ตตัวนับไหม
+Same time as %s	Same time as %s	เวลาเดียวกับ %s
+Daylight Saving	Daylight Saving	เวลาออมแสง
+Standard Time	Standard Time	เวลามาตรฐาน
+Break	Break	พัก
+Focus	Focus	โฟกัส
+Runs About	Runs About	ใช้ได้ประมาณ
+Ideal, without losses	Ideal, without losses	ค่าอุดมคติ ไม่มีการสูญเสีย
+Generate	Generate	สร้าง
+Number	Number	ตัวเลข
+Not Saved	Not Saved	ยังไม่บันทึก
+Not Loaded	Not Loaded	โหลดไม่ได้
+Decimal	Decimal	ฐานสิบ
+No Rate for %s	No Rate for %s	ไม่มีอัตราของ %s
+Resistance	Resistance	ความต้านทาน
+Time's Up	Time's Up	หมดเวลา
+Digital	Digital	ดิจิทัล
+Analog	Analog	แอนะล็อก
+Hybrid	Hybrid	ผสม
+That did not work	That did not work	ไม่สำเร็จ
+Playing the preview	Playing the preview	กำลังเล่นตัวอย่าง
+Preparing audio	Preparing audio	กำลังเตรียมเสียง
+No waveform	No waveform	ไม่มีรูปคลื่น
+Task name	Task name	ชื่องาน
+Not Connected	Not Connected	ไม่ได้เชื่อมต่อ
+Working	Working	กำลังทำงาน
+Synced	Synced	ซิงค์แล้ว
+Authorize on Your Phone	Authorize on Your Phone	อนุญาตบนโทรศัพท์
+Beats	Beats	จังหวะ
+Tap	Tap	แตะ
+Mute	Mute	ปิดเสียง
+Unmute	Unmute	เปิดเสียง
+Muted	Muted	ปิดเสียงอยู่
+Not yet	Not yet	ยังไม่ได้อัปเดต
+No weather yet	No weather yet	ยังไม่มีข้อมูลอากาศ
+Find a City	Find a City	ค้นหาเมือง
+Saved City	Saved City	เมืองที่บันทึก
+Home City	Home City	เมืองของฉัน
+My Location	My Location	ตำแหน่งของฉัน
+Add a City	Add a City	เพิ่มเมือง
+Update Now	Update Now	อัปเดตตอนนี้
+Humidity	Humidity	ความชื้น
+Could not search	Could not search	ค้นหาไม่ได้
+No place has that name	No place has that name	ไม่มีสถานที่ชื่อนี้
+Check the spelling	Check the spelling	ตรวจสอบตัวสะกด
+Search for a place by name	Search for a place by name	ค้นหาสถานที่ตามชื่อ
+Wi-Fi is off	Wi-Fi is off	Wi-Fi ปิดอยู่
+Turn on Wi-Fi to get the weather	Turn on Wi-Fi to get the weather	เปิด Wi-Fi เพื่อดูสภาพอากาศ
+Couldn't reach the weather service	Couldn't reach the weather service	ติดต่อบริการสภาพอากาศไม่ได้
+Check the SD card	Check the SD card	ตรวจสอบการ์ด SD
+Last update failed	Last update failed	อัปเดตล่าสุดไม่สำเร็จ
+Forecasts	Forecasts	พยากรณ์
+Clear	Clear	แจ่มใส
+Mostly clear	Mostly clear	ส่วนใหญ่แจ่มใส
+Partly cloudy	Partly cloudy	มีเมฆบางส่วน
+Cloudy	Cloudy	มีเมฆมาก
+Showers	Showers	ฝนตกเป็นช่วง
+Thunderstorms	Thunderstorms	พายุฝนฟ้าคะนอง
+Fog	Fog	หมอก
+Automatic, from your Wi-Fi	Automatic, from your Wi-Fi	อัตโนมัติ จาก Wi-Fi
+Find My Location Automatically	Find My Location Automatically	หาตำแหน่งของฉันอัตโนมัติ
+By your internet address, not GPS	By your internet address, not GPS	จากที่อยู่อินเทอร์เน็ต ไม่ใช่ GPS
+Remove Saved City	Remove Saved City	ลบเมืองที่บันทึก
+Choose your Home City	Choose your Home City	เลือกเมืองของคุณ
+No Saved City	No Saved City	ไม่มีเมืองที่บันทึก
+Length	Length	ความยาว
+Mass	Mass	มวล
+Volume	Volume	ปริมาตร
+Area	Area	พื้นที่
+Data	Data	ข้อมูล
+Data Rate	Data Rate	อัตราข้อมูล
+Pressure	Pressure	ความดัน
+Force	Force	แรง
+Torque	Torque	แรงบิด
+Fuel Economy	Fuel Economy	อัตราสิ้นเปลือง
+Angle	Angle	มุม
+Flow	Flow	การไหล
+Density	Density	ความหนาแน่น
+Acceleration	Acceleration	ความเร่ง
+Electric Charge	Electric Charge	ประจุไฟฟ้า
+Magnetic Field	Magnetic Field	สนามแม่เหล็ก
+Radiation Dose	Radiation Dose	ปริมาณรังสี
+Countdown running	Countdown running	กำลังนับถอยหลัง
+Paused / ready	Paused / ready	หยุดชั่วคราว / พร้อม
+Keeps time while Utilities stays open	Keeps time while Utilities stays open	จับเวลาขณะเปิดแอปอยู่เท่านั้น
+Must be above 0	Must be above 0	ต้องมากกว่า 0
+Below absolute zero	Below absolute zero	ต่ำกว่าศูนย์สัมบูรณ์
+Divide by zero	Divide by zero	หารด้วยศูนย์
+Out of range	Out of range	อยู่นอกช่วง
+Voltage	Voltage	แรงดัน
+Output	Output	เอาต์พุต
+Capacity	Capacity	ความจุ
+Battery	Battery	แบตเตอรี่
+Task	Task	งาน
+New Task	New Task	งานใหม่
+Delete Task?	Delete Task?	ลบงานนี้ไหม
+Calculator	Calculator	เครื่องคิดเลข
+Current	Current	กระแส
+Load	Load	โหลด
+Power	Power	กำลัง
+Light	Light	ความสว่าง
+Silent: No Ringtone Saved	Silent: No Ringtone Saved	ไม่มีเสียง: เงียบ
+Divider	Divider	แบ่งแรงดัน
+Cleared	Cleared	ลบเสียงแล้ว
+Connect Google Calendar	Connect Google Calendar	เชื่อมต่อ Google ปฏิทิน
+Ringtone Editor	Ringtone Editor	แก้ไขเสียง
+Not readable, or shorter than 5 seconds	Not readable, or shorter than 5 seconds	สั้นกว่า 5 วินาที หรืออ่านไม่ได้
+Time elapsed	Time elapsed	หมดเวลา
+Updating…	Updating…	กำลังอัปเดต…
+Working…	Working…	กำลังทำงาน…
+Preparing audio…	Preparing audio…	กำลังเตรียมเสียง…
+Input	Input	อินพุต
+City name:	City name:	ชื่อเมือง:
+Type a place to search for	Type a place to search for	ค้นหาสถานที่ตามชื่อ
+Disconnect?	Disconnect?	ตัดการเชื่อมต่อ
+Total %d	Total %d	รวม: %d
+Before:	Before:	ก่อนหน้า:
+Counter %c	Counter %c	ตัวนับเหตุการณ์ %c
+Lap %u	Lap %u	รอบ %u
+Heads %d	Heads %d	หัว %d
+Tails %d	Tails %d	ก้อย %d
+Decimal %s	Decimal %s	ฐานสิบ %s
+Hex %s	Hex %s	ฐานสิบหก %s
+Binary %s	Binary %s	เลขฐานสอง %s
+%s ahead of %s	%s ahead of %s	เร็วกว่า %2$s %1$s
+%s behind %s	%s behind %s	ช้ากว่า %2$s %1$s
+From Today, %s	From Today, %s	นับจากวันนี้ %s
+Last Synced: %s	Last Synced: %s	ซิงค์ล่าสุด: %s
+Last Synced: Never	Last Synced: Never	ซิงค์ล่าสุด: —
+%u of %u	%u of %u	%u จาก %u
+Finding where you are…	Finding where you are…	กำลังค้นหา…
+Where you are isn't known	Where you are isn't known	ตำแหน่งของฉัน
+Add one from Weather's first page	Add one from Weather's first page	เพิ่มเมือง
+Choose your Home City in Settings	Choose your Home City in Settings	เลือกเมืองของคุณ
+Turn on Wi-Fi to search	Turn on Wi-Fi to search	Wi-Fi ปิดอยู่
+Refresh forecasts	Refresh forecasts	พยากรณ์
+Try again	Try again	ลองอีกครั้ง
+Cities not loaded	Cities not loaded	โหลดไม่ได้
+Weather shows what it last got	Weather shows what it last got	อัปเดตล่าสุดไม่สำเร็จ
+Search again: the results changed	Search again: the results changed	ค้นหาไม่ได้
+Can't save that place	Can't save that place	ยังไม่บันทึก
+Can't remove the Saved City	Can't remove the Saved City	ยังไม่บันทึก
+Can't change the Home City	Can't change the Home City	ยังไม่บันทึก
+Could not save temperature units	Could not save temperature units	ยังไม่บันทึก
+Saved City removed	Saved City removed	ไม่มีเมืองที่บันทึก
+Finding your location	Finding your location	กำลังค้นหา…
+%.60s is your %s	%.60s is your %s	%.60s: %s
+H %s  L %s · Humidity %d%%	H %s  L %s · Humidity %d%%	%s / %s · ความชื้น %d%%
+Humidity %d%%	Humidity %d%%	ความชื้น %d%%
+%s · %s / %s · Rain %d%%	%s · %s / %s · Rain %d%%	%s · %s / %s · ฝน %d%%
+Weather unavailable - try again	Weather unavailable - try again	ดูสภาพอากาศไม่ได้ ลองอีกครั้ง
+No Songs	No Songs	—
+Folder unavailable	Folder unavailable	ใช้งานไม่ได้
+key:Clear	key:Clear	ล้าง
+From	From	ต่ำสุด
+To	To	สูงสุด
+Kilometers	Kilometers	กิโลเมตร
+Miles	Miles	ไมล์
+Meters	Meters	เมตร
+Feet	Feet	ฟุต
+Centimeters	Centimeters	เซนติเมตร
+Inches	Inches	นิ้ว
+Millimeters	Millimeters	มิลลิเมตร
+Yards	Yards	หลา
+Nautical Miles	Nautical Miles	ไมล์ทะเล
+Micrometers	Micrometers	ไมโครเมตร
+Nanometers	Nanometers	นาโนเมตร
+Points	Points	จุด
+Fathoms	Fathoms	ฟาทอม
+Furlongs	Furlongs	เฟอร์ลอง
+Astronomical Units	Astronomical Units	หน่วยดาราศาสตร์
+Light-Years	Light-Years	ปีแสง
+Parsecs	Parsecs	พาร์เซก
+Kilograms	Kilograms	กิโลกรัม
+Pounds	Pounds	ปอนด์
+Grams	Grams	กรัม
+Ounces	Ounces	ออนซ์
+Milligrams	Milligrams	มิลลิกรัม
+Micrograms	Micrograms	ไมโครกรัม
+Metric Tons	Metric Tons	เมตริกตัน
+Stones	Stones	สโตน
+Carats	Carats	กะรัต
+Grains	Grains	เกรน
+Troy Ounces	Troy Ounces	ทรอยออนซ์
+Celsius	Celsius	องศาเซลเซียส
+Fahrenheit	Fahrenheit	องศาฟาเรนไฮต์
+Kelvin	Kelvin	เคลวิน
+Square Meters	Square Meters	ตารางเมตร
+Square Feet	Square Feet	ตารางฟุต
+Square Kilometers	Square Kilometers	ตารางกิโลเมตร
+Square Miles	Square Miles	ตารางไมล์
+Hectares	Hectares	เฮกตาร์
+Acres	Acres	เอเคอร์
+Square Yards	Square Yards	ตารางหลา
+Square Centimeters	Square Centimeters	ตารางเซนติเมตร
+Square Inches	Square Inches	ตารางนิ้ว
+Liters	Liters	ลิตร
+US Gallons	US Gallons	แกลลอน
+Milliliters	Milliliters	มิลลิลิตร
+US Fluid Ounces	US Fluid Ounces	ฟลูอิดออนซ์
+US Cups	US Cups	ถ้วย
+US Pints	US Pints	ไพนต์
+US Quarts	US Quarts	ควอร์ต
+US Tablespoons	US Tablespoons	ช้อนโต๊ะ
+US Teaspoons	US Teaspoons	ช้อนชา
+Metric Cups	Metric Cups	ถ้วยเมตริก
+UK Gallons	UK Gallons	แกลลอนอังกฤษ
+UK Quarts	UK Quarts	ควอร์ตอังกฤษ
+UK Fluid Ounces	UK Fluid Ounces	ฟลูอิดออนซ์ระบบอิมพีเรียล
+Cubic Meters	Cubic Meters	ลูกบาศก์เมตร
+Cubic Centimeters	Cubic Centimeters	ลูกบาศก์เซนติเมตร
+Cubic Feet	Cubic Feet	ลูกบาศก์ฟุต
+Cubic Inches	Cubic Inches	ลูกบาศก์นิ้ว
+Cubic Yards	Cubic Yards	ลูกบาศก์หลา
+Oil Barrels	Oil Barrels	บาร์เรล
+Kilometers/Hour	Kilometers/Hour	กิโลเมตรต่อชั่วโมง
+Miles/Hour	Miles/Hour	ไมล์ต่อชั่วโมง
+Meters/Second	Meters/Second	เมตรต่อวินาที
+Knots	Knots	นอต
+Speed of Light	Speed of Light	แสง
+Hours	Hours	ชั่วโมง
+Minutes	Minutes	นาที
+Seconds	Seconds	วินาที
+Milliseconds	Milliseconds	มิลลิวินาที
+Microseconds	Microseconds	ไมโครวินาที
+Nanoseconds	Nanoseconds	นาโนวินาที
+Days	Days	วัน
+Weeks	Weeks	สัปดาห์
+Average Months	Average Months	Ø เดือน
+Average Years	Average Years	Ø ปี
+Decades	Decades	ทศวรรษ
+Centuries	Centuries	ศตวรรษ
+Megabytes	Megabytes	เมกะไบต์
+Bits	Bits	บิต
+Bytes	Bytes	ไบต์
+Kilobits	Kilobits	กิโลบิต
+Kilobytes	Kilobytes	กิโลไบต์
+Megabits	Megabits	เมกะบิต
+Gigabits	Gigabits	กิกะบิต
+Gigabytes	Gigabytes	กิกะไบต์
+Terabytes	Terabytes	เทราไบต์
+Petabytes	Petabytes	เพตะไบต์
+Bar	Bar	บาร์
+Pounds/Sq Inch	Pounds/Sq Inch	ปอนด์ต่อตารางนิ้ว
+Pascals	Pascals	ปาสกาล
+Hectopascals	Hectopascals	เฮกโตปาสกาล
+Kilopascals	Kilopascals	กิโลปาสกาล
+Megapascals	Megapascals	เมกะปาสคาล
+Millibars	Millibars	มิลลิบาร์
+Atmospheres	Atmospheres	บรรยากาศ
+mm of Mercury	mm of Mercury	มิลลิเมตรปรอท
+Inches of Mercury	Inches of Mercury	นิ้วปรอท
+Kilojoules	Kilojoules	กิโลจูล
+Kilocalories	Kilocalories	กิโลแคลอรี
+Joules	Joules	จูล
+Calories	Calories	แคลอรี
+Kilowatt-Hours	Kilowatt-Hours	กิโลวัตต์-ชั่วโมง
+US Therms	US Therms	เธิร์มสหรัฐฯ
+Electronvolts	Electronvolts	อิเล็กตรอนโวลต์
+Kilowatts	Kilowatts	กิโลวัตต์
+Horsepower	Horsepower	แรงม้า
+Watts	Watts	วัตต์
+Milliwatts	Milliwatts	มิลลิวัตต์
+Megawatts	Megawatts	เมกะวัตต์
+Newtons	Newtons	นิวตัน
+Pounds-Force	Pounds-Force	แรงปอนด์
+Newton-Meters	Newton-Meters	นิวตันเมตร
+Pound-Feet	Pound-Feet	ปอนด์-ฟุต
+Degrees	Degrees	องศา
+Radians	Radians	เรเดียน
+Arcminutes	Arcminutes	ลิปดา
+Arcseconds	Arcseconds	พิลิปดา
+Turns	Turns	รอบ
+Hertz	Hertz	เฮิรตซ์
+Kilohertz	Kilohertz	กิโลเฮิรตซ์
+Megahertz	Megahertz	เมกะเฮิรตซ์
+Gigahertz	Gigahertz	กิกะเฮิรตซ์
+US Miles/Gallon	US Miles/Gallon	ไมล์ต่อแกลลอน
+Liters/100 km	Liters/100 km	ลิตรต่อ 100 กิโลเมตร
+UK Miles/Gallon	UK Miles/Gallon	ไมล์ต่อแกลลอนอังกฤษ
+Meters/Second Sq	Meters/Second Sq	เมตรต่อวินาทีกำลังสอง
+Standard Gravity	Standard Gravity	แรง G
+Lux	Lux	ลักซ์
+Months	Months	เดือน
+Square Millimeters	Square Millimeters	mm²
+Feet/Second	Feet/Second	ft/s
+Centimeters/Second	Centimeters/Second	cm/s
+Mebibytes	Mebibytes	MiB
+Kibibytes	Kibibytes	KiB
+Gibibytes	Gibibytes	GiB
+Tebibytes	Tebibytes	TiB
+Pebibytes	Pebibytes	PiB
+Megabits/Second	Megabits/Second	Mbit/s
+Megabytes/Second	Megabytes/Second	MB/s
+Bits/Second	Bits/Second	bit/s
+Kilobits/Second	Kilobits/Second	kbit/s
+Kilobytes/Second	Kilobytes/Second	kB/s
+Mebibytes/Second	Mebibytes/Second	MiB/s
+Gigabits/Second	Gigabits/Second	Gbit/s
+Gigabytes/Second	Gigabytes/Second	GB/s
+Inches of Water	Inches of Water	inH2O
+Megajoules	Megajoules	MJ
+Watt-Hours	Watt-Hours	Wh
+Foot-Pounds	Foot-Pounds	ft-lbf
+BTU/Hour	BTU/Hour	BTU/h
+Foot-Pounds/Second	Foot-Pounds/Second	ft-lbf/s
+Kilonewtons	Kilonewtons	kN
+Kilograms-Force	Kilograms-Force	kgf
+Grams-Force	Grams-Force	gf
+Ounces-Force	Ounces-Force	ozf
+Pound-Inches	Pound-Inches	lbf-in
+Ounce-Inches	Ounce-Inches	ozf-in
+Kilogram-Meters	Kilogram-Meters	kgf-m
+Kilogram-Centimeters	Kilogram-Centimeters	kgf-cm
+Milliradians	Milliradians	mrad
+Gradians	Gradians	gon
+Radians/Second	Radians/Second	rad/s
+Kilometers/Liter	Kilometers/Liter	km/L
+Kilograms/Cubic m	Kilograms/Cubic m	kg/m³
+Pounds/Cubic Foot	Pounds/Cubic Foot	lb/ft³
+Grams/Cubic cm	Grams/Cubic cm	g/cm³
+Pounds/Cubic Inch	Pounds/Cubic Inch	lb/in³
+Pounds/US Gallon	Pounds/US Gallon	lb/gal (US)
+Liters/Minute	Liters/Minute	L/min
+US Gallons/Minute	US Gallons/Minute	gal/min (US)
+Liters/Second	Liters/Second	L/s
+Milliliters/Minute	Milliliters/Minute	mL/min
+Cubic Meters/Hour	Cubic Meters/Hour	m³/h
+Cubic Feet/Minute	Cubic Feet/Minute	ft³/min
+Feet/Second Sq	Feet/Second Sq	ft/s²
+Milliamp-Hours	Milliamp-Hours	mAh
+Coulombs	Coulombs	C
+Amp-Hours	Amp-Hours	Ah
+Foot-Candles	Foot-Candles	fc
+Nits	Nits	cd/m²
+Teslas	Teslas	T
+Milliteslas	Milliteslas	mT
+Microteslas	Microteslas	µT
+Millisieverts	Millisieverts	mSv
+Sieverts	Sieverts	Sv
+Microsieverts	Microsieverts	µSv
+Turns/Minute (RPM)	Turns/Minute (RPM)	RPM
+Beats/Minute (BPM)	Beats/Minute (BPM)	BPM
+UK Pints	UK Pints	pt (UK)
+US Tons	US Tons	t (US)
+UK Tons	UK Tons	t (UK)
+%dh	%dh	%dชม.
+%dh %02dm	%dh %02dm	%dชม. %02dนาที
+%.3g min	%.3g min	%.3g นาที
+%.3g hours	%.3g hours	%.3g ชม.
+%.3g days	%.3g days	%.3g วัน
+%.3g years	%.3g years	%.3g ปี
++1 Day	+1 Day	+1 วัน
+-1 Day	-1 Day	-1 วัน
+%d sec	%d sec	%d วิ
+In %lld days	In %lld days	อีก %lld วัน
+%lld days ago	%lld days ago	%lld วันที่แล้ว
+month:January	month:January	มกราคม
+title:January	title:January	มกราคม
+mon:Jan	mon:Jan	ม.ค.
+month:February	month:February	กุมภาพันธ์
+title:February	title:February	กุมภาพันธ์
+mon:Feb	mon:Feb	ก.พ.
+month:March	month:March	มีนาคม
+title:March	title:March	มีนาคม
+mon:Mar	mon:Mar	มี.ค.
+month:April	month:April	เมษายน
+title:April	title:April	เมษายน
+mon:Apr	mon:Apr	เม.ย.
+month:May	month:May	พฤษภาคม
+title:May	title:May	พฤษภาคม
+mon:May	mon:May	พ.ค.
+month:June	month:June	มิถุนายน
+title:June	title:June	มิถุนายน
+mon:Jun	mon:Jun	มิ.ย.
+month:July	month:July	กรกฎาคม
+title:July	title:July	กรกฎาคม
+mon:Jul	mon:Jul	ก.ค.
+month:August	month:August	สิงหาคม
+title:August	title:August	สิงหาคม
+mon:Aug	mon:Aug	ส.ค.
+month:September	month:September	กันยายน
+title:September	title:September	กันยายน
+mon:Sep	mon:Sep	ก.ย.
+month:October	month:October	ตุลาคม
+title:October	title:October	ตุลาคม
+mon:Oct	mon:Oct	ต.ค.
+month:November	month:November	พฤศจิกายน
+title:November	title:November	พฤศจิกายน
+mon:Nov	mon:Nov	พ.ย.
+month:December	month:December	ธันวาคม
+title:December	title:December	ธันวาคม
+mon:Dec	mon:Dec	ธ.ค.
+day:Monday	day:Monday	วันจันทร์
+wd:Mon	wd:Mon	จ.
+col:Mo	col:Mo	จ.
+day:Tuesday	day:Tuesday	วันอังคาร
+wd:Tue	wd:Tue	อ.
+col:Tu	col:Tu	อ.
+day:Wednesday	day:Wednesday	วันพุธ
+wd:Wed	wd:Wed	พ.
+col:We	col:We	พ.
+day:Thursday	day:Thursday	วันพฤหัสบดี
+wd:Thu	wd:Thu	พฤ.
+col:Th	col:Th	พฤ.
+day:Friday	day:Friday	วันศุกร์
+wd:Fri	wd:Fri	ศ.
+col:Fr	col:Fr	ศ.
+day:Saturday	day:Saturday	วันเสาร์
+wd:Sat	wd:Sat	ส.
+col:Sa	col:Sa	ส.
+day:Sunday	day:Sunday	วันอาทิตย์
+wd:Sun	wd:Sun	อา.
+col:Su	col:Su	อา.
+AM	AM	AM
+PM	PM	PM
+%d %s %d	%d %s %d	%d %s %d
+%d %s	%d %s	%d %s
+title:%s %d	title:%s %d	%s %d
+US Dollar	US Dollar	ดอลลาร์สหรัฐ
+Euro	Euro	ยูโร
+British Pound	British Pound	ปอนด์สเตอร์ลิง (สหราชอาณาจักร)
+Japanese Yen	Japanese Yen	เยนญี่ปุ่น
+Chinese Yuan	Chinese Yuan	หยวนจีน
+Vietnamese Dong	Vietnamese Dong	ดองเวียดนาม
+South Korean Won	South Korean Won	วอนเกาหลีใต้
+Australian Dollar	Australian Dollar	ดอลลาร์ออสเตรเลีย
+Canadian Dollar	Canadian Dollar	ดอลลาร์แคนาดา
+Singapore Dollar	Singapore Dollar	ดอลลาร์สิงคโปร์
+Hong Kong Dollar	Hong Kong Dollar	ดอลลาร์ฮ่องกง
+Taiwan Dollar	Taiwan Dollar	ดอลลาร์ไต้หวันใหม่
+Thai Baht	Thai Baht	บาท
+Indian Rupee	Indian Rupee	รูปีอินเดีย
+Swiss Franc	Swiss Franc	ฟรังก์สวิส
+Mexican Peso	Mexican Peso	เปโซเม็กซิโก
+Philippine Peso	Philippine Peso	เปโซฟิลิปปินส์
+Malaysian Ringgit	Malaysian Ringgit	ริงกิตมาเลเซีย
+Indonesian Rupiah	Indonesian Rupiah	รูเปียห์อินโดนีเซีย
+NZ Dollar	NZ Dollar	ดอลลาร์นิวซีแลนด์
+Afghan Afghani	Afghan Afghani	อัฟกานิอัฟกานิสถาน
+Albanian Lek	Albanian Lek	เลกแอลเบเนีย
+Algerian Dinar	Algerian Dinar	ดีนาร์แอลจีเรีย
+Angolan Kwanza	Angolan Kwanza	กวานซาแองโกลา
+Argentine Peso	Argentine Peso	เปโซอาร์เจนตินา
+Armenian Dram	Armenian Dram	แดรมอาร์เมเนีย
+Aruban Florin	Aruban Florin	ฟลอรินอารูบา
+Azerbaijani Manat	Azerbaijani Manat	มานัตอาเซอร์ไบจาน
+Bahamian Dollar	Bahamian Dollar	ดอลลาร์บาฮามาส
+Bahraini Dinar	Bahraini Dinar	ดีนาร์บาห์เรน
+Bangladeshi Taka	Bangladeshi Taka	ตากาบังกลาเทศ
+Barbadian Dollar	Barbadian Dollar	ดอลลาร์บาร์เบโดส
+Belarusian Ruble	Belarusian Ruble	รูเบิลเบลารุส
+Belize Dollar	Belize Dollar	ดอลลาร์เบลีซ
+Bermudian Dollar	Bermudian Dollar	ดอลลาร์เบอร์มิวดา
+Bhutan Ngultrum	Bhutan Ngultrum	เอ็งกุลตรัมภูฏาน
+Bolivian Boliviano	Bolivian Boliviano	โบลิเวียโนโบลิเวีย
+Bosnian Mark	Bosnian Mark	มาร์กบอสเนีย-เฮอร์เซโกวีนา
+Botswana Pula	Botswana Pula	ปูลาบอตสวานา
+Brazilian Real	Brazilian Real	เรียลบราซิล
+Brunei Dollar	Brunei Dollar	ดอลลาร์บรูไน
+Burundian Franc	Burundian Franc	ฟรังก์บุรุนดี
+Cambodian Riel	Cambodian Riel	เรียลกัมพูชา
+Cape Verde	Cape Verde	เคปเวิร์ด
+Cayman Dollar	Cayman Dollar	ดอลลาร์หมู่เกาะเคย์แมน
+Central Africa	Central Africa	ฟรังก์เซฟาธนาคารรัฐแอฟริกากลาง
+CFP Franc	CFP Franc	ฟรังก์ซีเอฟพี
+Chilean Peso	Chilean Peso	เปโซชิลี
+Colombian Peso	Colombian Peso	เปโซโคลอมเบีย
+Comorian Franc	Comorian Franc	ฟรังก์คอโมโรส
+Congolese Franc	Congolese Franc	ฟรังก์คองโก
+Costa Rican Colon	Costa Rican Colon	โกลองคอสตาริกา
+Cuban Peso	Cuban Peso	เปโซคิวบา
+Czech Koruna	Czech Koruna	โครูนาสาธารณรัฐเช็ก
+Danish Krone	Danish Krone	โครนเดนมาร์ก
+Djibouti Franc	Djibouti Franc	ฟรังก์จิบูตี
+Dominican Peso	Dominican Peso	เปโซโดมินิกัน
+East Caribbean	East Caribbean	ดอลลาร์แคริบเบียนตะวันออก
+Egyptian Pound	Egyptian Pound	ปอนด์อียิปต์
+Eritrean Nakfa	Eritrean Nakfa	แนกฟาเอริเทรีย
+Eswatini Lilangeni	Eswatini Lilangeni	ลิลันเจนีสวาซิ
+Ethiopian Birr	Ethiopian Birr	เบอรร์เอธิโอเปีย
+Falkland Pound	Falkland Pound	ปอนด์หมู่เกาะฟอล์กแลนด์
+Fijian Dollar	Fijian Dollar	ดอลลาร์ฟิจิ
+Gambian Dalasi	Gambian Dalasi	ดาลาซีแกมเบีย
+Georgian Lari	Georgian Lari	ลารีจอร์เจีย
+Ghanaian Cedi	Ghanaian Cedi	เซดีกานา
+Gibraltar Pound	Gibraltar Pound	ปอนด์ยิบรอลตาร์
+Guatemala	Guatemala	กัวเตมาลา
+Guinean Franc	Guinean Franc	ฟรังก์กินี
+Guyanese Dollar	Guyanese Dollar	ดอลลาร์กายอานา
+Haitian Gourde	Haitian Gourde	กูร์ดเฮติ
+Honduran Lempira	Honduran Lempira	เลมปิราฮอนดูรัส
+Hungarian Forint	Hungarian Forint	ฟอรินต์ฮังการี
+Icelandic Krona	Icelandic Krona	โครนาไอซ์แลนด์
+Iranian Rial	Iranian Rial	เรียลอิหร่าน
+Iraqi Dinar	Iraqi Dinar	ดีนาร์อิรัก
+Israeli Shekel	Israeli Shekel	นิวเชเกลอิสราเอล
+Jamaican Dollar	Jamaican Dollar	ดอลลาร์จาเมกา
+Jordanian Dinar	Jordanian Dinar	ดีนาร์จอร์แดน
+Kazakh Tenge	Kazakh Tenge	เทงเจคาซัคสถาน
+Kenyan Shilling	Kenyan Shilling	ชิลลิงเคนยา
+Kuwaiti Dinar	Kuwaiti Dinar	ดีนาร์คูเวต
+Kyrgyz Som	Kyrgyz Som	ซอมคีร์กีซสถาน
+Lao Kip	Lao Kip	กีบลาว
+Lebanese Pound	Lebanese Pound	ปอนด์เลบานอน
+Lesotho Loti	Lesotho Loti	โลตีเลโซโท
+Liberian Dollar	Liberian Dollar	ดอลลาร์ไลบีเรีย
+Libyan Dinar	Libyan Dinar	ดีนาร์ลิเบีย
+Macanese Pataca	Macanese Pataca	ปาตากามาเก๊า
+Macedonian Denar	Macedonian Denar	ดีนาร์มาซิโดเนีย
+Malagasy Ariary	Malagasy Ariary	อาเรียรีมาลากาซี
+Malawian Kwacha	Malawian Kwacha	ควาชามาลาวี
+Maldivian Rufiyaa	Maldivian Rufiyaa	รูฟิยามัลดีฟส์
+Mauritania	Mauritania	อูกียามอริเตเนีย
+Mauritian Rupee	Mauritian Rupee	รูปีมอริเชียส
+Moldovan Leu	Moldovan Leu	ลิวมอลโดวา
+Mongolian Tugrik	Mongolian Tugrik	ทูกริกมองโกเลีย
+Moroccan Dirham	Moroccan Dirham	ดีแรห์มโมร็อกโก
+Mozambique	Mozambique	เมติคัลโมซัมบิก
+Myanmar Kyat	Myanmar Kyat	จ๊าตพม่า
+Namibian Dollar	Namibian Dollar	ดอลลาร์นามิเบีย
+Nepalese Rupee	Nepalese Rupee	รูปีเนปาล
+Nicaragua	Nicaragua	กอร์โดบานิการากัว
+Nigerian Naira	Nigerian Naira	ไนราไนจีเรีย
+Norwegian Krone	Norwegian Krone	โครนนอร์เวย์
+Omani Rial	Omani Rial	เรียลโอมาน
+Pakistani Rupee	Pakistani Rupee	รูปีปากีสถาน
+Panama	Panama	บัลบัวปานามา
+Papua Kina	Papua Kina	กีนาปาปัวนิวกินี
+Paraguay Guarani	Paraguay Guarani	กวารานีปารากวัย
+Peruvian Sol	Peruvian Sol	ซอลเปรู
+Polish Zloty	Polish Zloty	ซลอตีโปแลนด์
+Qatari Riyal	Qatari Riyal	เรียลกาตาร์
+Romanian Leu	Romanian Leu	ลิวโรมาเนีย
+Russian Ruble	Russian Ruble	รูเบิลรัสเซีย
+Rwandan Franc	Rwandan Franc	ฟรังก์รวันดา
+Saint Helena	Saint Helena	ปอนด์เซนต์เฮเลนา
+Samoan Tala	Samoan Tala	ทาลาซามัว
+Sao Tome Dobra	Sao Tome Dobra	ดอบราเซาตูเมและปรินซิปี
+Saudi Riyal	Saudi Riyal	ริยัลซาอุดีอาระเบีย
+Serbian Dinar	Serbian Dinar	ดีนาร์เซอร์เบีย
+Seychelles Rupee	Seychelles Rupee	รูปีเซเชลส์
+Sierra Leone	Sierra Leone	ลีโอนเซียร์ราลีโอน
+Solomon Dollar	Solomon Dollar	ดอลลาร์หมู่เกาะโซโลมอน
+Somali Shilling	Somali Shilling	ชิลลิงโซมาเลีย
+South African Rand	South African Rand	แรนด์แอฟริกาใต้
+South Sudan	South Sudan	ปอนด์ซูดานใต้
+Sri Lankan Rupee	Sri Lankan Rupee	รูปีศรีลังกา
+Sudanese Pound	Sudanese Pound	ปอนด์ซูดาน
+Suriname Dollar	Suriname Dollar	ดอลลาร์ซูรินาเม
+Swedish Krona	Swedish Krona	โครนาสวีเดน
+Syrian Pound	Syrian Pound	ปอนด์ซีเรีย
+Tajik Somoni	Tajik Somoni	โซโมนิทาจิกิสถาน
+Tanzanian Shilling	Tanzanian Shilling	ชิลลิงแทนซาเนีย
+Tongan Paanga	Tongan Paanga	พาแองกาตองกา
+Trinidad Dollar	Trinidad Dollar	ดอลลาร์ตรินิแดดและโตเบโก
+Tunisian Dinar	Tunisian Dinar	ดีนาร์ตูนิเซีย
+Turkish Lira	Turkish Lira	ลีราตุรกี
+Turkmen Manat	Turkmen Manat	มานัตเติร์กเมนิสถาน
+UAE Dirham	UAE Dirham	เดอร์แฮมสหรัฐอาหรับเอมิเรตส์
+Ugandan Shilling	Ugandan Shilling	ชิลลิงยูกันดา
+Ukrainian Hryvnia	Ukrainian Hryvnia	ฮรีฟเนียยูเครน
+Uruguayan Peso	Uruguayan Peso	เปโซอุรุกวัย
+Uzbek Som	Uzbek Som	ซอมอุซเบกิสถาน
+Vanuatu Vatu	Vanuatu Vatu	วาตูวานูอาตู
+Venezuelan Bolivar	Venezuelan Bolivar	โบลีวาร์เวเนซุเอลา
+West African Franc	West African Franc	ฟรังก์เซฟาธนาคารกลางรัฐแอฟริกาตะวันตก
+Yemeni Rial	Yemeni Rial	เรียลเยเมน
+Zambian Kwacha	Zambian Kwacha	ควาชาแซมเบีย
+Honolulu	Honolulu	โฮโนลูลู
+Moscow	Moscow	มอสโก
+Ho Chi Minh City	Ho Chi Minh City	นครโฮจิมินห์
+South Georgia	South Georgia	เซาท์ จอร์เจีย
+Kathmandu	Kathmandu	กาตมันดุ
+Yangon	Yangon	ย่างกุ้ง
+United States	United States	สหรัฐอเมริกา
+United Kingdom	United Kingdom	สหราชอาณาจักร
+France	France	ฝรั่งเศส
+Germany	Germany	เยอรมนี
+Russia	Russia	รัสเซีย
+United Arab Emirates	United Arab Emirates	สหรัฐอาหรับเอมิเรตส์
+India	India	อินเดีย
+Vietnam	Vietnam	เวียดนาม
+Singapore	Singapore	สิงคโปร์
+Japan	Japan	ญี่ปุ่น
+Australia	Australia	ออสเตรเลีย
+New Zealand	New Zealand	นิวซีแลนด์
+Los Angeles	Los Angeles	ลอสแองเจลิส
+New York	New York	นิวยอร์ก
+Chicago	Chicago	ชิคาโก
+Denver	Denver	เดนเวอร์
+London	London	ลอนดอน
+Paris	Paris	ปารีส
+Berlin	Berlin	เบอร์ลิน
+Dubai	Dubai	ดูไบ
+Mumbai	Mumbai	มุมไบ
+Tokyo	Tokyo	โตเกียว
+Sydney	Sydney	ซิดนีย์
+Auckland	Auckland	โอคแลนด์
+Pago Pago	Pago Pago	ปาโก ปาโก
+Marquesas	Marquesas	มาร์เคซัส
+Gambier Islands	Gambier Islands	แกมเบียร์
+Pitcairn	Pitcairn	พิตแคร์น
+Phoenix	Phoenix	ฟินิกซ์
+Bogota	Bogota	โบโกตา
+San Juan	San Juan	เปอโตริโก
+Buenos Aires	Buenos Aires	บัวโนสไอเรส
+Accra	Accra	อักกรา
+Lagos	Lagos	ลากอส
+Johannesburg	Johannesburg	โจฮันเนสเบอร์ก
+Nairobi	Nairobi	ไนโรเบีย
+Tehran	Tehran	เตหะราน
+Muscat	Muscat	มัสกัต
+Kabul	Kabul	คาบูล
+Karachi	Karachi	การาจี
+Dhaka	Dhaka	ดากา
+Eucla	Eucla	ยูคลา
+Darwin	Darwin	ดาร์วิน
+Brisbane	Brisbane	บริสเบน
+Noumea	Noumea	นูเมอา
+Tarawa	Tarawa	ตาระวา
+Apia	Apia	อาปีอา
+Kiritimati	Kiritimati	คิริทิมาตี
+Caribbean Guilder	Caribbean Guilder	Caribbean Guilder

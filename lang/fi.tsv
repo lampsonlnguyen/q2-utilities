@@ -1,0 +1,716 @@
+# Suomi
+Utilities	Utilities	Apuohjelmat
+Calendar	Calendar	Kalenteri
+Previous	Previous	Edellinen
+Today	Today	Tänään
+Tomorrow	Tomorrow	Huomenna
+Day	Day	Päivä
+Night	Night	Yö
+Offline	Offline	Offline
+No Connection	No Connection	Ei yhteyttä
+Try Again	Try Again	Yritä uudelleen
+Disconnect	Disconnect	Katkaise yhteys
+Unavailable	Unavailable	Ei saatavilla
+Stop	Stop	Pysäytä
+Running	Running	Käynnissä
+End	End	Loppu
+Preview	Preview	Kuuntele
+Weather	Weather	Sää
+Playing	Playing	Soitetaan
+Searching…	Searching…	Etsitään…
+Overcast	Overcast	Pilvistä
+Drizzle	Drizzle	Tihkua
+Rain	Rain	Sadetta
+Snow	Snow	Lunta
+Snow showers	Snow showers	Lumikuuroja
+Energy	Energy	Energia
+Speed	Speed	Nopeus
+Time	Time	Aika
+Temperature	Temperature	Lämpötila
+Skip	Skip	Ohita
+Lap	Lap	Kierros
+No Events	No Events	Ei tapahtumia
+Delete Task	Delete Task	Poista tehtävä
+Updated	Updated	Päivitetty
+Saved	Saved	Tallennettu
+Reset	Reset	Palauta
+Pause	Pause	Tauko
+Cancel	Cancel	Peruuta
+Save	Save	Tallenna
+Delete	Delete	Poista
+Done	Done	Valmis
+None	None	Ei mitään
+Song	Song	Kappale
+Settings	Settings	Asetukset
+Connected	Connected	Yhdistetty
+Paused	Paused	Tauolla
+Frequency	Frequency	Taajuus
+Brightness	Brightness	Luminanssi
+Places	Places	Paikat
+Resume	Resume	Jatka
+Start	Start	Aloita
+Stopped	Stopped	Pysäytetty
+Next	Next	Seuraava
+clip:Start	clip:Start	Alku
+clip:End	clip:End	Loppu
+World Clock	World Clock	Maailmankello
+Stopwatch	Stopwatch	Sekuntikello
+Timer	Timer	Ajastin
+To-Do List	To-Do List	Tehtävälista
+Unit Converter	Unit Converter	Yksikkömuunnin
+Currency Converter	Currency Converter	Valuuttamuunnin
+Metronome	Metronome	Metronomi
+Date Calculator	Date Calculator	Päivämäärälaskin
+Binary Calculator	Binary Calculator	Binäärilaskin
+Engineering	Engineering	Tekniikka
+Event Counter	Event Counter	Laskuri
+Random Generator	Random Generator	Satunnaisgeneraattori
+Timer Ringtone	Timer Ringtone	Ajastimen ääni
+Edit Ringtone	Edit Ringtone	Muokkaa ääntä
+Choose Song	Choose Song	Valitse kappale
+Preview Ringtone	Preview Ringtone	Kuuntele ääni
+Clear Ringtone	Clear Ringtone	Poista ääni
+No Ringtone	No Ringtone	Ei ääntä
+Set Timer	Set Timer	Aseta ajastin
+Add Time Zone	Add Time Zone	Lisää aikavyöhyke
+Sync Now	Sync Now	Synkronoi nyt
+Swap	Swap	Vaihda
+Updating	Updating	Päivitetään
+Get Rates	Get Rates	Hae kurssit
+Rates of %s	Rates of %s	Kurssit %s
+Roll	Roll	Heitä
+1 Die	1 Die	1 noppa
+2 Dice	2 Dice	2 noppaa
+Flip	Flip	Heitä
+Dice	Dice	Nopat
+Coin	Coin	Kolikko
+Heads	Heads	Kruuna
+Tails	Tails	Klaava
+Ohm's Law	Ohm's Law	Ohmin laki
+Dismiss	Dismiss	Sulje
+Mark Open	Mark Open	Kesken
+Mark Done	Mark Done	Valmis
+Reset Counter?	Reset Counter?	Nollataanko laskuri?
+Same time as %s	Same time as %s	Sama aika kuin %s
+Daylight Saving	Daylight Saving	Kesäaika
+Standard Time	Standard Time	Normaaliaika
+Break	Break	Tauko
+Focus	Focus	Keskittyminen
+Runs About	Runs About	Kestää noin
+Ideal, without losses	Ideal, without losses	Ihanne, ilman häviöitä
+Generate	Generate	Luo
+Number	Number	Luku
+Not Saved	Not Saved	Ei tallennettu
+Not Loaded	Not Loaded	Ei ladattu
+Decimal	Decimal	Desimaali
+No Rate for %s	No Rate for %s	Ei kurssia: %s
+Resistance	Resistance	Vastus
+Time's Up	Time's Up	Aika loppui
+Digital	Digital	Digitaalinen
+Analog	Analog	Analoginen
+Hybrid	Hybrid	Hybridi
+That did not work	That did not work	Se ei onnistunut
+Playing the preview	Playing the preview	Toistetaan esikuuntelua
+Preparing audio	Preparing audio	Valmistellaan ääntä
+No waveform	No waveform	Ei aaltomuotoa
+Task name	Task name	Tehtävän nimi
+Not Connected	Not Connected	Ei yhteyttä
+Working	Working	Käynnissä
+Synced	Synced	Synkronoitu
+Authorize on Your Phone	Authorize on Your Phone	Salli puhelimessa
+Beats	Beats	Iskut
+Tap	Tap	Naputa
+Mute	Mute	Mykistä
+Unmute	Unmute	Ääni päälle
+Muted	Muted	Mykistetty
+Not yet	Not yet	Ei vielä
+No weather yet	No weather yet	Ei vielä säätietoja
+Find a City	Find a City	Etsi kaupunki
+Saved City	Saved City	Tallennettu kaupunki
+Home City	Home City	Kotikaupunki
+My Location	My Location	Sijaintini
+Add a City	Add a City	Lisää kaupunki
+Update Now	Update Now	Päivitä nyt
+Humidity	Humidity	Kosteus
+Could not search	Could not search	Haku epäonnistui
+No place has that name	No place has that name	Sen nimistä paikkaa ei ole
+Check the spelling	Check the spelling	Tarkista kirjoitusasu
+Search for a place by name	Search for a place by name	Hae paikkaa nimellä
+Wi-Fi is off	Wi-Fi is off	Wi-Fi on pois päältä
+Turn on Wi-Fi to get the weather	Turn on Wi-Fi to get the weather	Laita Wi-Fi päälle sään hakemiseksi
+Couldn't reach the weather service	Couldn't reach the weather service	Sääpalvelu ei vastaa
+Check the SD card	Check the SD card	Tarkista SD-kortti
+Last update failed	Last update failed	Viime päivitys epäonnistui
+Forecasts	Forecasts	Ennusteet
+Clear	Clear	Selkeää
+Mostly clear	Mostly clear	Enimmäkseen selkeää
+Partly cloudy	Partly cloudy	Puolipilvistä
+Cloudy	Cloudy	Pilvistä
+Showers	Showers	Sadekuuroja
+Thunderstorms	Thunderstorms	Ukkosta
+Fog	Fog	Sumua
+Automatic, from your Wi-Fi	Automatic, from your Wi-Fi	Automaattinen, Wi-Fin mukaan
+Find My Location Automatically	Find My Location Automatically	Etsi sijaintini automaattisesti
+By your internet address, not GPS	By your internet address, not GPS	Internet-osoitteesta, ei GPS
+Remove Saved City	Remove Saved City	Poista tallennettu kaupunki
+Choose your Home City	Choose your Home City	Valitse kotikaupunki
+No Saved City	No Saved City	Ei tallennettua kaupunkia
+Length	Length	Pituus
+Mass	Mass	Massa
+Volume	Volume	Tilavuus
+Area	Area	Pinta-ala
+Data	Data	Data
+Data Rate	Data Rate	Datanopeus
+Pressure	Pressure	Paine
+Force	Force	Voima
+Torque	Torque	Vääntö
+Fuel Economy	Fuel Economy	Kulutus
+Angle	Angle	Kulma
+Flow	Flow	Virtaus
+Density	Density	Tiheys
+Acceleration	Acceleration	Kiihtyvyys
+Electric Charge	Electric Charge	Sähkövaraus
+Magnetic Field	Magnetic Field	Magneettikenttä
+Radiation Dose	Radiation Dose	Säteilyannos
+Countdown running	Countdown running	Laskenta käynnissä
+Paused / ready	Paused / ready	Tauolla / valmis
+Keeps time while Utilities stays open	Keeps time while Utilities stays open	Mittaa, kun sovellus on auki
+Must be above 0	Must be above 0	Oltava yli 0
+Below absolute zero	Below absolute zero	Alle absoluuttisen nollapisteen
+Divide by zero	Divide by zero	Nollalla jako
+Out of range	Out of range	Alueen ulkopuolella
+Voltage	Voltage	Jännite
+Output	Output	Lähtö
+Capacity	Capacity	Kapasiteetti
+Battery	Battery	Akku
+Task	Task	Tehtävä
+New Task	New Task	Uusi tehtävä
+Delete Task?	Delete Task?	Poistetaanko tehtävä?
+Calculator	Calculator	Laskin
+Current	Current	Virta
+Load	Load	Kuorma
+Power	Power	Teho
+Light	Light	Valaistusvoimakkuus
+Silent: No Ringtone Saved	Silent: No Ringtone Saved	Ei ääntä: hiljainen
+Divider	Divider	Jännitteenjakaja
+Cleared	Cleared	Ääni poistettu
+Connect Google Calendar	Connect Google Calendar	Yhdistä Google Calendar
+Ringtone Editor	Ringtone Editor	Muokkaa ääntä
+Not readable, or shorter than 5 seconds	Not readable, or shorter than 5 seconds	Alle 5 sekuntia tai lukukelvoton
+Time elapsed	Time elapsed	Aika kului
+Updating…	Updating…	Päivitetään…
+Working…	Working…	Käynnissä…
+Preparing audio…	Preparing audio…	Valmistellaan ääntä…
+Input	Input	Tulo
+City name:	City name:	Kaupungin nimi:
+Type a place to search for	Type a place to search for	Hae paikkaa nimellä
+Disconnect?	Disconnect?	Katkaise yhteys?
+Total %d	Total %d	Yhteensä: %d
+Before:	Before:	Aiemmin:
+Counter %c	Counter %c	Laskuri %c
+Lap %u	Lap %u	Kierros %u
+Heads %d	Heads %d	Kruuna %d
+Tails %d	Tails %d	Klaava %d
+Decimal %s	Decimal %s	Desimaali %s
+Hex %s	Hex %s	Heksa %s
+Binary %s	Binary %s	Binääri %s
+%s ahead of %s	%s ahead of %s	%s edellä: %s
+%s behind %s	%s behind %s	%s jäljessä: %s
+From Today, %s	From Today, %s	Tästä päivästä, %s
+Last Synced: %s	Last Synced: %s	Synkronoitu: %s
+Last Synced: Never	Last Synced: Never	Synkronoitu: —
+%u of %u	%u of %u	%u / %u
+Finding where you are…	Finding where you are…	Etsitään…
+Where you are isn't known	Where you are isn't known	Sijaintini
+Add one from Weather's first page	Add one from Weather's first page	Lisää kaupunki
+Choose your Home City in Settings	Choose your Home City in Settings	Valitse kotikaupunki
+Turn on Wi-Fi to search	Turn on Wi-Fi to search	Wi-Fi on pois päältä
+Refresh forecasts	Refresh forecasts	Ennusteet
+Try again	Try again	Yritä uudelleen
+Cities not loaded	Cities not loaded	Ei ladattu
+Weather shows what it last got	Weather shows what it last got	Viime päivitys epäonnistui
+Search again: the results changed	Search again: the results changed	Haku epäonnistui
+Can't save that place	Can't save that place	Ei tallennettu
+Can't remove the Saved City	Can't remove the Saved City	Ei tallennettu
+Can't change the Home City	Can't change the Home City	Ei tallennettu
+Could not save temperature units	Could not save temperature units	Ei tallennettu
+Saved City removed	Saved City removed	Ei tallennettua kaupunkia
+Finding your location	Finding your location	Etsitään…
+%.60s is your %s	%.60s is your %s	%.60s: %s
+H %s  L %s · Humidity %d%%	H %s  L %s · Humidity %d%%	%s / %s · Kosteus %d%%
+Humidity %d%%	Humidity %d%%	Kosteus %d%%
+%s · %s / %s · Rain %d%%	%s · %s / %s · Rain %d%%	%s · %s / %s · Sadetta %d%%
+Weather unavailable - try again	Weather unavailable - try again	Säätä ei saatavilla. Yritä uudelleen
+No Songs	No Songs	—
+Folder unavailable	Folder unavailable	Ei saatavilla
+key:Clear	key:Clear	Tyhjennä
+From	From	Min.
+To	To	Max.
+Kilometers	Kilometers	Kilometrit
+Miles	Miles	Mailit
+Meters	Meters	Metrit
+Feet	Feet	Jalat
+Centimeters	Centimeters	Senttimetrit
+Inches	Inches	Tuumat
+Millimeters	Millimeters	Millimetrit
+Yards	Yards	Jaardit
+Nautical Miles	Nautical Miles	Meripeninkulmat
+Micrometers	Micrometers	Mikrometrit
+Nanometers	Nanometers	Nanometrit
+Points	Points	Pt
+Fathoms	Fathoms	Sylet
+Furlongs	Furlongs	Furlongit
+Astronomical Units	Astronomical Units	Astronomiset yksiköt
+Light-Years	Light-Years	Valovuodet
+Parsecs	Parsecs	Parsekit
+Kilograms	Kilograms	Kilogrammat
+Pounds	Pounds	Paunat
+Grams	Grams	Grammat
+Ounces	Ounces	Unssit
+Milligrams	Milligrams	Milligrammat
+Micrograms	Micrograms	Mikrogrammat
+Metric Tons	Metric Tons	Tonnit
+Stones	Stones	Stonet
+Carats	Carats	Karaatit
+Grains	Grains	Graanit
+Troy Ounces	Troy Ounces	Troy-unssit
+Celsius	Celsius	Celsiusasteet
+Fahrenheit	Fahrenheit	Fahrenheitasteet
+Kelvin	Kelvin	Kelvinit
+Square Meters	Square Meters	Neliömetrit
+Square Feet	Square Feet	Neliöjalat
+Square Kilometers	Square Kilometers	Neliökilometrit
+Square Miles	Square Miles	Neliömailit
+Hectares	Hectares	Hehtaarit
+Acres	Acres	Eekkerit
+Square Yards	Square Yards	Neliöjaardit
+Square Centimeters	Square Centimeters	Neliösenttimetrit
+Square Inches	Square Inches	Neliötuumat
+Liters	Liters	Litrat
+US Gallons	US Gallons	Am. gallonat
+Milliliters	Milliliters	Millilitrat
+US Fluid Ounces	US Fluid Ounces	Nesteunssit
+US Cups	US Cups	Kupit
+US Pints	US Pints	Pintit
+US Quarts	US Quarts	Neljännesgallonat
+US Tablespoons	US Tablespoons	Ruokalusikat
+US Teaspoons	US Teaspoons	Teelusikat
+Metric Cups	Metric Cups	Teekupit
+UK Gallons	UK Gallons	Br. gallonat
+UK Quarts	UK Quarts	Br. neljännesgallonat
+UK Fluid Ounces	UK Fluid Ounces	Br. nesteunssit
+Cubic Meters	Cubic Meters	Kuutiometrit
+Cubic Centimeters	Cubic Centimeters	Kuutiosenttimetrit
+Cubic Feet	Cubic Feet	Kuutiojalat
+Cubic Inches	Cubic Inches	Kuutiotuumat
+Cubic Yards	Cubic Yards	Kuutiojaardit
+Oil Barrels	Oil Barrels	Barrelit
+Kilometers/Hour	Kilometers/Hour	Kilometrit tunnissa
+Miles/Hour	Miles/Hour	Mailit tunnissa
+Meters/Second	Meters/Second	Metrit sekunnissa
+Knots	Knots	Solmut
+Speed of Light	Speed of Light	c
+Hours	Hours	Tunnit
+Minutes	Minutes	Minuutit
+Seconds	Seconds	Sekunnit
+Milliseconds	Milliseconds	Millisekunnit
+Microseconds	Microseconds	Mikrosekunnit
+Nanoseconds	Nanoseconds	Nanosekunnit
+Days	Days	Päivät
+Weeks	Weeks	Viikot
+Average Months	Average Months	Ø kuukaudet
+Average Years	Average Years	Ø vuodet
+Decades	Decades	Vuosikymmenet
+Centuries	Centuries	Vuosisadat
+Megabytes	Megabytes	Megatavut
+Bits	Bits	Bitit
+Bytes	Bytes	Tavut
+Kilobits	Kilobits	Kilobitit
+Kilobytes	Kilobytes	Kilotavut
+Megabits	Megabits	Megabitit
+Gigabits	Gigabits	Gigabitit
+Gigabytes	Gigabytes	Gigatavut
+Terabytes	Terabytes	Teratavut
+Petabytes	Petabytes	Petatavut
+Bar	Bar	Baarit
+Pounds/Sq Inch	Pounds/Sq Inch	Paunat / neliötuuma
+Pascals	Pascals	Pascalit
+Hectopascals	Hectopascals	Hehtopascalit
+Kilopascals	Kilopascals	Kilopascalit
+Megapascals	Megapascals	Megapascalit
+Millibars	Millibars	Millibaarit
+Atmospheres	Atmospheres	Normaali-ilmakehät
+mm of Mercury	mm of Mercury	Elohopeamillimetrit
+Inches of Mercury	Inches of Mercury	Elohopeatuumat
+Kilojoules	Kilojoules	Kilojoulet
+Kilocalories	Kilocalories	Kilokalorit
+Joules	Joules	Joulet
+Calories	Calories	Kalorit
+Kilowatt-Hours	Kilowatt-Hours	Kilowattitunnit
+US Therms	US Therms	US therm
+Electronvolts	Electronvolts	Elektronivoltit
+Kilowatts	Kilowatts	Kilowatit
+Horsepower	Horsepower	Hevosvoimat
+Watts	Watts	Watit
+Milliwatts	Milliwatts	Milliwatit
+Megawatts	Megawatts	Megawatit
+Newtons	Newtons	Newtonit
+Pounds-Force	Pounds-Force	Pauna-voimat
+Newton-Meters	Newton-Meters	Newtonmetrit
+Pound-Feet	Pound-Feet	Pauna-jalat
+Degrees	Degrees	Asteet
+Radians	Radians	Radiaanit
+Arcminutes	Arcminutes	Kulmaminuutit
+Arcseconds	Arcseconds	Kulmasekunnit
+Turns	Turns	Kierros
+Hertz	Hertz	Hertsit
+Kilohertz	Kilohertz	Kilohertsit
+Megahertz	Megahertz	Megahertsit
+Gigahertz	Gigahertz	Gigahertsit
+US Miles/Gallon	US Miles/Gallon	Mailit / am. gallona
+Liters/100 km	Liters/100 km	Litrat / 100 kilometriä
+UK Miles/Gallon	UK Miles/Gallon	Mailit / br. gallona
+Meters/Second Sq	Meters/Second Sq	Metrit per sekunti toiseen
+Standard Gravity	Standard Gravity	G-voimat
+Lux	Lux	Luksit
+Months	Months	Kuukaudet
+Square Millimeters	Square Millimeters	mm²
+Feet/Second	Feet/Second	ft/s
+Centimeters/Second	Centimeters/Second	cm/s
+Mebibytes	Mebibytes	MiB
+Kibibytes	Kibibytes	KiB
+Gibibytes	Gibibytes	GiB
+Tebibytes	Tebibytes	TiB
+Pebibytes	Pebibytes	PiB
+Megabits/Second	Megabits/Second	Mbit/s
+Megabytes/Second	Megabytes/Second	MB/s
+Bits/Second	Bits/Second	bit/s
+Kilobits/Second	Kilobits/Second	kbit/s
+Kilobytes/Second	Kilobytes/Second	kB/s
+Mebibytes/Second	Mebibytes/Second	MiB/s
+Gigabits/Second	Gigabits/Second	Gbit/s
+Gigabytes/Second	Gigabytes/Second	GB/s
+Inches of Water	Inches of Water	inH2O
+Megajoules	Megajoules	MJ
+Watt-Hours	Watt-Hours	Wh
+Foot-Pounds	Foot-Pounds	ft-lbf
+BTU/Hour	BTU/Hour	BTU/h
+Foot-Pounds/Second	Foot-Pounds/Second	ft-lbf/s
+Kilonewtons	Kilonewtons	kN
+Kilograms-Force	Kilograms-Force	kgf
+Grams-Force	Grams-Force	gf
+Ounces-Force	Ounces-Force	ozf
+Pound-Inches	Pound-Inches	lbf-in
+Ounce-Inches	Ounce-Inches	ozf-in
+Kilogram-Meters	Kilogram-Meters	kgf-m
+Kilogram-Centimeters	Kilogram-Centimeters	kgf-cm
+Milliradians	Milliradians	mrad
+Gradians	Gradians	gon
+Radians/Second	Radians/Second	rad/s
+Kilometers/Liter	Kilometers/Liter	km/L
+Kilograms/Cubic m	Kilograms/Cubic m	kg/m³
+Pounds/Cubic Foot	Pounds/Cubic Foot	lb/ft³
+Grams/Cubic cm	Grams/Cubic cm	g/cm³
+Pounds/Cubic Inch	Pounds/Cubic Inch	lb/in³
+Pounds/US Gallon	Pounds/US Gallon	lb/gal (US)
+Liters/Minute	Liters/Minute	L/min
+US Gallons/Minute	US Gallons/Minute	gal/min (US)
+Liters/Second	Liters/Second	L/s
+Milliliters/Minute	Milliliters/Minute	mL/min
+Cubic Meters/Hour	Cubic Meters/Hour	m³/h
+Cubic Feet/Minute	Cubic Feet/Minute	ft³/min
+Feet/Second Sq	Feet/Second Sq	ft/s²
+Milliamp-Hours	Milliamp-Hours	mAh
+Coulombs	Coulombs	C
+Amp-Hours	Amp-Hours	Ah
+Foot-Candles	Foot-Candles	fc
+Nits	Nits	cd/m²
+Teslas	Teslas	T
+Milliteslas	Milliteslas	mT
+Microteslas	Microteslas	µT
+Millisieverts	Millisieverts	mSv
+Sieverts	Sieverts	Sv
+Microsieverts	Microsieverts	µSv
+Turns/Minute (RPM)	Turns/Minute (RPM)	RPM
+Beats/Minute (BPM)	Beats/Minute (BPM)	BPM
+UK Pints	UK Pints	pt (UK)
+US Tons	US Tons	t (US)
+UK Tons	UK Tons	t (UK)
+%dh	%dh	%dt
+%dh %02dm	%dh %02dm	%dt %02dmin
+%.3g min	%.3g min	%.3g min
+%.3g hours	%.3g hours	%.3g t
+%.3g days	%.3g days	%.3g pv
+%.3g years	%.3g years	%.3g v
++1 Day	+1 Day	+1 pv
+-1 Day	-1 Day	-1 pv
+%d sec	%d sec	%d s
+In %lld days	In %lld days	%lld päivän päästä
+%lld days ago	%lld days ago	%lld päivää sitten
+month:January	month:January	tammikuuta
+title:January	title:January	Tammikuu
+mon:Jan	mon:Jan	tammi
+month:February	month:February	helmikuuta
+title:February	title:February	Helmikuu
+mon:Feb	mon:Feb	helmi
+month:March	month:March	maaliskuuta
+title:March	title:March	Maaliskuu
+mon:Mar	mon:Mar	maalis
+month:April	month:April	huhtikuuta
+title:April	title:April	Huhtikuu
+mon:Apr	mon:Apr	huhti
+month:May	month:May	toukokuuta
+title:May	title:May	Toukokuu
+mon:May	mon:May	touko
+month:June	month:June	kesäkuuta
+title:June	title:June	Kesäkuu
+mon:Jun	mon:Jun	kesä
+month:July	month:July	heinäkuuta
+title:July	title:July	Heinäkuu
+mon:Jul	mon:Jul	heinä
+month:August	month:August	elokuuta
+title:August	title:August	Elokuu
+mon:Aug	mon:Aug	elo
+month:September	month:September	syyskuuta
+title:September	title:September	Syyskuu
+mon:Sep	mon:Sep	syys
+month:October	month:October	lokakuuta
+title:October	title:October	Lokakuu
+mon:Oct	mon:Oct	loka
+month:November	month:November	marraskuuta
+title:November	title:November	Marraskuu
+mon:Nov	mon:Nov	marras
+month:December	month:December	joulukuuta
+title:December	title:December	Joulukuu
+mon:Dec	mon:Dec	joulu
+day:Monday	day:Monday	Maanantaina
+wd:Mon	wd:Mon	ma
+col:Mo	col:Mo	ma
+day:Tuesday	day:Tuesday	Tiistaina
+wd:Tue	wd:Tue	ti
+col:Tu	col:Tu	ti
+day:Wednesday	day:Wednesday	Keskiviikkona
+wd:Wed	wd:Wed	ke
+col:We	col:We	ke
+day:Thursday	day:Thursday	Torstaina
+wd:Thu	wd:Thu	to
+col:Th	col:Th	to
+day:Friday	day:Friday	Perjantaina
+wd:Fri	wd:Fri	pe
+col:Fr	col:Fr	pe
+day:Saturday	day:Saturday	Lauantaina
+wd:Sat	wd:Sat	la
+col:Sa	col:Sa	la
+day:Sunday	day:Sunday	Sunnuntai
+wd:Sun	wd:Sun	su
+col:Su	col:Su	su
+AM	AM	ap.
+PM	PM	ip.
+%d %s %d	%d %s %d	%d. %s %d
+%d %s	%d %s	%d. %s
+title:%s %d	title:%s %d	%s %d
+US Dollar	US Dollar	Yhdysvaltain dollari
+Euro	Euro	Euro
+British Pound	British Pound	Englannin punta
+Japanese Yen	Japanese Yen	Japanin jeni
+Chinese Yuan	Chinese Yuan	Kiinan juan
+Vietnamese Dong	Vietnamese Dong	Vietnamin dong
+South Korean Won	South Korean Won	Etelä-Korean won
+Australian Dollar	Australian Dollar	Australian dollari
+Canadian Dollar	Canadian Dollar	Kanadan dollari
+Singapore Dollar	Singapore Dollar	Singaporen dollari
+Hong Kong Dollar	Hong Kong Dollar	Hongkongin dollari
+Taiwan Dollar	Taiwan Dollar	Taiwanin uusi dollari
+Thai Baht	Thai Baht	Thaimaan baht
+Indian Rupee	Indian Rupee	Intian rupia
+Swiss Franc	Swiss Franc	Sveitsin frangi
+Mexican Peso	Mexican Peso	Meksikon peso
+Philippine Peso	Philippine Peso	Filippiinien peso
+Malaysian Ringgit	Malaysian Ringgit	Malesian ringgit
+Indonesian Rupiah	Indonesian Rupiah	Indonesian rupia
+NZ Dollar	NZ Dollar	Uuden-Seelannin dollari
+Afghan Afghani	Afghan Afghani	Afganistanin afgaani
+Albanian Lek	Albanian Lek	Albanian lek
+Algerian Dinar	Algerian Dinar	Algerian dinaari
+Angolan Kwanza	Angolan Kwanza	Angolan kwanza
+Argentine Peso	Argentine Peso	Argentiinan peso
+Armenian Dram	Armenian Dram	Armenian dram
+Aruban Florin	Aruban Florin	Aruban floriini
+Azerbaijani Manat	Azerbaijani Manat	Azerbaidžanin manat
+Bahamian Dollar	Bahamian Dollar	Bahaman dollari
+Bahraini Dinar	Bahraini Dinar	Bahrainin dinaari
+Bangladeshi Taka	Bangladeshi Taka	Bangladeshin taka
+Barbadian Dollar	Barbadian Dollar	Barbadosin dollari
+Belarusian Ruble	Belarusian Ruble	Valko-Venäjän rupla
+Belize Dollar	Belize Dollar	Belizen dollari
+Bermudian Dollar	Bermudian Dollar	Bermudan dollari
+Bhutan Ngultrum	Bhutan Ngultrum	Bhutanin ngultrum
+Bolivian Boliviano	Bolivian Boliviano	Bolivian boliviano
+Bosnian Mark	Bosnian Mark	Bosnia-Hertsegovinan vaihdettava markka
+Botswana Pula	Botswana Pula	Botswanan pula
+Brazilian Real	Brazilian Real	Brasilian real
+Brunei Dollar	Brunei Dollar	Brunein dollari
+Burundian Franc	Burundian Franc	Burundin frangi
+Cambodian Riel	Cambodian Riel	Kambodžan riel
+Cape Verde	Cape Verde	Kap Verde
+Cayman Dollar	Cayman Dollar	Caymansaarten dollari
+Central Africa	Central Africa	CFA-frangi BEAC
+CFP Franc	CFP Franc	CFP-frangi
+Chilean Peso	Chilean Peso	Chilen peso
+Colombian Peso	Colombian Peso	Kolumbian peso
+Comorian Franc	Comorian Franc	Komorien frangi
+Congolese Franc	Congolese Franc	Kongon frangi
+Costa Rican Colon	Costa Rican Colon	Costa Rican colón
+Cuban Peso	Cuban Peso	Kuuban peso
+Czech Koruna	Czech Koruna	Tšekin koruna
+Danish Krone	Danish Krone	Tanskan kruunu
+Djibouti Franc	Djibouti Franc	Djiboutin frangi
+Dominican Peso	Dominican Peso	Dominikaanisen tasavallan peso
+East Caribbean	East Caribbean	Itä-Karibian dollari
+Egyptian Pound	Egyptian Pound	Egyptin punta
+Eritrean Nakfa	Eritrean Nakfa	Eritrean nakfa
+Eswatini Lilangeni	Eswatini Lilangeni	Swazimaan lilangeni
+Ethiopian Birr	Ethiopian Birr	Etiopian birr
+Falkland Pound	Falkland Pound	Falklandinsaarten punta
+Fijian Dollar	Fijian Dollar	Fidžin dollari
+Gambian Dalasi	Gambian Dalasi	Gambian dalasi
+Georgian Lari	Georgian Lari	Georgian lari
+Ghanaian Cedi	Ghanaian Cedi	Ghanan cedi
+Gibraltar Pound	Gibraltar Pound	Gibraltarin punta
+Guatemala	Guatemala	Guatemalan quetzal
+Guinean Franc	Guinean Franc	Guinean frangi
+Guyanese Dollar	Guyanese Dollar	Guyanan dollari
+Haitian Gourde	Haitian Gourde	Haitin gourde
+Honduran Lempira	Honduran Lempira	Hondurasin lempira
+Hungarian Forint	Hungarian Forint	Unkarin forintti
+Icelandic Krona	Icelandic Krona	Islannin kruunu
+Iranian Rial	Iranian Rial	Iranin rial
+Iraqi Dinar	Iraqi Dinar	Irakin dinaari
+Israeli Shekel	Israeli Shekel	Israelin uusi sekeli
+Jamaican Dollar	Jamaican Dollar	Jamaikan dollari
+Jordanian Dinar	Jordanian Dinar	Jordanian dinaari
+Kazakh Tenge	Kazakh Tenge	Kazakstanin tenge
+Kenyan Shilling	Kenyan Shilling	Kenian šillinki
+Kuwaiti Dinar	Kuwaiti Dinar	Kuwaitin dinaari
+Kyrgyz Som	Kyrgyz Som	Kirgisian som
+Lao Kip	Lao Kip	Laosin kip
+Lebanese Pound	Lebanese Pound	Libanonin punta
+Lesotho Loti	Lesotho Loti	Lesothon loti
+Liberian Dollar	Liberian Dollar	Liberian dollari
+Libyan Dinar	Libyan Dinar	Libyan dinaari
+Macanese Pataca	Macanese Pataca	Macaon pataca
+Macedonian Denar	Macedonian Denar	Makedonian denaari
+Malagasy Ariary	Malagasy Ariary	Madagaskarin ariary
+Malawian Kwacha	Malawian Kwacha	Malawin kwacha
+Maldivian Rufiyaa	Maldivian Rufiyaa	Malediivien rufiyaa
+Mauritania	Mauritania	Mauritanian ouguiya
+Mauritian Rupee	Mauritian Rupee	Mauritiuksen rupia
+Moldovan Leu	Moldovan Leu	Moldovan leu
+Mongolian Tugrik	Mongolian Tugrik	Mongolian tugrik
+Moroccan Dirham	Moroccan Dirham	Marokon dirhami
+Mozambique	Mozambique	Mosambikin metical
+Myanmar Kyat	Myanmar Kyat	Myanmarin kyat
+Namibian Dollar	Namibian Dollar	Namibian dollari
+Nepalese Rupee	Nepalese Rupee	Nepalin rupia
+Nicaragua	Nicaragua	Nicaraguan córdoba
+Nigerian Naira	Nigerian Naira	Nigerian naira
+Norwegian Krone	Norwegian Krone	Norjan kruunu
+Omani Rial	Omani Rial	Omanin rial
+Pakistani Rupee	Pakistani Rupee	Pakistanin rupia
+Panama	Panama	Panaman balboa
+Papua Kina	Papua Kina	Papua-Uuden-Guinean kina
+Paraguay Guarani	Paraguay Guarani	Paraguayn guarani
+Peruvian Sol	Peruvian Sol	Perun sol
+Polish Zloty	Polish Zloty	Puolan złoty
+Qatari Riyal	Qatari Riyal	Qatarin rial
+Romanian Leu	Romanian Leu	Romanian leu
+Russian Ruble	Russian Ruble	Venäjän rupla
+Rwandan Franc	Rwandan Franc	Ruandan frangi
+Saint Helena	Saint Helena	Saint Helenan punta
+Samoan Tala	Samoan Tala	Samoan tala
+Sao Tome Dobra	Sao Tome Dobra	São Tomén ja Príncipen dobra
+Saudi Riyal	Saudi Riyal	Saudi-Arabian rial
+Serbian Dinar	Serbian Dinar	Serbian dinaari
+Seychelles Rupee	Seychelles Rupee	Seychellien rupia
+Sierra Leone	Sierra Leone	Sierra Leonen leone
+Solomon Dollar	Solomon Dollar	Salomonsaarten dollari
+Somali Shilling	Somali Shilling	Somalian šillinki
+South African Rand	South African Rand	Etelä-Afrikan randi
+South Sudan	South Sudan	Etelä-Sudanin punta
+Sri Lankan Rupee	Sri Lankan Rupee	Sri Lankan rupia
+Sudanese Pound	Sudanese Pound	Sudanin punta
+Suriname Dollar	Suriname Dollar	Surinamen dollari
+Swedish Krona	Swedish Krona	Ruotsin kruunu
+Syrian Pound	Syrian Pound	Syyrian punta
+Tajik Somoni	Tajik Somoni	Tadžikistanin somoni
+Tanzanian Shilling	Tanzanian Shilling	Tansanian šillinki
+Tongan Paanga	Tongan Paanga	Tongan pa’anga
+Trinidad Dollar	Trinidad Dollar	Trinidadin ja Tobagon dollari
+Tunisian Dinar	Tunisian Dinar	Tunisian dinaari
+Turkish Lira	Turkish Lira	Turkin liira
+Turkmen Manat	Turkmen Manat	Turkmenistanin manat
+UAE Dirham	UAE Dirham	Arabiemiirikuntien dirhami
+Ugandan Shilling	Ugandan Shilling	Ugandan šillinki
+Ukrainian Hryvnia	Ukrainian Hryvnia	Ukrainan hryvnia
+Uruguayan Peso	Uruguayan Peso	Uruguayn peso
+Uzbek Som	Uzbek Som	Uzbekistanin som
+Vanuatu Vatu	Vanuatu Vatu	Vanuatun vatu
+Venezuelan Bolivar	Venezuelan Bolivar	Venezuelan suvereeni bolívar
+West African Franc	West African Franc	CFA-frangi BCEAO
+Yemeni Rial	Yemeni Rial	Jemenin rial
+Zambian Kwacha	Zambian Kwacha	Sambian kwacha
+Honolulu	Honolulu	Honolulu
+Moscow	Moscow	Moskova
+Ho Chi Minh City	Ho Chi Minh City	Hồ Chí Minhin kaupunki
+South Georgia	South Georgia	Etelä-Georgia
+Kathmandu	Kathmandu	Kathmandu
+Yangon	Yangon	Yangon
+United States	United States	Yhdysvallat
+United Kingdom	United Kingdom	Iso-Britannia
+France	France	Ranska
+Germany	Germany	Saksa
+Russia	Russia	Venäjä
+United Arab Emirates	United Arab Emirates	Arabiemiirikunnat
+India	India	Intia
+Vietnam	Vietnam	Vietnam
+Singapore	Singapore	Singapore
+Japan	Japan	Japani
+Australia	Australia	Australia
+New Zealand	New Zealand	Uusi-Seelanti
+Los Angeles	Los Angeles	Los Angeles
+New York	New York	New York
+Chicago	Chicago	Chicago
+Denver	Denver	Denver
+London	London	Lontoo
+Paris	Paris	Pariisi
+Berlin	Berlin	Berliini
+Dubai	Dubai	Dubai
+Mumbai	Mumbai	Mumbai
+Tokyo	Tokyo	Tokio
+Sydney	Sydney	Sydney
+Auckland	Auckland	Auckland
+Pago Pago	Pago Pago	Pago Pago
+Marquesas	Marquesas	Marquesassaaret
+Gambier Islands	Gambier Islands	Gambiersaaret
+Pitcairn	Pitcairn	Pitcairn
+Phoenix	Phoenix	Phoenix
+Bogota	Bogota	Bogotá
+San Juan	San Juan	San Juan
+Buenos Aires	Buenos Aires	Buenos Aires
+Accra	Accra	Accra
+Lagos	Lagos	Lagos
+Johannesburg	Johannesburg	Johannesburg
+Nairobi	Nairobi	Nairobi
+Tehran	Tehran	Teheran
+Muscat	Muscat	Masqat
+Kabul	Kabul	Kabul
+Karachi	Karachi	Karachi
+Dhaka	Dhaka	Dhaka
+Eucla	Eucla	Eucla
+Darwin	Darwin	Darwin
+Brisbane	Brisbane	Brisbane
+Noumea	Noumea	Nouméa
+Tarawa	Tarawa	Tarawa
+Apia	Apia	Apia
+Kiritimati	Kiritimati	Kiritimati
+Caribbean Guilder	Caribbean Guilder	Caribbean Guilder

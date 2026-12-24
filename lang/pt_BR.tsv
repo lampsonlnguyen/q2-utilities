@@ -1,0 +1,716 @@
+# Português (Brasil)
+Utilities	Utilities	Utilitários
+Calendar	Calendar	Calendário
+Previous	Previous	Anterior
+Today	Today	Hoje
+Tomorrow	Tomorrow	Amanhã
+Day	Day	Dia
+Night	Night	Noite
+Offline	Offline	Offline
+No Connection	No Connection	Sem conexão
+Try Again	Try Again	Tentar de novo
+Disconnect	Disconnect	Desconectar
+Unavailable	Unavailable	Indisponível
+Stop	Stop	Parar
+Running	Running	Em andamento
+End	End	Fim
+Preview	Preview	Ouvir
+Weather	Weather	Clima
+Playing	Playing	Tocando
+Searching…	Searching…	Buscando…
+Overcast	Overcast	Encoberto
+Drizzle	Drizzle	Chuvisco
+Rain	Rain	Chuva
+Snow	Snow	Neve
+Snow showers	Snow showers	Pancadas de neve
+Energy	Energy	Energia
+Speed	Speed	Velocidade
+Time	Time	Tempo
+Temperature	Temperature	Temperatura
+Skip	Skip	Pular
+Lap	Lap	Volta
+No Events	No Events	Nenhum evento
+Delete Task	Delete Task	Excluir tarefa
+Updated	Updated	Atualizado
+Saved	Saved	Salvo
+Reset	Reset	Redefinir
+Pause	Pause	Pausar
+Cancel	Cancel	Cancelar
+Save	Save	Salvar
+Delete	Delete	Excluir
+Done	Done	Concluído
+None	None	Nenhum
+Song	Song	Música
+Settings	Settings	Ajustes
+Connected	Connected	Conectado
+Paused	Paused	Pausado
+Frequency	Frequency	Frequência
+Brightness	Brightness	Luminância
+Places	Places	Lugares
+Resume	Resume	Retomar
+Start	Start	Começar
+Stopped	Stopped	Parado
+Next	Next	Próximo
+clip:Start	clip:Start	Início
+clip:End	clip:End	Fim
+World Clock	World Clock	Relógio mundial
+Stopwatch	Stopwatch	Cronômetro
+Timer	Timer	Timer
+To-Do List	To-Do List	Lista de tarefas
+Unit Converter	Unit Converter	Conversor de unidades
+Currency Converter	Currency Converter	Conversor de moedas
+Metronome	Metronome	Metrônomo
+Date Calculator	Date Calculator	Calculadora de datas
+Binary Calculator	Binary Calculator	Calculadora binária
+Engineering	Engineering	Engenharia
+Event Counter	Event Counter	Contador
+Random Generator	Random Generator	Gerador aleatório
+Timer Ringtone	Timer Ringtone	Toque do timer
+Edit Ringtone	Edit Ringtone	Editar toque
+Choose Song	Choose Song	Escolher música
+Preview Ringtone	Preview Ringtone	Ouvir toque
+Clear Ringtone	Clear Ringtone	Remover toque
+No Ringtone	No Ringtone	Sem toque
+Set Timer	Set Timer	Definir timer
+Add Time Zone	Add Time Zone	Adicionar fuso horário
+Sync Now	Sync Now	Sincronizar agora
+Swap	Swap	Trocar
+Updating	Updating	Atualizando
+Get Rates	Get Rates	Obter cotações
+Rates of %s	Rates of %s	Cotações de %s
+Roll	Roll	Rolar
+1 Die	1 Die	1 dado
+2 Dice	2 Dice	2 dados
+Flip	Flip	Lançar
+Dice	Dice	Dados
+Coin	Coin	Moeda
+Heads	Heads	Cara
+Tails	Tails	Coroa
+Ohm's Law	Ohm's Law	Lei de Ohm
+Dismiss	Dismiss	Fechar
+Mark Open	Mark Open	Pendente
+Mark Done	Mark Done	Concluída
+Reset Counter?	Reset Counter?	Zerar contador?
+Same time as %s	Same time as %s	Mesma hora de %s
+Daylight Saving	Daylight Saving	Horário de verão
+Standard Time	Standard Time	Horário padrão
+Break	Break	Pausa
+Focus	Focus	Foco
+Runs About	Runs About	Dura cerca de
+Ideal, without losses	Ideal, without losses	Ideal, sem perdas
+Generate	Generate	Gerar
+Number	Number	Número
+Not Saved	Not Saved	Não salvo
+Not Loaded	Not Loaded	Não carregado
+Decimal	Decimal	Decimal
+No Rate for %s	No Rate for %s	Sem cotação de %s
+Resistance	Resistance	Resistência
+Time's Up	Time's Up	Tempo esgotado
+Digital	Digital	Digital
+Analog	Analog	Analógico
+Hybrid	Hybrid	Híbrido
+That did not work	That did not work	Não funcionou
+Playing the preview	Playing the preview	Tocando a prévia
+Preparing audio	Preparing audio	Preparando o áudio
+No waveform	No waveform	Sem forma de onda
+Task name	Task name	Nome da tarefa
+Not Connected	Not Connected	Não conectado
+Working	Working	Em andamento
+Synced	Synced	Sincronizado
+Authorize on Your Phone	Authorize on Your Phone	Autorize no celular
+Beats	Beats	Tempos
+Tap	Tap	Toque
+Mute	Mute	Silenciar
+Unmute	Unmute	Ativar som
+Muted	Muted	Sem som
+Not yet	Not yet	Ainda não
+No weather yet	No weather yet	Ainda sem previsão
+Find a City	Find a City	Buscar cidade
+Saved City	Saved City	Cidade salva
+Home City	Home City	Minha cidade
+My Location	My Location	Meu local
+Add a City	Add a City	Adicionar cidade
+Update Now	Update Now	Atualizar agora
+Humidity	Humidity	Umidade
+Could not search	Could not search	Não foi possível buscar
+No place has that name	No place has that name	Nenhum lugar com esse nome
+Check the spelling	Check the spelling	Confira a grafia
+Search for a place by name	Search for a place by name	Busque um lugar pelo nome
+Wi-Fi is off	Wi-Fi is off	O Wi-Fi está desligado
+Turn on Wi-Fi to get the weather	Turn on Wi-Fi to get the weather	Ligue o Wi-Fi para ver o tempo
+Couldn't reach the weather service	Couldn't reach the weather service	Serviço de clima inacessível
+Check the SD card	Check the SD card	Verifique o cartão SD
+Last update failed	Last update failed	A última atualização falhou
+Forecasts	Forecasts	Previsões
+Clear	Clear	Limpo
+Mostly clear	Mostly clear	Predominantemente limpo
+Partly cloudy	Partly cloudy	Parcialmente nublado
+Cloudy	Cloudy	Nublado
+Showers	Showers	Pancadas de chuva
+Thunderstorms	Thunderstorms	Tempestades
+Fog	Fog	Neblina
+Automatic, from your Wi-Fi	Automatic, from your Wi-Fi	Automático, pelo Wi-Fi
+Find My Location Automatically	Find My Location Automatically	Achar meu local automaticamente
+By your internet address, not GPS	By your internet address, not GPS	Pelo endereço de internet, não GPS
+Remove Saved City	Remove Saved City	Remover cidade salva
+Choose your Home City	Choose your Home City	Escolha sua cidade
+No Saved City	No Saved City	Nenhuma cidade salva
+Length	Length	Comprimento
+Mass	Mass	Massa
+Volume	Volume	Volume
+Area	Area	Área
+Data	Data	Dados
+Data Rate	Data Rate	Taxa de dados
+Pressure	Pressure	Pressão
+Force	Force	Força
+Torque	Torque	Torque
+Fuel Economy	Fuel Economy	Consumo
+Angle	Angle	Ângulo
+Flow	Flow	Vazão
+Density	Density	Densidade
+Acceleration	Acceleration	Aceleração
+Electric Charge	Electric Charge	Carga elétrica
+Magnetic Field	Magnetic Field	Campo magnético
+Radiation Dose	Radiation Dose	Dose de radiação
+Countdown running	Countdown running	Contagem em andamento
+Paused / ready	Paused / ready	Pausado / pronto
+Keeps time while Utilities stays open	Keeps time while Utilities stays open	Conta enquanto o app está aberto
+Must be above 0	Must be above 0	Deve ser maior que 0
+Below absolute zero	Below absolute zero	Abaixo do zero absoluto
+Divide by zero	Divide by zero	Divisão por zero
+Out of range	Out of range	Fora do intervalo
+Voltage	Voltage	Tensão
+Output	Output	Saída
+Capacity	Capacity	Capacidade
+Battery	Battery	Bateria
+Task	Task	Tarefa
+New Task	New Task	Nova tarefa
+Delete Task?	Delete Task?	Excluir tarefa?
+Calculator	Calculator	Calculadora
+Current	Current	Corrente
+Load	Load	Carga
+Power	Power	Potência
+Light	Light	Iluminância
+Silent: No Ringtone Saved	Silent: No Ringtone Saved	Sem toque: silencioso
+Divider	Divider	Divisor
+Cleared	Cleared	Toque removido
+Connect Google Calendar	Connect Google Calendar	Conectar Google Agenda
+Ringtone Editor	Ringtone Editor	Editar toque
+Not readable, or shorter than 5 seconds	Not readable, or shorter than 5 seconds	Menos de 5 segundos, ou ilegível
+Time elapsed	Time elapsed	Tempo esgotado
+Updating…	Updating…	Atualizando…
+Working…	Working…	Em andamento…
+Preparing audio…	Preparing audio…	Preparando o áudio…
+Input	Input	Entrada
+City name:	City name:	Nome da cidade:
+Type a place to search for	Type a place to search for	Busque um lugar pelo nome
+Disconnect?	Disconnect?	Desconectar?
+Total %d	Total %d	Total: %d
+Before:	Before:	Antes:
+Counter %c	Counter %c	Contador %c
+Lap %u	Lap %u	Volta %u
+Heads %d	Heads %d	Cara %d
+Tails %d	Tails %d	Coroa %d
+Decimal %s	Decimal %s	Decimal %s
+Hex %s	Hex %s	Hex %s
+Binary %s	Binary %s	Binário %s
+%s ahead of %s	%s ahead of %s	%s à frente de %s
+%s behind %s	%s behind %s	%s atrás de %s
+From Today, %s	From Today, %s	A partir de hoje, %s
+Last Synced: %s	Last Synced: %s	Sincronizado: %s
+Last Synced: Never	Last Synced: Never	Sincronizado: —
+%u of %u	%u of %u	%u de %u
+Finding where you are…	Finding where you are…	Buscando…
+Where you are isn't known	Where you are isn't known	Meu local
+Add one from Weather's first page	Add one from Weather's first page	Adicionar cidade
+Choose your Home City in Settings	Choose your Home City in Settings	Escolha sua cidade
+Turn on Wi-Fi to search	Turn on Wi-Fi to search	O Wi-Fi está desligado
+Refresh forecasts	Refresh forecasts	Previsões
+Try again	Try again	Tentar de novo
+Cities not loaded	Cities not loaded	Não carregado
+Weather shows what it last got	Weather shows what it last got	A última atualização falhou
+Search again: the results changed	Search again: the results changed	Não foi possível buscar
+Can't save that place	Can't save that place	Não salvo
+Can't remove the Saved City	Can't remove the Saved City	Não salvo
+Can't change the Home City	Can't change the Home City	Não salvo
+Could not save temperature units	Could not save temperature units	Não salvo
+Saved City removed	Saved City removed	Nenhuma cidade salva
+Finding your location	Finding your location	Buscando…
+%.60s is your %s	%.60s is your %s	%.60s: %s
+H %s  L %s · Humidity %d%%	H %s  L %s · Humidity %d%%	%s / %s · Umidade %d%%
+Humidity %d%%	Humidity %d%%	Umidade %d%%
+%s · %s / %s · Rain %d%%	%s · %s / %s · Rain %d%%	%s · %s / %s · Chuva %d%%
+Weather unavailable - try again	Weather unavailable - try again	Clima indisponível. Tente de novo
+No Songs	No Songs	—
+Folder unavailable	Folder unavailable	Indisponível
+key:Clear	key:Clear	Limpar
+From	From	Min.
+To	To	Max.
+Kilometers	Kilometers	Quilômetros
+Miles	Miles	Milhas
+Meters	Meters	Metros
+Feet	Feet	Pés
+Centimeters	Centimeters	Centímetros
+Inches	Inches	Polegadas
+Millimeters	Millimeters	Milímetros
+Yards	Yards	Jardas
+Nautical Miles	Nautical Miles	Milhas náuticas
+Micrometers	Micrometers	Micrômetros
+Nanometers	Nanometers	Nanômetros
+Points	Points	Pontos tipográficos
+Fathoms	Fathoms	Braças
+Furlongs	Furlongs	Furlongs
+Astronomical Units	Astronomical Units	Unidades astronômicas
+Light-Years	Light-Years	Anos-luz
+Parsecs	Parsecs	Parsecs
+Kilograms	Kilograms	Quilogramas
+Pounds	Pounds	Libras
+Grams	Grams	Gramas
+Ounces	Ounces	Onças
+Milligrams	Milligrams	Miligramas
+Micrograms	Micrograms	Microgramas
+Metric Tons	Metric Tons	Toneladas métricas
+Stones	Stones	Stones
+Carats	Carats	Quilates
+Grains	Grains	Grão
+Troy Ounces	Troy Ounces	Onças troy
+Celsius	Celsius	Graus Celsius
+Fahrenheit	Fahrenheit	Graus Fahrenheit
+Kelvin	Kelvin	Kelvins
+Square Meters	Square Meters	Metros quadrados
+Square Feet	Square Feet	Pés quadrados
+Square Kilometers	Square Kilometers	Quilômetros quadrados
+Square Miles	Square Miles	Milhas quadradas
+Hectares	Hectares	Hectares
+Acres	Acres	Acres
+Square Yards	Square Yards	Jardas quadradas
+Square Centimeters	Square Centimeters	Centímetros quadrados
+Square Inches	Square Inches	Polegadas quadradas
+Liters	Liters	Litros
+US Gallons	US Gallons	Galões
+Milliliters	Milliliters	Mililitros
+US Fluid Ounces	US Fluid Ounces	Onças fluidas
+US Cups	US Cups	Xícaras
+US Pints	US Pints	Pints
+US Quarts	US Quarts	Quartos
+US Tablespoons	US Tablespoons	Colheres de sopa
+US Teaspoons	US Teaspoons	Colheres de chá
+Metric Cups	Metric Cups	Xícaras métricas
+UK Gallons	UK Gallons	Galões imperiais
+UK Quarts	UK Quarts	Quarto imperial
+UK Fluid Ounces	UK Fluid Ounces	Onças fluidas imperiais
+Cubic Meters	Cubic Meters	Metros cúbicos
+Cubic Centimeters	Cubic Centimeters	Centímetros cúbicos
+Cubic Feet	Cubic Feet	Pés cúbicos
+Cubic Inches	Cubic Inches	Polegadas cúbicas
+Cubic Yards	Cubic Yards	Jardas cúbicas
+Oil Barrels	Oil Barrels	Barris
+Kilometers/Hour	Kilometers/Hour	Quilômetros por hora
+Miles/Hour	Miles/Hour	Milhas por hora
+Meters/Second	Meters/Second	Metros por segundo
+Knots	Knots	Nós
+Speed of Light	Speed of Light	Luz
+Hours	Hours	Horas
+Minutes	Minutes	Minutos
+Seconds	Seconds	Segundos
+Milliseconds	Milliseconds	Milissegundos
+Microseconds	Microseconds	Microssegundos
+Nanoseconds	Nanoseconds	Nanossegundos
+Days	Days	Dias
+Weeks	Weeks	Semanas
+Average Months	Average Months	Ø meses
+Average Years	Average Years	Ø anos
+Decades	Decades	Décadas
+Centuries	Centuries	Séculos
+Megabytes	Megabytes	Megabytes
+Bits	Bits	Bits
+Bytes	Bytes	Bytes
+Kilobits	Kilobits	Kilobits
+Kilobytes	Kilobytes	Kilobytes
+Megabits	Megabits	Megabits
+Gigabits	Gigabits	Gigabits
+Gigabytes	Gigabytes	Gigabytes
+Terabytes	Terabytes	Terabytes
+Petabytes	Petabytes	Petabytes
+Bar	Bar	Bars
+Pounds/Sq Inch	Pounds/Sq Inch	Libras por polegada quadrada
+Pascals	Pascals	Pascais
+Hectopascals	Hectopascals	Hectopascais
+Kilopascals	Kilopascals	Quilopascais
+Megapascals	Megapascals	Megapascais
+Millibars	Millibars	Milibares
+Atmospheres	Atmospheres	Atmosferas
+mm of Mercury	mm of Mercury	Milímetros de mercúrio
+Inches of Mercury	Inches of Mercury	Polegadas de mercúrio
+Kilojoules	Kilojoules	Quilojoules
+Kilocalories	Kilocalories	Quilocalorias
+Joules	Joules	Joules
+Calories	Calories	Calorias
+Kilowatt-Hours	Kilowatt-Hours	Quilowatts-hora
+US Therms	US Therms	Unidades térmicas norte-americanas
+Electronvolts	Electronvolts	Elétrons-volt
+Kilowatts	Kilowatts	Quilowatts
+Horsepower	Horsepower	Cavalos-vapor
+Watts	Watts	Watts
+Milliwatts	Milliwatts	Miliwatts
+Megawatts	Megawatts	Megawatts
+Newtons	Newtons	Newtons
+Pounds-Force	Pounds-Force	Libras de força
+Newton-Meters	Newton-Meters	Newton-metros
+Pound-Feet	Pound-Feet	Pés-libra
+Degrees	Degrees	Graus
+Radians	Radians	Radianos
+Arcminutes	Arcminutes	Minutos de arco
+Arcseconds	Arcseconds	Segundos de arco
+Turns	Turns	Revoluções
+Hertz	Hertz	Hertz
+Kilohertz	Kilohertz	Kilohertz
+Megahertz	Megahertz	Megahertz
+Gigahertz	Gigahertz	Gigahertz
+US Miles/Gallon	US Miles/Gallon	Milhas por galão
+Liters/100 km	Liters/100 km	Litros por 100 quilômetros
+UK Miles/Gallon	UK Miles/Gallon	Milhas por galão imperial
+Meters/Second Sq	Meters/Second Sq	Metros por segundo ao quadrado
+Standard Gravity	Standard Gravity	Força g
+Lux	Lux	Lux
+Months	Months	Meses
+Square Millimeters	Square Millimeters	mm²
+Feet/Second	Feet/Second	ft/s
+Centimeters/Second	Centimeters/Second	cm/s
+Mebibytes	Mebibytes	MiB
+Kibibytes	Kibibytes	KiB
+Gibibytes	Gibibytes	GiB
+Tebibytes	Tebibytes	TiB
+Pebibytes	Pebibytes	PiB
+Megabits/Second	Megabits/Second	Mbit/s
+Megabytes/Second	Megabytes/Second	MB/s
+Bits/Second	Bits/Second	bit/s
+Kilobits/Second	Kilobits/Second	kbit/s
+Kilobytes/Second	Kilobytes/Second	kB/s
+Mebibytes/Second	Mebibytes/Second	MiB/s
+Gigabits/Second	Gigabits/Second	Gbit/s
+Gigabytes/Second	Gigabytes/Second	GB/s
+Inches of Water	Inches of Water	inH2O
+Megajoules	Megajoules	MJ
+Watt-Hours	Watt-Hours	Wh
+Foot-Pounds	Foot-Pounds	ft-lbf
+BTU/Hour	BTU/Hour	BTU/h
+Foot-Pounds/Second	Foot-Pounds/Second	ft-lbf/s
+Kilonewtons	Kilonewtons	kN
+Kilograms-Force	Kilograms-Force	kgf
+Grams-Force	Grams-Force	gf
+Ounces-Force	Ounces-Force	ozf
+Pound-Inches	Pound-Inches	lbf-in
+Ounce-Inches	Ounce-Inches	ozf-in
+Kilogram-Meters	Kilogram-Meters	kgf-m
+Kilogram-Centimeters	Kilogram-Centimeters	kgf-cm
+Milliradians	Milliradians	mrad
+Gradians	Gradians	gon
+Radians/Second	Radians/Second	rad/s
+Kilometers/Liter	Kilometers/Liter	km/L
+Kilograms/Cubic m	Kilograms/Cubic m	kg/m³
+Pounds/Cubic Foot	Pounds/Cubic Foot	lb/ft³
+Grams/Cubic cm	Grams/Cubic cm	g/cm³
+Pounds/Cubic Inch	Pounds/Cubic Inch	lb/in³
+Pounds/US Gallon	Pounds/US Gallon	lb/gal (US)
+Liters/Minute	Liters/Minute	L/min
+US Gallons/Minute	US Gallons/Minute	gal/min (US)
+Liters/Second	Liters/Second	L/s
+Milliliters/Minute	Milliliters/Minute	mL/min
+Cubic Meters/Hour	Cubic Meters/Hour	m³/h
+Cubic Feet/Minute	Cubic Feet/Minute	ft³/min
+Feet/Second Sq	Feet/Second Sq	ft/s²
+Milliamp-Hours	Milliamp-Hours	mAh
+Coulombs	Coulombs	C
+Amp-Hours	Amp-Hours	Ah
+Foot-Candles	Foot-Candles	fc
+Nits	Nits	cd/m²
+Teslas	Teslas	T
+Milliteslas	Milliteslas	mT
+Microteslas	Microteslas	µT
+Millisieverts	Millisieverts	mSv
+Sieverts	Sieverts	Sv
+Microsieverts	Microsieverts	µSv
+Turns/Minute (RPM)	Turns/Minute (RPM)	RPM
+Beats/Minute (BPM)	Beats/Minute (BPM)	BPM
+UK Pints	UK Pints	pt (UK)
+US Tons	US Tons	t (US)
+UK Tons	UK Tons	t (UK)
+%dh	%dh	%d h
+%dh %02dm	%dh %02dm	%d h %02d min
+%.3g min	%.3g min	%.3g min
+%.3g hours	%.3g hours	%.3g h
+%.3g days	%.3g days	%.3g dias
+%.3g years	%.3g years	%.3g anos
++1 Day	+1 Day	+1 dia
+-1 Day	-1 Day	-1 dia
+%d sec	%d sec	%d s
+In %lld days	In %lld days	Em %lld dias
+%lld days ago	%lld days ago	Há %lld dias
+month:January	month:January	janeiro
+title:January	title:January	Janeiro
+mon:Jan	mon:Jan	jan.
+month:February	month:February	fevereiro
+title:February	title:February	Fevereiro
+mon:Feb	mon:Feb	fev.
+month:March	month:March	março
+title:March	title:March	Março
+mon:Mar	mon:Mar	mar.
+month:April	month:April	abril
+title:April	title:April	Abril
+mon:Apr	mon:Apr	abr.
+month:May	month:May	maio
+title:May	title:May	Maio
+mon:May	mon:May	mai.
+month:June	month:June	junho
+title:June	title:June	Junho
+mon:Jun	mon:Jun	jun.
+month:July	month:July	julho
+title:July	title:July	Julho
+mon:Jul	mon:Jul	jul.
+month:August	month:August	agosto
+title:August	title:August	Agosto
+mon:Aug	mon:Aug	ago.
+month:September	month:September	setembro
+title:September	title:September	Setembro
+mon:Sep	mon:Sep	set.
+month:October	month:October	outubro
+title:October	title:October	Outubro
+mon:Oct	mon:Oct	out.
+month:November	month:November	novembro
+title:November	title:November	Novembro
+mon:Nov	mon:Nov	nov.
+month:December	month:December	dezembro
+title:December	title:December	Dezembro
+mon:Dec	mon:Dec	dez.
+day:Monday	day:Monday	Segunda-feira
+wd:Mon	wd:Mon	seg.
+col:Mo	col:Mo	seg.
+day:Tuesday	day:Tuesday	Terça-feira
+wd:Tue	wd:Tue	ter.
+col:Tu	col:Tu	ter.
+day:Wednesday	day:Wednesday	Quarta-feira
+wd:Wed	wd:Wed	qua.
+col:We	col:We	qua.
+day:Thursday	day:Thursday	Quinta-feira
+wd:Thu	wd:Thu	qui.
+col:Th	col:Th	qui.
+day:Friday	day:Friday	Sexta-feira
+wd:Fri	wd:Fri	sex.
+col:Fr	col:Fr	sex.
+day:Saturday	day:Saturday	Sábado
+wd:Sat	wd:Sat	sáb.
+col:Sa	col:Sa	sáb.
+day:Sunday	day:Sunday	Domingo
+wd:Sun	wd:Sun	dom.
+col:Su	col:Su	dom.
+AM	AM	AM
+PM	PM	PM
+%d %s %d	%d %s %d	%d de %s de %d
+%d %s	%d %s	%d %s
+title:%s %d	title:%s %d	%s de %d
+US Dollar	US Dollar	Dólar americano
+Euro	Euro	Euro
+British Pound	British Pound	Libra esterlina
+Japanese Yen	Japanese Yen	Iene japonês
+Chinese Yuan	Chinese Yuan	Yuan chinês
+Vietnamese Dong	Vietnamese Dong	Dong vietnamita
+South Korean Won	South Korean Won	Won sul-coreano
+Australian Dollar	Australian Dollar	Dólar australiano
+Canadian Dollar	Canadian Dollar	Dólar canadense
+Singapore Dollar	Singapore Dollar	Dólar singapuriano
+Hong Kong Dollar	Hong Kong Dollar	Dólar de Hong Kong
+Taiwan Dollar	Taiwan Dollar	Novo dólar taiwanês
+Thai Baht	Thai Baht	Baht tailandês
+Indian Rupee	Indian Rupee	Rupia indiana
+Swiss Franc	Swiss Franc	Franco suíço
+Mexican Peso	Mexican Peso	Peso mexicano
+Philippine Peso	Philippine Peso	Peso filipino
+Malaysian Ringgit	Malaysian Ringgit	Ringgit malaio
+Indonesian Rupiah	Indonesian Rupiah	Rupia indonésia
+NZ Dollar	NZ Dollar	Dólar neozelandês
+Afghan Afghani	Afghan Afghani	Afegane afegão
+Albanian Lek	Albanian Lek	Lek albanês
+Algerian Dinar	Algerian Dinar	Dinar argelino
+Angolan Kwanza	Angolan Kwanza	Kwanza angolano
+Argentine Peso	Argentine Peso	Peso argentino
+Armenian Dram	Armenian Dram	Dram armênio
+Aruban Florin	Aruban Florin	Florim arubano
+Azerbaijani Manat	Azerbaijani Manat	Manat azeri
+Bahamian Dollar	Bahamian Dollar	Dólar bahamense
+Bahraini Dinar	Bahraini Dinar	Dinar bareinita
+Bangladeshi Taka	Bangladeshi Taka	Taka bengali
+Barbadian Dollar	Barbadian Dollar	Dólar barbadense
+Belarusian Ruble	Belarusian Ruble	Rublo bielorrusso
+Belize Dollar	Belize Dollar	Dólar belizenho
+Bermudian Dollar	Bermudian Dollar	Dólar bermudense
+Bhutan Ngultrum	Bhutan Ngultrum	Ngultrum butanês
+Bolivian Boliviano	Bolivian Boliviano	Boliviano da Bolívia
+Bosnian Mark	Bosnian Mark	Marco conversível da Bósnia e Herzegovina
+Botswana Pula	Botswana Pula	Pula botsuanesa
+Brazilian Real	Brazilian Real	Real brasileiro
+Brunei Dollar	Brunei Dollar	Dólar bruneano
+Burundian Franc	Burundian Franc	Franco burundiano
+Cambodian Riel	Cambodian Riel	Riel cambojano
+Cape Verde	Cape Verde	Cabo Verde
+Cayman Dollar	Cayman Dollar	Dólar das Ilhas Cayman
+Central Africa	Central Africa	Franco CFA de BEAC
+CFP Franc	CFP Franc	Franco CFP
+Chilean Peso	Chilean Peso	Peso chileno
+Colombian Peso	Colombian Peso	Peso colombiano
+Comorian Franc	Comorian Franc	Franco comoriano
+Congolese Franc	Congolese Franc	Franco congolês
+Costa Rican Colon	Costa Rican Colon	Colón costarriquenho
+Cuban Peso	Cuban Peso	Peso cubano
+Czech Koruna	Czech Koruna	Coroa tcheca
+Danish Krone	Danish Krone	Coroa dinamarquesa
+Djibouti Franc	Djibouti Franc	Franco djiboutiano
+Dominican Peso	Dominican Peso	Peso dominicano
+East Caribbean	East Caribbean	Dólar do Caribe Oriental
+Egyptian Pound	Egyptian Pound	Libra egípcia
+Eritrean Nakfa	Eritrean Nakfa	Nakfa da Eritreia
+Eswatini Lilangeni	Eswatini Lilangeni	Lilangeni suazi
+Ethiopian Birr	Ethiopian Birr	Birr etíope
+Falkland Pound	Falkland Pound	Libra malvinense
+Fijian Dollar	Fijian Dollar	Dólar fijiano
+Gambian Dalasi	Gambian Dalasi	Dalasi gambiano
+Georgian Lari	Georgian Lari	Lari georgiano
+Ghanaian Cedi	Ghanaian Cedi	Cedi ganês
+Gibraltar Pound	Gibraltar Pound	Libra de Gibraltar
+Guatemala	Guatemala	Quetzal guatemalteco
+Guinean Franc	Guinean Franc	Franco guineano
+Guyanese Dollar	Guyanese Dollar	Dólar guianense
+Haitian Gourde	Haitian Gourde	Gourde haitiano
+Honduran Lempira	Honduran Lempira	Lempira hondurenha
+Hungarian Forint	Hungarian Forint	Florim húngaro
+Icelandic Krona	Icelandic Krona	Coroa islandesa
+Iranian Rial	Iranian Rial	Rial iraniano
+Iraqi Dinar	Iraqi Dinar	Dinar iraquiano
+Israeli Shekel	Israeli Shekel	Novo shekel israelense
+Jamaican Dollar	Jamaican Dollar	Dólar jamaicano
+Jordanian Dinar	Jordanian Dinar	Dinar jordaniano
+Kazakh Tenge	Kazakh Tenge	Tenge cazaque
+Kenyan Shilling	Kenyan Shilling	Xelim queniano
+Kuwaiti Dinar	Kuwaiti Dinar	Dinar kuwaitiano
+Kyrgyz Som	Kyrgyz Som	Som quirguiz
+Lao Kip	Lao Kip	Kip laosiano
+Lebanese Pound	Lebanese Pound	Libra libanesa
+Lesotho Loti	Lesotho Loti	Loti lesotiano
+Liberian Dollar	Liberian Dollar	Dólar liberiano
+Libyan Dinar	Libyan Dinar	Dinar líbio
+Macanese Pataca	Macanese Pataca	Pataca macaense
+Macedonian Denar	Macedonian Denar	Dinar macedônio
+Malagasy Ariary	Malagasy Ariary	Ariary malgaxe
+Malawian Kwacha	Malawian Kwacha	Kwacha malauiana
+Maldivian Rufiyaa	Maldivian Rufiyaa	Rupia maldivana
+Mauritania	Mauritania	Ouguiya mauritana
+Mauritian Rupee	Mauritian Rupee	Rupia mauriciana
+Moldovan Leu	Moldovan Leu	Leu moldávio
+Mongolian Tugrik	Mongolian Tugrik	Tugrik mongol
+Moroccan Dirham	Moroccan Dirham	Dirham marroquino
+Mozambique	Mozambique	Metical moçambicano
+Myanmar Kyat	Myanmar Kyat	Quiate mianmarense
+Namibian Dollar	Namibian Dollar	Dólar namibiano
+Nepalese Rupee	Nepalese Rupee	Rupia nepalesa
+Nicaragua	Nicaragua	Córdoba nicaraguense
+Nigerian Naira	Nigerian Naira	Naira nigeriana
+Norwegian Krone	Norwegian Krone	Coroa norueguesa
+Omani Rial	Omani Rial	Rial omanense
+Pakistani Rupee	Pakistani Rupee	Rupia paquistanesa
+Panama	Panama	Balboa panamenho
+Papua Kina	Papua Kina	Kina papuásia
+Paraguay Guarani	Paraguay Guarani	Guarani paraguaio
+Peruvian Sol	Peruvian Sol	Novo sol peruano
+Polish Zloty	Polish Zloty	Zloty polonês
+Qatari Riyal	Qatari Riyal	Rial catariano
+Romanian Leu	Romanian Leu	Leu romeno
+Russian Ruble	Russian Ruble	Rublo russo
+Rwandan Franc	Rwandan Franc	Franco ruandês
+Saint Helena	Saint Helena	Libra de Santa Helena
+Samoan Tala	Samoan Tala	Tala samoano
+Sao Tome Dobra	Sao Tome Dobra	Dobra de São Tomé e Príncipe
+Saudi Riyal	Saudi Riyal	Riyal saudita
+Serbian Dinar	Serbian Dinar	Dinar sérvio
+Seychelles Rupee	Seychelles Rupee	Rupia seichelense
+Sierra Leone	Sierra Leone	Leone de Serra Leoa
+Solomon Dollar	Solomon Dollar	Dólar das Ilhas Salomão
+Somali Shilling	Somali Shilling	Xelim somali
+South African Rand	South African Rand	Rand sul-africano
+South Sudan	South Sudan	Libra sul-sudanesa
+Sri Lankan Rupee	Sri Lankan Rupee	Rupia cingalesa
+Sudanese Pound	Sudanese Pound	Libra sudanesa
+Suriname Dollar	Suriname Dollar	Dólar surinamês
+Swedish Krona	Swedish Krona	Coroa sueca
+Syrian Pound	Syrian Pound	Libra síria
+Tajik Somoni	Tajik Somoni	Somoni tadjique
+Tanzanian Shilling	Tanzanian Shilling	Xelim tanzaniano
+Tongan Paanga	Tongan Paanga	Paʻanga tonganesa
+Trinidad Dollar	Trinidad Dollar	Dólar de Trinidad e Tobago
+Tunisian Dinar	Tunisian Dinar	Dinar tunisiano
+Turkish Lira	Turkish Lira	Lira turca
+Turkmen Manat	Turkmen Manat	Manat turcomeno
+UAE Dirham	UAE Dirham	Dirham dos Emirados Árabes Unidos
+Ugandan Shilling	Ugandan Shilling	Xelim ugandense
+Ukrainian Hryvnia	Ukrainian Hryvnia	Hryvnia ucraniano
+Uruguayan Peso	Uruguayan Peso	Peso uruguaio
+Uzbek Som	Uzbek Som	Som uzbeque
+Vanuatu Vatu	Vanuatu Vatu	Vatu de Vanuatu
+Venezuelan Bolivar	Venezuelan Bolivar	Bolívar venezuelano
+West African Franc	West African Franc	Franco CFA de BCEAO
+Yemeni Rial	Yemeni Rial	Rial iemenita
+Zambian Kwacha	Zambian Kwacha	Kwacha zambiano
+Honolulu	Honolulu	Honolulu
+Moscow	Moscow	Moscou
+Ho Chi Minh City	Ho Chi Minh City	Cidade de Ho Chi Minh
+South Georgia	South Georgia	Geórgia do Sul
+Kathmandu	Kathmandu	Katmandu
+Yangon	Yangon	Rangum
+United States	United States	Estados Unidos
+United Kingdom	United Kingdom	Reino Unido
+France	France	França
+Germany	Germany	Alemanha
+Russia	Russia	Rússia
+United Arab Emirates	United Arab Emirates	Emirados Árabes Unidos
+India	India	Índia
+Vietnam	Vietnam	Vietnã
+Singapore	Singapore	Singapura
+Japan	Japan	Japão
+Australia	Australia	Austrália
+New Zealand	New Zealand	Nova Zelândia
+Los Angeles	Los Angeles	Los Angeles
+New York	New York	Nova York
+Chicago	Chicago	Chicago
+Denver	Denver	Denver
+London	London	Londres
+Paris	Paris	Paris
+Berlin	Berlin	Berlim
+Dubai	Dubai	Dubai
+Mumbai	Mumbai	Mumbai
+Tokyo	Tokyo	Tóquio
+Sydney	Sydney	Sydney
+Auckland	Auckland	Auckland
+Pago Pago	Pago Pago	Pago Pago
+Marquesas	Marquesas	Marquesas
+Gambier Islands	Gambier Islands	Gambier Islands
+Pitcairn	Pitcairn	Pitcairn
+Phoenix	Phoenix	Phoenix
+Bogota	Bogota	Bogotá
+San Juan	San Juan	Porto Rico
+Buenos Aires	Buenos Aires	Buenos Aires
+Accra	Accra	Acra
+Lagos	Lagos	Lagos
+Johannesburg	Johannesburg	Joanesburgo
+Nairobi	Nairobi	Nairóbi
+Tehran	Tehran	Teerã
+Muscat	Muscat	Mascate
+Kabul	Kabul	Cabul
+Karachi	Karachi	Karachi
+Dhaka	Dhaka	Dacca
+Eucla	Eucla	Eucla
+Darwin	Darwin	Darwin
+Brisbane	Brisbane	Brisbane
+Noumea	Noumea	Nouméa
+Tarawa	Tarawa	Taraua
+Apia	Apia	Apia
+Kiritimati	Kiritimati	Kiritimati
+Caribbean Guilder	Caribbean Guilder	Caribbean Guilder

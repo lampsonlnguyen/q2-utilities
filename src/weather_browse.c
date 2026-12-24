@@ -2,6 +2,7 @@
 #include "art.h"
 #include "http.h"
 #include "weather.h"
+#include "q2_lang.h"
 
 #include <errno.h>
 #include <math.h>
@@ -526,13 +527,20 @@ static int day_over(const char *date, time_t t, long offset) {
 
 static const char *day_name(int index, int fresh, const char *date, char *out, size_t cap) {
     struct tm tm = { 0 };
-    if (fresh && index == 0) return "Today";
-    if (fresh && index == 1) return "Tomorrow";
+    if (fresh && index == 0) return q2l_text("Today");
+    if (fresh && index == 1) return q2l_text("Tomorrow");
     if (sscanf(date, "%d-%d-%d", &tm.tm_year, &tm.tm_mon, &tm.tm_mday) != 3) return date;
     tm.tm_year -= 1900;
     tm.tm_mon -= 1;
     tm.tm_hour = 12;
     if (mktime(&tm) == (time_t)-1) return date;
+    static const char *const days[] = { "day:Sunday", "day:Monday", "day:Tuesday", "day:Wednesday", "day:Thursday",
+                                        "day:Friday", "day:Saturday" };
+    const char *said = q2l_text(days[tm.tm_wday]);
+    if (said != days[tm.tm_wday]) {
+        snprintf(out, cap, "%s %d", said, tm.tm_mday);
+        return out;
+    }
     strftime(out, cap, "%A %e", &tm);
     for (char *c = out; (c = strstr(c, "  "));) memmove(c, c + 1, strlen(c));
     return out;
@@ -542,12 +550,19 @@ static void updated_text(char *out, size_t cap, long at) {
     time_t t = (time_t)at;
     struct tm local;
     if (at <= 0 || !localtime_r(&t, &local)) {
-        snprintf(out, cap, "Not yet");
+        snprintf(out, cap, "%s", q2l_text("Not yet"));
         return;
     }
+    static const char *const months[] = { "mon:Jan", "mon:Feb", "mon:Mar", "mon:Apr", "mon:May", "mon:Jun",
+                                          "mon:Jul", "mon:Aug", "mon:Sep", "mon:Oct", "mon:Nov", "mon:Dec" };
+    const char *month = q2l_text(months[local.tm_mon]);
     if (is_today(t))
-        strftime(out, cap, "Today, %H:%M", &local);
-    else
+        snprintf(out, cap, "%s, %02d:%02d", q2l_text("Today"), local.tm_hour, local.tm_min);
+    else if (month != months[local.tm_mon]) {
+        char date[64];
+        snprintf(date, sizeof date, q2l_format("%d %s"), local.tm_mday, month);
+        snprintf(out, cap, "%s, %02d:%02d", date, local.tm_hour, local.tm_min);
+    } else
         strftime(out, cap, "%b %e, %H:%M", &local);
 }
 
@@ -561,10 +576,10 @@ static void snapshot(WeatherApp *app, int *pending, int *error) {
 
 /* Why a location has no weather: Wi-Fi off, no answer yet, or no answer at all. */
 static const char *why_none(int pending, int error) {
-    if (pending) return "Updating\xe2\x80\xa6";
-    if (error && !wifi_link()) return "Turn on Wi-Fi to get the weather";
-    if (error) return "Couldn't reach the weather service";
-    return "No weather yet";
+    if (pending) return q2l_text("Updating\xe2\x80\xa6");
+    if (error && !wifi_link()) return q2l_text("Turn on Wi-Fi to get the weather");
+    if (error) return q2l_text("Couldn't reach the weather service");
+    return q2l_text("No weather yet");
 }
 
 /* The first level: a row for each place, Settings last. A first Search row is the title bar's
@@ -573,30 +588,30 @@ static void page_menu(Reply *r) {
     WeatherApp app;
     int pending, error;
     snapshot(&app, &pending, &error);
-    char sub[192], temp[16], ctx[32];
+    char sub[320], temp[16], ctx[32];
 #ifdef WEATHER_INTEGRATED
     /* Use the native field on nested card pages rather than taking over the title bar. */
-    row(r, "list", "cities", "Find a City", "", "1");
+    row(r, "list", "cities", q2l_text("Find a City"), "", "1");
 #else
-    row(r, "search", "", "Find a City", "", "");
+    row(r, "search", "", q2l_text("Find a City"), "", "");
 #endif
     for (int i = 0; i < Q2_WEATHER_SLOTS; i++) {
         WeatherLocation *l = &app.locations[i];
-        const char *where = i ? "Saved City" : manual_home_enabled() ? "Home City" : "My Location";
+        const char *where = i ? q2l_text("Saved City") : manual_home_enabled() ? q2l_text("Home City") : q2l_text("My Location");
         if (!l->used) {
             if (error == WEATHER_CARD)
-                info(r, where, "Not Loaded");
+                info(r, where, q2l_text("Not Loaded"));
             else if (i)
-                row(r, "list", "cities", "Add a City", "Search for a place by name", "1");
+                row(r, "list", "cities", q2l_text("Add a City"), q2l_text("Search for a place by name"), "1");
             else
-                row(r, "list", "cities", "My Location",
-                    pending ? "Finding where you are\xe2\x80\xa6" : "Choose your Home City", "0");
+                row(r, "list", "cities", q2l_text("My Location"),
+                    pending ? q2l_text("Finding where you are\xe2\x80\xa6") : q2l_text("Choose your Home City"), "0");
             continue;
         }
         if (l->valid) {
             degrees(temp, sizeof temp, l->temperature_c);
             snprintf(sub, sizeof sub, "%s" DOT "%s %s", where, temp,
-                     weather_condition(l->weather_code));
+                     q2l_text(weather_condition(l->weather_code)));
             cover("location", ctx, sizeof ctx, i ? "1" : "0", l->weather_code);
         } else {
             snprintf(sub, sizeof sub, "%s" DOT "%s", where, why_none(pending, error));
@@ -604,12 +619,12 @@ static void page_menu(Reply *r) {
         }
         row(r, "list", "location", l->name, sub, ctx);
     }
-    row(r, "list", "settings", "Settings", "", "");
+    row(r, "list", "settings", q2l_text("Settings"), "", "");
     if (pending) snprintf(r->message, sizeof r->message, "refresh");
 #ifdef WEATHER_INTEGRATED
     /* Avoid live replacement of the first nested list while opening it. */
     r->message[0] = 0;
-    row(r, "action", "refresh", "Update Now", pending ? "Updating\xe2\x80\xa6" : "Refresh forecasts", "");
+    row(r, "action", "refresh", q2l_text("Update Now"), pending ? q2l_text("Updating\xe2\x80\xa6") : q2l_text("Refresh forecasts"), "");
 #endif
 }
 
@@ -619,23 +634,23 @@ static void page_location(Reply *r, const char *arg) {
     int pending, error, slot = atoi(arg) == 1;
     snapshot(&app, &pending, &error);
     WeatherLocation *l = &app.locations[slot];
-    char title[96], sub[192], hi[16], lo[16], name[48], ctx[64];
+    char title[192], sub[320], hi[16], lo[16], name[96], ctx[64];
     if (pending) snprintf(r->message, sizeof r->message, "refresh");
     if (!l->used) {
-        info(r, slot ? "No Saved City" : "Where you are isn't known",
-             slot ? "Add one from Weather's first page" : "Choose your Home City in Settings");
+        info(r, slot ? q2l_text("No Saved City") : q2l_text("Where you are isn't known"),
+             slot ? q2l_text("Add one from Weather's first page") : q2l_text("Choose your Home City in Settings"));
         return;
     }
     if (l->valid) {
         degrees(hi, sizeof hi, l->temperature_c);
-        snprintf(title, sizeof title, "%s %s", hi, weather_condition(l->weather_code));
+        snprintf(title, sizeof title, "%s %s", hi, q2l_text(weather_condition(l->weather_code)));
         /* Not beside a later day's reading: an update can come without a week. */
         if (l->forecast_valid && !day_over(l->days[0].date, l->updated_at, LAST_ZONE)) {
             degrees(hi, sizeof hi, l->days[0].high_c);
             degrees(lo, sizeof lo, l->days[0].low_c);
-            snprintf(sub, sizeof sub, "H %s  L %s" DOT "Humidity %d%%", hi, lo, l->humidity);
+            snprintf(sub, sizeof sub, q2l_format("H %s  L %s" DOT "Humidity %d%%"), hi, lo, l->humidity);
         } else
-            snprintf(sub, sizeof sub, "Humidity %d%%", l->humidity);
+            snprintf(sub, sizeof sub, q2l_format("Humidity %d%%"), l->humidity);
         cover("now", ctx, sizeof ctx, slot ? "1" : "0", l->weather_code);
         row(r, "info", "now", title, sub, ctx);
     } else
@@ -653,10 +668,10 @@ static void page_location(Reply *r, const char *arg) {
             degrees(hi, sizeof hi, d->high_c);
             degrees(lo, sizeof lo, d->low_c);
             if (d->precipitation_pct >= 0)
-                snprintf(sub, sizeof sub, "%s" DOT "%s / %s" DOT "Rain %d%%",
-                         weather_condition(d->weather_code), hi, lo, d->precipitation_pct);
+                snprintf(sub, sizeof sub, q2l_format("%s" DOT "%s / %s" DOT "Rain %d%%"),
+                         q2l_text(weather_condition(d->weather_code)), hi, lo, d->precipitation_pct);
             else
-                snprintf(sub, sizeof sub, "%s" DOT "%s / %s", weather_condition(d->weather_code),
+                snprintf(sub, sizeof sub, "%s" DOT "%s / %s", q2l_text(weather_condition(d->weather_code)),
                          hi, lo);
             snprintf(what, sizeof what, "%d %d", slot, i);
             cover("day", ctx, sizeof ctx, what, d->weather_code);
@@ -665,7 +680,7 @@ static void page_location(Reply *r, const char *arg) {
     }
     if (l->valid) {
         updated_text(sub, sizeof sub, l->updated_at);
-        row(r, "action", "refresh", pending ? "Updating\xe2\x80\xa6" : "Updated", sub, "");
+        row(r, "action", "refresh", pending ? q2l_text("Updating\xe2\x80\xa6") : q2l_text("Updated"), sub, "");
     }
 }
 
@@ -685,13 +700,13 @@ static void result_rows(Reply *r, int slot, const char *query) {
     pthread_mutex_unlock(&state_mutex);
     if (!said[0] || (query && strcmp(query, said))) return;
     if (pending) {
-        info(r, "Searching\xe2\x80\xa6", "");
+        info(r, q2l_text("Searching\xe2\x80\xa6"), "");
         snprintf(r->message, sizeof r->message, "refresh");
         return;
     }
     if (count <= 0) {
-        info(r, count < 0 ? "Could not search" : "No place has that name",
-             !wifi_link() ? "Turn on Wi-Fi to search" : count < 0 ? "Try again" : "Check the spelling");
+        info(r, count < 0 ? q2l_text("Could not search") : q2l_text("No place has that name"),
+             !wifi_link() ? q2l_text("Turn on Wi-Fi to search") : count < 0 ? q2l_text("Try again") : q2l_text("Check the spelling"));
         return;
     }
     for (int i = 0; i < count; ++i) {
@@ -712,7 +727,7 @@ static void page_cities(Reply *r, const char *slot_arg, const char *query) {
     pthread_mutex_lock(&state_mutex);
     snprintf(box, sizeof box, "%s", rt.search);
     pthread_mutex_unlock(&state_mutex);
-    row(r, "field", "cities", "City name:", box[0] ? box : "Type a place to search for",
+    row(r, "field", "cities", q2l_text("City name:"), box[0] ? box : q2l_text("Type a place to search for"),
         slot ? "1" : "0");
     result_rows(r, slot, NULL);
 }
@@ -723,30 +738,30 @@ static void page_settings(Reply *r) {
     snapshot(&app, &pending, &error);
     int manual = manual_home_enabled();
     char sub[160];
-    row(r, "action", "units", "Temperature", rt.units_f ? "Fahrenheit" : "Celsius", "");
-    row(r, "list", "cities", "Home City",
+    row(r, "action", "units", q2l_text("Temperature"), rt.units_f ? q2l_text("Fahrenheit") : q2l_text("Celsius"), "");
+    row(r, "list", "cities", q2l_text("Home City"),
         manual && app.locations[0].used ? app.locations[0].name
-            : manual && error == WEATHER_CARD ? "Not Loaded" : "Automatic, from your Wi-Fi",
+            : manual && error == WEATHER_CARD ? q2l_text("Not Loaded") : q2l_text("Automatic, from your Wi-Fi"),
         "0");
     if (manual)
-        row(r, "action", "autohome", "Find My Location Automatically",
-            "By your internet address, not GPS", "");
-    row(r, "list", "cities", "Saved City",
-        app.locations[1].used ? app.locations[1].name : error == WEATHER_CARD ? "Not Loaded" : "None", "1");
-    if (app.locations[1].used) row(r, "action", "clear", "Remove Saved City", "", "");
+        row(r, "action", "autohome", q2l_text("Find My Location Automatically"),
+            q2l_text("By your internet address, not GPS"), "");
+    row(r, "list", "cities", q2l_text("Saved City"),
+        app.locations[1].used ? app.locations[1].name : error == WEATHER_CARD ? q2l_text("Not Loaded") : q2l_text("None"), "1");
+    if (app.locations[1].used) row(r, "action", "clear", q2l_text("Remove Saved City"), "", "");
     long last = app.locations[0].updated_at > app.locations[1].updated_at
                     ? app.locations[0].updated_at
                     : app.locations[1].updated_at;
     updated_text(sub, sizeof sub, last);
-    row(r, "action", "refresh", pending ? "Updating\xe2\x80\xa6" : "Update Now", sub, "");
+    row(r, "action", "refresh", pending ? q2l_text("Updating\xe2\x80\xa6") : q2l_text("Update Now"), sub, "");
     if (error == WEATHER_CARD)
-        info(r, "Cities not loaded", "Check the SD card");
+        info(r, q2l_text("Cities not loaded"), q2l_text("Check the SD card"));
     else if (error && !pending && !wifi_link())
-        info(r, "Wi-Fi is off", "Weather shows what it last got");
+        info(r, q2l_text("Wi-Fi is off"), q2l_text("Weather shows what it last got"));
     else if (error && !pending)
-        info(r, "Last update failed", "Details in .utilities/weather/weather.log");
-    info(r, "Forecasts", "Open-Meteo" DOT "MET Norway, CC BY 4.0");
-    info(r, "Places", "Open-Meteo" DOT "OpenStreetMap, ODbL");
+        info(r, q2l_text("Last update failed"), "Details in .utilities/weather/weather.log");
+    info(r, q2l_text("Forecasts"), "Open-Meteo" DOT "MET Norway, CC BY 4.0");
+    info(r, q2l_text("Places"), "Open-Meteo" DOT "OpenStreetMap, ODbL");
     /* asked again every 2 s, so a choice's subtitle and an update show at once */
     snprintf(r->message, sizeof r->message, "refresh");
 }
@@ -769,7 +784,7 @@ static void save_city(Reply *r, const char *arg) {
     }
     pthread_mutex_unlock(&state_mutex);
     if (!found) {
-        snprintf(r->message, sizeof r->message, "Search again: the results changed");
+        snprintf(r->message, sizeof r->message, "%s", q2l_text("Search again: the results changed"));
         return;
     }
     pthread_mutex_lock(&state_mutex);
@@ -787,10 +802,10 @@ static void save_city(Reply *r, const char *arg) {
     pthread_mutex_unlock(&state_mutex);
     if (good) {
         refresh();
-        snprintf(r->message, sizeof r->message, "%.60s is your %s", city,
-                 slot ? "Saved City" : "Home City");
+        snprintf(r->message, sizeof r->message, q2l_format("%.60s is your %s"), city,
+                 slot ? q2l_text("Saved City") : q2l_text("Home City"));
     } else
-        snprintf(r->message, sizeof r->message, "Can't save that place");
+        snprintf(r->message, sizeof r->message, "%s", q2l_text("Can't save that place"));
 }
 
 /* The first page asked for again (it's reopened, or its 2 s refresh while updating): a new update
@@ -848,13 +863,13 @@ static void handle(char **args, int count, Reply *r) {
         else rt.app.locations[1] = before;
         pthread_mutex_unlock(&state_mutex);
         snprintf(r->message, sizeof r->message,
-                 good ? "Saved City removed" : "Can't remove the Saved City");
+                 good ? q2l_text("Saved City removed") : q2l_text("Can't remove the Saved City"));
     } else if (!strcmp(op, "autohome")) {
         if (unlink(R(MANUAL_HOME_PATH)) && errno != ENOENT) {
-            snprintf(r->message, sizeof r->message, "Can't change the Home City");
+            snprintf(r->message, sizeof r->message, "%s", q2l_text("Can't change the Home City"));
         } else {
             refresh();
-            snprintf(r->message, sizeof r->message, "Finding your location");
+            snprintf(r->message, sizeof r->message, "%s", q2l_text("Finding your location"));
         }
     } else if (!strcmp(op, "units")) {
         /* The menu thread owns the preference. Publish it only after the rename. */
@@ -862,7 +877,7 @@ static void handle(char **args, int count, Reply *r) {
         if (save_units(next))
             rt.units_f = next;
         else
-            snprintf(r->message, sizeof r->message, "Could not save temperature units");
+            snprintf(r->message, sizeof r->message, "%s", q2l_text("Could not save temperature units"));
     } else if (!strcmp(op, "refresh")) {
         refresh();
     } else
@@ -881,7 +896,7 @@ static int send_all(int fd, const char *data, size_t len) {
 }
 
 static void answer_request(int socket_fd, const char *input) {
-    char request[WIRE_MAX + 1], header[512], msg[384];
+    char request[WIRE_MAX + 1], header[1024], msg[800];
     Reply reply = { 0 };
     struct timeval timeout = { 5, 0 };
     setsockopt(socket_fd, SOL_SOCKET, SO_RCVTIMEO, &timeout, sizeof timeout);
@@ -929,6 +944,7 @@ int main(void) {
     signal(SIGINT, stop_server);
     signal(SIGTERM, stop_server);
     signal(SIGPIPE, SIG_IGN);
+    q2l_init_menu(getenv("Q2_LANG_DATA") ? getenv("Q2_LANG_DATA") : "/mnt/data", q2_app_path("lang"));
     weather_init(&rt.app);
     load_state();
     if (rt.unread) rt.error = WEATHER_CARD;

@@ -1,0 +1,716 @@
+# 한국어
+Utilities	Utilities	유틸리티
+Calendar	Calendar	캘린더
+Previous	Previous	이전
+Today	Today	오늘
+Tomorrow	Tomorrow	내일
+Day	Day	낮
+Night	Night	밤
+Offline	Offline	오프라인
+No Connection	No Connection	연결 없음
+Try Again	Try Again	다시 시도
+Disconnect	Disconnect	연결 해제
+Unavailable	Unavailable	사용할 수 없음
+Stop	Stop	중지
+Running	Running	실행 중
+End	End	끝
+Preview	Preview	미리듣기
+Weather	Weather	날씨
+Playing	Playing	재생 중
+Searching…	Searching…	검색 중…
+Overcast	Overcast	흐림
+Drizzle	Drizzle	이슬비
+Rain	Rain	비
+Snow	Snow	눈
+Snow showers	Snow showers	소낙눈
+Energy	Energy	에너지
+Speed	Speed	속도
+Time	Time	시간
+Temperature	Temperature	온도
+Skip	Skip	건너뛰기
+Lap	Lap	랩
+No Events	No Events	일정 없음
+Delete Task	Delete Task	할 일 삭제
+Updated	Updated	업데이트됨
+Saved	Saved	저장됨
+Reset	Reset	초기화
+Pause	Pause	일시정지
+Cancel	Cancel	취소
+Save	Save	저장
+Delete	Delete	삭제
+Done	Done	완료
+None	None	없음
+Song	Song	노래
+Settings	Settings	설정
+Connected	Connected	연결됨
+Paused	Paused	일시정지
+Frequency	Frequency	주파수
+Brightness	Brightness	휘도
+Places	Places	장소
+Resume	Resume	재개
+Start	Start	시작
+Stopped	Stopped	중지됨
+Next	Next	다음
+clip:Start	clip:Start	시작
+clip:End	clip:End	끝
+World Clock	World Clock	세계 시계
+Stopwatch	Stopwatch	스톱워치
+Timer	Timer	타이머
+To-Do List	To-Do List	할 일 목록
+Unit Converter	Unit Converter	단위 변환기
+Currency Converter	Currency Converter	환율 변환기
+Metronome	Metronome	메트로놈
+Date Calculator	Date Calculator	날짜 계산기
+Binary Calculator	Binary Calculator	이진 계산기
+Engineering	Engineering	공학
+Event Counter	Event Counter	이벤트 카운터
+Random Generator	Random Generator	난수 생성기
+Timer Ringtone	Timer Ringtone	타이머 벨소리
+Edit Ringtone	Edit Ringtone	벨소리 편집
+Choose Song	Choose Song	노래 선택
+Preview Ringtone	Preview Ringtone	벨소리 미리듣기
+Clear Ringtone	Clear Ringtone	벨소리 지우기
+No Ringtone	No Ringtone	벨소리 없음
+Set Timer	Set Timer	타이머 설정
+Add Time Zone	Add Time Zone	시간대 추가
+Sync Now	Sync Now	지금 동기화
+Swap	Swap	바꾸기
+Updating	Updating	업데이트 중
+Get Rates	Get Rates	환율 받기
+Rates of %s	Rates of %s	%s 환율
+Roll	Roll	굴리기
+1 Die	1 Die	주사위 1개
+2 Dice	2 Dice	주사위 2개
+Flip	Flip	던지기
+Dice	Dice	주사위
+Coin	Coin	동전
+Heads	Heads	앞면
+Tails	Tails	뒷면
+Ohm's Law	Ohm's Law	옴의 법칙
+Dismiss	Dismiss	닫기
+Mark Open	Mark Open	미완료로 표시
+Mark Done	Mark Done	완료로 표시
+Reset Counter?	Reset Counter?	카운터를 초기화할까요?
+Same time as %s	Same time as %s	%s와 같은 시간
+Daylight Saving	Daylight Saving	서머타임
+Standard Time	Standard Time	표준시
+Break	Break	휴식
+Focus	Focus	집중
+Runs About	Runs About	예상 지속 시간
+Ideal, without losses	Ideal, without losses	손실 없는 이상값
+Generate	Generate	생성
+Number	Number	숫자
+Not Saved	Not Saved	저장 안 됨
+Not Loaded	Not Loaded	불러오지 못함
+Decimal	Decimal	10진
+No Rate for %s	No Rate for %s	%s 환율 없음
+Resistance	Resistance	저항
+Time's Up	Time's Up	시간 종료
+Digital	Digital	디지털
+Analog	Analog	아날로그
+Hybrid	Hybrid	하이브리드
+That did not work	That did not work	실패했습니다
+Playing the preview	Playing the preview	미리듣기 재생 중
+Preparing audio	Preparing audio	오디오 준비 중
+No waveform	No waveform	파형 없음
+Task name	Task name	할 일 이름
+Not Connected	Not Connected	연결 안 됨
+Working	Working	작업 중
+Synced	Synced	동기화됨
+Authorize on Your Phone	Authorize on Your Phone	휴대폰에서 승인하세요
+Beats	Beats	박자
+Tap	Tap	탭
+Mute	Mute	음소거
+Unmute	Unmute	음소거 해제
+Muted	Muted	음소거됨
+Not yet	Not yet	아직 없음
+No weather yet	No weather yet	아직 날씨가 없습니다
+Find a City	Find a City	도시 찾기
+Saved City	Saved City	저장한 도시
+Home City	Home City	홈 도시
+My Location	My Location	내 위치
+Add a City	Add a City	도시 추가
+Update Now	Update Now	지금 업데이트
+Humidity	Humidity	습도
+Could not search	Could not search	검색하지 못했습니다
+No place has that name	No place has that name	그런 이름의 장소가 없습니다
+Check the spelling	Check the spelling	철자를 확인하세요
+Search for a place by name	Search for a place by name	이름으로 장소 검색
+Wi-Fi is off	Wi-Fi is off	Wi-Fi가 꺼져 있음
+Turn on Wi-Fi to get the weather	Turn on Wi-Fi to get the weather	날씨를 받으려면 Wi-Fi를 켜세요
+Couldn't reach the weather service	Couldn't reach the weather service	날씨 서비스에 연결할 수 없음
+Check the SD card	Check the SD card	SD 카드를 확인하세요
+Last update failed	Last update failed	지난 업데이트 실패
+Forecasts	Forecasts	예보
+Clear	Clear	맑음
+Mostly clear	Mostly clear	대체로 맑음
+Partly cloudy	Partly cloudy	구름 조금
+Cloudy	Cloudy	흐림
+Showers	Showers	소나기
+Thunderstorms	Thunderstorms	뇌우
+Fog	Fog	안개
+Automatic, from your Wi-Fi	Automatic, from your Wi-Fi	자동, Wi-Fi 기준
+Find My Location Automatically	Find My Location Automatically	내 위치 자동 찾기
+By your internet address, not GPS	By your internet address, not GPS	GPS가 아닌 인터넷 주소 기준
+Remove Saved City	Remove Saved City	저장한 도시 제거
+Choose your Home City	Choose your Home City	홈 도시를 선택하세요
+No Saved City	No Saved City	저장한 도시 없음
+Length	Length	길이
+Mass	Mass	질량
+Volume	Volume	부피
+Area	Area	면적
+Data	Data	데이터
+Data Rate	Data Rate	데이터 속도
+Pressure	Pressure	압력
+Force	Force	힘
+Torque	Torque	토크
+Fuel Economy	Fuel Economy	연비
+Angle	Angle	각도
+Flow	Flow	유량
+Density	Density	밀도
+Acceleration	Acceleration	가속도
+Electric Charge	Electric Charge	전하
+Magnetic Field	Magnetic Field	자기장
+Radiation Dose	Radiation Dose	방사선량
+Countdown running	Countdown running	카운트다운 중
+Paused / ready	Paused / ready	일시 정지 / 준비됨
+Keeps time while Utilities stays open	Keeps time while Utilities stays open	앱이 열려 있는 동안만 잽니다
+Must be above 0	Must be above 0	0보다 커야 합니다
+Below absolute zero	Below absolute zero	절대 영도 미만
+Divide by zero	Divide by zero	0으로 나눔
+Out of range	Out of range	범위를 벗어남
+Voltage	Voltage	전압
+Output	Output	출력
+Capacity	Capacity	용량
+Battery	Battery	배터리
+Task	Task	할 일
+New Task	New Task	새 할 일
+Delete Task?	Delete Task?	할 일을 삭제할까요?
+Calculator	Calculator	계산기
+Current	Current	전류
+Load	Load	부하
+Power	Power	전력
+Light	Light	조도
+Silent: No Ringtone Saved	Silent: No Ringtone Saved	벨소리 없음: 무음
+Divider	Divider	전압 분배
+Cleared	Cleared	벨소리를 지웠습니다
+Connect Google Calendar	Connect Google Calendar	Google 캘린더 연결
+Ringtone Editor	Ringtone Editor	벨소리 편집
+Not readable, or shorter than 5 seconds	Not readable, or shorter than 5 seconds	5초보다 짧거나 읽을 수 없음
+Time elapsed	Time elapsed	시간이 다 됨
+Updating…	Updating…	업데이트 중…
+Working…	Working…	작업 중…
+Preparing audio…	Preparing audio…	오디오 준비 중…
+Input	Input	입력
+City name:	City name:	도시 이름:
+Type a place to search for	Type a place to search for	이름으로 장소 검색
+Disconnect?	Disconnect?	연결 해제?
+Total %d	Total %d	합계: %d
+Before:	Before:	이전:
+Counter %c	Counter %c	이벤트 카운터 %c
+Lap %u	Lap %u	랩 %u
+Heads %d	Heads %d	앞면 %d
+Tails %d	Tails %d	뒷면 %d
+Decimal %s	Decimal %s	10진 %s
+Hex %s	Hex %s	16진 %s
+Binary %s	Binary %s	바이너리 %s
+%s ahead of %s	%s ahead of %s	%2$s보다 %1$s 빠름
+%s behind %s	%s behind %s	%2$s보다 %1$s 늦음
+From Today, %s	From Today, %s	오늘부터, %s
+Last Synced: %s	Last Synced: %s	동기화: %s
+Last Synced: Never	Last Synced: Never	동기화: —
+%u of %u	%u of %u	%u / %u
+Finding where you are…	Finding where you are…	검색 중…
+Where you are isn't known	Where you are isn't known	내 위치
+Add one from Weather's first page	Add one from Weather's first page	도시 추가
+Choose your Home City in Settings	Choose your Home City in Settings	홈 도시를 선택하세요
+Turn on Wi-Fi to search	Turn on Wi-Fi to search	Wi-Fi가 꺼져 있음
+Refresh forecasts	Refresh forecasts	예보
+Try again	Try again	다시 시도
+Cities not loaded	Cities not loaded	불러오지 못함
+Weather shows what it last got	Weather shows what it last got	지난 업데이트 실패
+Search again: the results changed	Search again: the results changed	검색하지 못했습니다
+Can't save that place	Can't save that place	저장 안 됨
+Can't remove the Saved City	Can't remove the Saved City	저장 안 됨
+Can't change the Home City	Can't change the Home City	저장 안 됨
+Could not save temperature units	Could not save temperature units	저장 안 됨
+Saved City removed	Saved City removed	저장한 도시 없음
+Finding your location	Finding your location	검색 중…
+%.60s is your %s	%.60s is your %s	%.60s: %s
+H %s  L %s · Humidity %d%%	H %s  L %s · Humidity %d%%	%s / %s · 습도 %d%%
+Humidity %d%%	Humidity %d%%	습도 %d%%
+%s · %s / %s · Rain %d%%	%s · %s / %s · Rain %d%%	%s · %s / %s · 비 %d%%
+Weather unavailable - try again	Weather unavailable - try again	날씨를 볼 수 없음. 다시 시도하세요
+No Songs	No Songs	—
+Folder unavailable	Folder unavailable	사용할 수 없음
+key:Clear	key:Clear	지우기
+From	From	최소
+To	To	최대
+Kilometers	Kilometers	킬로미터
+Miles	Miles	마일
+Meters	Meters	미터
+Feet	Feet	피트
+Centimeters	Centimeters	센티미터
+Inches	Inches	인치
+Millimeters	Millimeters	밀리미터
+Yards	Yards	야드
+Nautical Miles	Nautical Miles	해리
+Micrometers	Micrometers	마이크로미터
+Nanometers	Nanometers	나노미터
+Points	Points	포인트
+Fathoms	Fathoms	패덤
+Furlongs	Furlongs	펄롱
+Astronomical Units	Astronomical Units	천문 단위
+Light-Years	Light-Years	광년
+Parsecs	Parsecs	파섹
+Kilograms	Kilograms	킬로그램
+Pounds	Pounds	파운드
+Grams	Grams	그램
+Ounces	Ounces	온스
+Milligrams	Milligrams	밀리그램
+Micrograms	Micrograms	마이크로그램
+Metric Tons	Metric Tons	메트릭 톤
+Stones	Stones	스톤
+Carats	Carats	캐럿
+Grains	Grains	그레인
+Troy Ounces	Troy Ounces	트로이 온스
+Celsius	Celsius	섭씨
+Fahrenheit	Fahrenheit	화씨
+Kelvin	Kelvin	켈빈
+Square Meters	Square Meters	제곱미터
+Square Feet	Square Feet	제곱피트
+Square Kilometers	Square Kilometers	제곱킬로미터
+Square Miles	Square Miles	제곱마일
+Hectares	Hectares	헥타르
+Acres	Acres	에이커
+Square Yards	Square Yards	제곱야드
+Square Centimeters	Square Centimeters	제곱센티미터
+Square Inches	Square Inches	제곱인치
+Liters	Liters	리터
+US Gallons	US Gallons	갤런
+Milliliters	Milliliters	밀리리터
+US Fluid Ounces	US Fluid Ounces	액량 온스
+US Cups	US Cups	컵
+US Pints	US Pints	파인트
+US Quarts	US Quarts	쿼트
+US Tablespoons	US Tablespoons	테이블스푼
+US Teaspoons	US Teaspoons	티스푼
+Metric Cups	Metric Cups	미터식 컵
+UK Gallons	UK Gallons	영국식 갤런
+UK Quarts	UK Quarts	영국 쿼트
+UK Fluid Ounces	UK Fluid Ounces	영국 액량 온스
+Cubic Meters	Cubic Meters	세제곱미터
+Cubic Centimeters	Cubic Centimeters	세제곱센티미터
+Cubic Feet	Cubic Feet	세제곱피트
+Cubic Inches	Cubic Inches	세제곱인치
+Cubic Yards	Cubic Yards	세제곱야드
+Oil Barrels	Oil Barrels	배럴
+Kilometers/Hour	Kilometers/Hour	시간당 킬로미터
+Miles/Hour	Miles/Hour	시간당 마일
+Meters/Second	Meters/Second	미터 매 초
+Knots	Knots	노트
+Speed of Light	Speed of Light	c
+Hours	Hours	시간
+Minutes	Minutes	분
+Seconds	Seconds	초
+Milliseconds	Milliseconds	밀리초
+Microseconds	Microseconds	마이크로초
+Nanoseconds	Nanoseconds	나노초
+Days	Days	일
+Weeks	Weeks	주
+Average Months	Average Months	Ø 개월
+Average Years	Average Years	Ø 년
+Decades	Decades	Dec
+Centuries	Centuries	세기
+Megabytes	Megabytes	메가바이트
+Bits	Bits	비트
+Bytes	Bytes	바이트
+Kilobits	Kilobits	킬로비트
+Kilobytes	Kilobytes	킬로바이트
+Megabits	Megabits	메가비트
+Gigabits	Gigabits	기가비트
+Gigabytes	Gigabytes	기가바이트
+Terabytes	Terabytes	테라바이트
+Petabytes	Petabytes	페타바이트
+Bar	Bar	바
+Pounds/Sq Inch	Pounds/Sq Inch	제곱인치당 파운드
+Pascals	Pascals	파스칼
+Hectopascals	Hectopascals	헥토파스칼
+Kilopascals	Kilopascals	킬로파스칼
+Megapascals	Megapascals	메가파스칼
+Millibars	Millibars	밀리바
+Atmospheres	Atmospheres	Atm
+mm of Mercury	mm of Mercury	수은주밀리미터
+Inches of Mercury	Inches of Mercury	수은주인치
+Kilojoules	Kilojoules	킬로줄
+Kilocalories	Kilocalories	킬로칼로리
+Joules	Joules	줄
+Calories	Calories	칼로리
+Kilowatt-Hours	Kilowatt-Hours	킬로와트시
+US Therms	US Therms	미국 섬
+Electronvolts	Electronvolts	전자볼트
+Kilowatts	Kilowatts	킬로와트
+Horsepower	Horsepower	마력
+Watts	Watts	와트
+Milliwatts	Milliwatts	밀리와트
+Megawatts	Megawatts	메가와트
+Newtons	Newtons	뉴턴
+Pounds-Force	Pounds-Force	파운드포스
+Newton-Meters	Newton-Meters	뉴턴미터
+Pound-Feet	Pound-Feet	Lbf⋅ft
+Degrees	Degrees	도
+Radians	Radians	라디안
+Arcminutes	Arcminutes	분각
+Arcseconds	Arcseconds	각초
+Turns	Turns	회전
+Hertz	Hertz	헤르츠
+Kilohertz	Kilohertz	킬로헤르츠
+Megahertz	Megahertz	메가헤르츠
+Gigahertz	Gigahertz	기가헤르츠
+US Miles/Gallon	US Miles/Gallon	갤런당 마일
+Liters/100 km	Liters/100 km	100킬로미터당 리터
+UK Miles/Gallon	UK Miles/Gallon	영국식 갤런당 마일
+Meters/Second Sq	Meters/Second Sq	미터 매 초 제곱
+Standard Gravity	Standard Gravity	중력가속도
+Lux	Lux	룩스
+Months	Months	개월
+Square Millimeters	Square Millimeters	mm²
+Feet/Second	Feet/Second	ft/s
+Centimeters/Second	Centimeters/Second	cm/s
+Mebibytes	Mebibytes	MiB
+Kibibytes	Kibibytes	KiB
+Gibibytes	Gibibytes	GiB
+Tebibytes	Tebibytes	TiB
+Pebibytes	Pebibytes	PiB
+Megabits/Second	Megabits/Second	Mbit/s
+Megabytes/Second	Megabytes/Second	MB/s
+Bits/Second	Bits/Second	bit/s
+Kilobits/Second	Kilobits/Second	kbit/s
+Kilobytes/Second	Kilobytes/Second	kB/s
+Mebibytes/Second	Mebibytes/Second	MiB/s
+Gigabits/Second	Gigabits/Second	Gbit/s
+Gigabytes/Second	Gigabytes/Second	GB/s
+Inches of Water	Inches of Water	inH2O
+Megajoules	Megajoules	MJ
+Watt-Hours	Watt-Hours	Wh
+Foot-Pounds	Foot-Pounds	ft-lbf
+BTU/Hour	BTU/Hour	BTU/h
+Foot-Pounds/Second	Foot-Pounds/Second	ft-lbf/s
+Kilonewtons	Kilonewtons	kN
+Kilograms-Force	Kilograms-Force	kgf
+Grams-Force	Grams-Force	gf
+Ounces-Force	Ounces-Force	ozf
+Pound-Inches	Pound-Inches	lbf-in
+Ounce-Inches	Ounce-Inches	ozf-in
+Kilogram-Meters	Kilogram-Meters	kgf-m
+Kilogram-Centimeters	Kilogram-Centimeters	kgf-cm
+Milliradians	Milliradians	mrad
+Gradians	Gradians	gon
+Radians/Second	Radians/Second	rad/s
+Kilometers/Liter	Kilometers/Liter	km/L
+Kilograms/Cubic m	Kilograms/Cubic m	kg/m³
+Pounds/Cubic Foot	Pounds/Cubic Foot	lb/ft³
+Grams/Cubic cm	Grams/Cubic cm	g/cm³
+Pounds/Cubic Inch	Pounds/Cubic Inch	lb/in³
+Pounds/US Gallon	Pounds/US Gallon	lb/gal (US)
+Liters/Minute	Liters/Minute	L/min
+US Gallons/Minute	US Gallons/Minute	gal/min (US)
+Liters/Second	Liters/Second	L/s
+Milliliters/Minute	Milliliters/Minute	mL/min
+Cubic Meters/Hour	Cubic Meters/Hour	m³/h
+Cubic Feet/Minute	Cubic Feet/Minute	ft³/min
+Feet/Second Sq	Feet/Second Sq	ft/s²
+Milliamp-Hours	Milliamp-Hours	mAh
+Coulombs	Coulombs	C
+Amp-Hours	Amp-Hours	Ah
+Foot-Candles	Foot-Candles	fc
+Nits	Nits	cd/m²
+Teslas	Teslas	T
+Milliteslas	Milliteslas	mT
+Microteslas	Microteslas	µT
+Millisieverts	Millisieverts	mSv
+Sieverts	Sieverts	Sv
+Microsieverts	Microsieverts	µSv
+Turns/Minute (RPM)	Turns/Minute (RPM)	RPM
+Beats/Minute (BPM)	Beats/Minute (BPM)	BPM
+UK Pints	UK Pints	pt (UK)
+US Tons	US Tons	t (US)
+UK Tons	UK Tons	t (UK)
+%dh	%dh	%d시간
+%dh %02dm	%dh %02dm	%d시간 %02d분
+%.3g min	%.3g min	%.3g분
+%.3g hours	%.3g hours	%.3g시간
+%.3g days	%.3g days	%.3g일
+%.3g years	%.3g years	%.3g년
++1 Day	+1 Day	+1일
+-1 Day	-1 Day	-1일
+%d sec	%d sec	%d초
+In %lld days	In %lld days	%lld일 후
+%lld days ago	%lld days ago	%lld일 전
+month:January	month:January	1월
+title:January	title:January	1월
+mon:Jan	mon:Jan	1월
+month:February	month:February	2월
+title:February	title:February	2월
+mon:Feb	mon:Feb	2월
+month:March	month:March	3월
+title:March	title:March	3월
+mon:Mar	mon:Mar	3월
+month:April	month:April	4월
+title:April	title:April	4월
+mon:Apr	mon:Apr	4월
+month:May	month:May	5월
+title:May	title:May	5월
+mon:May	mon:May	5월
+month:June	month:June	6월
+title:June	title:June	6월
+mon:Jun	mon:Jun	6월
+month:July	month:July	7월
+title:July	title:July	7월
+mon:Jul	mon:Jul	7월
+month:August	month:August	8월
+title:August	title:August	8월
+mon:Aug	mon:Aug	8월
+month:September	month:September	9월
+title:September	title:September	9월
+mon:Sep	mon:Sep	9월
+month:October	month:October	10월
+title:October	title:October	10월
+mon:Oct	mon:Oct	10월
+month:November	month:November	11월
+title:November	title:November	11월
+mon:Nov	mon:Nov	11월
+month:December	month:December	12월
+title:December	title:December	12월
+mon:Dec	mon:Dec	12월
+day:Monday	day:Monday	월요일
+wd:Mon	wd:Mon	월
+col:Mo	col:Mo	월
+day:Tuesday	day:Tuesday	화요일
+wd:Tue	wd:Tue	화
+col:Tu	col:Tu	화
+day:Wednesday	day:Wednesday	수요일
+wd:Wed	wd:Wed	수
+col:We	col:We	수
+day:Thursday	day:Thursday	목요일
+wd:Thu	wd:Thu	목
+col:Th	col:Th	목
+day:Friday	day:Friday	금요일
+wd:Fri	wd:Fri	금
+col:Fr	col:Fr	금
+day:Saturday	day:Saturday	토요일
+wd:Sat	wd:Sat	토
+col:Sa	col:Sa	토
+day:Sunday	day:Sunday	일요일
+wd:Sun	wd:Sun	일
+col:Su	col:Su	일
+AM	AM	AM
+PM	PM	PM
+%d %s %d	%d %s %d	%3$d년 %2$s %1$d일
+%d %s	%d %s	%2$s %1$d일
+title:%s %d	title:%s %d	%2$d년 %1$s
+US Dollar	US Dollar	미국 달러
+Euro	Euro	유로
+British Pound	British Pound	영국 파운드
+Japanese Yen	Japanese Yen	일본 엔화
+Chinese Yuan	Chinese Yuan	중국 위안화
+Vietnamese Dong	Vietnamese Dong	베트남 동
+South Korean Won	South Korean Won	대한민국 원
+Australian Dollar	Australian Dollar	호주 달러
+Canadian Dollar	Canadian Dollar	캐나다 달러
+Singapore Dollar	Singapore Dollar	싱가포르 달러
+Hong Kong Dollar	Hong Kong Dollar	홍콩 달러
+Taiwan Dollar	Taiwan Dollar	신 타이완 달러
+Thai Baht	Thai Baht	태국 바트
+Indian Rupee	Indian Rupee	인도 루피
+Swiss Franc	Swiss Franc	스위스 프랑
+Mexican Peso	Mexican Peso	멕시코 페소
+Philippine Peso	Philippine Peso	필리핀 페소
+Malaysian Ringgit	Malaysian Ringgit	말레이시아 링깃
+Indonesian Rupiah	Indonesian Rupiah	인도네시아 루피아
+NZ Dollar	NZ Dollar	뉴질랜드 달러
+Afghan Afghani	Afghan Afghani	아프가니스탄 아프가니
+Albanian Lek	Albanian Lek	알바니아 레크
+Algerian Dinar	Algerian Dinar	알제리 디나르
+Angolan Kwanza	Angolan Kwanza	앙골라 콴자
+Argentine Peso	Argentine Peso	아르헨티나 페소
+Armenian Dram	Armenian Dram	아르메니아 드람
+Aruban Florin	Aruban Florin	아루바 플로린
+Azerbaijani Manat	Azerbaijani Manat	아제르바이잔 마나트
+Bahamian Dollar	Bahamian Dollar	바하마 달러
+Bahraini Dinar	Bahraini Dinar	바레인 디나르
+Bangladeshi Taka	Bangladeshi Taka	방글라데시 타카
+Barbadian Dollar	Barbadian Dollar	바베이도스 달러
+Belarusian Ruble	Belarusian Ruble	벨라루스 루블
+Belize Dollar	Belize Dollar	벨리즈 달러
+Bermudian Dollar	Bermudian Dollar	버뮤다 달러
+Bhutan Ngultrum	Bhutan Ngultrum	부탄 눌투눔
+Bolivian Boliviano	Bolivian Boliviano	볼리비아 볼리비아노
+Bosnian Mark	Bosnian Mark	보스니아-헤르체고비나 태환 마르크
+Botswana Pula	Botswana Pula	보츠와나 풀라
+Brazilian Real	Brazilian Real	브라질 레알
+Brunei Dollar	Brunei Dollar	부루나이 달러
+Burundian Franc	Burundian Franc	부룬디 프랑
+Cambodian Riel	Cambodian Riel	캄보디아 리엘
+Cape Verde	Cape Verde	카보 베르데
+Cayman Dollar	Cayman Dollar	케이맨 제도 달러
+Central Africa	Central Africa	중앙아프리카 CFA 프랑
+CFP Franc	CFP Franc	CFP 프랑
+Chilean Peso	Chilean Peso	칠레 페소
+Colombian Peso	Colombian Peso	콜롬비아 페소
+Comorian Franc	Comorian Franc	코모르 프랑
+Congolese Franc	Congolese Franc	콩고 프랑
+Costa Rican Colon	Costa Rican Colon	코스타리카 콜론
+Cuban Peso	Cuban Peso	쿠바 페소
+Czech Koruna	Czech Koruna	체코 코루나
+Danish Krone	Danish Krone	덴마크 크로네
+Djibouti Franc	Djibouti Franc	지부티 프랑
+Dominican Peso	Dominican Peso	도미니카 페소
+East Caribbean	East Caribbean	동카리브 달러
+Egyptian Pound	Egyptian Pound	이집트 파운드
+Eritrean Nakfa	Eritrean Nakfa	에리트리아 나크파
+Eswatini Lilangeni	Eswatini Lilangeni	스와질란드 릴랑게니
+Ethiopian Birr	Ethiopian Birr	에티오피아 비르
+Falkland Pound	Falkland Pound	포클랜드제도 파운드
+Fijian Dollar	Fijian Dollar	피지 달러
+Gambian Dalasi	Gambian Dalasi	감비아 달라시
+Georgian Lari	Georgian Lari	조지아 라리
+Ghanaian Cedi	Ghanaian Cedi	가나 세디
+Gibraltar Pound	Gibraltar Pound	지브롤터 파운드
+Guatemala	Guatemala	과테말라
+Guinean Franc	Guinean Franc	기니 프랑
+Guyanese Dollar	Guyanese Dollar	가이아나 달러
+Haitian Gourde	Haitian Gourde	아이티 구르드
+Honduran Lempira	Honduran Lempira	온두라스 렘피라
+Hungarian Forint	Hungarian Forint	헝가리 포린트
+Icelandic Krona	Icelandic Krona	아이슬란드 크로나
+Iranian Rial	Iranian Rial	이란 리얄
+Iraqi Dinar	Iraqi Dinar	이라크 디나르
+Israeli Shekel	Israeli Shekel	이스라엘 신권 세켈
+Jamaican Dollar	Jamaican Dollar	자메이카 달러
+Jordanian Dinar	Jordanian Dinar	요르단 디나르
+Kazakh Tenge	Kazakh Tenge	카자흐스탄 텡게
+Kenyan Shilling	Kenyan Shilling	케냐 실링
+Kuwaiti Dinar	Kuwaiti Dinar	쿠웨이트 디나르
+Kyrgyz Som	Kyrgyz Som	키르기스스탄 솜
+Lao Kip	Lao Kip	라오스 키프
+Lebanese Pound	Lebanese Pound	레바논 파운드
+Lesotho Loti	Lesotho Loti	레소토 로티
+Liberian Dollar	Liberian Dollar	라이베리아 달러
+Libyan Dinar	Libyan Dinar	리비아 디나르
+Macanese Pataca	Macanese Pataca	마카오 파타카
+Macedonian Denar	Macedonian Denar	마케도니아 디나르
+Malagasy Ariary	Malagasy Ariary	마다가스카르 아리아리
+Malawian Kwacha	Malawian Kwacha	말라위 콰차
+Maldivian Rufiyaa	Maldivian Rufiyaa	몰디브 제도 루피아
+Mauritania	Mauritania	모리타니 우기야
+Mauritian Rupee	Mauritian Rupee	모리셔스 루피
+Moldovan Leu	Moldovan Leu	몰도바 레이
+Mongolian Tugrik	Mongolian Tugrik	몽골 투그릭
+Moroccan Dirham	Moroccan Dirham	모로코 디르함
+Mozambique	Mozambique	모잠비크 메티칼
+Myanmar Kyat	Myanmar Kyat	미얀마 키얏
+Namibian Dollar	Namibian Dollar	나미비아 달러
+Nepalese Rupee	Nepalese Rupee	네팔 루피
+Nicaragua	Nicaragua	니카라과 코르도바
+Nigerian Naira	Nigerian Naira	나이지리아 나이라
+Norwegian Krone	Norwegian Krone	노르웨이 크로네
+Omani Rial	Omani Rial	오만 리알
+Pakistani Rupee	Pakistani Rupee	파키스탄 루피
+Panama	Panama	파나마 발보아
+Papua Kina	Papua Kina	파푸아뉴기니 키나
+Paraguay Guarani	Paraguay Guarani	파라과이 과라니
+Peruvian Sol	Peruvian Sol	페루 솔
+Polish Zloty	Polish Zloty	폴란드 즈워티
+Qatari Riyal	Qatari Riyal	카타르 리얄
+Romanian Leu	Romanian Leu	루마니아 레우
+Russian Ruble	Russian Ruble	러시아 루블
+Rwandan Franc	Rwandan Franc	르완다 프랑
+Saint Helena	Saint Helena	세인트헬레나 파운드
+Samoan Tala	Samoan Tala	서 사모아 탈라
+Sao Tome Dobra	Sao Tome Dobra	상투메 프린시페 도브라
+Saudi Riyal	Saudi Riyal	사우디아라비아 리얄
+Serbian Dinar	Serbian Dinar	세르비아 디나르
+Seychelles Rupee	Seychelles Rupee	세이셸 루피
+Sierra Leone	Sierra Leone	시에라리온 리온
+Solomon Dollar	Solomon Dollar	솔로몬 제도 달러
+Somali Shilling	Somali Shilling	소말리아 실링
+South African Rand	South African Rand	남아프리카 랜드
+South Sudan	South Sudan	남수단 파운드
+Sri Lankan Rupee	Sri Lankan Rupee	스리랑카 루피
+Sudanese Pound	Sudanese Pound	수단 파운드
+Suriname Dollar	Suriname Dollar	수리남 달러
+Swedish Krona	Swedish Krona	스웨덴 크로나
+Syrian Pound	Syrian Pound	시리아 파운드
+Tajik Somoni	Tajik Somoni	타지키스탄 소모니
+Tanzanian Shilling	Tanzanian Shilling	탄자니아 실링
+Tongan Paanga	Tongan Paanga	통가 파앙가
+Trinidad Dollar	Trinidad Dollar	트리니다드 토바고 달러
+Tunisian Dinar	Tunisian Dinar	튀니지 디나르
+Turkish Lira	Turkish Lira	튀르키예 리라
+Turkmen Manat	Turkmen Manat	투르크메니스탄 마나트
+UAE Dirham	UAE Dirham	아랍에미리트 디르함
+Ugandan Shilling	Ugandan Shilling	우간다 실링
+Ukrainian Hryvnia	Ukrainian Hryvnia	우크라이나 그리브나
+Uruguayan Peso	Uruguayan Peso	우루과이 페소
+Uzbek Som	Uzbek Som	우즈베키스탄 숨
+Vanuatu Vatu	Vanuatu Vatu	바누아투 바투
+Venezuelan Bolivar	Venezuelan Bolivar	베네수엘라 볼리바르
+West African Franc	West African Franc	서아프리카 CFA 프랑
+Yemeni Rial	Yemeni Rial	예멘 리알
+Zambian Kwacha	Zambian Kwacha	잠비아 콰차
+Honolulu	Honolulu	호놀룰루
+Moscow	Moscow	모스크바
+Ho Chi Minh City	Ho Chi Minh City	사이공
+South Georgia	South Georgia	사우스조지아
+Kathmandu	Kathmandu	카트만두
+Yangon	Yangon	랑군
+United States	United States	미국
+United Kingdom	United Kingdom	영국
+France	France	프랑스
+Germany	Germany	독일
+Russia	Russia	러시아
+United Arab Emirates	United Arab Emirates	아랍에미리트
+India	India	인도
+Vietnam	Vietnam	베트남
+Singapore	Singapore	싱가포르
+Japan	Japan	일본
+Australia	Australia	오스트레일리아
+New Zealand	New Zealand	뉴질랜드
+Los Angeles	Los Angeles	로스앤젤레스
+New York	New York	뉴욕
+Chicago	Chicago	시카고
+Denver	Denver	덴버
+London	London	런던
+Paris	Paris	파리
+Berlin	Berlin	베를린
+Dubai	Dubai	두바이
+Mumbai	Mumbai	뭄바이
+Tokyo	Tokyo	도쿄
+Sydney	Sydney	시드니
+Auckland	Auckland	오클랜드
+Pago Pago	Pago Pago	파고파고
+Marquesas	Marquesas	마퀘사스
+Gambier Islands	Gambier Islands	감비어
+Pitcairn	Pitcairn	핏케언
+Phoenix	Phoenix	피닉스
+Bogota	Bogota	보고타
+San Juan	San Juan	푸에르토리코
+Buenos Aires	Buenos Aires	부에노스 아이레스
+Accra	Accra	아크라
+Lagos	Lagos	라고스
+Johannesburg	Johannesburg	요하네스버그
+Nairobi	Nairobi	나이로비
+Tehran	Tehran	테헤란
+Muscat	Muscat	무스카트
+Kabul	Kabul	카불
+Karachi	Karachi	카라치
+Dhaka	Dhaka	다카
+Eucla	Eucla	유클라
+Darwin	Darwin	다윈
+Brisbane	Brisbane	브리스베인
+Noumea	Noumea	누메아
+Tarawa	Tarawa	타라와
+Apia	Apia	아피아
+Kiritimati	Kiritimati	키리티마티
+Caribbean Guilder	Caribbean Guilder	Caribbean Guilder

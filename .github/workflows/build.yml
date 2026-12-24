@@ -49,7 +49,8 @@ jobs:
           unzip -t dist/.utilities.zip
           unzip -p dist/.utilities.zip .utilities/q2app | grep -Fx 'name=Utilities'
           unzip -p dist/.utilities.zip .utilities/q2app | grep -Fx 'row=library'
-          test "$(unzip -Z1 dist/.utilities.zip | sort)" = "$(printf '%s\n' .utilities/q2-utilities .utilities/q2-utilities-weather .utilities/q2app .utilities/run .utilities/icon.png .utilities/icon-40.png .utilities/pane.png $(printf '.utilities/weather/icons/%s.jpg\n' cloudy drizzle fog overcast partly rain showers snow snowshowers sunny thunder) | sort)"
+          test "$(unzip -Z1 dist/.utilities.zip | sort)" = "$(printf '%s\n' .utilities/q2-utilities .utilities/q2-utilities-weather .utilities/q2app .utilities/run .utilities/icon.png .utilities/icon-40.png .utilities/pane.png $(printf '.utilities/weather/icons/%s.jpg\n' cloudy drizzle fog overcast partly rain showers snow snowshowers sunny thunder) $(cd lang && printf '.utilities/lang/%s\n' *.q2l) | sort)"
+          test "$(ls lang/*.tsv | wc -l)" = "$(unzip -Z1 dist/.utilities.zip | grep -c '/lang/.*\.menu\.q2l$')"
           python3 - <<'PY'
           import struct, zipfile
           with zipfile.ZipFile("dist/.utilities.zip") as z:

@@ -1,0 +1,716 @@
+# العربية
+Utilities	Utilities	أدوات
+Calendar	Calendar	التقويم
+Previous	Previous	السابق
+Today	Today	اليوم
+Tomorrow	Tomorrow	غدًا
+Day	Day	نهار
+Night	Night	ليل
+Offline	Offline	غير متصل
+No Connection	No Connection	لا اتصال
+Try Again	Try Again	أعد المحاولة
+Disconnect	Disconnect	اقطع الاتصال
+Unavailable	Unavailable	غير متاح
+Stop	Stop	إيقاف
+Running	Running	قيد التشغيل
+End	End	النهاية
+Preview	Preview	معاينة
+Weather	Weather	الطقس
+Playing	Playing	التشغيل
+Searching…	Searching…	يبحث…
+Overcast	Overcast	غائم كليًا
+Drizzle	Drizzle	رذاذ
+Rain	Rain	مطر
+Snow	Snow	ثلج
+Snow showers	Snow showers	وابل ثلجي
+Energy	Energy	الطاقة
+Speed	Speed	السرعة
+Time	Time	الوقت
+Temperature	Temperature	الحرارة
+Skip	Skip	تخطى
+Lap	Lap	دورة
+No Events	No Events	لا أحداث
+Delete Task	Delete Task	احذف المهمة
+Updated	Updated	محدث
+Saved	Saved	محفوظ
+Reset	Reset	إعادة الضبط
+Pause	Pause	إيقاف مؤقت
+Cancel	Cancel	إلغاء
+Save	Save	حفظ
+Delete	Delete	حذف
+Done	Done	تم
+None	None	بلا
+Song	Song	الأغنية
+Settings	Settings	الإعدادات
+Connected	Connected	متصل
+Paused	Paused	متوقف مؤقتا
+Frequency	Frequency	التردد
+Brightness	Brightness	السطوع
+Places	Places	الأماكن
+Resume	Resume	استئناف
+Start	Start	بدء
+Stopped	Stopped	متوقف
+Next	Next	التالي
+clip:Start	clip:Start	البداية
+clip:End	clip:End	النهاية
+World Clock	World Clock	ساعة عالمية
+Stopwatch	Stopwatch	ساعة إيقاف
+Timer	Timer	مؤقت
+To-Do List	To-Do List	قائمة المهام
+Unit Converter	Unit Converter	محوّل الوحدات
+Currency Converter	Currency Converter	محوّل العملات
+Metronome	Metronome	بندول الإيقاع
+Date Calculator	Date Calculator	حاسبة التاريخ
+Binary Calculator	Binary Calculator	حاسبة ثنائية
+Engineering	Engineering	هندسة
+Event Counter	Event Counter	عدّاد الأحداث
+Random Generator	Random Generator	مولّد عشوائي
+Timer Ringtone	Timer Ringtone	نغمة المؤقت
+Edit Ringtone	Edit Ringtone	تعديل النغمة
+Choose Song	Choose Song	اختيار أغنية
+Preview Ringtone	Preview Ringtone	معاينة النغمة
+Clear Ringtone	Clear Ringtone	إزالة النغمة
+No Ringtone	No Ringtone	لا توجد نغمة
+Set Timer	Set Timer	ضبط المؤقت
+Add Time Zone	Add Time Zone	إضافة منطقة زمنية
+Sync Now	Sync Now	مزامنة الآن
+Swap	Swap	تبديل
+Updating	Updating	جارٍ التحديث
+Get Rates	Get Rates	جلب الأسعار
+Rates of %s	Rates of %s	أسعار %s
+Roll	Roll	ارمِ
+1 Die	1 Die	نرد واحد
+2 Dice	2 Dice	نردان
+Flip	Flip	اقلب
+Dice	Dice	نرد
+Coin	Coin	عملة
+Heads	Heads	صورة
+Tails	Tails	كتابة
+Ohm's Law	Ohm's Law	قانون أوم
+Dismiss	Dismiss	إغلاق
+Mark Open	Mark Open	غير منجزة
+Mark Done	Mark Done	منجزة
+Reset Counter?	Reset Counter?	تصفير العدّاد؟
+Same time as %s	Same time as %s	نفس توقيت %s
+Daylight Saving	Daylight Saving	توقيت صيفي
+Standard Time	Standard Time	توقيت قياسي
+Break	Break	استراحة
+Focus	Focus	تركيز
+Runs About	Runs About	يدوم نحو
+Ideal, without losses	Ideal, without losses	مثالي، دون فاقد
+Generate	Generate	توليد
+Number	Number	رقم
+Not Saved	Not Saved	لم يُحفظ
+Not Loaded	Not Loaded	لم يُحمّل
+Decimal	Decimal	عشري
+No Rate for %s	No Rate for %s	لا سعر لـ %s
+Resistance	Resistance	المقاومة
+Time's Up	Time's Up	انتهى الوقت
+Digital	Digital	رقمية
+Analog	Analog	تناظرية
+Hybrid	Hybrid	مزدوجة
+That did not work	That did not work	لم ينجح ذلك
+Playing the preview	Playing the preview	تشغيل المعاينة
+Preparing audio	Preparing audio	جارٍ تجهيز الصوت
+No waveform	No waveform	لا شكل موجي
+Task name	Task name	اسم المهمة
+Not Connected	Not Connected	غير متصل
+Working	Working	قيد العمل
+Synced	Synced	تمت المزامنة
+Authorize on Your Phone	Authorize on Your Phone	وافق على هاتفك
+Beats	Beats	النبضات
+Tap	Tap	انقر
+Mute	Mute	كتم
+Unmute	Unmute	تشغيل الصوت
+Muted	Muted	مكتوم
+Not yet	Not yet	ليس بعد
+No weather yet	No weather yet	لا يوجد طقس بعد
+Find a City	Find a City	البحث عن مدينة
+Saved City	Saved City	المدينة المحفوظة
+Home City	Home City	مدينتي
+My Location	My Location	موقعي
+Add a City	Add a City	إضافة مدينة
+Update Now	Update Now	تحديث الآن
+Humidity	Humidity	الرطوبة
+Could not search	Could not search	تعذّر البحث
+No place has that name	No place has that name	لا مكان بهذا الاسم
+Check the spelling	Check the spelling	تحقق من الإملاء
+Search for a place by name	Search for a place by name	ابحث عن مكان بالاسم
+Wi-Fi is off	Wi-Fi is off	Wi-Fi متوقف
+Turn on Wi-Fi to get the weather	Turn on Wi-Fi to get the weather	شغّل Wi-Fi لجلب الطقس
+Couldn't reach the weather service	Couldn't reach the weather service	تعذّر الوصول إلى خدمة الطقس
+Check the SD card	Check the SD card	تحقق من بطاقة SD
+Last update failed	Last update failed	فشل آخر تحديث
+Forecasts	Forecasts	التوقعات
+Clear	Clear	صافٍ
+Mostly clear	Mostly clear	صافٍ غالبًا
+Partly cloudy	Partly cloudy	غائم جزئيًا
+Cloudy	Cloudy	غائم
+Showers	Showers	زخات مطر
+Thunderstorms	Thunderstorms	عواصف رعدية
+Fog	Fog	ضباب
+Automatic, from your Wi-Fi	Automatic, from your Wi-Fi	تلقائي، من Wi-Fi
+Find My Location Automatically	Find My Location Automatically	تحديد موقعي تلقائيًا
+By your internet address, not GPS	By your internet address, not GPS	حسب عنوان الإنترنت، لا GPS
+Remove Saved City	Remove Saved City	إزالة المدينة المحفوظة
+Choose your Home City	Choose your Home City	اختر مدينتك
+No Saved City	No Saved City	لا مدينة محفوظة
+Length	Length	الطول
+Mass	Mass	الكتلة
+Volume	Volume	الحجم
+Area	Area	المساحة
+Data	Data	البيانات
+Data Rate	Data Rate	معدل البيانات
+Pressure	Pressure	الضغط
+Force	Force	القوة
+Torque	Torque	العزم
+Fuel Economy	Fuel Economy	استهلاك الوقود
+Angle	Angle	الزاوية
+Flow	Flow	التدفق
+Density	Density	الكثافة
+Acceleration	Acceleration	التسارع
+Electric Charge	Electric Charge	الشحنة الكهربائية
+Magnetic Field	Magnetic Field	المجال المغناطيسي
+Radiation Dose	Radiation Dose	جرعة الإشعاع
+Countdown running	Countdown running	العد التنازلي جارٍ
+Paused / ready	Paused / ready	متوقف / جاهز
+Keeps time while Utilities stays open	Keeps time while Utilities stays open	يعمل ما دام التطبيق مفتوحًا
+Must be above 0	Must be above 0	يجب أن يزيد على 0
+Below absolute zero	Below absolute zero	أقل من الصفر المطلق
+Divide by zero	Divide by zero	قسمة على صفر
+Out of range	Out of range	خارج النطاق
+Voltage	Voltage	الجهد
+Output	Output	الخرج
+Capacity	Capacity	السعة
+Battery	Battery	البطارية
+Task	Task	مهمة
+New Task	New Task	مهمة جديدة
+Delete Task?	Delete Task?	حذف المهمة؟
+Calculator	Calculator	الحاسبة
+Current	Current	التيار
+Load	Load	الحمل
+Power	Power	القدرة
+Light	Light	الإضاءة
+Silent: No Ringtone Saved	Silent: No Ringtone Saved	بلا نغمة: صامت
+Divider	Divider	مقسّم الجهد
+Cleared	Cleared	أزيلت النغمة
+Connect Google Calendar	Connect Google Calendar	ربط تقويم Google
+Ringtone Editor	Ringtone Editor	تعديل النغمة
+Not readable, or shorter than 5 seconds	Not readable, or shorter than 5 seconds	أقصر من 5 ثوانٍ أو غير مقروء
+Time elapsed	Time elapsed	انتهى الوقت
+Updating…	Updating…	جارٍ التحديث…
+Working…	Working…	قيد العمل…
+Preparing audio…	Preparing audio…	جارٍ تجهيز الصوت…
+Input	Input	الدخل
+City name:	City name:	اسم المدينة:
+Type a place to search for	Type a place to search for	ابحث عن مكان بالاسم
+Disconnect?	Disconnect?	اقطع الاتصال؟
+Total %d	Total %d	المجموع: %d
+Before:	Before:	السابق:
+Counter %c	Counter %c	عدّاد الأحداث %c
+Lap %u	Lap %u	دورة %u
+Heads %d	Heads %d	صورة %d
+Tails %d	Tails %d	كتابة %d
+Decimal %s	Decimal %s	عشري %s
+Hex %s	Hex %s	ست عشري %s
+Binary %s	Binary %s	ثنائي %s
+%s ahead of %s	%s ahead of %s	يسبق %2$s بـ %1$s
+%s behind %s	%s behind %s	متأخر عن %2$s بـ %1$s
+From Today, %s	From Today, %s	من اليوم، %s
+Last Synced: %s	Last Synced: %s	آخر مزامنة: %s
+Last Synced: Never	Last Synced: Never	آخر مزامنة: —
+%u of %u	%u of %u	%u من %u
+Finding where you are…	Finding where you are…	يبحث…
+Where you are isn't known	Where you are isn't known	موقعي
+Add one from Weather's first page	Add one from Weather's first page	إضافة مدينة
+Choose your Home City in Settings	Choose your Home City in Settings	اختر مدينتك
+Turn on Wi-Fi to search	Turn on Wi-Fi to search	Wi-Fi متوقف
+Refresh forecasts	Refresh forecasts	التوقعات
+Try again	Try again	أعد المحاولة
+Cities not loaded	Cities not loaded	لم يُحمّل
+Weather shows what it last got	Weather shows what it last got	فشل آخر تحديث
+Search again: the results changed	Search again: the results changed	تعذّر البحث
+Can't save that place	Can't save that place	لم يُحفظ
+Can't remove the Saved City	Can't remove the Saved City	لم يُحفظ
+Can't change the Home City	Can't change the Home City	لم يُحفظ
+Could not save temperature units	Could not save temperature units	لم يُحفظ
+Saved City removed	Saved City removed	لا مدينة محفوظة
+Finding your location	Finding your location	يبحث…
+%.60s is your %s	%.60s is your %s	%.60s: %s
+H %s  L %s · Humidity %d%%	H %s  L %s · Humidity %d%%	%s / %s · الرطوبة %d%%
+Humidity %d%%	Humidity %d%%	الرطوبة %d%%
+%s · %s / %s · Rain %d%%	%s · %s / %s · Rain %d%%	%s · %s / %s · مطر %d%%
+Weather unavailable - try again	Weather unavailable - try again	الطقس غير متاح. أعد المحاولة
+No Songs	No Songs	—
+Folder unavailable	Folder unavailable	غير متاح
+key:Clear	key:Clear	مسح
+From	From	الأدنى
+To	To	الأقصى
+Kilometers	Kilometers	كيلومتر
+Miles	Miles	ميل
+Meters	Meters	متر
+Feet	Feet	قدم
+Centimeters	Centimeters	سنتيمتر
+Inches	Inches	بوصة
+Millimeters	Millimeters	مليمتر
+Yards	Yards	ياردة
+Nautical Miles	Nautical Miles	ميل بحري
+Micrometers	Micrometers	ميكرومتر
+Nanometers	Nanometers	نانو متر
+Points	Points	نقطة
+Fathoms	Fathoms	قامة
+Furlongs	Furlongs	فرلنغ
+Astronomical Units	Astronomical Units	وحدة فلكية
+Light-Years	Light-Years	سنة ضوئية
+Parsecs	Parsecs	فرسخ فلكي
+Kilograms	Kilograms	كيلوغرام
+Pounds	Pounds	رطل
+Grams	Grams	غرام
+Ounces	Ounces	أونصة
+Milligrams	Milligrams	مليغرام
+Micrograms	Micrograms	ميكروغرام
+Metric Tons	Metric Tons	طن متري
+Stones	Stones	ستون
+Carats	Carats	قيراط
+Grains	Grains	قمحة
+Troy Ounces	Troy Ounces	أونصة ترويسية
+Celsius	Celsius	درجة مئوية
+Fahrenheit	Fahrenheit	درجة فهرنهايت
+Kelvin	Kelvin	درجة كلفن
+Square Meters	Square Meters	متر مربع
+Square Feet	Square Feet	قدم مربعة
+Square Kilometers	Square Kilometers	كيلومتر مربع
+Square Miles	Square Miles	ميل مربع
+Hectares	Hectares	هكتار
+Acres	Acres	فدان
+Square Yards	Square Yards	ياردة مربعة
+Square Centimeters	Square Centimeters	سنتيمتر مربع
+Square Inches	Square Inches	بوصة مربعة
+Liters	Liters	لتر
+US Gallons	US Gallons	غالون
+Milliliters	Milliliters	مليلتر
+US Fluid Ounces	US Fluid Ounces	أونصة سائلة
+US Cups	US Cups	كوب
+US Pints	US Pints	باينت
+US Quarts	US Quarts	ربع غالون
+US Tablespoons	US Tablespoons	ملعقة كبيرة
+US Teaspoons	US Teaspoons	ملعقة صغيرة
+Metric Cups	Metric Cups	كوب متري
+UK Gallons	UK Gallons	غالون إمبراطوري
+UK Quarts	UK Quarts	ربع غالون إمبراطوري
+UK Fluid Ounces	UK Fluid Ounces	أونصة سائلة إمبراطورية
+Cubic Meters	Cubic Meters	متر مكعب
+Cubic Centimeters	Cubic Centimeters	سنتيمتر مكعب
+Cubic Feet	Cubic Feet	قدم مكعبة
+Cubic Inches	Cubic Inches	بوصة مكعبة
+Cubic Yards	Cubic Yards	ياردة مكعبة
+Oil Barrels	Oil Barrels	برميل
+Kilometers/Hour	Kilometers/Hour	كيلومتر في الساعة
+Miles/Hour	Miles/Hour	ميل في الساعة
+Meters/Second	Meters/Second	متر في الثانية
+Knots	Knots	عقدة
+Speed of Light	Speed of Light	c
+Hours	Hours	ساعات
+Minutes	Minutes	دقيقة
+Seconds	Seconds	ثانية
+Milliseconds	Milliseconds	ملي ثانية
+Microseconds	Microseconds	ميكروثانية
+Nanoseconds	Nanoseconds	نانو ثانية
+Days	Days	أيام
+Weeks	Weeks	أسابيع
+Average Months	Average Months	Ø شهور
+Average Years	Average Years	Ø سنوات
+Decades	Decades	عقود
+Centuries	Centuries	قرون
+Megabytes	Megabytes	ميغابايت
+Bits	Bits	بت
+Bytes	Bytes	بايت
+Kilobits	Kilobits	كيلوبت
+Kilobytes	Kilobytes	كيلوبايت
+Megabits	Megabits	ميغابت
+Gigabits	Gigabits	غيغابت
+Gigabytes	Gigabytes	غيغابايت
+Terabytes	Terabytes	تيرابايت
+Petabytes	Petabytes	بيتابايت
+Bar	Bar	بار
+Pounds/Sq Inch	Pounds/Sq Inch	رطل لكل بوصة مربعة
+Pascals	Pascals	باسكال
+Hectopascals	Hectopascals	هكتوباسكال
+Kilopascals	Kilopascals	كيلوباسكال
+Megapascals	Megapascals	ميغاباسكال
+Millibars	Millibars	ملي بار
+Atmospheres	Atmospheres	وحدة الضغط الجوي
+mm of Mercury	mm of Mercury	مليمتر زئبقي
+Inches of Mercury	Inches of Mercury	بوصة زئبقية
+Kilojoules	Kilojoules	كيلو جول
+Kilocalories	Kilocalories	كيلو سعرة
+Joules	Joules	جول
+Calories	Calories	سعرة
+Kilowatt-Hours	Kilowatt-Hours	كيلو واط/ساعة
+US Therms	US Therms	وحدة حرارية أمريكية
+Electronvolts	Electronvolts	إلكترون فولت
+Kilowatts	Kilowatts	كيلوواط
+Horsepower	Horsepower	قوة حصان
+Watts	Watts	واط
+Milliwatts	Milliwatts	ملي واط
+Megawatts	Megawatts	ميغا واط
+Newtons	Newtons	نيوتن
+Pounds-Force	Pounds-Force	باوند قوة
+Newton-Meters	Newton-Meters	نيوتن متر
+Pound-Feet	Pound-Feet	باوند قدم
+Degrees	Degrees	درجة
+Radians	Radians	راديان
+Arcminutes	Arcminutes	دقيقة قوسية
+Arcseconds	Arcseconds	ثانية قوسية
+Turns	Turns	دورة
+Hertz	Hertz	هرتز
+Kilohertz	Kilohertz	كيلو هرتز
+Megahertz	Megahertz	ميغا هرتز
+Gigahertz	Gigahertz	غيغا هرتز
+US Miles/Gallon	US Miles/Gallon	ميل لكل غالون
+Liters/100 km	Liters/100 km	لتر لكل ١٠٠ كيلومتر
+UK Miles/Gallon	UK Miles/Gallon	ميل لكل غالون إمبراطوري
+Meters/Second Sq	Meters/Second Sq	متر في الثانية المربعة
+Standard Gravity	Standard Gravity	قوة تسارع
+Lux	Lux	لكس
+Months	Months	شهور
+Square Millimeters	Square Millimeters	mm²
+Feet/Second	Feet/Second	ft/s
+Centimeters/Second	Centimeters/Second	cm/s
+Mebibytes	Mebibytes	MiB
+Kibibytes	Kibibytes	KiB
+Gibibytes	Gibibytes	GiB
+Tebibytes	Tebibytes	TiB
+Pebibytes	Pebibytes	PiB
+Megabits/Second	Megabits/Second	Mbit/s
+Megabytes/Second	Megabytes/Second	MB/s
+Bits/Second	Bits/Second	bit/s
+Kilobits/Second	Kilobits/Second	kbit/s
+Kilobytes/Second	Kilobytes/Second	kB/s
+Mebibytes/Second	Mebibytes/Second	MiB/s
+Gigabits/Second	Gigabits/Second	Gbit/s
+Gigabytes/Second	Gigabytes/Second	GB/s
+Inches of Water	Inches of Water	inH2O
+Megajoules	Megajoules	MJ
+Watt-Hours	Watt-Hours	Wh
+Foot-Pounds	Foot-Pounds	ft-lbf
+BTU/Hour	BTU/Hour	BTU/h
+Foot-Pounds/Second	Foot-Pounds/Second	ft-lbf/s
+Kilonewtons	Kilonewtons	kN
+Kilograms-Force	Kilograms-Force	kgf
+Grams-Force	Grams-Force	gf
+Ounces-Force	Ounces-Force	ozf
+Pound-Inches	Pound-Inches	lbf-in
+Ounce-Inches	Ounce-Inches	ozf-in
+Kilogram-Meters	Kilogram-Meters	kgf-m
+Kilogram-Centimeters	Kilogram-Centimeters	kgf-cm
+Milliradians	Milliradians	mrad
+Gradians	Gradians	gon
+Radians/Second	Radians/Second	rad/s
+Kilometers/Liter	Kilometers/Liter	km/L
+Kilograms/Cubic m	Kilograms/Cubic m	kg/m³
+Pounds/Cubic Foot	Pounds/Cubic Foot	lb/ft³
+Grams/Cubic cm	Grams/Cubic cm	g/cm³
+Pounds/Cubic Inch	Pounds/Cubic Inch	lb/in³
+Pounds/US Gallon	Pounds/US Gallon	lb/gal (US)
+Liters/Minute	Liters/Minute	L/min
+US Gallons/Minute	US Gallons/Minute	gal/min (US)
+Liters/Second	Liters/Second	L/s
+Milliliters/Minute	Milliliters/Minute	mL/min
+Cubic Meters/Hour	Cubic Meters/Hour	m³/h
+Cubic Feet/Minute	Cubic Feet/Minute	ft³/min
+Feet/Second Sq	Feet/Second Sq	ft/s²
+Milliamp-Hours	Milliamp-Hours	mAh
+Coulombs	Coulombs	C
+Amp-Hours	Amp-Hours	Ah
+Foot-Candles	Foot-Candles	fc
+Nits	Nits	cd/m²
+Teslas	Teslas	T
+Milliteslas	Milliteslas	mT
+Microteslas	Microteslas	µT
+Millisieverts	Millisieverts	mSv
+Sieverts	Sieverts	Sv
+Microsieverts	Microsieverts	µSv
+Turns/Minute (RPM)	Turns/Minute (RPM)	RPM
+Beats/Minute (BPM)	Beats/Minute (BPM)	BPM
+UK Pints	UK Pints	pt (UK)
+US Tons	US Tons	t (US)
+UK Tons	UK Tons	t (UK)
+%dh	%dh	%d س
+%dh %02dm	%dh %02dm	%d س %02d د
+%.3g min	%.3g min	%.3g د
+%.3g hours	%.3g hours	%.3g س
+%.3g days	%.3g days	%.3g يوم
+%.3g years	%.3g years	%.3g سنة
++1 Day	+1 Day	+1 يوم
+-1 Day	-1 Day	-1 يوم
+%d sec	%d sec	%d ث
+In %lld days	In %lld days	بعد %lld يومًا
+%lld days ago	%lld days ago	قبل %lld يومًا
+month:January	month:January	يناير
+title:January	title:January	يناير
+mon:Jan	mon:Jan	يناير
+month:February	month:February	فبراير
+title:February	title:February	فبراير
+mon:Feb	mon:Feb	فبراير
+month:March	month:March	مارس
+title:March	title:March	مارس
+mon:Mar	mon:Mar	مارس
+month:April	month:April	أبريل
+title:April	title:April	أبريل
+mon:Apr	mon:Apr	أبريل
+month:May	month:May	مايو
+title:May	title:May	مايو
+mon:May	mon:May	مايو
+month:June	month:June	يونيو
+title:June	title:June	يونيو
+mon:Jun	mon:Jun	يونيو
+month:July	month:July	يوليو
+title:July	title:July	يوليو
+mon:Jul	mon:Jul	يوليو
+month:August	month:August	أغسطس
+title:August	title:August	أغسطس
+mon:Aug	mon:Aug	أغسطس
+month:September	month:September	سبتمبر
+title:September	title:September	سبتمبر
+mon:Sep	mon:Sep	سبتمبر
+month:October	month:October	أكتوبر
+title:October	title:October	أكتوبر
+mon:Oct	mon:Oct	أكتوبر
+month:November	month:November	نوفمبر
+title:November	title:November	نوفمبر
+mon:Nov	mon:Nov	نوفمبر
+month:December	month:December	ديسمبر
+title:December	title:December	ديسمبر
+mon:Dec	mon:Dec	ديسمبر
+day:Monday	day:Monday	الاثنين
+wd:Mon	wd:Mon	الاثنين
+col:Mo	col:Mo	ن
+day:Tuesday	day:Tuesday	الثلاثاء
+wd:Tue	wd:Tue	الثلاثاء
+col:Tu	col:Tu	ث
+day:Wednesday	day:Wednesday	الأربعاء
+wd:Wed	wd:Wed	الأربعاء
+col:We	col:We	ر
+day:Thursday	day:Thursday	الخميس
+wd:Thu	wd:Thu	الخميس
+col:Th	col:Th	خ
+day:Friday	day:Friday	الجمعة
+wd:Fri	wd:Fri	الجمعة
+col:Fr	col:Fr	ج
+day:Saturday	day:Saturday	السبت
+wd:Sat	wd:Sat	السبت
+col:Sa	col:Sa	س
+day:Sunday	day:Sunday	الأحد
+wd:Sun	wd:Sun	الأحد
+col:Su	col:Su	ح
+AM	AM	ص
+PM	PM	م
+%d %s %d	%d %s %d	%d %s %d
+%d %s	%d %s	%d %s
+title:%s %d	title:%s %d	%s %d
+US Dollar	US Dollar	دولار أمريكي
+Euro	Euro	يورو
+British Pound	British Pound	جنيه إسترليني
+Japanese Yen	Japanese Yen	ين ياباني
+Chinese Yuan	Chinese Yuan	يوان صيني
+Vietnamese Dong	Vietnamese Dong	دونج فيتنامي
+South Korean Won	South Korean Won	وون كوريا الجنوبية
+Australian Dollar	Australian Dollar	دولار أسترالي
+Canadian Dollar	Canadian Dollar	دولار كندي
+Singapore Dollar	Singapore Dollar	دولار سنغافوري
+Hong Kong Dollar	Hong Kong Dollar	دولار هونغ كونغ
+Taiwan Dollar	Taiwan Dollar	دولار تايواني
+Thai Baht	Thai Baht	باخت تايلاندي
+Indian Rupee	Indian Rupee	روبية هندي
+Swiss Franc	Swiss Franc	فرنك سويسري
+Mexican Peso	Mexican Peso	بيزو مكسيكي
+Philippine Peso	Philippine Peso	بيزو فلبيني
+Malaysian Ringgit	Malaysian Ringgit	رينغيت ماليزي
+Indonesian Rupiah	Indonesian Rupiah	روبية إندونيسية
+NZ Dollar	NZ Dollar	دولار نيوزيلندي
+Afghan Afghani	Afghan Afghani	أفغاني
+Albanian Lek	Albanian Lek	ليك ألباني
+Algerian Dinar	Algerian Dinar	دينار جزائري
+Angolan Kwanza	Angolan Kwanza	كوانزا أنغولي
+Argentine Peso	Argentine Peso	بيزو أرجنتيني
+Armenian Dram	Armenian Dram	درام أرميني
+Aruban Florin	Aruban Florin	فلورن أروبي
+Azerbaijani Manat	Azerbaijani Manat	مانات أذربيجان
+Bahamian Dollar	Bahamian Dollar	دولار باهامي
+Bahraini Dinar	Bahraini Dinar	دينار بحريني
+Bangladeshi Taka	Bangladeshi Taka	تاكا بنغلاديشي
+Barbadian Dollar	Barbadian Dollar	دولار بربادوسي
+Belarusian Ruble	Belarusian Ruble	روبل بيلاروسي
+Belize Dollar	Belize Dollar	دولار بليزي
+Bermudian Dollar	Bermudian Dollar	دولار برمودي
+Bhutan Ngultrum	Bhutan Ngultrum	نولتوم بوتاني
+Bolivian Boliviano	Bolivian Boliviano	بوليفيانو بوليفي
+Bosnian Mark	Bosnian Mark	مارك البوسنة والهرسك قابل للتحويل
+Botswana Pula	Botswana Pula	بولا بتسواني
+Brazilian Real	Brazilian Real	ريال برازيلي
+Brunei Dollar	Brunei Dollar	دولار بروناي
+Burundian Franc	Burundian Franc	فرنك بروندي
+Cambodian Riel	Cambodian Riel	رييال كمبودي
+Cape Verde	Cape Verde	الرأس الأخضر
+Cayman Dollar	Cayman Dollar	دولار جزر كيمن
+Central Africa	Central Africa	فرنك وسط أفريقي
+CFP Franc	CFP Franc	فرنك سي إف بي
+Chilean Peso	Chilean Peso	بيزو تشيلي
+Colombian Peso	Colombian Peso	بيزو كولومبي
+Comorian Franc	Comorian Franc	فرنك جزر القمر
+Congolese Franc	Congolese Franc	فرنك كونغولي
+Costa Rican Colon	Costa Rican Colon	كولن كوستاريكي
+Cuban Peso	Cuban Peso	بيزو كوبي
+Czech Koruna	Czech Koruna	كرونة تشيكية
+Danish Krone	Danish Krone	كرونة دنماركية
+Djibouti Franc	Djibouti Franc	فرنك جيبوتي
+Dominican Peso	Dominican Peso	بيزو الدومنيكان
+East Caribbean	East Caribbean	دولار شرق الكاريبي
+Egyptian Pound	Egyptian Pound	جنيه مصري
+Eritrean Nakfa	Eritrean Nakfa	ناكفا أريتري
+Eswatini Lilangeni	Eswatini Lilangeni	ليلانجيني سوازيلندي
+Ethiopian Birr	Ethiopian Birr	بير أثيوبي
+Falkland Pound	Falkland Pound	جنيه جزر فوكلاند
+Fijian Dollar	Fijian Dollar	دولار فيجي
+Gambian Dalasi	Gambian Dalasi	دلاسي غامبي
+Georgian Lari	Georgian Lari	لارى جورجي
+Ghanaian Cedi	Ghanaian Cedi	سيدي غانا
+Gibraltar Pound	Gibraltar Pound	جنيه جبل طارق
+Guatemala	Guatemala	غواتيمالا
+Guinean Franc	Guinean Franc	فرنك غينيا
+Guyanese Dollar	Guyanese Dollar	دولار غيانا
+Haitian Gourde	Haitian Gourde	جوردى هايتي
+Honduran Lempira	Honduran Lempira	ليمبيرا هنداروس
+Hungarian Forint	Hungarian Forint	فورينت هنغاري
+Icelandic Krona	Icelandic Krona	كرونة أيسلندية
+Iranian Rial	Iranian Rial	ريال إيراني
+Iraqi Dinar	Iraqi Dinar	دينار عراقي
+Israeli Shekel	Israeli Shekel	شيكل إسرائيلي جديد
+Jamaican Dollar	Jamaican Dollar	دولار جامايكي
+Jordanian Dinar	Jordanian Dinar	دينار أردني
+Kazakh Tenge	Kazakh Tenge	تينغ كازاخستاني
+Kenyan Shilling	Kenyan Shilling	شلن كينيي
+Kuwaiti Dinar	Kuwaiti Dinar	دينار كويتي
+Kyrgyz Som	Kyrgyz Som	سوم قيرغستاني
+Lao Kip	Lao Kip	كيب لاوسي
+Lebanese Pound	Lebanese Pound	جنيه لبناني
+Lesotho Loti	Lesotho Loti	لوتي ليسوتو
+Liberian Dollar	Liberian Dollar	دولار ليبيري
+Libyan Dinar	Libyan Dinar	دينار ليبي
+Macanese Pataca	Macanese Pataca	باتاكا ماكاوي
+Macedonian Denar	Macedonian Denar	دينار مقدوني
+Malagasy Ariary	Malagasy Ariary	أرياري مدغشقر
+Malawian Kwacha	Malawian Kwacha	كواشا مالاوي
+Maldivian Rufiyaa	Maldivian Rufiyaa	روفيه جزر المالديف
+Mauritania	Mauritania	أوقية موريتانية
+Mauritian Rupee	Mauritian Rupee	روبية موريشيوسية
+Moldovan Leu	Moldovan Leu	ليو مولدوفي
+Mongolian Tugrik	Mongolian Tugrik	توغروغ منغولي
+Moroccan Dirham	Moroccan Dirham	درهم مغربي
+Mozambique	Mozambique	متكال موزمبيقي
+Myanmar Kyat	Myanmar Kyat	كيات ميانمار
+Namibian Dollar	Namibian Dollar	دولار ناميبي
+Nepalese Rupee	Nepalese Rupee	روبية نيبالي
+Nicaragua	Nicaragua	قرطبة نيكاراغوا
+Nigerian Naira	Nigerian Naira	نايرا نيجيري
+Norwegian Krone	Norwegian Krone	كرونة نرويجية
+Omani Rial	Omani Rial	ريال عماني
+Pakistani Rupee	Pakistani Rupee	روبية باكستاني
+Panama	Panama	بالبوا بنمي
+Papua Kina	Papua Kina	كينا بابوا غينيا الجديدة
+Paraguay Guarani	Paraguay Guarani	غواراني باراغواي
+Peruvian Sol	Peruvian Sol	سول بيروفي
+Polish Zloty	Polish Zloty	زلوتي بولندي
+Qatari Riyal	Qatari Riyal	ريال قطري
+Romanian Leu	Romanian Leu	ليو روماني
+Russian Ruble	Russian Ruble	روبل روسي
+Rwandan Franc	Rwandan Franc	فرنك رواندي
+Saint Helena	Saint Helena	جنيه سانت هيلين
+Samoan Tala	Samoan Tala	تالا ساموا
+Sao Tome Dobra	Sao Tome Dobra	دوبرا ساو تومي وبرينسيبي
+Saudi Riyal	Saudi Riyal	ريال سعودي
+Serbian Dinar	Serbian Dinar	دينار صربي
+Seychelles Rupee	Seychelles Rupee	روبية سيشيلية
+Sierra Leone	Sierra Leone	ليون سيراليوني
+Solomon Dollar	Solomon Dollar	دولار جزر سليمان
+Somali Shilling	Somali Shilling	شلن صومالي
+South African Rand	South African Rand	راند جنوب أفريقيا
+South Sudan	South Sudan	جنيه جنوب السودان
+Sri Lankan Rupee	Sri Lankan Rupee	روبية سريلانكية
+Sudanese Pound	Sudanese Pound	جنيه سوداني
+Suriname Dollar	Suriname Dollar	دولار سورينامي
+Swedish Krona	Swedish Krona	كرونة سويدية
+Syrian Pound	Syrian Pound	ليرة سورية
+Tajik Somoni	Tajik Somoni	سوموني طاجيكستاني
+Tanzanian Shilling	Tanzanian Shilling	شلن تنزاني
+Tongan Paanga	Tongan Paanga	بانغا تونغا
+Trinidad Dollar	Trinidad Dollar	دولار ترينداد وتوباغو
+Tunisian Dinar	Tunisian Dinar	دينار تونسي
+Turkish Lira	Turkish Lira	ليرة تركية
+Turkmen Manat	Turkmen Manat	مانات تركمانستان
+UAE Dirham	UAE Dirham	درهم إماراتي
+Ugandan Shilling	Ugandan Shilling	شلن أوغندي
+Ukrainian Hryvnia	Ukrainian Hryvnia	هريفنيا أوكراني
+Uruguayan Peso	Uruguayan Peso	بيزو اوروغواي
+Uzbek Som	Uzbek Som	سوم أوزبكستاني
+Vanuatu Vatu	Vanuatu Vatu	فاتو فانواتو
+Venezuelan Bolivar	Venezuelan Bolivar	بوليفار فنزويلي
+West African Franc	West African Franc	فرنك غرب أفريقي
+Yemeni Rial	Yemeni Rial	ريال يمني
+Zambian Kwacha	Zambian Kwacha	كواشا زامبي
+Honolulu	Honolulu	هونولولو
+Moscow	Moscow	موسكو
+Ho Chi Minh City	Ho Chi Minh City	مدينة هو تشي منة
+South Georgia	South Georgia	جورجيا الجنوبية
+Kathmandu	Kathmandu	كاتماندو
+Yangon	Yangon	رانغون
+United States	United States	الولايات المتحدة
+United Kingdom	United Kingdom	المملكة المتحدة
+France	France	فرنسا
+Germany	Germany	ألمانيا
+Russia	Russia	روسيا
+United Arab Emirates	United Arab Emirates	الإمارات العربية المتحدة
+India	India	الهند
+Vietnam	Vietnam	فيتنام
+Singapore	Singapore	سنغافورة
+Japan	Japan	اليابان
+Australia	Australia	أستراليا
+New Zealand	New Zealand	نيوزيلندا
+Los Angeles	Los Angeles	لوس انجلوس
+New York	New York	نيويورك
+Chicago	Chicago	شيكاغو
+Denver	Denver	دنفر
+London	London	لندن
+Paris	Paris	باريس
+Berlin	Berlin	برلين
+Dubai	Dubai	دبي
+Mumbai	Mumbai	مومباي
+Tokyo	Tokyo	طوكيو
+Sydney	Sydney	سيدني
+Auckland	Auckland	أوكلاند
+Pago Pago	Pago Pago	باغو باغو
+Marquesas	Marquesas	ماركيساس
+Gambier Islands	Gambier Islands	جامبير
+Pitcairn	Pitcairn	بيتكيرن
+Phoenix	Phoenix	فينكس
+Bogota	Bogota	بوغوتا
+San Juan	San Juan	بورتوريكو
+Buenos Aires	Buenos Aires	بوينوس أيرس
+Accra	Accra	أكرا
+Lagos	Lagos	لاغوس
+Johannesburg	Johannesburg	جوهانسبرغ
+Nairobi	Nairobi	نيروبي
+Tehran	Tehran	طهران
+Muscat	Muscat	مسقط
+Kabul	Kabul	كابول
+Karachi	Karachi	كراتشي
+Dhaka	Dhaka	دكا
+Eucla	Eucla	أوكلا
+Darwin	Darwin	دارون
+Brisbane	Brisbane	برسيبان
+Noumea	Noumea	نوميا
+Tarawa	Tarawa	تاراوا
+Apia	Apia	أبيا
+Kiritimati	Kiritimati	كيريتي ماتي
+Caribbean Guilder	Caribbean Guilder	Caribbean Guilder

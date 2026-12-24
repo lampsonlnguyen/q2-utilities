@@ -3,11 +3,13 @@ Q2_CC ?= clang
 Q2_LD ?= ld.lld
 CFLAGS ?= -O2 -Wall -Wextra -Werror
 Q2_FLAGS = --target=mipsel-linux-gnu --sysroot="$(SYSROOT)" -march=mips32r2 -mabi=32 -mfp64 -mnan=2008 -mabs=2008 -fstack-protector-strong -D_FORTIFY_SOURCE=2
-WEATHER_OBJECTS = build/q2/weather_browse.o build/q2/weather.o build/q2/http.o build/q2/art.o build/q2/crt-q2.o
-Q2_OBJECTS = build/q2/weather_proxy.o build/q2/app.o build/q2/platform_q2.o build/q2/browse.o build/q2/crt-q2.o build/q2/look.o build/q2/worldclock.o build/q2/extra_tools.o build/q2/currency.o build/q2/currency_fetch.o build/q2/metronome_audio.o build/q2/calendar_vault.o build/q2/calendar_cache.o build/q2/calendar_view.o build/q2/calendar_http.o build/q2/calendar_pair.o build/q2/calendar_sync.o
+WEATHER_OBJECTS = build/q2/q2_lang.o build/q2/weather_browse.o build/q2/weather.o build/q2/http.o build/q2/art.o build/q2/crt-q2.o
+Q2_OBJECTS = build/q2/q2_lang.o build/q2/weather_proxy.o build/q2/app.o build/q2/platform_q2.o build/q2/browse.o build/q2/crt-q2.o build/q2/look.o build/q2/worldclock.o build/q2/extra_tools.o build/q2/currency.o build/q2/currency_fetch.o build/q2/metronome_audio.o build/q2/calendar_vault.o build/q2/calendar_cache.o build/q2/calendar_view.o build/q2/calendar_http.o build/q2/calendar_pair.o build/q2/calendar_sync.o
 CARD = dist/.utilities
 ICONS = $(CARD)/icon.png $(CARD)/icon-40.png $(CARD)/pane.png
 WEATHER_ICONS = $(addprefix $(CARD)/weather/icons/,$(addsuffix .jpg,cloudy drizzle fog overcast partly rain showers snow snowshowers sunny thunder))
+
+LANGUAGES = $(patsubst lang/%,$(CARD)/lang/%,$(wildcard lang/*.q2l))
 
 all: dist/.utilities.zip
 
@@ -18,7 +20,7 @@ check-ringtone: build/host/test_ringtone_probe
 
 build/host/test_ringtone_probe: tests/test_ringtone_probe.c src/browse.c src/browse.h src/app.h src/weather_proxy.c src/weather_proxy.h
 	mkdir -p $(@D)
-	$(CC) $(CFLAGS) -std=gnu11 -DHOST_TEST -Isrc -o $@ tests/test_ringtone_probe.c src/weather_proxy.c
+	$(CC) $(CFLAGS) -std=gnu11 -DHOST_TEST -Isrc -o $@ tests/test_ringtone_probe.c src/weather_proxy.c src/q2_lang.c
 
 check-sysroot:
 	@test -r "$(SYSROOT)/usr/include/time.h" && \
@@ -76,7 +78,20 @@ check-weather-worker: build/host/test_weather_worker
 	./build/host/test_weather_worker
 build/host/test_weather_worker: tests/test_weather_worker.c src/weather_browse.c src/weather.c src/art.c src/weather.h src/http.h src/art.h src/weather_proxy.c src/weather_proxy.h src/q2_app_dir.h
 	mkdir -p $(@D)
-	$(CC) $(CFLAGS) -std=gnu11 -DHOST -DWEATHER_INTEGRATED -Isrc -o $@ tests/test_weather_worker.c src/weather.c src/art.c -lm -lpthread
+	$(CC) $(CFLAGS) -std=gnu11 -DHOST -DWEATHER_INTEGRATED -Isrc -o $@ tests/test_weather_worker.c src/weather.c src/art.c -lm -lpthread src/q2_lang.c
+
+$(CARD)/lang/%.q2l: lang/%.q2l
+	mkdir -p $(@D)
+	cp $< $@
+
+.PHONY: check-languages
+check: check-languages
+check-languages: build/host/lang_check
+	python3 tools/langpack.py check
+	./build/host/lang_check lang
+build/host/lang_check: tests/lang_check.c src/q2_lang.c src/q2_lang.h
+	mkdir -p $(@D)
+	cc -std=c11 -D_GNU_SOURCE -O1 -g -Wall -Wextra -Werror -fsanitize=address,undefined -Isrc tests/lang_check.c src/q2_lang.c -o $@
 
 $(CARD)/q2app: q2app
 	mkdir -p $(@D)
@@ -114,16 +129,16 @@ build/host/test_calendar_credential: tests/test_calendar_credential.c src/calend
 	mkdir -p $(@D)
 	$(CC) $(CFLAGS) -std=gnu11 -o $@ tests/test_calendar_credential.c
 
-dist/.utilities.zip: $(CARD)/q2-utilities $(CARD)/q2-utilities-weather $(CARD)/q2app $(CARD)/run $(ICONS) $(WEATHER_ICONS)
-	cd dist && rm -f .utilities.zip && zip -q .utilities.zip .utilities/q2app .utilities/q2-utilities .utilities/q2-utilities-weather .utilities/run .utilities/icon.png .utilities/icon-40.png .utilities/pane.png .utilities/weather/icons/*.jpg
+dist/.utilities.zip: $(CARD)/q2-utilities $(CARD)/q2-utilities-weather $(CARD)/q2app $(CARD)/run $(ICONS) $(WEATHER_ICONS) $(LANGUAGES)
+	cd dist && rm -f .utilities.zip && zip -q .utilities.zip .utilities/q2app .utilities/q2-utilities .utilities/q2-utilities-weather .utilities/run .utilities/icon.png .utilities/icon-40.png .utilities/pane.png .utilities/weather/icons/*.jpg .utilities/lang/*.q2l
 
 build/host/check: tests/check.c src/calendar_view.c src/app.c src/look.c src/worldclock.c src/extra_tools.c src/currency.c src/app.h src/look.h src/worldclock.h src/extra_tools.h src/currency.h src/converter_units.h src/font.h
 	mkdir -p $(@D)
-	$(CC) $(CPPFLAGS) $(CFLAGS) -std=gnu11 -Isrc -o $@ tests/check.c src/calendar_view.c src/app.c src/look.c src/worldclock.c src/extra_tools.c src/currency.c
+	$(CC) $(CPPFLAGS) $(CFLAGS) -std=gnu11 -Isrc -o $@ tests/check.c src/calendar_view.c src/app.c src/look.c src/worldclock.c src/extra_tools.c src/currency.c src/q2_lang.c
 
 build/host/test_app_logic: tests/test_app_logic.c src/app.c src/look.c src/worldclock.c src/extra_tools.c src/currency.c src/app.h src/look.h src/worldclock.h src/extra_tools.h src/currency.h src/converter_units.h src/font.h
 	mkdir -p $(@D)
-	$(CC) $(CPPFLAGS) $(CFLAGS) -std=gnu11 -Isrc -o $@ tests/test_app_logic.c src/look.c src/worldclock.c src/extra_tools.c src/currency.c
+	$(CC) $(CPPFLAGS) $(CFLAGS) -std=gnu11 -Isrc -o $@ tests/test_app_logic.c src/look.c src/worldclock.c src/extra_tools.c src/currency.c src/q2_lang.c
 
 .PHONY: check-tool-screens
 check: check-tool-screens
@@ -131,7 +146,7 @@ check-tool-screens: build/host/test_tool_screens
 	./build/host/test_tool_screens
 build/host/test_tool_screens: tests/test_tool_screens.c src/app.c src/look.c src/worldclock.c src/extra_tools.c src/currency.c src/app.h src/look.h src/worldclock.h src/extra_tools.h src/currency.h src/converter_units.h src/font.h src/worldclock_data.inc
 	mkdir -p $(@D)
-	$(CC) $(CPPFLAGS) $(CFLAGS) -std=gnu11 -Isrc -o $@ tests/test_tool_screens.c src/look.c src/worldclock.c src/extra_tools.c src/currency.c -lm
+	$(CC) $(CPPFLAGS) $(CFLAGS) -std=gnu11 -Isrc -o $@ tests/test_tool_screens.c src/look.c src/worldclock.c src/extra_tools.c src/currency.c -lm src/q2_lang.c
 
 build/host/test_look: tests/test_look.c src/look.c src/look.h
 	mkdir -p $(@D)
@@ -175,7 +190,7 @@ check-alarm: build/host/test_alarm
 	./build/host/test_alarm
 build/host/test_alarm: tests/test_alarm.c src/browse.c src/browse.h src/app.h src/weather_proxy.h src/q2_app_dir.h
 	mkdir -p $(@D)
-	$(CC) $(CFLAGS) -std=gnu11 -Isrc -o $@ tests/test_alarm.c
+	$(CC) $(CFLAGS) -std=gnu11 -Isrc -o $@ tests/test_alarm.c src/q2_lang.c
 
 clean:
 	rm -rf build dist
@@ -186,7 +201,7 @@ check-card-failures: build/host/test_card_failures
 	./build/host/test_card_failures
 build/host/test_card_failures: tests/test_card_failures.c src/app.c src/look.c src/worldclock.c src/extra_tools.c src/currency.c src/app.h src/look.h src/worldclock.h src/extra_tools.h src/currency.h src/converter_units.h src/font.h src/worldclock_data.inc
 	mkdir -p $(@D)
-	$(CC) $(CPPFLAGS) $(CFLAGS) -std=gnu11 -Isrc -o $@ tests/test_card_failures.c src/look.c src/worldclock.c src/extra_tools.c src/currency.c -lm
+	$(CC) $(CPPFLAGS) $(CFLAGS) -std=gnu11 -Isrc -o $@ tests/test_card_failures.c src/look.c src/worldclock.c src/extra_tools.c src/currency.c -lm src/q2_lang.c
 
 .PHONY: all check clean check-sysroot
 
@@ -205,7 +220,7 @@ check-launcher:
 check: check-main-loop
 check-main-loop: build/host/test_main_loop
 	./build/host/test_main_loop
-MAIN_LOOP = src/app.c src/look.c src/worldclock.c src/extra_tools.c src/currency.c $(wildcard src/calendar_view.c)
+MAIN_LOOP = src/q2_lang.c src/app.c src/look.c src/worldclock.c src/extra_tools.c src/currency.c $(wildcard src/calendar_view.c)
 build/host/test_main_loop: tests/test_main_loop.c src/platform_q2.c $(MAIN_LOOP) src/app.h src/look.h src/browse.h src/calendar_sync.h src/currency_fetch.h src/q2_app_dir.h src/worldclock_data.inc
 	mkdir -p $(@D)
 	$(CC) $(CPPFLAGS) $(CFLAGS) -std=gnu11 -Isrc -o $@ tests/test_main_loop.c $(MAIN_LOOP) -lm
@@ -221,7 +236,7 @@ check-ringtone-wave: build/host/test_ringtone_wave
 	./build/host/test_ringtone_wave
 build/host/test_ringtone_wave: tests/test_ringtone_wave.c src/browse.c src/weather_proxy.c src/weather_proxy.h src/browse.h src/app.h
 	mkdir -p $(@D)
-	$(CC) $(CFLAGS) -std=gnu11 -DHOST_TEST -Isrc -o $@ tests/test_ringtone_wave.c src/weather_proxy.c
+	$(CC) $(CFLAGS) -std=gnu11 -DHOST_TEST -Isrc -o $@ tests/test_ringtone_wave.c src/weather_proxy.c src/q2_lang.c
 
 $(WEATHER_ICONS) &: tools/weather_icons.py
 	mkdir -p $(CARD)/weather/icons
@@ -234,11 +249,11 @@ check-weather-search: build/host/test_weather_search
 
 build/host/test_weather_search: tests/test_weather_search.c src/weather_browse.c src/weather.c src/http.c src/art.c src/weather.h src/http.h src/art.h
 	mkdir -p $(@D)
-	$(CC) $(CFLAGS) -std=gnu11 -DHOST -Isrc -o $@ tests/test_weather_search.c src/weather.c src/http.c src/art.c -lcurl -lm -lpthread
+	$(CC) $(CFLAGS) -std=gnu11 -DHOST -Isrc -o $@ tests/test_weather_search.c src/weather.c src/http.c src/art.c -lcurl -lm -lpthread src/q2_lang.c
 
 build/host/weather-pages: src/weather_browse.c src/weather.c src/http.c src/art.c src/weather.h src/http.h src/art.h
 	mkdir -p $(@D)
-	$(CC) $(CFLAGS) -std=gnu11 -DHOST -o $@ src/weather_browse.c src/weather.c src/http.c src/art.c -lcurl -lm -lpthread
+	$(CC) $(CFLAGS) -std=gnu11 -DHOST -o $@ src/weather_browse.c src/weather.c src/http.c src/art.c -lcurl -lm -lpthread src/q2_lang.c
 .PHONY: pairing-consent-check
 pairing-consent-check:
 	python3 tests/test_pairing_consent.py
@@ -279,7 +294,7 @@ check-weather-text: build/host/test_weather_text
 	./build/host/test_weather_text
 build/host/test_weather_text: tests/test_weather_text.c src/weather_browse.c src/weather.c src/http.c src/art.c src/weather.h src/http.h src/art.h
 	mkdir -p $(@D)
-	$(CC) $(CFLAGS) -std=gnu11 -DHOST -DWEATHER_INTEGRATED -o $@ tests/test_weather_text.c src/weather.c src/http.c src/art.c -lm -lpthread
+	$(CC) $(CFLAGS) -std=gnu11 -DHOST -DWEATHER_INTEGRATED -o $@ tests/test_weather_text.c src/weather.c src/http.c src/art.c -lm -lpthread src/q2_lang.c
 
 .PHONY: weather-check
 
@@ -289,7 +304,7 @@ check-weather-save: build/host/test_weather_save
 	./build/host/test_weather_save
 build/host/test_weather_save: tests/test_weather_save.c src/weather_browse.c src/weather.c src/http.c src/art.c src/weather.h src/http.h src/art.h
 	mkdir -p $(@D)
-	$(CC) $(CFLAGS) -std=gnu11 -DHOST -Isrc -o $@ tests/test_weather_save.c src/weather.c src/http.c src/art.c -lcurl -lm -lpthread
+	$(CC) $(CFLAGS) -std=gnu11 -DHOST -Isrc -o $@ tests/test_weather_save.c src/weather.c src/http.c src/art.c -lcurl -lm -lpthread src/q2_lang.c
 
 build/q2/weather_browse.o build/q2/weather.o build/q2/http.o build/q2/art.o: private WEATHER_CPPFLAGS = -D_GNU_SOURCE -DWEATHER_INTEGRATED
 
@@ -320,7 +335,7 @@ check: token-database-check
 
 build/host/weather-integrated: src/weather_browse.c src/weather.c src/http.c src/art.c src/weather.h src/http.h src/art.h
 	mkdir -p $(@D)
-	$(CC) $(CFLAGS) -std=gnu11 -DHOST -DWEATHER_INTEGRATED -o $@ src/weather_browse.c src/weather.c src/http.c src/art.c -lcurl -lm -lpthread
+	$(CC) $(CFLAGS) -std=gnu11 -DHOST -DWEATHER_INTEGRATED -o $@ src/weather_browse.c src/weather.c src/http.c src/art.c -lcurl -lm -lpthread src/q2_lang.c
 
 .PHONY: check-ringtone-save
 check: check-ringtone-save
@@ -328,11 +343,11 @@ check-ringtone-save: build/host/test_ringtone_save
 	./build/host/test_ringtone_save
 build/host/test_ringtone_save: tests/test_ringtone_save.c src/browse.c src/weather_proxy.c src/weather_proxy.h src/browse.h src/app.h
 	mkdir -p $(@D)
-	$(CC) $(CFLAGS) -std=gnu11 -DHOST_TEST -Isrc -o $@ tests/test_ringtone_save.c src/weather_proxy.c
+	$(CC) $(CFLAGS) -std=gnu11 -DHOST_TEST -Isrc -o $@ tests/test_ringtone_save.c src/weather_proxy.c src/q2_lang.c
 
 build/host/utilities-menu: tests/menu_main.c src/browse.c src/weather_proxy.c src/weather_proxy.h src/browse.h src/app.h
 	mkdir -p $(@D)
-	$(CC) $(CFLAGS) -std=gnu11 -DHOST_TEST -Isrc -o $@ tests/menu_main.c src/browse.c src/weather_proxy.c
+	$(CC) $(CFLAGS) -std=gnu11 -DHOST_TEST -Isrc -o $@ tests/menu_main.c src/browse.c src/weather_proxy.c src/q2_lang.c
 
 .PHONY: token-encryption-check
 token-encryption-check:

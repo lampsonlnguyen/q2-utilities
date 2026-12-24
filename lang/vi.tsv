@@ -1,0 +1,716 @@
+# Tiếng Việt
+Utilities	Utilities	Tiện ích
+Calendar	Calendar	Lịch
+Previous	Previous	Trước
+Today	Today	Hôm nay
+Tomorrow	Tomorrow	Ngày mai
+Day	Day	Ban ngày
+Night	Night	Ban đêm
+Offline	Offline	Ngoại tuyến
+No Connection	No Connection	Không kết nối
+Try Again	Try Again	Thử lại
+Disconnect	Disconnect	Ngắt kết nối
+Unavailable	Unavailable	Không sẵn sàng
+Stop	Stop	Dừng
+Running	Running	Đang chạy
+End	End	Kết thúc
+Preview	Preview	Nghe thử
+Weather	Weather	Thời tiết
+Playing	Playing	Đang phát
+Searching…	Searching…	Đang tìm…
+Overcast	Overcast	U ám
+Drizzle	Drizzle	Mưa phùn
+Rain	Rain	Mưa
+Snow	Snow	Tuyết
+Snow showers	Snow showers	Mưa tuyết
+Energy	Energy	Năng lượng
+Speed	Speed	Tốc độ
+Time	Time	Thời gian
+Temperature	Temperature	Nhiệt độ
+Skip	Skip	Bỏ qua
+Lap	Lap	Vòng
+No Events	No Events	Không có sự kiện
+Delete Task	Delete Task	Xóa việc
+Updated	Updated	Đã cập nhật
+Saved	Saved	Đã lưu
+Reset	Reset	Đặt lại
+Pause	Pause	Tạm dừng
+Cancel	Cancel	Hủy
+Save	Save	Lưu
+Delete	Delete	Xóa
+Done	Done	Xong
+None	None	Không
+Song	Song	Bài hát
+Settings	Settings	Cài đặt
+Connected	Connected	Đã kết nối
+Paused	Paused	Đã tạm dừng
+Frequency	Frequency	Tần số
+Brightness	Brightness	Độ chói
+Places	Places	Địa điểm
+Resume	Resume	Tiếp tục
+Start	Start	Bắt đầu
+Stopped	Stopped	Đã dừng
+Next	Next	Tiếp
+clip:Start	clip:Start	Bắt đầu
+clip:End	clip:End	Kết thúc
+World Clock	World Clock	Giờ thế giới
+Stopwatch	Stopwatch	Bấm giờ
+Timer	Timer	Hẹn giờ
+To-Do List	To-Do List	Việc cần làm
+Unit Converter	Unit Converter	Đổi đơn vị
+Currency Converter	Currency Converter	Đổi tiền tệ
+Metronome	Metronome	Máy đếm nhịp
+Date Calculator	Date Calculator	Tính ngày
+Binary Calculator	Binary Calculator	Máy tính nhị phân
+Engineering	Engineering	Kỹ thuật
+Event Counter	Event Counter	Đếm sự kiện
+Random Generator	Random Generator	Tạo ngẫu nhiên
+Timer Ringtone	Timer Ringtone	Chuông hẹn giờ
+Edit Ringtone	Edit Ringtone	Sửa nhạc chuông
+Choose Song	Choose Song	Chọn bài hát
+Preview Ringtone	Preview Ringtone	Nghe thử chuông
+Clear Ringtone	Clear Ringtone	Xóa nhạc chuông
+No Ringtone	No Ringtone	Chưa có chuông
+Set Timer	Set Timer	Đặt hẹn giờ
+Add Time Zone	Add Time Zone	Thêm múi giờ
+Sync Now	Sync Now	Đồng bộ ngay
+Swap	Swap	Đổi chỗ
+Updating	Updating	Đang cập nhật
+Get Rates	Get Rates	Lấy tỷ giá
+Rates of %s	Rates of %s	Tỷ giá ngày %s
+Roll	Roll	Tung
+1 Die	1 Die	1 xúc xắc
+2 Dice	2 Dice	2 xúc xắc
+Flip	Flip	Tung
+Dice	Dice	Xúc xắc
+Coin	Coin	Đồng xu
+Heads	Heads	Ngửa
+Tails	Tails	Sấp
+Ohm's Law	Ohm's Law	Định luật Ohm
+Dismiss	Dismiss	Đóng
+Mark Open	Mark Open	Chưa xong
+Mark Done	Mark Done	Đã xong
+Reset Counter?	Reset Counter?	Đặt lại bộ đếm?
+Same time as %s	Same time as %s	Cùng giờ với %s
+Daylight Saving	Daylight Saving	Giờ mùa hè
+Standard Time	Standard Time	Giờ chuẩn
+Break	Break	Nghỉ
+Focus	Focus	Tập trung
+Runs About	Runs About	Dùng được khoảng
+Ideal, without losses	Ideal, without losses	Lý tưởng, không hao hụt
+Generate	Generate	Tạo
+Number	Number	Số
+Not Saved	Not Saved	Chưa lưu
+Not Loaded	Not Loaded	Chưa tải được
+Decimal	Decimal	Thập phân
+No Rate for %s	No Rate for %s	Không có tỷ giá %s
+Resistance	Resistance	Điện trở
+Time's Up	Time's Up	Hết giờ
+Digital	Digital	Số
+Analog	Analog	Kim
+Hybrid	Hybrid	Kết hợp
+That did not work	That did not work	Không thành công
+Playing the preview	Playing the preview	Đang phát thử
+Preparing audio	Preparing audio	Đang chuẩn bị âm thanh
+No waveform	No waveform	Không có dạng sóng
+Task name	Task name	Tên việc
+Not Connected	Not Connected	Chưa kết nối
+Working	Working	Đang xử lý
+Synced	Synced	Đã đồng bộ
+Authorize on Your Phone	Authorize on Your Phone	Cho phép trên điện thoại
+Beats	Beats	Nhịp
+Tap	Tap	Gõ
+Mute	Mute	Tắt tiếng
+Unmute	Unmute	Bật tiếng
+Muted	Muted	Đã tắt tiếng
+Not yet	Not yet	Chưa có
+No weather yet	No weather yet	Chưa có thời tiết
+Find a City	Find a City	Tìm thành phố
+Saved City	Saved City	Thành phố đã lưu
+Home City	Home City	Thành phố của tôi
+My Location	My Location	Vị trí của tôi
+Add a City	Add a City	Thêm thành phố
+Update Now	Update Now	Cập nhật ngay
+Humidity	Humidity	Độ ẩm
+Could not search	Could not search	Không tìm được
+No place has that name	No place has that name	Không có nơi nào tên như vậy
+Check the spelling	Check the spelling	Hãy kiểm tra chính tả
+Search for a place by name	Search for a place by name	Tìm nơi theo tên
+Wi-Fi is off	Wi-Fi is off	Wi-Fi đang tắt
+Turn on Wi-Fi to get the weather	Turn on Wi-Fi to get the weather	Bật Wi-Fi để lấy thời tiết
+Couldn't reach the weather service	Couldn't reach the weather service	Không kết nối được dịch vụ thời tiết
+Check the SD card	Check the SD card	Kiểm tra thẻ SD
+Last update failed	Last update failed	Lần cập nhật trước thất bại
+Forecasts	Forecasts	Dự báo
+Clear	Clear	Quang đãng
+Mostly clear	Mostly clear	Hầu như quang đãng
+Partly cloudy	Partly cloudy	Có mây rải rác
+Cloudy	Cloudy	Nhiều mây
+Showers	Showers	Mưa rào
+Thunderstorms	Thunderstorms	Dông bão
+Fog	Fog	Sương mù
+Automatic, from your Wi-Fi	Automatic, from your Wi-Fi	Tự động, theo Wi-Fi
+Find My Location Automatically	Find My Location Automatically	Tự động tìm vị trí của tôi
+By your internet address, not GPS	By your internet address, not GPS	Theo địa chỉ mạng, không phải GPS
+Remove Saved City	Remove Saved City	Xóa thành phố đã lưu
+Choose your Home City	Choose your Home City	Chọn thành phố của bạn
+No Saved City	No Saved City	Chưa lưu thành phố
+Length	Length	Chiều dài
+Mass	Mass	Khối lượng
+Volume	Volume	Thể tích
+Area	Area	Diện tích
+Data	Data	Dữ liệu
+Data Rate	Data Rate	Tốc độ dữ liệu
+Pressure	Pressure	Áp suất
+Force	Force	Lực
+Torque	Torque	Mô-men xoắn
+Fuel Economy	Fuel Economy	Mức tiêu hao
+Angle	Angle	Góc
+Flow	Flow	Lưu lượng
+Density	Density	Khối lượng riêng
+Acceleration	Acceleration	Gia tốc
+Electric Charge	Electric Charge	Điện tích
+Magnetic Field	Magnetic Field	Từ trường
+Radiation Dose	Radiation Dose	Liều bức xạ
+Countdown running	Countdown running	Đang đếm ngược
+Paused / ready	Paused / ready	Tạm dừng / sẵn sàng
+Keeps time while Utilities stays open	Keeps time while Utilities stays open	Chỉ đếm khi ứng dụng đang mở
+Must be above 0	Must be above 0	Phải lớn hơn 0
+Below absolute zero	Below absolute zero	Dưới độ không tuyệt đối
+Divide by zero	Divide by zero	Chia cho 0
+Out of range	Out of range	Ngoài phạm vi
+Voltage	Voltage	Điện áp
+Output	Output	Đầu ra
+Capacity	Capacity	Dung lượng
+Battery	Battery	Pin
+Task	Task	Việc
+New Task	New Task	Việc mới
+Delete Task?	Delete Task?	Xóa việc này?
+Calculator	Calculator	Máy tính
+Current	Current	Dòng điện
+Load	Load	Tải
+Power	Power	Công suất
+Light	Light	Độ rọi
+Silent: No Ringtone Saved	Silent: No Ringtone Saved	Chưa có chuông: im lặng
+Divider	Divider	Chia áp
+Cleared	Cleared	Đã xóa nhạc chuông
+Connect Google Calendar	Connect Google Calendar	Kết nối Google Lịch
+Ringtone Editor	Ringtone Editor	Sửa nhạc chuông
+Not readable, or shorter than 5 seconds	Not readable, or shorter than 5 seconds	Ngắn hơn 5 giây, hoặc không đọc được
+Time elapsed	Time elapsed	Đã hết giờ
+Updating…	Updating…	Đang cập nhật…
+Working…	Working…	Đang xử lý…
+Preparing audio…	Preparing audio…	Đang chuẩn bị âm thanh…
+Input	Input	Đầu vào
+City name:	City name:	Tên thành phố:
+Type a place to search for	Type a place to search for	Tìm nơi theo tên
+Disconnect?	Disconnect?	Ngắt kết nối?
+Total %d	Total %d	Tổng: %d
+Before:	Before:	Trước đó:
+Counter %c	Counter %c	Đếm sự kiện %c
+Lap %u	Lap %u	Vòng %u
+Heads %d	Heads %d	Ngửa %d
+Tails %d	Tails %d	Sấp %d
+Decimal %s	Decimal %s	Thập phân %s
+Hex %s	Hex %s	Thập lục %s
+Binary %s	Binary %s	Nhị phân %s
+%s ahead of %s	%s ahead of %s	sớm hơn %2$s %1$s
+%s behind %s	%s behind %s	muộn hơn %2$s %1$s
+From Today, %s	From Today, %s	Từ hôm nay, %s
+Last Synced: %s	Last Synced: %s	Đồng bộ lúc: %s
+Last Synced: Never	Last Synced: Never	Đồng bộ lúc: —
+%u of %u	%u of %u	%u trên %u
+Finding where you are…	Finding where you are…	Đang tìm…
+Where you are isn't known	Where you are isn't known	Vị trí của tôi
+Add one from Weather's first page	Add one from Weather's first page	Thêm thành phố
+Choose your Home City in Settings	Choose your Home City in Settings	Chọn thành phố của bạn
+Turn on Wi-Fi to search	Turn on Wi-Fi to search	Wi-Fi đang tắt
+Refresh forecasts	Refresh forecasts	Dự báo
+Try again	Try again	Thử lại
+Cities not loaded	Cities not loaded	Chưa tải được
+Weather shows what it last got	Weather shows what it last got	Lần cập nhật trước thất bại
+Search again: the results changed	Search again: the results changed	Không tìm được
+Can't save that place	Can't save that place	Chưa lưu
+Can't remove the Saved City	Can't remove the Saved City	Chưa lưu
+Can't change the Home City	Can't change the Home City	Chưa lưu
+Could not save temperature units	Could not save temperature units	Chưa lưu
+Saved City removed	Saved City removed	Chưa lưu thành phố
+Finding your location	Finding your location	Đang tìm…
+%.60s is your %s	%.60s is your %s	%.60s: %s
+H %s  L %s · Humidity %d%%	H %s  L %s · Humidity %d%%	%s / %s · Độ ẩm %d%%
+Humidity %d%%	Humidity %d%%	Độ ẩm %d%%
+%s · %s / %s · Rain %d%%	%s · %s / %s · Rain %d%%	%s · %s / %s · Mưa %d%%
+Weather unavailable - try again	Weather unavailable - try again	Không có thời tiết. Hãy thử lại
+No Songs	No Songs	—
+Folder unavailable	Folder unavailable	Không sẵn sàng
+key:Clear	key:Clear	Xóa hết
+From	From	Min.
+To	To	Max.
+Kilometers	Kilometers	Kilômét
+Miles	Miles	Dặm
+Meters	Meters	Mét
+Feet	Feet	Feet
+Centimeters	Centimeters	Xentimét
+Inches	Inches	Inch
+Millimeters	Millimeters	Milimét
+Yards	Yards	Yard
+Nautical Miles	Nautical Miles	Hải lý
+Micrometers	Micrometers	Micrômét
+Nanometers	Nanometers	Nanomét
+Points	Points	Điểm
+Fathoms	Fathoms	Sải
+Furlongs	Furlongs	Fulông
+Astronomical Units	Astronomical Units	Đơn vị thiên văn
+Light-Years	Light-Years	Năm ánh sáng
+Parsecs	Parsecs	Parsec
+Kilograms	Kilograms	Kilôgam
+Pounds	Pounds	Pao
+Grams	Grams	Gam
+Ounces	Ounces	Aoxơ
+Milligrams	Milligrams	Miligam
+Micrograms	Micrograms	Micrôgam
+Metric Tons	Metric Tons	Tấn hệ mét
+Stones	Stones	St
+Carats	Carats	Carat
+Grains	Grains	Gren
+Troy Ounces	Troy Ounces	Troi aoxơ
+Celsius	Celsius	Độ C
+Fahrenheit	Fahrenheit	Độ F
+Kelvin	Kelvin	Độ K
+Square Meters	Square Meters	Mét vuông
+Square Feet	Square Feet	Feet vuông
+Square Kilometers	Square Kilometers	Kilômét vuông
+Square Miles	Square Miles	Dặm vuông
+Hectares	Hectares	Héc-ta
+Acres	Acres	Mẫu
+Square Yards	Square Yards	Yard vuông
+Square Centimeters	Square Centimeters	Xentimét vuông
+Square Inches	Square Inches	Inch vuông
+Liters	Liters	Lít
+US Gallons	US Gallons	Gallon
+Milliliters	Milliliters	Mililít
+US Fluid Ounces	US Fluid Ounces	Aoxơ chất lỏng
+US Cups	US Cups	Tách
+US Pints	US Pints	Panh
+US Quarts	US Quarts	Quart
+US Tablespoons	US Tablespoons	Muỗng canh
+US Teaspoons	US Teaspoons	Muỗng cà phê
+Metric Cups	Metric Cups	Cup khối
+UK Gallons	UK Gallons	Gallon Anh
+UK Quarts	UK Quarts	Lít Anh
+UK Fluid Ounces	UK Fluid Ounces	Aoxơ chất lỏng theo hệ đo lường Anh
+Cubic Meters	Cubic Meters	Mét khối
+Cubic Centimeters	Cubic Centimeters	Xentimét khối
+Cubic Feet	Cubic Feet	Foot khối
+Cubic Inches	Cubic Inches	Inch khối
+Cubic Yards	Cubic Yards	Yard khối
+Oil Barrels	Oil Barrels	Thùng
+Kilometers/Hour	Kilometers/Hour	Kilômét/giờ
+Miles/Hour	Miles/Hour	Dặm/giờ
+Meters/Second	Meters/Second	Mét/giây
+Knots	Knots	Hải lý/giờ
+Speed of Light	Speed of Light	c
+Hours	Hours	Giờ
+Minutes	Minutes	Phút
+Seconds	Seconds	Giây
+Milliseconds	Milliseconds	Mili giây
+Microseconds	Microseconds	Micrô giây
+Nanoseconds	Nanoseconds	Nano giây
+Days	Days	Ngày
+Weeks	Weeks	Tuần
+Average Months	Average Months	Ø tháng
+Average Years	Average Years	Ø năm
+Decades	Decades	Thập kỷ
+Centuries	Centuries	Thế kỷ
+Megabytes	Megabytes	Megabyte
+Bits	Bits	Bit
+Bytes	Bytes	Byte
+Kilobits	Kilobits	Kilobit
+Kilobytes	Kilobytes	Kilobyte
+Megabits	Megabits	Megabit
+Gigabits	Gigabits	Gigabit
+Gigabytes	Gigabytes	Gigabyte
+Terabytes	Terabytes	Terabyte
+Petabytes	Petabytes	Petabyte
+Bar	Bar	Bar
+Pounds/Sq Inch	Pounds/Sq Inch	Pound/inch vuông
+Pascals	Pascals	Pa
+Hectopascals	Hectopascals	Héctô pascal
+Kilopascals	Kilopascals	Kilô pascal
+Megapascals	Megapascals	Mêga pascal
+Millibars	Millibars	Millibar
+Atmospheres	Atmospheres	Átmốtphe
+mm of Mercury	mm of Mercury	Milimét thủy ngân
+Inches of Mercury	Inches of Mercury	Inch thủy ngân
+Kilojoules	Kilojoules	Kilô jun
+Kilocalories	Kilocalories	Kilôcalo
+Joules	Joules	Jun
+Calories	Calories	Calo
+Kilowatt-Hours	Kilowatt-Hours	Kilôoát giờ
+US Therms	US Therms	Đơn vị nhiệt Mỹ
+Electronvolts	Electronvolts	Electronvôn
+Kilowatts	Kilowatts	Kilôoát
+Horsepower	Horsepower	Mã lực
+Watts	Watts	Oát
+Milliwatts	Milliwatts	Milioát
+Megawatts	Megawatts	Megaoát
+Newtons	Newtons	Newton
+Pounds-Force	Pounds-Force	Pound lực
+Newton-Meters	Newton-Meters	Newton-mét
+Pound-Feet	Pound-Feet	Pound-feet
+Degrees	Degrees	Độ
+Radians	Radians	Radian
+Arcminutes	Arcminutes	Phút
+Arcseconds	Arcseconds	Giây
+Turns	Turns	Vòng
+Hertz	Hertz	Hz
+Kilohertz	Kilohertz	KHz
+Megahertz	Megahertz	MHz
+Gigahertz	Gigahertz	GHz
+US Miles/Gallon	US Miles/Gallon	Dặm/gallon
+Liters/100 km	Liters/100 km	Lít/100km
+UK Miles/Gallon	UK Miles/Gallon	Dặm/galông Anh
+Meters/Second Sq	Meters/Second Sq	Mét/giây bình phương
+Standard Gravity	Standard Gravity	Lực g
+Lux	Lux	Lux
+Months	Months	Tháng
+Square Millimeters	Square Millimeters	mm²
+Feet/Second	Feet/Second	ft/s
+Centimeters/Second	Centimeters/Second	cm/s
+Mebibytes	Mebibytes	MiB
+Kibibytes	Kibibytes	KiB
+Gibibytes	Gibibytes	GiB
+Tebibytes	Tebibytes	TiB
+Pebibytes	Pebibytes	PiB
+Megabits/Second	Megabits/Second	Mbit/s
+Megabytes/Second	Megabytes/Second	MB/s
+Bits/Second	Bits/Second	bit/s
+Kilobits/Second	Kilobits/Second	kbit/s
+Kilobytes/Second	Kilobytes/Second	kB/s
+Mebibytes/Second	Mebibytes/Second	MiB/s
+Gigabits/Second	Gigabits/Second	Gbit/s
+Gigabytes/Second	Gigabytes/Second	GB/s
+Inches of Water	Inches of Water	inH2O
+Megajoules	Megajoules	MJ
+Watt-Hours	Watt-Hours	Wh
+Foot-Pounds	Foot-Pounds	ft-lbf
+BTU/Hour	BTU/Hour	BTU/h
+Foot-Pounds/Second	Foot-Pounds/Second	ft-lbf/s
+Kilonewtons	Kilonewtons	kN
+Kilograms-Force	Kilograms-Force	kgf
+Grams-Force	Grams-Force	gf
+Ounces-Force	Ounces-Force	ozf
+Pound-Inches	Pound-Inches	lbf-in
+Ounce-Inches	Ounce-Inches	ozf-in
+Kilogram-Meters	Kilogram-Meters	kgf-m
+Kilogram-Centimeters	Kilogram-Centimeters	kgf-cm
+Milliradians	Milliradians	mrad
+Gradians	Gradians	gon
+Radians/Second	Radians/Second	rad/s
+Kilometers/Liter	Kilometers/Liter	km/L
+Kilograms/Cubic m	Kilograms/Cubic m	kg/m³
+Pounds/Cubic Foot	Pounds/Cubic Foot	lb/ft³
+Grams/Cubic cm	Grams/Cubic cm	g/cm³
+Pounds/Cubic Inch	Pounds/Cubic Inch	lb/in³
+Pounds/US Gallon	Pounds/US Gallon	lb/gal (US)
+Liters/Minute	Liters/Minute	L/min
+US Gallons/Minute	US Gallons/Minute	gal/min (US)
+Liters/Second	Liters/Second	L/s
+Milliliters/Minute	Milliliters/Minute	mL/min
+Cubic Meters/Hour	Cubic Meters/Hour	m³/h
+Cubic Feet/Minute	Cubic Feet/Minute	ft³/min
+Feet/Second Sq	Feet/Second Sq	ft/s²
+Milliamp-Hours	Milliamp-Hours	mAh
+Coulombs	Coulombs	C
+Amp-Hours	Amp-Hours	Ah
+Foot-Candles	Foot-Candles	fc
+Nits	Nits	cd/m²
+Teslas	Teslas	T
+Milliteslas	Milliteslas	mT
+Microteslas	Microteslas	µT
+Millisieverts	Millisieverts	mSv
+Sieverts	Sieverts	Sv
+Microsieverts	Microsieverts	µSv
+Turns/Minute (RPM)	Turns/Minute (RPM)	RPM
+Beats/Minute (BPM)	Beats/Minute (BPM)	BPM
+UK Pints	UK Pints	pt (UK)
+US Tons	US Tons	t (US)
+UK Tons	UK Tons	t (UK)
+%dh	%dh	%d giờ
+%dh %02dm	%dh %02dm	%d giờ %02d phút
+%.3g min	%.3g min	%.3g phút
+%.3g hours	%.3g hours	%.3g giờ
+%.3g days	%.3g days	%.3g ngày
+%.3g years	%.3g years	%.3g năm
++1 Day	+1 Day	+1 ngày
+-1 Day	-1 Day	-1 ngày
+%d sec	%d sec	%d giây
+In %lld days	In %lld days	%lld ngày nữa
+%lld days ago	%lld days ago	%lld ngày trước
+month:January	month:January	tháng 1
+title:January	title:January	Tháng 1
+mon:Jan	mon:Jan	thg 1
+month:February	month:February	tháng 2
+title:February	title:February	Tháng 2
+mon:Feb	mon:Feb	thg 2
+month:March	month:March	tháng 3
+title:March	title:March	Tháng 3
+mon:Mar	mon:Mar	thg 3
+month:April	month:April	tháng 4
+title:April	title:April	Tháng 4
+mon:Apr	mon:Apr	thg 4
+month:May	month:May	tháng 5
+title:May	title:May	Tháng 5
+mon:May	mon:May	thg 5
+month:June	month:June	tháng 6
+title:June	title:June	Tháng 6
+mon:Jun	mon:Jun	thg 6
+month:July	month:July	tháng 7
+title:July	title:July	Tháng 7
+mon:Jul	mon:Jul	thg 7
+month:August	month:August	tháng 8
+title:August	title:August	Tháng 8
+mon:Aug	mon:Aug	thg 8
+month:September	month:September	tháng 9
+title:September	title:September	Tháng 9
+mon:Sep	mon:Sep	thg 9
+month:October	month:October	tháng 10
+title:October	title:October	Tháng 10
+mon:Oct	mon:Oct	thg 10
+month:November	month:November	tháng 11
+title:November	title:November	Tháng 11
+mon:Nov	mon:Nov	thg 11
+month:December	month:December	tháng 12
+title:December	title:December	Tháng 12
+mon:Dec	mon:Dec	thg 12
+day:Monday	day:Monday	Thứ Hai
+wd:Mon	wd:Mon	Th 2
+col:Mo	col:Mo	T2
+day:Tuesday	day:Tuesday	Thứ Ba
+wd:Tue	wd:Tue	Th 3
+col:Tu	col:Tu	T3
+day:Wednesday	day:Wednesday	Thứ Tư
+wd:Wed	wd:Wed	Th 4
+col:We	col:We	T4
+day:Thursday	day:Thursday	Thứ Năm
+wd:Thu	wd:Thu	Th 5
+col:Th	col:Th	T5
+day:Friday	day:Friday	Thứ Sáu
+wd:Fri	wd:Fri	Th 6
+col:Fr	col:Fr	T6
+day:Saturday	day:Saturday	Thứ Bảy
+wd:Sat	wd:Sat	Th 7
+col:Sa	col:Sa	T7
+day:Sunday	day:Sunday	Chủ Nhật
+wd:Sun	wd:Sun	CN
+col:Su	col:Su	CN
+AM	AM	SA
+PM	PM	CH
+%d %s %d	%d %s %d	%d %s %d
+%d %s	%d %s	%d %s
+title:%s %d	title:%s %d	%s %d
+US Dollar	US Dollar	Đô la Mỹ
+Euro	Euro	Euro
+British Pound	British Pound	Bảng Anh
+Japanese Yen	Japanese Yen	Yên Nhật
+Chinese Yuan	Chinese Yuan	Nhân dân tệ
+Vietnamese Dong	Vietnamese Dong	Đồng Việt Nam
+South Korean Won	South Korean Won	Won Hàn Quốc
+Australian Dollar	Australian Dollar	Đô la Australia
+Canadian Dollar	Canadian Dollar	Đô la Canada
+Singapore Dollar	Singapore Dollar	Đô la Singapore
+Hong Kong Dollar	Hong Kong Dollar	Đô la Hồng Kông
+Taiwan Dollar	Taiwan Dollar	Đô la Đài Loan mới
+Thai Baht	Thai Baht	Bạt Thái Lan
+Indian Rupee	Indian Rupee	Rupee Ấn Độ
+Swiss Franc	Swiss Franc	Franc Thụy sĩ
+Mexican Peso	Mexican Peso	Peso Mexico
+Philippine Peso	Philippine Peso	Peso Philipin
+Malaysian Ringgit	Malaysian Ringgit	Ringgit Malaysia
+Indonesian Rupiah	Indonesian Rupiah	Rupiah Indonesia
+NZ Dollar	NZ Dollar	Đô la New Zealand
+Afghan Afghani	Afghan Afghani	Afghani Afghanistan
+Albanian Lek	Albanian Lek	Lek Albania
+Algerian Dinar	Algerian Dinar	Dinar Algeria
+Angolan Kwanza	Angolan Kwanza	Kwanza Angola
+Argentine Peso	Argentine Peso	Peso Argentina
+Armenian Dram	Armenian Dram	Dram Armenia
+Aruban Florin	Aruban Florin	Florin Aruba
+Azerbaijani Manat	Azerbaijani Manat	Manat Azerbaijan
+Bahamian Dollar	Bahamian Dollar	Đô la Bahamas
+Bahraini Dinar	Bahraini Dinar	Dinar Bahrain
+Bangladeshi Taka	Bangladeshi Taka	Taka Bangladesh
+Barbadian Dollar	Barbadian Dollar	Đô la Barbados
+Belarusian Ruble	Belarusian Ruble	Rúp Belarus
+Belize Dollar	Belize Dollar	Đô la Belize
+Bermudian Dollar	Bermudian Dollar	Đô la Bermuda
+Bhutan Ngultrum	Bhutan Ngultrum	Ngultrum Bhutan
+Bolivian Boliviano	Bolivian Boliviano	Boliviano Bolivia
+Bosnian Mark	Bosnian Mark	Mark Bosnia-Herzegovina có thể chuyển đổi
+Botswana Pula	Botswana Pula	Pula Botswana
+Brazilian Real	Brazilian Real	Real Braxin
+Brunei Dollar	Brunei Dollar	Đô la Brunei
+Burundian Franc	Burundian Franc	Franc Burundi
+Cambodian Riel	Cambodian Riel	Riel Campuchia
+Cape Verde	Cape Verde	Escudo Cape Verde
+Cayman Dollar	Cayman Dollar	Đô la Quần đảo Cayman
+Central Africa	Central Africa	Franc CFA Trung Phi
+CFP Franc	CFP Franc	Franc CFP
+Chilean Peso	Chilean Peso	Peso Chile
+Colombian Peso	Colombian Peso	Peso Colombia
+Comorian Franc	Comorian Franc	Franc Comoros
+Congolese Franc	Congolese Franc	Franc Congo
+Costa Rican Colon	Costa Rican Colon	Colón Costa Rica
+Cuban Peso	Cuban Peso	Peso Cuba
+Czech Koruna	Czech Koruna	Koruna Cộng hòa Séc
+Danish Krone	Danish Krone	Krone Đan Mạch
+Djibouti Franc	Djibouti Franc	Franc Djibouti
+Dominican Peso	Dominican Peso	Peso Dominica
+East Caribbean	East Caribbean	Đô la Đông Caribê
+Egyptian Pound	Egyptian Pound	Bảng Ai Cập
+Eritrean Nakfa	Eritrean Nakfa	Nakfa Eritrea
+Eswatini Lilangeni	Eswatini Lilangeni	Lilangeni Swaziland
+Ethiopian Birr	Ethiopian Birr	Birr Ethiopia
+Falkland Pound	Falkland Pound	Bảng Quần đảo Falkland
+Fijian Dollar	Fijian Dollar	Đô la Fiji
+Gambian Dalasi	Gambian Dalasi	Dalasi Gambia
+Georgian Lari	Georgian Lari	Lari Georgia
+Ghanaian Cedi	Ghanaian Cedi	Cedi Ghana
+Gibraltar Pound	Gibraltar Pound	Bảng Gibraltar
+Guatemala	Guatemala	Quetzal Guatemala
+Guinean Franc	Guinean Franc	Franc Guinea
+Guyanese Dollar	Guyanese Dollar	Đô la Guyana
+Haitian Gourde	Haitian Gourde	Gourde Haiti
+Honduran Lempira	Honduran Lempira	Lempira Honduras
+Hungarian Forint	Hungarian Forint	Forint Hungary
+Icelandic Krona	Icelandic Krona	Króna Iceland
+Iranian Rial	Iranian Rial	Rial Iran
+Iraqi Dinar	Iraqi Dinar	Dinar Iraq
+Israeli Shekel	Israeli Shekel	Sheqel Israel mới
+Jamaican Dollar	Jamaican Dollar	Đô la Jamaica
+Jordanian Dinar	Jordanian Dinar	Dinar Jordan
+Kazakh Tenge	Kazakh Tenge	Tenge Kazakhstan
+Kenyan Shilling	Kenyan Shilling	Shilling Kenya
+Kuwaiti Dinar	Kuwaiti Dinar	Dinar Kuwait
+Kyrgyz Som	Kyrgyz Som	Som Kyrgyzstan
+Lao Kip	Lao Kip	Kip Lào
+Lebanese Pound	Lebanese Pound	Bảng Li-băng
+Lesotho Loti	Lesotho Loti	Loti Lesotho
+Liberian Dollar	Liberian Dollar	Đô la Liberia
+Libyan Dinar	Libyan Dinar	Dinar Libi
+Macanese Pataca	Macanese Pataca	Pataca Ma Cao
+Macedonian Denar	Macedonian Denar	Denar Macedonia
+Malagasy Ariary	Malagasy Ariary	Ariary Madagascar
+Malawian Kwacha	Malawian Kwacha	Kwacha Malawi
+Maldivian Rufiyaa	Maldivian Rufiyaa	Rufiyaa Maldives
+Mauritania	Mauritania	Ouguiya Mauritania
+Mauritian Rupee	Mauritian Rupee	Rupee Mauritius
+Moldovan Leu	Moldovan Leu	Leu Moldova
+Mongolian Tugrik	Mongolian Tugrik	Tugrik Mông Cổ
+Moroccan Dirham	Moroccan Dirham	Dirham Ma-rốc
+Mozambique	Mozambique	Metical Mozambique
+Myanmar Kyat	Myanmar Kyat	Kyat Myanma
+Namibian Dollar	Namibian Dollar	Đô la Namibia
+Nepalese Rupee	Nepalese Rupee	Rupee Nepal
+Nicaragua	Nicaragua	Córdoba Nicaragua
+Nigerian Naira	Nigerian Naira	Naira Nigeria
+Norwegian Krone	Norwegian Krone	Krone Na Uy
+Omani Rial	Omani Rial	Rial Oman
+Pakistani Rupee	Pakistani Rupee	Rupee Pakistan
+Panama	Panama	Balboa Panama
+Papua Kina	Papua Kina	Kina Papua New Guinea
+Paraguay Guarani	Paraguay Guarani	Guarani Paraguay
+Peruvian Sol	Peruvian Sol	Sol Peru
+Polish Zloty	Polish Zloty	Zloty Ba Lan
+Qatari Riyal	Qatari Riyal	Rial Qatar
+Romanian Leu	Romanian Leu	Leu Romania
+Russian Ruble	Russian Ruble	Rúp Nga
+Rwandan Franc	Rwandan Franc	Franc Rwanda
+Saint Helena	Saint Helena	Bảng St. Helena
+Samoan Tala	Samoan Tala	Tala Samoa
+Sao Tome Dobra	Sao Tome Dobra	Dobra São Tomé và Príncipe
+Saudi Riyal	Saudi Riyal	Riyal Ả Rập Xê-út
+Serbian Dinar	Serbian Dinar	Dinar Serbia
+Seychelles Rupee	Seychelles Rupee	Rupee Seychelles
+Sierra Leone	Sierra Leone	Leone Sierra Leone
+Solomon Dollar	Solomon Dollar	Đô la quần đảo Solomon
+Somali Shilling	Somali Shilling	Shilling Somali
+South African Rand	South African Rand	Rand Nam Phi
+South Sudan	South Sudan	Bảng Nam Sudan
+Sri Lankan Rupee	Sri Lankan Rupee	Rupee Sri Lanka
+Sudanese Pound	Sudanese Pound	Bảng Sudan
+Suriname Dollar	Suriname Dollar	Đô la Suriname
+Swedish Krona	Swedish Krona	Krona Thụy Điển
+Syrian Pound	Syrian Pound	Bảng Syria
+Tajik Somoni	Tajik Somoni	Somoni Tajikistan
+Tanzanian Shilling	Tanzanian Shilling	Shilling Tanzania
+Tongan Paanga	Tongan Paanga	Paʻanga Tonga
+Trinidad Dollar	Trinidad Dollar	Đô la Trinidad và Tobago
+Tunisian Dinar	Tunisian Dinar	Dinar Tunisia
+Turkish Lira	Turkish Lira	Lia Thổ Nhĩ Kỳ
+Turkmen Manat	Turkmen Manat	Manat Turkmenistan
+UAE Dirham	UAE Dirham	Dirham UAE
+Ugandan Shilling	Ugandan Shilling	Shilling Uganda
+Ukrainian Hryvnia	Ukrainian Hryvnia	Hryvnia Ukraina
+Uruguayan Peso	Uruguayan Peso	Peso Uruguay
+Uzbek Som	Uzbek Som	Som Uzbekistan
+Vanuatu Vatu	Vanuatu Vatu	Vatu Vanuatu
+Venezuelan Bolivar	Venezuelan Bolivar	Bolívar Venezuela
+West African Franc	West African Franc	Franc CFA Tây Phi
+Yemeni Rial	Yemeni Rial	Rial Yemen
+Zambian Kwacha	Zambian Kwacha	Kwacha Zambia
+Honolulu	Honolulu	Honolulu
+Moscow	Moscow	Mát-xcơ-va
+Ho Chi Minh City	Ho Chi Minh City	TP Hồ Chí Minh
+South Georgia	South Georgia	Nam Georgia
+Kathmandu	Kathmandu	Kathmandu
+Yangon	Yangon	Rangoon
+United States	United States	Hoa Kỳ
+United Kingdom	United Kingdom	Vương quốc Anh
+France	France	Pháp
+Germany	Germany	Đức
+Russia	Russia	Nga
+United Arab Emirates	United Arab Emirates	Các Tiểu Vương quốc Ả Rập Thống nhất
+India	India	Ấn Độ
+Vietnam	Vietnam	Việt Nam
+Singapore	Singapore	Singapore
+Japan	Japan	Nhật Bản
+Australia	Australia	Australia
+New Zealand	New Zealand	New Zealand
+Los Angeles	Los Angeles	Los Angeles
+New York	New York	New York
+Chicago	Chicago	Chicago
+Denver	Denver	Denver
+London	London	London
+Paris	Paris	Paris
+Berlin	Berlin	Berlin
+Dubai	Dubai	Dubai
+Mumbai	Mumbai	Mumbai
+Tokyo	Tokyo	Tokyo
+Sydney	Sydney	Sydney
+Auckland	Auckland	Auckland
+Pago Pago	Pago Pago	Pago Pago
+Marquesas	Marquesas	Marquesas
+Gambier Islands	Gambier Islands	Gambier Islands
+Pitcairn	Pitcairn	Pitcairn
+Phoenix	Phoenix	Phoenix
+Bogota	Bogota	Bogota
+San Juan	San Juan	San Juan
+Buenos Aires	Buenos Aires	Buenos Aires
+Accra	Accra	Accra
+Lagos	Lagos	Lagos
+Johannesburg	Johannesburg	Johannesburg
+Nairobi	Nairobi	Nairobi
+Tehran	Tehran	Tehran
+Muscat	Muscat	Muscat
+Kabul	Kabul	Kabul
+Karachi	Karachi	Karachi
+Dhaka	Dhaka	Dhaka
+Eucla	Eucla	Eucla
+Darwin	Darwin	Darwin
+Brisbane	Brisbane	Brisbane
+Noumea	Noumea	Noumea
+Tarawa	Tarawa	Tarawa
+Apia	Apia	Apia
+Kiritimati	Kiritimati	Kiritimati
+Caribbean Guilder	Caribbean Guilder	Caribbean Guilder

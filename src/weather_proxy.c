@@ -4,6 +4,7 @@
 #define _GNU_SOURCE
 #endif
 #include "weather_proxy.h"
+#include "q2_lang.h"
 #include <errno.h>
 #include <signal.h>
 #include <stdio.h>
@@ -172,7 +173,7 @@ void weather_browse_reply(int client, const char *request)
     note("no complete Weather reply", 0);
     /* An action is never replayed automatically. Report a normal protocol error,
      * leaving the Utilities menu service and other tools alive. */
-    char id[24] = "0", error[160];
+    char id[24] = "0", error[320];
     if (!strncmp(request, "Q2SPOT/1\n", 9)) {
         size_t len = strspn(request + 9, "0123456789");
         if (len && len < sizeof id) {
@@ -181,6 +182,6 @@ void weather_browse_reply(int client, const char *request)
         }
     }
     int n = snprintf(error, sizeof error,
-                     "Q2SPOT/1\n%s\terror\tWeather unavailable - try again\t\n", id);
+                     "Q2SPOT/1\n%s\terror\t%s\t\n", id, q2l_text("Weather unavailable - try again"));
     if (n > 0 && n < (int)sizeof error) send_bytes(client, error, (size_t)n);
 }

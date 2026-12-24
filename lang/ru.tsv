@@ -1,0 +1,716 @@
+# Русский
+Utilities	Utilities	Утилиты
+Calendar	Calendar	Календарь
+Previous	Previous	Назад
+Today	Today	Сегодня
+Tomorrow	Tomorrow	Завтра
+Day	Day	День
+Night	Night	Ночь
+Offline	Offline	Не в сети
+No Connection	No Connection	Нет связи
+Try Again	Try Again	Повторить
+Disconnect	Disconnect	Отключить
+Unavailable	Unavailable	Недоступно
+Stop	Stop	Стоп
+Running	Running	Идёт
+End	End	Конец
+Preview	Preview	Прослушать
+Weather	Weather	Погода
+Playing	Playing	Воспроизведение
+Searching…	Searching…	Поиск…
+Overcast	Overcast	Пасмурно
+Drizzle	Drizzle	Морось
+Rain	Rain	Дождь
+Snow	Snow	Снег
+Snow showers	Snow showers	Снегопад
+Energy	Energy	Энергия
+Speed	Speed	Скорость
+Time	Time	Время
+Temperature	Temperature	Температура
+Skip	Skip	Пропустить
+Lap	Lap	Круг
+No Events	No Events	Нет событий
+Delete Task	Delete Task	Удалить задачу
+Updated	Updated	Обновлено
+Saved	Saved	Сохранено
+Reset	Reset	Сброс
+Pause	Pause	Пауза
+Cancel	Cancel	Отмена
+Save	Save	Сохранить
+Delete	Delete	Удалить
+Done	Done	Готово
+None	None	Нет
+Song	Song	Песня
+Settings	Settings	Настройки
+Connected	Connected	Подключено
+Paused	Paused	Пауза
+Frequency	Frequency	Частота
+Brightness	Brightness	Яркость
+Places	Places	Места
+Resume	Resume	Продолжить
+Start	Start	Начать
+Stopped	Stopped	Остановлено
+Next	Next	Далее
+clip:Start	clip:Start	Начало
+clip:End	clip:End	Конец
+World Clock	World Clock	Мировые часы
+Stopwatch	Stopwatch	Секундомер
+Timer	Timer	Таймер
+To-Do List	To-Do List	Список дел
+Unit Converter	Unit Converter	Конвертер единиц
+Currency Converter	Currency Converter	Конвертер валют
+Metronome	Metronome	Метроном
+Date Calculator	Date Calculator	Калькулятор дат
+Binary Calculator	Binary Calculator	Двоичный калькулятор
+Engineering	Engineering	Инженерия
+Event Counter	Event Counter	Счётчик событий
+Random Generator	Random Generator	Генератор случайностей
+Timer Ringtone	Timer Ringtone	Мелодия таймера
+Edit Ringtone	Edit Ringtone	Изменить мелодию
+Choose Song	Choose Song	Выбрать песню
+Preview Ringtone	Preview Ringtone	Прослушать мелодию
+Clear Ringtone	Clear Ringtone	Убрать мелодию
+No Ringtone	No Ringtone	Нет мелодии
+Set Timer	Set Timer	Завести таймер
+Add Time Zone	Add Time Zone	Добавить часовой пояс
+Sync Now	Sync Now	Синхронизировать
+Swap	Swap	Поменять
+Updating	Updating	Обновление
+Get Rates	Get Rates	Получить курсы
+Rates of %s	Rates of %s	Курсы за %s
+Roll	Roll	Бросить
+1 Die	1 Die	1 кость
+2 Dice	2 Dice	2 кости
+Flip	Flip	Бросить
+Dice	Dice	Кости
+Coin	Coin	Монета
+Heads	Heads	Орёл
+Tails	Tails	Решка
+Ohm's Law	Ohm's Law	Закон Ома
+Dismiss	Dismiss	Закрыть
+Mark Open	Mark Open	Не готово
+Mark Done	Mark Done	Готово
+Reset Counter?	Reset Counter?	Сбросить счётчик?
+Same time as %s	Same time as %s	То же время, что и %s
+Daylight Saving	Daylight Saving	Летнее время
+Standard Time	Standard Time	Стандартное время
+Break	Break	Перерыв
+Focus	Focus	Работа
+Runs About	Runs About	Хватит на
+Ideal, without losses	Ideal, without losses	Идеально, без потерь
+Generate	Generate	Создать
+Number	Number	Число
+Not Saved	Not Saved	Не сохранено
+Not Loaded	Not Loaded	Не загружено
+Decimal	Decimal	Десятичная
+No Rate for %s	No Rate for %s	Нет курса для %s
+Resistance	Resistance	Сопротивление
+Time's Up	Time's Up	Время вышло
+Digital	Digital	Цифровые
+Analog	Analog	Стрелочные
+Hybrid	Hybrid	Гибридные
+That did not work	That did not work	Не получилось
+Playing the preview	Playing the preview	Прослушивание
+Preparing audio	Preparing audio	Подготовка звука
+No waveform	No waveform	Нет волны
+Task name	Task name	Название задачи
+Not Connected	Not Connected	Не подключено
+Working	Working	Выполняется
+Synced	Synced	Синхронизировано
+Authorize on Your Phone	Authorize on Your Phone	Разрешите на телефоне
+Beats	Beats	Доли
+Tap	Tap	Такт
+Mute	Mute	Без звука
+Unmute	Unmute	Включить звук
+Muted	Muted	Без звука
+Not yet	Not yet	Ещё нет
+No weather yet	No weather yet	Погоды пока нет
+Find a City	Find a City	Найти город
+Saved City	Saved City	Сохранённый город
+Home City	Home City	Мой город
+My Location	My Location	Моё место
+Add a City	Add a City	Добавить город
+Update Now	Update Now	Обновить
+Humidity	Humidity	Влажность
+Could not search	Could not search	Не удалось выполнить поиск
+No place has that name	No place has that name	Нет места с таким названием
+Check the spelling	Check the spelling	Проверьте написание
+Search for a place by name	Search for a place by name	Поиск места по названию
+Wi-Fi is off	Wi-Fi is off	Wi-Fi выключен
+Turn on Wi-Fi to get the weather	Turn on Wi-Fi to get the weather	Включите Wi-Fi, чтобы узнать погоду
+Couldn't reach the weather service	Couldn't reach the weather service	Служба погоды недоступна
+Check the SD card	Check the SD card	Проверьте SD-карту
+Last update failed	Last update failed	Последнее обновление не удалось
+Forecasts	Forecasts	Прогнозы
+Clear	Clear	Ясно
+Mostly clear	Mostly clear	Преимущественно ясно
+Partly cloudy	Partly cloudy	Переменная облачность
+Cloudy	Cloudy	Облачно
+Showers	Showers	Ливни
+Thunderstorms	Thunderstorms	Грозы
+Fog	Fog	Туман
+Automatic, from your Wi-Fi	Automatic, from your Wi-Fi	Автоматически, по Wi-Fi
+Find My Location Automatically	Find My Location Automatically	Определять моё место
+By your internet address, not GPS	By your internet address, not GPS	По интернет-адресу, не GPS
+Remove Saved City	Remove Saved City	Удалить сохранённый город
+Choose your Home City	Choose your Home City	Выберите свой город
+No Saved City	No Saved City	Нет сохранённого города
+Length	Length	Длина
+Mass	Mass	Масса
+Volume	Volume	Объём
+Area	Area	Площадь
+Data	Data	Данные
+Data Rate	Data Rate	Скорость данных
+Pressure	Pressure	Давление
+Force	Force	Сила
+Torque	Torque	Момент силы
+Fuel Economy	Fuel Economy	Расход топлива
+Angle	Angle	Угол
+Flow	Flow	Расход
+Density	Density	Плотность
+Acceleration	Acceleration	Ускорение
+Electric Charge	Electric Charge	Электрический заряд
+Magnetic Field	Magnetic Field	Магнитное поле
+Radiation Dose	Radiation Dose	Доза излучения
+Countdown running	Countdown running	Идёт отсчёт
+Paused / ready	Paused / ready	Пауза / готово
+Keeps time while Utilities stays open	Keeps time while Utilities stays open	Считает, пока приложение открыто
+Must be above 0	Must be above 0	Должно быть больше 0
+Below absolute zero	Below absolute zero	Ниже абсолютного нуля
+Divide by zero	Divide by zero	Деление на ноль
+Out of range	Out of range	Вне диапазона
+Voltage	Voltage	Напряжение
+Output	Output	Выход
+Capacity	Capacity	Ёмкость
+Battery	Battery	Батарея
+Task	Task	Задача
+New Task	New Task	Новая задача
+Delete Task?	Delete Task?	Удалить задачу?
+Calculator	Calculator	Калькулятор
+Current	Current	Ток
+Load	Load	Нагрузка
+Power	Power	Мощность
+Light	Light	Освещённость
+Silent: No Ringtone Saved	Silent: No Ringtone Saved	Нет мелодии: без звука
+Divider	Divider	Делитель
+Cleared	Cleared	Мелодия убрана
+Connect Google Calendar	Connect Google Calendar	Подключить Google Календарь
+Ringtone Editor	Ringtone Editor	Изменить мелодию
+Not readable, or shorter than 5 seconds	Not readable, or shorter than 5 seconds	Короче 5 секунд или не читается
+Time elapsed	Time elapsed	Время вышло
+Updating…	Updating…	Обновление…
+Working…	Working…	Выполняется…
+Preparing audio…	Preparing audio…	Подготовка звука…
+Input	Input	Вход
+City name:	City name:	Название города:
+Type a place to search for	Type a place to search for	Поиск места по названию
+Disconnect?	Disconnect?	Отключить?
+Total %d	Total %d	Сумма: %d
+Before:	Before:	Ранее:
+Counter %c	Counter %c	Счётчик событий %c
+Lap %u	Lap %u	Круг %u
+Heads %d	Heads %d	Орёл %d
+Tails %d	Tails %d	Решка %d
+Decimal %s	Decimal %s	Десятичная %s
+Hex %s	Hex %s	Hex %s
+Binary %s	Binary %s	Двоичный %s
+%s ahead of %s	%s ahead of %s	на %s впереди: %s
+%s behind %s	%s behind %s	на %s позади: %s
+From Today, %s	From Today, %s	От сегодня, %s
+Last Synced: %s	Last Synced: %s	Синхронизация: %s
+Last Synced: Never	Last Synced: Never	Синхронизация: —
+%u of %u	%u of %u	%u из %u
+Finding where you are…	Finding where you are…	Поиск…
+Where you are isn't known	Where you are isn't known	Моё место
+Add one from Weather's first page	Add one from Weather's first page	Добавить город
+Choose your Home City in Settings	Choose your Home City in Settings	Выберите свой город
+Turn on Wi-Fi to search	Turn on Wi-Fi to search	Wi-Fi выключен
+Refresh forecasts	Refresh forecasts	Прогнозы
+Try again	Try again	Повторить
+Cities not loaded	Cities not loaded	Не загружено
+Weather shows what it last got	Weather shows what it last got	Последнее обновление не удалось
+Search again: the results changed	Search again: the results changed	Не удалось выполнить поиск
+Can't save that place	Can't save that place	Не сохранено
+Can't remove the Saved City	Can't remove the Saved City	Не сохранено
+Can't change the Home City	Can't change the Home City	Не сохранено
+Could not save temperature units	Could not save temperature units	Не сохранено
+Saved City removed	Saved City removed	Нет сохранённого города
+Finding your location	Finding your location	Поиск…
+%.60s is your %s	%.60s is your %s	%.60s: %s
+H %s  L %s · Humidity %d%%	H %s  L %s · Humidity %d%%	%s / %s · Влажность %d%%
+Humidity %d%%	Humidity %d%%	Влажность %d%%
+%s · %s / %s · Rain %d%%	%s · %s / %s · Rain %d%%	%s · %s / %s · Дождь %d%%
+Weather unavailable - try again	Weather unavailable - try again	Погода недоступна. Повторите попытку
+No Songs	No Songs	—
+Folder unavailable	Folder unavailable	Недоступно
+key:Clear	key:Clear	Очистить
+From	From	Мин.
+To	To	Макс.
+Kilometers	Kilometers	Километры
+Miles	Miles	Мили
+Meters	Meters	Метры
+Feet	Feet	Футы
+Centimeters	Centimeters	Сантиметры
+Inches	Inches	Дюймы
+Millimeters	Millimeters	Миллиметры
+Yards	Yards	Ярды
+Nautical Miles	Nautical Miles	Морские мили
+Micrometers	Micrometers	Микрометры
+Nanometers	Nanometers	Нанометры
+Points	Points	Пункты
+Fathoms	Fathoms	Морские сажени
+Furlongs	Furlongs	Фурлонги
+Astronomical Units	Astronomical Units	Астрономические единицы
+Light-Years	Light-Years	Световые годы
+Parsecs	Parsecs	Парсеки
+Kilograms	Kilograms	Килограммы
+Pounds	Pounds	Фунты
+Grams	Grams	Граммы
+Ounces	Ounces	Унции
+Milligrams	Milligrams	Миллиграммы
+Micrograms	Micrograms	Микрограммы
+Metric Tons	Metric Tons	Тонны
+Stones	Stones	Стоуны
+Carats	Carats	Караты
+Grains	Grains	Гран
+Troy Ounces	Troy Ounces	Тройские унции
+Celsius	Celsius	Градусы Цельсия
+Fahrenheit	Fahrenheit	Градусы Фаренгейта
+Kelvin	Kelvin	Кельвины
+Square Meters	Square Meters	Квадратные метры
+Square Feet	Square Feet	Квадратные футы
+Square Kilometers	Square Kilometers	Квадратные километры
+Square Miles	Square Miles	Квадратные мили
+Hectares	Hectares	Гектары
+Acres	Acres	Акры
+Square Yards	Square Yards	Квадратные ярды
+Square Centimeters	Square Centimeters	Квадратные сантиметры
+Square Inches	Square Inches	Квадратные дюймы
+Liters	Liters	Литры
+US Gallons	US Gallons	Амер. галлоны
+Milliliters	Milliliters	Миллилитры
+US Fluid Ounces	US Fluid Ounces	Амер. жидкие унции
+US Cups	US Cups	Амер. чашки
+US Pints	US Pints	Амер. пинты
+US Quarts	US Quarts	Амер. кварты
+US Tablespoons	US Tablespoons	Столовые ложки
+US Teaspoons	US Teaspoons	Чайные ложки
+Metric Cups	Metric Cups	Метрические чашки
+UK Gallons	UK Gallons	Имп. галлоны
+UK Quarts	UK Quarts	Имп. кварта
+UK Fluid Ounces	UK Fluid Ounces	Имп. жидкие унции
+Cubic Meters	Cubic Meters	Кубические метры
+Cubic Centimeters	Cubic Centimeters	Кубические сантиметры
+Cubic Feet	Cubic Feet	Кубические футы
+Cubic Inches	Cubic Inches	Кубические дюймы
+Cubic Yards	Cubic Yards	Кубические ярды
+Oil Barrels	Oil Barrels	Баррели
+Kilometers/Hour	Kilometers/Hour	Километры в час
+Miles/Hour	Miles/Hour	Мили в час
+Meters/Second	Meters/Second	Метры в секунду
+Knots	Knots	Узел
+Speed of Light	Speed of Light	c
+Hours	Hours	Часы
+Minutes	Minutes	Минуты
+Seconds	Seconds	Секунды
+Milliseconds	Milliseconds	Миллисекунды
+Microseconds	Microseconds	Микросекунды
+Nanoseconds	Nanoseconds	Наносекунды
+Days	Days	Дни
+Weeks	Weeks	Недели
+Average Months	Average Months	Ø месяцы
+Average Years	Average Years	Ø годы
+Decades	Decades	Десятилетия
+Centuries	Centuries	Века
+Megabytes	Megabytes	Мегабайты
+Bits	Bits	Биты
+Bytes	Bytes	Байты
+Kilobits	Kilobits	Килобиты
+Kilobytes	Kilobytes	Килобайты
+Megabits	Megabits	Мегабиты
+Gigabits	Gigabits	Гигабиты
+Gigabytes	Gigabytes	Гигабайты
+Terabytes	Terabytes	Терабайты
+Petabytes	Petabytes	Петабайты
+Bar	Bar	Бары
+Pounds/Sq Inch	Pounds/Sq Inch	Фунты на квадратный дюйм
+Pascals	Pascals	Паскали
+Hectopascals	Hectopascals	Гектопаскали
+Kilopascals	Kilopascals	Килопаскали
+Megapascals	Megapascals	Мегапаскали
+Millibars	Millibars	Миллибары
+Atmospheres	Atmospheres	Атмосферы
+mm of Mercury	mm of Mercury	Миллиметры ртутного столба
+Inches of Mercury	Inches of Mercury	Дюймы ртутного столба
+Kilojoules	Kilojoules	Килоджоули
+Kilocalories	Kilocalories	Килокалории
+Joules	Joules	Джоули
+Calories	Calories	Калории
+Kilowatt-Hours	Kilowatt-Hours	Киловатт-часы
+US Therms	US Therms	Американский терм
+Electronvolts	Electronvolts	Электронвольты
+Kilowatts	Kilowatts	Киловатты
+Horsepower	Horsepower	Лошадиные силы
+Watts	Watts	Ватты
+Milliwatts	Milliwatts	Милливатты
+Megawatts	Megawatts	Мегаватты
+Newtons	Newtons	Ньютоны
+Pounds-Force	Pounds-Force	Фунт-силы
+Newton-Meters	Newton-Meters	Ньютон-метры
+Pound-Feet	Pound-Feet	Фунт-футы
+Degrees	Degrees	Градусы
+Radians	Radians	Радианы
+Arcminutes	Arcminutes	Минуты
+Arcseconds	Arcseconds	Секунды
+Turns	Turns	Оборот
+Hertz	Hertz	Герцы
+Kilohertz	Kilohertz	Килогерцы
+Megahertz	Megahertz	Мегагерцы
+Gigahertz	Gigahertz	Гигагерцы
+US Miles/Gallon	US Miles/Gallon	Мили на амер. галлон
+Liters/100 km	Liters/100 km	Литры на 100 километров
+UK Miles/Gallon	UK Miles/Gallon	Мили на имп. галлон
+Meters/Second Sq	Meters/Second Sq	Метры на секунду в квадрате
+Standard Gravity	Standard Gravity	Ускорение свободного падения
+Lux	Lux	Люксы
+Months	Months	Месяцы
+Square Millimeters	Square Millimeters	mm²
+Feet/Second	Feet/Second	ft/s
+Centimeters/Second	Centimeters/Second	cm/s
+Mebibytes	Mebibytes	MiB
+Kibibytes	Kibibytes	KiB
+Gibibytes	Gibibytes	GiB
+Tebibytes	Tebibytes	TiB
+Pebibytes	Pebibytes	PiB
+Megabits/Second	Megabits/Second	Mbit/s
+Megabytes/Second	Megabytes/Second	MB/s
+Bits/Second	Bits/Second	bit/s
+Kilobits/Second	Kilobits/Second	kbit/s
+Kilobytes/Second	Kilobytes/Second	kB/s
+Mebibytes/Second	Mebibytes/Second	MiB/s
+Gigabits/Second	Gigabits/Second	Gbit/s
+Gigabytes/Second	Gigabytes/Second	GB/s
+Inches of Water	Inches of Water	inH2O
+Megajoules	Megajoules	MJ
+Watt-Hours	Watt-Hours	Wh
+Foot-Pounds	Foot-Pounds	ft-lbf
+BTU/Hour	BTU/Hour	BTU/h
+Foot-Pounds/Second	Foot-Pounds/Second	ft-lbf/s
+Kilonewtons	Kilonewtons	kN
+Kilograms-Force	Kilograms-Force	kgf
+Grams-Force	Grams-Force	gf
+Ounces-Force	Ounces-Force	ozf
+Pound-Inches	Pound-Inches	lbf-in
+Ounce-Inches	Ounce-Inches	ozf-in
+Kilogram-Meters	Kilogram-Meters	kgf-m
+Kilogram-Centimeters	Kilogram-Centimeters	kgf-cm
+Milliradians	Milliradians	mrad
+Gradians	Gradians	gon
+Radians/Second	Radians/Second	rad/s
+Kilometers/Liter	Kilometers/Liter	km/L
+Kilograms/Cubic m	Kilograms/Cubic m	kg/m³
+Pounds/Cubic Foot	Pounds/Cubic Foot	lb/ft³
+Grams/Cubic cm	Grams/Cubic cm	g/cm³
+Pounds/Cubic Inch	Pounds/Cubic Inch	lb/in³
+Pounds/US Gallon	Pounds/US Gallon	lb/gal (US)
+Liters/Minute	Liters/Minute	L/min
+US Gallons/Minute	US Gallons/Minute	gal/min (US)
+Liters/Second	Liters/Second	L/s
+Milliliters/Minute	Milliliters/Minute	mL/min
+Cubic Meters/Hour	Cubic Meters/Hour	m³/h
+Cubic Feet/Minute	Cubic Feet/Minute	ft³/min
+Feet/Second Sq	Feet/Second Sq	ft/s²
+Milliamp-Hours	Milliamp-Hours	mAh
+Coulombs	Coulombs	C
+Amp-Hours	Amp-Hours	Ah
+Foot-Candles	Foot-Candles	fc
+Nits	Nits	cd/m²
+Teslas	Teslas	T
+Milliteslas	Milliteslas	mT
+Microteslas	Microteslas	µT
+Millisieverts	Millisieverts	mSv
+Sieverts	Sieverts	Sv
+Microsieverts	Microsieverts	µSv
+Turns/Minute (RPM)	Turns/Minute (RPM)	RPM
+Beats/Minute (BPM)	Beats/Minute (BPM)	BPM
+UK Pints	UK Pints	pt (UK)
+US Tons	US Tons	t (US)
+UK Tons	UK Tons	t (UK)
+%dh	%dh	%d ч
+%dh %02dm	%dh %02dm	%d ч %02d мин
+%.3g min	%.3g min	%.3g мин
+%.3g hours	%.3g hours	%.3g ч
+%.3g days	%.3g days	%.3g дн.
+%.3g years	%.3g years	%.3g г.
++1 Day	+1 Day	+1 дн.
+-1 Day	-1 Day	-1 дн.
+%d sec	%d sec	%d с
+In %lld days	In %lld days	Через %lld дн.
+%lld days ago	%lld days ago	%lld дн. назад
+month:January	month:January	января
+title:January	title:January	Январь
+mon:Jan	mon:Jan	янв.
+month:February	month:February	февраля
+title:February	title:February	Февраль
+mon:Feb	mon:Feb	февр.
+month:March	month:March	марта
+title:March	title:March	Март
+mon:Mar	mon:Mar	мар.
+month:April	month:April	апреля
+title:April	title:April	Апрель
+mon:Apr	mon:Apr	апр.
+month:May	month:May	мая
+title:May	title:May	Май
+mon:May	mon:May	мая
+month:June	month:June	июня
+title:June	title:June	Июнь
+mon:Jun	mon:Jun	июн.
+month:July	month:July	июля
+title:July	title:July	Июль
+mon:Jul	mon:Jul	июл.
+month:August	month:August	августа
+title:August	title:August	Август
+mon:Aug	mon:Aug	авг.
+month:September	month:September	сентября
+title:September	title:September	Сентябрь
+mon:Sep	mon:Sep	сент.
+month:October	month:October	октября
+title:October	title:October	Октябрь
+mon:Oct	mon:Oct	окт.
+month:November	month:November	ноября
+title:November	title:November	Ноябрь
+mon:Nov	mon:Nov	нояб.
+month:December	month:December	декабря
+title:December	title:December	Декабрь
+mon:Dec	mon:Dec	дек.
+day:Monday	day:Monday	Понедельник
+wd:Mon	wd:Mon	пн
+col:Mo	col:Mo	пн
+day:Tuesday	day:Tuesday	Вторник
+wd:Tue	wd:Tue	вт
+col:Tu	col:Tu	вт
+day:Wednesday	day:Wednesday	Среда
+wd:Wed	wd:Wed	ср
+col:We	col:We	ср
+day:Thursday	day:Thursday	Четверг
+wd:Thu	wd:Thu	чт
+col:Th	col:Th	чт
+day:Friday	day:Friday	Пятница
+wd:Fri	wd:Fri	пт
+col:Fr	col:Fr	пт
+day:Saturday	day:Saturday	Суббота
+wd:Sat	wd:Sat	сб
+col:Sa	col:Sa	сб
+day:Sunday	day:Sunday	Воскресенье
+wd:Sun	wd:Sun	вс
+col:Su	col:Su	вс
+AM	AM	AM
+PM	PM	PM
+%d %s %d	%d %s %d	%d %s %d
+%d %s	%d %s	%d %s
+title:%s %d	title:%s %d	%s %d
+US Dollar	US Dollar	Доллар США
+Euro	Euro	Евро
+British Pound	British Pound	Британский фунт стерлингов
+Japanese Yen	Japanese Yen	Японская иена
+Chinese Yuan	Chinese Yuan	Китайский юань
+Vietnamese Dong	Vietnamese Dong	Вьетнамский донг
+South Korean Won	South Korean Won	Южнокорейская вона
+Australian Dollar	Australian Dollar	Австралийский доллар
+Canadian Dollar	Canadian Dollar	Канадский доллар
+Singapore Dollar	Singapore Dollar	Сингапурский доллар
+Hong Kong Dollar	Hong Kong Dollar	Гонконгский доллар
+Taiwan Dollar	Taiwan Dollar	Новый тайваньский доллар
+Thai Baht	Thai Baht	Таиландский бат
+Indian Rupee	Indian Rupee	Индийская рупия
+Swiss Franc	Swiss Franc	Швейцарский франк
+Mexican Peso	Mexican Peso	Мексиканский песо
+Philippine Peso	Philippine Peso	Филиппинский песо
+Malaysian Ringgit	Malaysian Ringgit	Малайзийский ринггит
+Indonesian Rupiah	Indonesian Rupiah	Индонезийская рупия
+NZ Dollar	NZ Dollar	Новозеландский доллар
+Afghan Afghani	Afghan Afghani	Афгани
+Albanian Lek	Albanian Lek	Албанский лек
+Algerian Dinar	Algerian Dinar	Алжирский динар
+Angolan Kwanza	Angolan Kwanza	Ангольская кванза
+Argentine Peso	Argentine Peso	Аргентинский песо
+Armenian Dram	Armenian Dram	Армянский драм
+Aruban Florin	Aruban Florin	Арубанский флорин
+Azerbaijani Manat	Azerbaijani Manat	Азербайджанский манат
+Bahamian Dollar	Bahamian Dollar	Багамский доллар
+Bahraini Dinar	Bahraini Dinar	Бахрейнский динар
+Bangladeshi Taka	Bangladeshi Taka	Бангладешская така
+Barbadian Dollar	Barbadian Dollar	Барбадосский доллар
+Belarusian Ruble	Belarusian Ruble	Белорусский рубль
+Belize Dollar	Belize Dollar	Белизский доллар
+Bermudian Dollar	Bermudian Dollar	Бермудский доллар
+Bhutan Ngultrum	Bhutan Ngultrum	Бутанский нгултрум
+Bolivian Boliviano	Bolivian Boliviano	Боливийский боливиано
+Bosnian Mark	Bosnian Mark	Конвертируемая марка Боснии и Герцеговины
+Botswana Pula	Botswana Pula	Ботсванская пула
+Brazilian Real	Brazilian Real	Бразильский реал
+Brunei Dollar	Brunei Dollar	Брунейский доллар
+Burundian Franc	Burundian Franc	Бурундийский франк
+Cambodian Riel	Cambodian Riel	Камбоджийский риель
+Cape Verde	Cape Verde	Кабо-Верде
+Cayman Dollar	Cayman Dollar	Доллар Островов Кайман
+Central Africa	Central Africa	Франк КФА BEAC
+CFP Franc	CFP Franc	Французский тихоокеанский франк
+Chilean Peso	Chilean Peso	Чилийский песо
+Colombian Peso	Colombian Peso	Колумбийский песо
+Comorian Franc	Comorian Franc	Коморский франк
+Congolese Franc	Congolese Franc	Конголезский франк
+Costa Rican Colon	Costa Rican Colon	Костариканский колон
+Cuban Peso	Cuban Peso	Кубинский песо
+Czech Koruna	Czech Koruna	Чешская крона
+Danish Krone	Danish Krone	Датская крона
+Djibouti Franc	Djibouti Franc	Франк Джибути
+Dominican Peso	Dominican Peso	Доминиканский песо
+East Caribbean	East Caribbean	Восточно-карибский доллар
+Egyptian Pound	Egyptian Pound	Египетский фунт
+Eritrean Nakfa	Eritrean Nakfa	Эритрейская накфа
+Eswatini Lilangeni	Eswatini Lilangeni	Свазилендский лилангени
+Ethiopian Birr	Ethiopian Birr	Эфиопский быр
+Falkland Pound	Falkland Pound	Фунт Фолклендских островов
+Fijian Dollar	Fijian Dollar	Доллар Фиджи
+Gambian Dalasi	Gambian Dalasi	Гамбийский даласи
+Georgian Lari	Georgian Lari	Грузинский лари
+Ghanaian Cedi	Ghanaian Cedi	Ганский седи
+Gibraltar Pound	Gibraltar Pound	Гибралтарский фунт
+Guatemala	Guatemala	Гватемала
+Guinean Franc	Guinean Franc	Гвинейский франк
+Guyanese Dollar	Guyanese Dollar	Гайанский доллар
+Haitian Gourde	Haitian Gourde	Гаитянский гурд
+Honduran Lempira	Honduran Lempira	Гондурасская лемпира
+Hungarian Forint	Hungarian Forint	Венгерский форинт
+Icelandic Krona	Icelandic Krona	Исландская крона
+Iranian Rial	Iranian Rial	Иранский риал
+Iraqi Dinar	Iraqi Dinar	Иракский динар
+Israeli Shekel	Israeli Shekel	Новый израильский шекель
+Jamaican Dollar	Jamaican Dollar	Ямайский доллар
+Jordanian Dinar	Jordanian Dinar	Иорданский динар
+Kazakh Tenge	Kazakh Tenge	Казахский тенге
+Kenyan Shilling	Kenyan Shilling	Кенийский шиллинг
+Kuwaiti Dinar	Kuwaiti Dinar	Кувейтский динар
+Kyrgyz Som	Kyrgyz Som	Киргизский сом
+Lao Kip	Lao Kip	Лаосский кип
+Lebanese Pound	Lebanese Pound	Ливанский фунт
+Lesotho Loti	Lesotho Loti	Лоти
+Liberian Dollar	Liberian Dollar	Либерийский доллар
+Libyan Dinar	Libyan Dinar	Ливийский динар
+Macanese Pataca	Macanese Pataca	Патака Макао
+Macedonian Denar	Macedonian Denar	Македонский денар
+Malagasy Ariary	Malagasy Ariary	Малагасийский ариари
+Malawian Kwacha	Malawian Kwacha	Малавийская квача
+Maldivian Rufiyaa	Maldivian Rufiyaa	Мальдивская руфия
+Mauritania	Mauritania	Мавританская угия
+Mauritian Rupee	Mauritian Rupee	Маврикийская рупия
+Moldovan Leu	Moldovan Leu	Молдавский лей
+Mongolian Tugrik	Mongolian Tugrik	Монгольский тугрик
+Moroccan Dirham	Moroccan Dirham	Марокканский дирхам
+Mozambique	Mozambique	Мозамбикский метикал
+Myanmar Kyat	Myanmar Kyat	Мьянманский кьят
+Namibian Dollar	Namibian Dollar	Доллар Намибии
+Nepalese Rupee	Nepalese Rupee	Непальская рупия
+Nicaragua	Nicaragua	Никарагуанская кордоба
+Nigerian Naira	Nigerian Naira	Нигерийская найра
+Norwegian Krone	Norwegian Krone	Норвежская крона
+Omani Rial	Omani Rial	Оманский риал
+Pakistani Rupee	Pakistani Rupee	Пакистанская рупия
+Panama	Panama	Панамский бальбоа
+Papua Kina	Papua Kina	Кина Папуа – Новой Гвинеи
+Paraguay Guarani	Paraguay Guarani	Парагвайский гуарани
+Peruvian Sol	Peruvian Sol	Перуанский соль
+Polish Zloty	Polish Zloty	Польский злотый
+Qatari Riyal	Qatari Riyal	Катарский риал
+Romanian Leu	Romanian Leu	Румынский лей
+Russian Ruble	Russian Ruble	Российский рубль
+Rwandan Franc	Rwandan Franc	Франк Руанды
+Saint Helena	Saint Helena	Фунт острова Святой Елены
+Samoan Tala	Samoan Tala	Самоанская тала
+Sao Tome Dobra	Sao Tome Dobra	Добра Сан-Томе и Принсипи
+Saudi Riyal	Saudi Riyal	Саудовский риял
+Serbian Dinar	Serbian Dinar	Сербский динар
+Seychelles Rupee	Seychelles Rupee	Сейшельская рупия
+Sierra Leone	Sierra Leone	Леоне
+Solomon Dollar	Solomon Dollar	Доллар Соломоновых Островов
+Somali Shilling	Somali Shilling	Сомалийский шиллинг
+South African Rand	South African Rand	Южноафриканский рэнд
+South Sudan	South Sudan	Южносуданский фунт
+Sri Lankan Rupee	Sri Lankan Rupee	Шри-ланкийская рупия
+Sudanese Pound	Sudanese Pound	Суданский фунт
+Suriname Dollar	Suriname Dollar	Суринамский доллар
+Swedish Krona	Swedish Krona	Шведская крона
+Syrian Pound	Syrian Pound	Сирийский фунт
+Tajik Somoni	Tajik Somoni	Таджикский сомони
+Tanzanian Shilling	Tanzanian Shilling	Танзанийский шиллинг
+Tongan Paanga	Tongan Paanga	Тонганская паанга
+Trinidad Dollar	Trinidad Dollar	Доллар Тринидада и Тобаго
+Tunisian Dinar	Tunisian Dinar	Тунисский динар
+Turkish Lira	Turkish Lira	Турецкая лира
+Turkmen Manat	Turkmen Manat	Новый туркменский манат
+UAE Dirham	UAE Dirham	Дирхам ОАЭ
+Ugandan Shilling	Ugandan Shilling	Угандийский шиллинг
+Ukrainian Hryvnia	Ukrainian Hryvnia	Украинская гривна
+Uruguayan Peso	Uruguayan Peso	Уругвайский песо
+Uzbek Som	Uzbek Som	Узбекский сум
+Vanuatu Vatu	Vanuatu Vatu	Вату Вануату
+Venezuelan Bolivar	Venezuelan Bolivar	Венесуэльский боливар
+West African Franc	West African Franc	Франк КФА ВСЕАО
+Yemeni Rial	Yemeni Rial	Йеменский риал
+Zambian Kwacha	Zambian Kwacha	Замбийская квача
+Honolulu	Honolulu	Гонолулу
+Moscow	Moscow	Москва
+Ho Chi Minh City	Ho Chi Minh City	Хошимин
+South Georgia	South Georgia	Южная Георгия
+Kathmandu	Kathmandu	Катманду
+Yangon	Yangon	Янгон
+United States	United States	Соединенные Штаты
+United Kingdom	United Kingdom	Великобритания
+France	France	Франция
+Germany	Germany	Германия
+Russia	Russia	Россия
+United Arab Emirates	United Arab Emirates	ОАЭ
+India	India	Индия
+Vietnam	Vietnam	Вьетнам
+Singapore	Singapore	Сингапур
+Japan	Japan	Япония
+Australia	Australia	Австралия
+New Zealand	New Zealand	Новая Зеландия
+Los Angeles	Los Angeles	Лос-Анджелес
+New York	New York	Нью-Йорк
+Chicago	Chicago	Чикаго
+Denver	Denver	Денвер
+London	London	Лондон
+Paris	Paris	Париж
+Berlin	Berlin	Берлин
+Dubai	Dubai	Дубай
+Mumbai	Mumbai	Мумбаи
+Tokyo	Tokyo	Токио
+Sydney	Sydney	Сидней
+Auckland	Auckland	Окленд
+Pago Pago	Pago Pago	Паго-Паго
+Marquesas	Marquesas	Маркизские о-ва
+Gambier Islands	Gambier Islands	о-ва Гамбье
+Pitcairn	Pitcairn	Питкэрн
+Phoenix	Phoenix	Финикс
+Bogota	Bogota	Богота
+San Juan	San Juan	Пуэрто-Рико
+Buenos Aires	Buenos Aires	Буэнос-Айрес
+Accra	Accra	Аккра
+Lagos	Lagos	Лагос
+Johannesburg	Johannesburg	Йоханнесбург
+Nairobi	Nairobi	Найроби
+Tehran	Tehran	Тегеран
+Muscat	Muscat	Маскат
+Kabul	Kabul	Кабул
+Karachi	Karachi	Карачи
+Dhaka	Dhaka	Дакка
+Eucla	Eucla	Юкла
+Darwin	Darwin	Дарвин
+Brisbane	Brisbane	Брисбен
+Noumea	Noumea	Нумеа
+Tarawa	Tarawa	Тарава
+Apia	Apia	Апиа
+Kiritimati	Kiritimati	Киритимати
+Caribbean Guilder	Caribbean Guilder	Caribbean Guilder

@@ -1,0 +1,716 @@
+# Türkçe
+Utilities	Utilities	Araçlar
+Calendar	Calendar	Takvim
+Previous	Previous	Önceki
+Today	Today	Bugün
+Tomorrow	Tomorrow	Yarın
+Day	Day	Gündüz
+Night	Night	Gece
+Offline	Offline	Çevrimdışı
+No Connection	No Connection	Bağlantı Yok
+Try Again	Try Again	Yeniden Dene
+Disconnect	Disconnect	Bağlantıyı Kes
+Unavailable	Unavailable	Kullanılamıyor
+Stop	Stop	Durdur
+Running	Running	Sürüyor
+End	End	Bitiş
+Preview	Preview	Dinle
+Weather	Weather	Hava Durumu
+Playing	Playing	Çalıyor
+Searching…	Searching…	Aranıyor…
+Overcast	Overcast	Kapalı
+Drizzle	Drizzle	Çise
+Rain	Rain	Yağmur
+Snow	Snow	Kar
+Snow showers	Snow showers	Kar sağanağı
+Energy	Energy	Enerji
+Speed	Speed	Hız
+Time	Time	Süre
+Temperature	Temperature	Sıcaklık
+Skip	Skip	Atla
+Lap	Lap	Tur
+No Events	No Events	Etkinlik Yok
+Delete Task	Delete Task	Görevi Sil
+Updated	Updated	Güncellendi
+Saved	Saved	Kaydedildi
+Reset	Reset	Sıfırla
+Pause	Pause	Duraklat
+Cancel	Cancel	İptal
+Save	Save	Kaydet
+Delete	Delete	Sil
+Done	Done	Bitti
+None	None	Yok
+Song	Song	Şarkı
+Settings	Settings	Ayarlar
+Connected	Connected	Bağlandı
+Paused	Paused	Duraklatıldı
+Frequency	Frequency	Frekans
+Brightness	Brightness	Parlaklık
+Places	Places	Yerler
+Resume	Resume	Devam et
+Start	Start	Başlat
+Stopped	Stopped	Durduruldu
+Next	Next	Sonraki
+clip:Start	clip:Start	Başlangıç
+clip:End	clip:End	Bitiş
+World Clock	World Clock	Dünya Saati
+Stopwatch	Stopwatch	Kronometre
+Timer	Timer	Zamanlayıcı
+To-Do List	To-Do List	Yapılacaklar
+Unit Converter	Unit Converter	Birim Çevirici
+Currency Converter	Currency Converter	Döviz Çevirici
+Metronome	Metronome	Metronom
+Date Calculator	Date Calculator	Tarih Hesaplayıcı
+Binary Calculator	Binary Calculator	İkili Hesap Makinesi
+Engineering	Engineering	Mühendislik
+Event Counter	Event Counter	Olay Sayacı
+Random Generator	Random Generator	Rastgele Üretici
+Timer Ringtone	Timer Ringtone	Zamanlayıcı Sesi
+Edit Ringtone	Edit Ringtone	Sesi Düzenle
+Choose Song	Choose Song	Şarkı Seç
+Preview Ringtone	Preview Ringtone	Sesi Dinle
+Clear Ringtone	Clear Ringtone	Sesi Kaldır
+No Ringtone	No Ringtone	Ses Yok
+Set Timer	Set Timer	Zamanlayıcı Kur
+Add Time Zone	Add Time Zone	Saat Dilimi Ekle
+Sync Now	Sync Now	Şimdi Eşitle
+Swap	Swap	Değiştir
+Updating	Updating	Güncelleniyor
+Get Rates	Get Rates	Kurları Al
+Rates of %s	Rates of %s	%s kurları
+Roll	Roll	At
+1 Die	1 Die	1 Zar
+2 Dice	2 Dice	2 Zar
+Flip	Flip	At
+Dice	Dice	Zar
+Coin	Coin	Para
+Heads	Heads	Tura
+Tails	Tails	Yazı
+Ohm's Law	Ohm's Law	Ohm Yasası
+Dismiss	Dismiss	Kapat
+Mark Open	Mark Open	Yapılmadı
+Mark Done	Mark Done	Yapıldı
+Reset Counter?	Reset Counter?	Sayaç sıfırlansın mı?
+Same time as %s	Same time as %s	%s ile aynı saat
+Daylight Saving	Daylight Saving	Yaz Saati
+Standard Time	Standard Time	Standart Saat
+Break	Break	Mola
+Focus	Focus	Odak
+Runs About	Runs About	Yaklaşık Süre
+Ideal, without losses	Ideal, without losses	İdeal, kayıpsız
+Generate	Generate	Üret
+Number	Number	Sayı
+Not Saved	Not Saved	Kaydedilmedi
+Not Loaded	Not Loaded	Yüklenmedi
+Decimal	Decimal	Onlu
+No Rate for %s	No Rate for %s	%s kuru yok
+Resistance	Resistance	Direnç
+Time's Up	Time's Up	Süre Doldu
+Digital	Digital	Dijital
+Analog	Analog	Analog
+Hybrid	Hybrid	Karma
+That did not work	That did not work	Olmadı
+Playing the preview	Playing the preview	Önizleme çalıyor
+Preparing audio	Preparing audio	Ses hazırlanıyor
+No waveform	No waveform	Dalga biçimi yok
+Task name	Task name	Görev adı
+Not Connected	Not Connected	Bağlı Değil
+Working	Working	Çalışıyor
+Synced	Synced	Eşitlendi
+Authorize on Your Phone	Authorize on Your Phone	Telefonunuzda izin verin
+Beats	Beats	Vuruşlar
+Tap	Tap	Dokun
+Mute	Mute	Sessiz
+Unmute	Unmute	Sesi Aç
+Muted	Muted	Sessizde
+Not yet	Not yet	Henüz değil
+No weather yet	No weather yet	Henüz hava durumu yok
+Find a City	Find a City	Şehir Bul
+Saved City	Saved City	Kayıtlı Şehir
+Home City	Home City	Şehrim
+My Location	My Location	Konumum
+Add a City	Add a City	Şehir Ekle
+Update Now	Update Now	Şimdi Güncelle
+Humidity	Humidity	Nem
+Could not search	Could not search	Arama yapılamadı
+No place has that name	No place has that name	Bu adda bir yer yok
+Check the spelling	Check the spelling	Yazımı denetleyin
+Search for a place by name	Search for a place by name	Ada göre yer ara
+Wi-Fi is off	Wi-Fi is off	Wi-Fi kapalı
+Turn on Wi-Fi to get the weather	Turn on Wi-Fi to get the weather	Hava durumu için Wi-Fi’yi açın
+Couldn't reach the weather service	Couldn't reach the weather service	Hava durumu hizmetine ulaşılamıyor
+Check the SD card	Check the SD card	SD kartı denetleyin
+Last update failed	Last update failed	Son güncelleme başarısız
+Forecasts	Forecasts	Tahminler
+Clear	Clear	Açık
+Mostly clear	Mostly clear	Çoğunlukla açık
+Partly cloudy	Partly cloudy	Parçalı bulutlu
+Cloudy	Cloudy	Bulutlu
+Showers	Showers	Sağanak
+Thunderstorms	Thunderstorms	Fırtına
+Fog	Fog	Sis
+Automatic, from your Wi-Fi	Automatic, from your Wi-Fi	Otomatik, Wi-Fi’den
+Find My Location Automatically	Find My Location Automatically	Konumumu Otomatik Bul
+By your internet address, not GPS	By your internet address, not GPS	İnternet adresine göre, GPS değil
+Remove Saved City	Remove Saved City	Kayıtlı Şehri Kaldır
+Choose your Home City	Choose your Home City	Şehrinizi seçin
+No Saved City	No Saved City	Kayıtlı Şehir Yok
+Length	Length	Uzunluk
+Mass	Mass	Kütle
+Volume	Volume	Hacim
+Area	Area	Alan
+Data	Data	Veri
+Data Rate	Data Rate	Veri Hızı
+Pressure	Pressure	Basınç
+Force	Force	Kuvvet
+Torque	Torque	Tork
+Fuel Economy	Fuel Economy	Yakıt Tüketimi
+Angle	Angle	Açı
+Flow	Flow	Debi
+Density	Density	Yoğunluk
+Acceleration	Acceleration	İvme
+Electric Charge	Electric Charge	Elektrik Yükü
+Magnetic Field	Magnetic Field	Manyetik Alan
+Radiation Dose	Radiation Dose	Radyasyon Dozu
+Countdown running	Countdown running	Geri sayım sürüyor
+Paused / ready	Paused / ready	Duraklatıldı / hazır
+Keeps time while Utilities stays open	Keeps time while Utilities stays open	Uygulama açıkken sayar
+Must be above 0	Must be above 0	0’dan büyük olmalı
+Below absolute zero	Below absolute zero	Mutlak sıfırın altında
+Divide by zero	Divide by zero	Sıfıra bölme
+Out of range	Out of range	Aralık dışında
+Voltage	Voltage	Gerilim
+Output	Output	Çıkış
+Capacity	Capacity	Kapasite
+Battery	Battery	Pil
+Task	Task	Görev
+New Task	New Task	Yeni Görev
+Delete Task?	Delete Task?	Görev silinsin mi?
+Calculator	Calculator	Hesap Makinesi
+Current	Current	Akım
+Load	Load	Yük
+Power	Power	Güç
+Light	Light	Aydınlanma
+Silent: No Ringtone Saved	Silent: No Ringtone Saved	Ses yok: sessiz
+Divider	Divider	Gerilim Bölücü
+Cleared	Cleared	Ses kaldırıldı
+Connect Google Calendar	Connect Google Calendar	Google Takvim’i Bağla
+Ringtone Editor	Ringtone Editor	Sesi Düzenle
+Not readable, or shorter than 5 seconds	Not readable, or shorter than 5 seconds	5 saniyeden kısa ya da okunamıyor
+Time elapsed	Time elapsed	Süre doldu
+Updating…	Updating…	Güncelleniyor…
+Working…	Working…	Çalışıyor…
+Preparing audio…	Preparing audio…	Ses hazırlanıyor…
+Input	Input	Giriş
+City name:	City name:	Şehir adı:
+Type a place to search for	Type a place to search for	Ada göre yer ara
+Disconnect?	Disconnect?	Bağlantıyı Kes?
+Total %d	Total %d	Toplam: %d
+Before:	Before:	Önceki:
+Counter %c	Counter %c	Olay Sayacı %c
+Lap %u	Lap %u	Tur %u
+Heads %d	Heads %d	Tura %d
+Tails %d	Tails %d	Yazı %d
+Decimal %s	Decimal %s	Onlu %s
+Hex %s	Hex %s	Onaltılı %s
+Binary %s	Binary %s	İkili %s
+%s ahead of %s	%s ahead of %s	%2$s şehrinden %1$s ileri
+%s behind %s	%s behind %s	%2$s şehrinden %1$s geri
+From Today, %s	From Today, %s	Bugünden, %s
+Last Synced: %s	Last Synced: %s	Eşitlendi: %s
+Last Synced: Never	Last Synced: Never	Eşitlendi: —
+%u of %u	%u of %u	%u / %u
+Finding where you are…	Finding where you are…	Aranıyor…
+Where you are isn't known	Where you are isn't known	Konumum
+Add one from Weather's first page	Add one from Weather's first page	Şehir Ekle
+Choose your Home City in Settings	Choose your Home City in Settings	Şehrinizi seçin
+Turn on Wi-Fi to search	Turn on Wi-Fi to search	Wi-Fi kapalı
+Refresh forecasts	Refresh forecasts	Tahminler
+Try again	Try again	Yeniden Dene
+Cities not loaded	Cities not loaded	Yüklenmedi
+Weather shows what it last got	Weather shows what it last got	Son güncelleme başarısız
+Search again: the results changed	Search again: the results changed	Arama yapılamadı
+Can't save that place	Can't save that place	Kaydedilmedi
+Can't remove the Saved City	Can't remove the Saved City	Kaydedilmedi
+Can't change the Home City	Can't change the Home City	Kaydedilmedi
+Could not save temperature units	Could not save temperature units	Kaydedilmedi
+Saved City removed	Saved City removed	Kayıtlı Şehir Yok
+Finding your location	Finding your location	Aranıyor…
+%.60s is your %s	%.60s is your %s	%.60s: %s
+H %s  L %s · Humidity %d%%	H %s  L %s · Humidity %d%%	%s / %s · Nem %d%%
+Humidity %d%%	Humidity %d%%	Nem %d%%
+%s · %s / %s · Rain %d%%	%s · %s / %s · Rain %d%%	%s · %s / %s · Yağmur %d%%
+Weather unavailable - try again	Weather unavailable - try again	Hava durumu yok. Yeniden deneyin
+No Songs	No Songs	—
+Folder unavailable	Folder unavailable	Kullanılamıyor
+key:Clear	key:Clear	Temizle
+From	From	Min.
+To	To	Max.
+Kilometers	Kilometers	Kilometre
+Miles	Miles	Mil
+Meters	Meters	Metre
+Feet	Feet	Fit
+Centimeters	Centimeters	Santimetre
+Inches	Inches	Inç
+Millimeters	Millimeters	Milimetre
+Yards	Yards	Yarda
+Nautical Miles	Nautical Miles	Deniz mili
+Micrometers	Micrometers	Mikrometre
+Nanometers	Nanometers	Nanometre
+Points	Points	Punto
+Fathoms	Fathoms	Fathom
+Furlongs	Furlongs	Furlong
+Astronomical Units	Astronomical Units	Astronomik birim
+Light-Years	Light-Years	Işık yılı
+Parsecs	Parsecs	Parsek
+Kilograms	Kilograms	Kilogram
+Pounds	Pounds	Libre
+Grams	Grams	Gram
+Ounces	Ounces	Ons
+Milligrams	Milligrams	Miligram
+Micrograms	Micrograms	Mikrogram
+Metric Tons	Metric Tons	Ton
+Stones	Stones	Stone
+Carats	Carats	Karat
+Grains	Grains	Tane
+Troy Ounces	Troy Ounces	Troy ons
+Celsius	Celsius	Santigrat derece
+Fahrenheit	Fahrenheit	Fahrenhayt derece
+Kelvin	Kelvin	Kelvin
+Square Meters	Square Meters	Metrekare
+Square Feet	Square Feet	Fit kare
+Square Kilometers	Square Kilometers	Kilometrekare
+Square Miles	Square Miles	Mil kare
+Hectares	Hectares	Hektar
+Acres	Acres	Akre
+Square Yards	Square Yards	Yarda kare
+Square Centimeters	Square Centimeters	Santimetrekare
+Square Inches	Square Inches	Inç kare
+Liters	Liters	Litre
+US Gallons	US Gallons	Galon
+Milliliters	Milliliters	Mililitre
+US Fluid Ounces	US Fluid Ounces	Sıvı ons
+US Cups	US Cups	Su bardağı
+US Pints	US Pints	Pint
+US Quarts	US Quarts	Quart
+US Tablespoons	US Tablespoons	Yemek kaşığı
+US Teaspoons	US Teaspoons	Çay kaşığı
+Metric Cups	Metric Cups	Metrik su bardağı
+UK Gallons	UK Gallons	İng. galonu
+UK Quarts	UK Quarts	İng. quart
+UK Fluid Ounces	UK Fluid Ounces	İng. sıvı ons
+Cubic Meters	Cubic Meters	Metreküp
+Cubic Centimeters	Cubic Centimeters	Santimetreküp
+Cubic Feet	Cubic Feet	Fit küp
+Cubic Inches	Cubic Inches	Inç küp
+Cubic Yards	Cubic Yards	Yarda küp
+Oil Barrels	Oil Barrels	Varil
+Kilometers/Hour	Kilometers/Hour	Kilometre/saat
+Miles/Hour	Miles/Hour	Mil/saat
+Meters/Second	Meters/Second	Metre/saniye
+Knots	Knots	Knot
+Speed of Light	Speed of Light	Işık
+Hours	Hours	Saat
+Minutes	Minutes	Dakika
+Seconds	Seconds	Saniye
+Milliseconds	Milliseconds	Milisaniye
+Microseconds	Microseconds	Mikrosaniye
+Nanoseconds	Nanoseconds	Nanosaniye
+Days	Days	Gün
+Weeks	Weeks	Hafta
+Average Months	Average Months	Ø ay
+Average Years	Average Years	Ø yıl
+Decades	Decades	On yıl
+Centuries	Centuries	Yüzyıl
+Megabytes	Megabytes	Megabayt
+Bits	Bits	Bit
+Bytes	Bytes	Bayt
+Kilobits	Kilobits	Kilobit
+Kilobytes	Kilobytes	Kilobayt
+Megabits	Megabits	Megabit
+Gigabits	Gigabits	Gigabit
+Gigabytes	Gigabytes	Gigabayt
+Terabytes	Terabytes	Terabayt
+Petabytes	Petabytes	Petabayt
+Bar	Bar	Bar
+Pounds/Sq Inch	Pounds/Sq Inch	Libre/inç kare
+Pascals	Pascals	Paskal
+Hectopascals	Hectopascals	Hektopaskal
+Kilopascals	Kilopascals	Kilopaskal
+Megapascals	Megapascals	Megapaskal
+Millibars	Millibars	Milibar
+Atmospheres	Atmospheres	Atmosfer
+mm of Mercury	mm of Mercury	Milimetre cıva
+Inches of Mercury	Inches of Mercury	Inç cıva
+Kilojoules	Kilojoules	Kilojul
+Kilocalories	Kilocalories	Kilokalori
+Joules	Joules	Jul
+Calories	Calories	Kalori
+Kilowatt-Hours	Kilowatt-Hours	Kilovatsaat
+US Therms	US Therms	ABD ısı birimi
+Electronvolts	Electronvolts	Elektronvolt
+Kilowatts	Kilowatts	Kilovat
+Horsepower	Horsepower	Beygir gücü
+Watts	Watts	Vat
+Milliwatts	Milliwatts	Milivat
+Megawatts	Megawatts	Megavat
+Newtons	Newtons	Newton
+Pounds-Force	Pounds-Force	Pound kuvvet
+Newton-Meters	Newton-Meters	Newton metre
+Pound-Feet	Pound-Feet	Pound fit
+Degrees	Degrees	Derece
+Radians	Radians	Radyan
+Arcminutes	Arcminutes	Açısal dakika
+Arcseconds	Arcseconds	Açısal saniye
+Turns	Turns	Devir
+Hertz	Hertz	Hertz
+Kilohertz	Kilohertz	Kilohertz
+Megahertz	Megahertz	Megahertz
+Gigahertz	Gigahertz	Gigahertz
+US Miles/Gallon	US Miles/Gallon	Mil/galon
+Liters/100 km	Liters/100 km	Litre/100 kilometre
+UK Miles/Gallon	UK Miles/Gallon	Mil/İng. galonu
+Meters/Second Sq	Meters/Second Sq	Metre/saniye²
+Standard Gravity	Standard Gravity	G kuvveti
+Lux	Lux	Lüks
+Months	Months	Ay
+Square Millimeters	Square Millimeters	mm²
+Feet/Second	Feet/Second	ft/s
+Centimeters/Second	Centimeters/Second	cm/s
+Mebibytes	Mebibytes	MiB
+Kibibytes	Kibibytes	KiB
+Gibibytes	Gibibytes	GiB
+Tebibytes	Tebibytes	TiB
+Pebibytes	Pebibytes	PiB
+Megabits/Second	Megabits/Second	Mbit/s
+Megabytes/Second	Megabytes/Second	MB/s
+Bits/Second	Bits/Second	bit/s
+Kilobits/Second	Kilobits/Second	kbit/s
+Kilobytes/Second	Kilobytes/Second	kB/s
+Mebibytes/Second	Mebibytes/Second	MiB/s
+Gigabits/Second	Gigabits/Second	Gbit/s
+Gigabytes/Second	Gigabytes/Second	GB/s
+Inches of Water	Inches of Water	inH2O
+Megajoules	Megajoules	MJ
+Watt-Hours	Watt-Hours	Wh
+Foot-Pounds	Foot-Pounds	ft-lbf
+BTU/Hour	BTU/Hour	BTU/h
+Foot-Pounds/Second	Foot-Pounds/Second	ft-lbf/s
+Kilonewtons	Kilonewtons	kN
+Kilograms-Force	Kilograms-Force	kgf
+Grams-Force	Grams-Force	gf
+Ounces-Force	Ounces-Force	ozf
+Pound-Inches	Pound-Inches	lbf-in
+Ounce-Inches	Ounce-Inches	ozf-in
+Kilogram-Meters	Kilogram-Meters	kgf-m
+Kilogram-Centimeters	Kilogram-Centimeters	kgf-cm
+Milliradians	Milliradians	mrad
+Gradians	Gradians	gon
+Radians/Second	Radians/Second	rad/s
+Kilometers/Liter	Kilometers/Liter	km/L
+Kilograms/Cubic m	Kilograms/Cubic m	kg/m³
+Pounds/Cubic Foot	Pounds/Cubic Foot	lb/ft³
+Grams/Cubic cm	Grams/Cubic cm	g/cm³
+Pounds/Cubic Inch	Pounds/Cubic Inch	lb/in³
+Pounds/US Gallon	Pounds/US Gallon	lb/gal (US)
+Liters/Minute	Liters/Minute	L/min
+US Gallons/Minute	US Gallons/Minute	gal/min (US)
+Liters/Second	Liters/Second	L/s
+Milliliters/Minute	Milliliters/Minute	mL/min
+Cubic Meters/Hour	Cubic Meters/Hour	m³/h
+Cubic Feet/Minute	Cubic Feet/Minute	ft³/min
+Feet/Second Sq	Feet/Second Sq	ft/s²
+Milliamp-Hours	Milliamp-Hours	mAh
+Coulombs	Coulombs	C
+Amp-Hours	Amp-Hours	Ah
+Foot-Candles	Foot-Candles	fc
+Nits	Nits	cd/m²
+Teslas	Teslas	T
+Milliteslas	Milliteslas	mT
+Microteslas	Microteslas	µT
+Millisieverts	Millisieverts	mSv
+Sieverts	Sieverts	Sv
+Microsieverts	Microsieverts	µSv
+Turns/Minute (RPM)	Turns/Minute (RPM)	RPM
+Beats/Minute (BPM)	Beats/Minute (BPM)	BPM
+UK Pints	UK Pints	pt (UK)
+US Tons	US Tons	t (US)
+UK Tons	UK Tons	t (UK)
+%dh	%dh	%ds
+%dh %02dm	%dh %02dm	%ds %02dd
+%.3g min	%.3g min	%.3g dk.
+%.3g hours	%.3g hours	%.3g sa.
+%.3g days	%.3g days	%.3g gün
+%.3g years	%.3g years	%.3g yıl
++1 Day	+1 Day	+1 gün
+-1 Day	-1 Day	-1 gün
+%d sec	%d sec	%d sn.
+In %lld days	In %lld days	%lld gün sonra
+%lld days ago	%lld days ago	%lld gün önce
+month:January	month:January	Ocak
+title:January	title:January	Ocak
+mon:Jan	mon:Jan	Oca
+month:February	month:February	Şubat
+title:February	title:February	Şubat
+mon:Feb	mon:Feb	Şub
+month:March	month:March	Mart
+title:March	title:March	Mart
+mon:Mar	mon:Mar	Mar
+month:April	month:April	Nisan
+title:April	title:April	Nisan
+mon:Apr	mon:Apr	Nis
+month:May	month:May	Mayıs
+title:May	title:May	Mayıs
+mon:May	mon:May	May
+month:June	month:June	Haziran
+title:June	title:June	Haziran
+mon:Jun	mon:Jun	Haz
+month:July	month:July	Temmuz
+title:July	title:July	Temmuz
+mon:Jul	mon:Jul	Tem
+month:August	month:August	Ağustos
+title:August	title:August	Ağustos
+mon:Aug	mon:Aug	Ağu
+month:September	month:September	Eylül
+title:September	title:September	Eylül
+mon:Sep	mon:Sep	Eyl
+month:October	month:October	Ekim
+title:October	title:October	Ekim
+mon:Oct	mon:Oct	Eki
+month:November	month:November	Kasım
+title:November	title:November	Kasım
+mon:Nov	mon:Nov	Kas
+month:December	month:December	Aralık
+title:December	title:December	Aralık
+mon:Dec	mon:Dec	Ara
+day:Monday	day:Monday	Pazartesi
+wd:Mon	wd:Mon	Pzt
+col:Mo	col:Mo	Pt
+day:Tuesday	day:Tuesday	Salı
+wd:Tue	wd:Tue	Sal
+col:Tu	col:Tu	Sa
+day:Wednesday	day:Wednesday	Çarşamba
+wd:Wed	wd:Wed	Çar
+col:We	col:We	Ça
+day:Thursday	day:Thursday	Perşembe
+wd:Thu	wd:Thu	Per
+col:Th	col:Th	Pe
+day:Friday	day:Friday	Cuma
+wd:Fri	wd:Fri	Cum
+col:Fr	col:Fr	Cu
+day:Saturday	day:Saturday	Cumartesi
+wd:Sat	wd:Sat	Cmt
+col:Sa	col:Sa	Ct
+day:Sunday	day:Sunday	Pazar
+wd:Sun	wd:Sun	Paz
+col:Su	col:Su	Pa
+AM	AM	ÖÖ
+PM	PM	ÖS
+%d %s %d	%d %s %d	%d %s %d
+%d %s	%d %s	%d %s
+title:%s %d	title:%s %d	%s %d
+US Dollar	US Dollar	ABD doları
+Euro	Euro	Euro
+British Pound	British Pound	İngiliz sterlini
+Japanese Yen	Japanese Yen	Japon yeni
+Chinese Yuan	Chinese Yuan	Çin yuanı
+Vietnamese Dong	Vietnamese Dong	Vietnam dongu
+South Korean Won	South Korean Won	Güney Kore wonu
+Australian Dollar	Australian Dollar	Avustralya doları
+Canadian Dollar	Canadian Dollar	Kanada doları
+Singapore Dollar	Singapore Dollar	Singapur doları
+Hong Kong Dollar	Hong Kong Dollar	Hong Kong doları
+Taiwan Dollar	Taiwan Dollar	Yeni Tayvan doları
+Thai Baht	Thai Baht	Tayland bahtı
+Indian Rupee	Indian Rupee	Hindistan rupisi
+Swiss Franc	Swiss Franc	İsviçre frangı
+Mexican Peso	Mexican Peso	Meksika pesosu
+Philippine Peso	Philippine Peso	Filipinler pesosu
+Malaysian Ringgit	Malaysian Ringgit	Malezya ringgiti
+Indonesian Rupiah	Indonesian Rupiah	Endonezya rupisi
+NZ Dollar	NZ Dollar	Yeni Zelanda doları
+Afghan Afghani	Afghan Afghani	Afganistan afganisi
+Albanian Lek	Albanian Lek	Arnavutluk leki
+Algerian Dinar	Algerian Dinar	Cezayir dinarı
+Angolan Kwanza	Angolan Kwanza	Angola kvanzası
+Argentine Peso	Argentine Peso	Arjantin pesosu
+Armenian Dram	Armenian Dram	Ermenistan dramı
+Aruban Florin	Aruban Florin	Aruba florini
+Azerbaijani Manat	Azerbaijani Manat	Azerbaycan manatı
+Bahamian Dollar	Bahamian Dollar	Bahama doları
+Bahraini Dinar	Bahraini Dinar	Bahreyn dinarı
+Bangladeshi Taka	Bangladeshi Taka	Bangladeş takası
+Barbadian Dollar	Barbadian Dollar	Barbados doları
+Belarusian Ruble	Belarusian Ruble	Belarus rublesi
+Belize Dollar	Belize Dollar	Belize doları
+Bermudian Dollar	Bermudian Dollar	Bermuda doları
+Bhutan Ngultrum	Bhutan Ngultrum	Butan ngultrumu
+Bolivian Boliviano	Bolivian Boliviano	Bolivya bolivyanosu
+Bosnian Mark	Bosnian Mark	Konvertibl Bosna Hersek markı
+Botswana Pula	Botswana Pula	Botsvana pulası
+Brazilian Real	Brazilian Real	Brezilya reali
+Brunei Dollar	Brunei Dollar	Brunei doları
+Burundian Franc	Burundian Franc	Burundi frangı
+Cambodian Riel	Cambodian Riel	Kamboçya rieli
+Cape Verde	Cape Verde	Cape Verde esküdosu
+Cayman Dollar	Cayman Dollar	Cayman Adaları doları
+Central Africa	Central Africa	Orta Afrika CFA frangı
+CFP Franc	CFP Franc	CFP frangı
+Chilean Peso	Chilean Peso	Şili pesosu
+Colombian Peso	Colombian Peso	Kolombiya pesosu
+Comorian Franc	Comorian Franc	Komorlar frangı
+Congolese Franc	Congolese Franc	Kongo frangı
+Costa Rican Colon	Costa Rican Colon	Kosta Rika kolonu
+Cuban Peso	Cuban Peso	Küba pesosu
+Czech Koruna	Czech Koruna	Çek korunası
+Danish Krone	Danish Krone	Danimarka kronu
+Djibouti Franc	Djibouti Franc	Cibuti frangı
+Dominican Peso	Dominican Peso	Dominik pesosu
+East Caribbean	East Caribbean	Doğu Karayip doları
+Egyptian Pound	Egyptian Pound	Mısır lirası
+Eritrean Nakfa	Eritrean Nakfa	Eritre nakfası
+Eswatini Lilangeni	Eswatini Lilangeni	Svaziland lilangenisi
+Ethiopian Birr	Ethiopian Birr	Etiyopya birri
+Falkland Pound	Falkland Pound	Falkland Adaları lirası
+Fijian Dollar	Fijian Dollar	Fiji doları
+Gambian Dalasi	Gambian Dalasi	Gambiya dalasisi
+Georgian Lari	Georgian Lari	Gürcistan larisi
+Ghanaian Cedi	Ghanaian Cedi	Gana sedisi
+Gibraltar Pound	Gibraltar Pound	Cebelitarık lirası
+Guatemala	Guatemala	Guatemala quetzalı
+Guinean Franc	Guinean Franc	Gine frangı
+Guyanese Dollar	Guyanese Dollar	Guyana doları
+Haitian Gourde	Haitian Gourde	Haiti gurdu
+Honduran Lempira	Honduran Lempira	Honduras lempirası
+Hungarian Forint	Hungarian Forint	Macar forinti
+Icelandic Krona	Icelandic Krona	İzlanda kronu
+Iranian Rial	Iranian Rial	İran riyali
+Iraqi Dinar	Iraqi Dinar	Irak dinarı
+Israeli Shekel	Israeli Shekel	Yeni İsrail şekeli
+Jamaican Dollar	Jamaican Dollar	Jamaika doları
+Jordanian Dinar	Jordanian Dinar	Ürdün dinarı
+Kazakh Tenge	Kazakh Tenge	Kazakistan tengesi
+Kenyan Shilling	Kenyan Shilling	Kenya şilini
+Kuwaiti Dinar	Kuwaiti Dinar	Kuveyt dinarı
+Kyrgyz Som	Kyrgyz Som	Kırgızistan somu
+Lao Kip	Lao Kip	Laos kipi
+Lebanese Pound	Lebanese Pound	Lübnan lirası
+Lesotho Loti	Lesotho Loti	Lesotho lotisi
+Liberian Dollar	Liberian Dollar	Liberya doları
+Libyan Dinar	Libyan Dinar	Libya dinarı
+Macanese Pataca	Macanese Pataca	Makao patakası
+Macedonian Denar	Macedonian Denar	Makedonya dinarı
+Malagasy Ariary	Malagasy Ariary	Madagaskar ariarisi
+Malawian Kwacha	Malawian Kwacha	Malavi kvaçası
+Maldivian Rufiyaa	Maldivian Rufiyaa	Maldiv rufiyaası
+Mauritania	Mauritania	Moritanya ugiyası
+Mauritian Rupee	Mauritian Rupee	Mauritius rupisi
+Moldovan Leu	Moldovan Leu	Moldova leyi
+Mongolian Tugrik	Mongolian Tugrik	Moğolistan tugriki
+Moroccan Dirham	Moroccan Dirham	Fas dirhemi
+Mozambique	Mozambique	Mozambik metikali
+Myanmar Kyat	Myanmar Kyat	Myanmar kyatı
+Namibian Dollar	Namibian Dollar	Namibya doları
+Nepalese Rupee	Nepalese Rupee	Nepal rupisi
+Nicaragua	Nicaragua	Nikaragua kordobası
+Nigerian Naira	Nigerian Naira	Nijerya nairası
+Norwegian Krone	Norwegian Krone	Norveç kronu
+Omani Rial	Omani Rial	Umman riyali
+Pakistani Rupee	Pakistani Rupee	Pakistan rupisi
+Panama	Panama	Panama balboası
+Papua Kina	Papua Kina	Papua Yeni Gine kinası
+Paraguay Guarani	Paraguay Guarani	Paraguay guaranisi
+Peruvian Sol	Peruvian Sol	Peru solü
+Polish Zloty	Polish Zloty	Polonya zlotisi
+Qatari Riyal	Qatari Riyal	Katar riyali
+Romanian Leu	Romanian Leu	Romen leyi
+Russian Ruble	Russian Ruble	Rus rublesi
+Rwandan Franc	Rwandan Franc	Ruanda frangı
+Saint Helena	Saint Helena	Saint Helena lirası
+Samoan Tala	Samoan Tala	Samoa talası
+Sao Tome Dobra	Sao Tome Dobra	Sao Tome ve Principe dobrası
+Saudi Riyal	Saudi Riyal	Suudi Arabistan riyali
+Serbian Dinar	Serbian Dinar	Sırp dinarı
+Seychelles Rupee	Seychelles Rupee	Seyşeller rupisi
+Sierra Leone	Sierra Leone	Sierra Leone leonesi
+Solomon Dollar	Solomon Dollar	Solomon Adaları doları
+Somali Shilling	Somali Shilling	Somali şilini
+South African Rand	South African Rand	Güney Afrika randı
+South Sudan	South Sudan	Güney Sudan lirası
+Sri Lankan Rupee	Sri Lankan Rupee	Sri Lanka rupisi
+Sudanese Pound	Sudanese Pound	Sudan lirası
+Suriname Dollar	Suriname Dollar	Surinam doları
+Swedish Krona	Swedish Krona	İsveç kronu
+Syrian Pound	Syrian Pound	Suriye lirası
+Tajik Somoni	Tajik Somoni	Tacikistan somonisi
+Tanzanian Shilling	Tanzanian Shilling	Tanzanya şilini
+Tongan Paanga	Tongan Paanga	Tonga paʻangası
+Trinidad Dollar	Trinidad Dollar	Trinidad ve Tobago doları
+Tunisian Dinar	Tunisian Dinar	Tunus dinarı
+Turkish Lira	Turkish Lira	Türk lirası
+Turkmen Manat	Turkmen Manat	Türkmenistan manatı
+UAE Dirham	UAE Dirham	Birleşik Arap Emirlikleri dirhemi
+Ugandan Shilling	Ugandan Shilling	Uganda şilini
+Ukrainian Hryvnia	Ukrainian Hryvnia	Ukrayna grivnası
+Uruguayan Peso	Uruguayan Peso	Uruguay pesosu
+Uzbek Som	Uzbek Som	Özbekistan somu
+Vanuatu Vatu	Vanuatu Vatu	Vanuatu vatusu
+Venezuelan Bolivar	Venezuelan Bolivar	Venezuela bolivarı
+West African Franc	West African Franc	Batı Afrika CFA frangı
+Yemeni Rial	Yemeni Rial	Yemen riyali
+Zambian Kwacha	Zambian Kwacha	Zambiya kvaçası
+Honolulu	Honolulu	Honolulu
+Moscow	Moscow	Moskova
+Ho Chi Minh City	Ho Chi Minh City	Ho Chi Minh Kenti
+South Georgia	South Georgia	Güney Georgia
+Kathmandu	Kathmandu	Katmandu
+Yangon	Yangon	Yangon
+United States	United States	Amerika Birleşik Devletleri
+United Kingdom	United Kingdom	Birleşik Krallık
+France	France	Fransa
+Germany	Germany	Almanya
+Russia	Russia	Rusya
+United Arab Emirates	United Arab Emirates	Birleşik Arap Emirlikleri
+India	India	Hindistan
+Vietnam	Vietnam	Vietnam
+Singapore	Singapore	Singapur
+Japan	Japan	Japonya
+Australia	Australia	Avustralya
+New Zealand	New Zealand	Yeni Zelanda
+Los Angeles	Los Angeles	Los Angeles
+New York	New York	New York
+Chicago	Chicago	Chicago
+Denver	Denver	Denver
+London	London	Londra
+Paris	Paris	Paris
+Berlin	Berlin	Berlin
+Dubai	Dubai	Dubai
+Mumbai	Mumbai	Mumbai
+Tokyo	Tokyo	Tokyo
+Sydney	Sydney	Sidney
+Auckland	Auckland	Auckland
+Pago Pago	Pago Pago	Pago Pago
+Marquesas	Marquesas	Markiz Adaları
+Gambier Islands	Gambier Islands	Gambier Islands
+Pitcairn	Pitcairn	Pitcairn
+Phoenix	Phoenix	Phoenix
+Bogota	Bogota	Bogota
+San Juan	San Juan	Porto Riko
+Buenos Aires	Buenos Aires	Buenos Aires
+Accra	Accra	Akra
+Lagos	Lagos	Lagos
+Johannesburg	Johannesburg	Johannesburg
+Nairobi	Nairobi	Nairobi
+Tehran	Tehran	Tahran
+Muscat	Muscat	Maskat
+Kabul	Kabul	Kabil
+Karachi	Karachi	Karaçi
+Dhaka	Dhaka	Dakka
+Eucla	Eucla	Eucla
+Darwin	Darwin	Darwin
+Brisbane	Brisbane	Brisbane
+Noumea	Noumea	Noumea
+Tarawa	Tarawa	Tarawa
+Apia	Apia	Apia
+Kiritimati	Kiritimati	Kiritimati
+Caribbean Guilder	Caribbean Guilder	Caribbean Guilder

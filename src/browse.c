@@ -4,6 +4,7 @@
 #endif
 #include "browse.h"
 #include "weather_proxy.h"
+#include "q2_lang.h"
 #define Q2_APP_ID "utilities"
 #include "q2_app_dir.h"
 #include <errno.h>
@@ -505,13 +506,13 @@ static void sound_menu(FILE *out,const char *id)
     char path[PATH_SIZE];
     header(out,id,"","");
     bool saved=ringtone_saved();
-    row(out,"info","","Timer Ringtone",saved?"Saved":"None","");
-    if(saved && selected_song(path,sizeof path)) row(out,"info","","Song",base(path),"");
-    row(out,"list","folder","Choose Song","",CARD);
-    if(saved && selected_song(path,sizeof path)) row(out,"screen","ringtone","Edit Ringtone","","");
+    row(out,"info","",q2l_text("Timer Ringtone"),saved?q2l_text("Saved"):q2l_text("None"),"");
+    if(saved && selected_song(path,sizeof path)) row(out,"info","",q2l_text("Song"),base(path),"");
+    row(out,"list","folder",q2l_text("Choose Song"),"",CARD);
+    if(saved && selected_song(path,sizeof path)) row(out,"screen","ringtone",q2l_text("Edit Ringtone"),"","");
     if(saved) {
-        row(out,"action","preview","Preview Ringtone","","");
-        row(out,"list","clear","Clear Ringtone","","");
+        row(out,"action","preview",q2l_text("Preview Ringtone"),"","");
+        row(out,"list","clear",q2l_text("Clear Ringtone"),"","");
     }
 }
 /* Read only one directory. Bound memory to 48 names, and page by a stable
@@ -520,9 +521,9 @@ static void folder(FILE *out,const char *id,const char *path,const char *cursor)
 {
     struct entry { char name[256]; bool dir; } entries[48];
     unsigned n=0; bool more=false;
-    if(!valid_path(path,true)) { header(out,id,"",""); row(out,"info","","Folder unavailable","",""); return; }
+    if(!valid_path(path,true)) { header(out,id,"",""); row(out,"info","",q2l_text("Folder unavailable"),"",""); return; }
     DIR *d=opendir(path);
-    if(!d) { header(out,id,"",""); row(out,"info","","Folder unavailable","",""); return; }
+    if(!d) { header(out,id,"",""); row(out,"info","",q2l_text("Folder unavailable"),"",""); return; }
     struct dirent *e;
     while((e=readdir(d))) {
         if(e->d_name[0]=='.'||strcmp(e->d_name,cursor)<=0||strpbrk(e->d_name,"\r\n\t")) continue;
@@ -545,7 +546,7 @@ static void folder(FILE *out,const char *id,const char *path,const char *cursor)
         if(snprintf(full,sizeof full,"%s/%s",path,entries[i].name)>=(int)sizeof full) continue;
         row(out,entries[i].dir?"list":"screen",entries[i].dir?"folder":"ringtone",entries[i].name,"",full);
     }
-    if(!n) row(out,"info","","No Songs","","");
+    if(!n) row(out,"info","",q2l_text("No Songs"),"","");
 }
 
 static void reply(int fd)
@@ -580,27 +581,27 @@ static void reply(int fd)
     if (!strcmp(op, "menu")) {
         fprintf(out, "Q2SPOT/1\n%s\tok\t\t\n", id);
         for (unsigned i = 0; i < sizeof tools / sizeof tools[0]; ++i) {
-            row(out,"screen",tools[i].uri,tools[i].title,"","");
+            row(out,"screen",tools[i].uri,q2l_text(tools[i].title),"","");
         }
-        row(out,"list","weather","Weather","","");
-        row(out,"list","sound","Ringtone Editor","","");
+        row(out,"list","weather",q2l_text("Weather"),"","");
+        row(out,"list","sound",q2l_text("Ringtone Editor"),"","");
     } else if(!strcmp(op,"timer")) {
         header(out,id,"","");
-        row(out,"screen","timer","Set Timer","","");
-        row(out,"list","sound","Ringtone Editor","","");
+        row(out,"screen","timer",q2l_text("Set Timer"),"","");
+        row(out,"list","sound",q2l_text("Ringtone Editor"),"","");
     } else if(!strcmp(op,"sound")) {
         sound_menu(out,id);
     } else if(!strcmp(op,"preview")) {
-        header(out,id,alarm_play()?"Playing":"No Ringtone","");
+        header(out,id,alarm_play()?q2l_text("Playing"):q2l_text("No Ringtone"),"");
     } else if(!strcmp(op,"clear")) {
         /* its own page: the press that clears is a second one */
         header(out,id,"","");
         bool saved=ringtone_saved();
-        row(out,"info","","Timer Ringtone",saved?"Saved":"None","");
-        if(saved) row(out,"action","clearnow","Clear Ringtone","","");
+        row(out,"info","",q2l_text("Timer Ringtone"),saved?q2l_text("Saved"):q2l_text("None"),"");
+        if(saved) row(out,"action","clearnow",q2l_text("Clear Ringtone"),"","");
     } else if(!strcmp(op,"clearnow")) {
         unlink(SONG_FILE); unlink(CLIP); unlink(OLD_CLIP); unlink(OFFSET);
-        header(out,id,"Cleared","");
+        header(out,id,q2l_text("Cleared"),"");
     } else if(!strcmp(op,"folder")) {
         char *arg=request+9;
         arg=strchr(arg,'\t');
@@ -614,8 +615,8 @@ static void reply(int fd)
             if(!cursor) cursor="";
             if(decode(arg)&&(!*cursor||decode(cursor))) {
                 folder(out,id,arg,cursor);
-            } else header(out,id,"Folder unavailable","");
-        } else header(out,id,"Folder unavailable","");
+            } else header(out,id,q2l_text("Folder unavailable"),"");
+        } else header(out,id,q2l_text("Folder unavailable"),"");
     } else {
         fprintf(out, "Q2SPOT/1\n%s\tunsupported\t\t\n", id);
     }
@@ -624,6 +625,8 @@ static void reply(int fd)
 
 int menu_serve(void)
 {
+    /* Read once, into memory: the card can go, and a new language restarts the Q2. */
+    q2l_init_menu(getenv("Q2_LANG_DATA") ? getenv("Q2_LANG_DATA") : "/mnt/data", q2_app_path("lang"));
     struct sigaction sa = { .sa_handler = browse_stop };
     sigemptyset(&sa.sa_mask);
     sigaction(SIGTERM, &sa, NULL);

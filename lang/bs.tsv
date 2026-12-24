@@ -1,0 +1,716 @@
+# Bosanski
+Utilities	Utilities	Alati
+Calendar	Calendar	Kalendar
+Previous	Previous	Prethodno
+Today	Today	Danas
+Tomorrow	Tomorrow	Sutra
+Day	Day	Dan
+Night	Night	Noć
+Offline	Offline	Offline
+No Connection	No Connection	Nema veze
+Try Again	Try Again	Pokušajte ponovo
+Disconnect	Disconnect	Prekini vezu
+Unavailable	Unavailable	Nedostupno
+Stop	Stop	Zaustavi
+Running	Running	Radi
+End	End	Kraj
+Preview	Preview	Poslušaj
+Weather	Weather	Vrijeme
+Playing	Playing	Svira
+Searching…	Searching…	Tražim…
+Overcast	Overcast	Potpuno oblačno
+Drizzle	Drizzle	Sitna kiša
+Rain	Rain	Kiša
+Snow	Snow	Snijeg
+Snow showers	Snow showers	Snježni pljuskovi
+Energy	Energy	Energija
+Speed	Speed	Brzina
+Time	Time	Vrijeme
+Temperature	Temperature	Temperatura
+Skip	Skip	Preskoči
+Lap	Lap	Krug
+No Events	No Events	Nema događaja
+Delete Task	Delete Task	Obriši zadatak
+Updated	Updated	Ažurirano
+Saved	Saved	Sačuvano
+Reset	Reset	Poništi
+Pause	Pause	Pauza
+Cancel	Cancel	Otkaži
+Save	Save	Spremi
+Delete	Delete	Izbriši
+Done	Done	Gotovo
+None	None	Nijedna
+Song	Song	Pjesma
+Settings	Settings	Postavke
+Connected	Connected	Povezano
+Paused	Paused	Pauzirano
+Frequency	Frequency	Frekvencija
+Brightness	Brightness	Luminancija
+Places	Places	Mjesta
+Resume	Resume	Nastavi
+Start	Start	Počni
+Stopped	Stopped	Zaustavljeno
+Next	Next	Dalje
+clip:Start	clip:Start	Početak
+clip:End	clip:End	Kraj
+World Clock	World Clock	Svjetski sat
+Stopwatch	Stopwatch	Štoperica
+Timer	Timer	Tajmer
+To-Do List	To-Do List	Lista zadataka
+Unit Converter	Unit Converter	Pretvarač jedinica
+Currency Converter	Currency Converter	Pretvarač valuta
+Metronome	Metronome	Metronom
+Date Calculator	Date Calculator	Kalkulator datuma
+Binary Calculator	Binary Calculator	Binarni kalkulator
+Engineering	Engineering	Inženjering
+Event Counter	Event Counter	Brojač događaja
+Random Generator	Random Generator	Slučajni generator
+Timer Ringtone	Timer Ringtone	Melodija tajmera
+Edit Ringtone	Edit Ringtone	Uredi melodiju
+Choose Song	Choose Song	Odaberi pjesmu
+Preview Ringtone	Preview Ringtone	Preslušaj melodiju
+Clear Ringtone	Clear Ringtone	Ukloni melodiju
+No Ringtone	No Ringtone	Bez melodije
+Set Timer	Set Timer	Postavi tajmer
+Add Time Zone	Add Time Zone	Dodaj vremensku zonu
+Sync Now	Sync Now	Sinhroniziraj sada
+Swap	Swap	Zamijeni
+Updating	Updating	Ažuriranje
+Get Rates	Get Rates	Preuzmi kurseve
+Rates of %s	Rates of %s	Kursevi od %s
+Roll	Roll	Baci
+1 Die	1 Die	1 kocka
+2 Dice	2 Dice	2 kocke
+Flip	Flip	Baci
+Dice	Dice	Kocke
+Coin	Coin	Novčić
+Heads	Heads	Glava
+Tails	Tails	Pismo
+Ohm's Law	Ohm's Law	Ohmov zakon
+Dismiss	Dismiss	Odbaci
+Mark Open	Mark Open	Nije gotovo
+Mark Done	Mark Done	Gotovo
+Reset Counter?	Reset Counter?	Poništiti brojač?
+Same time as %s	Same time as %s	Isto vrijeme kao %s
+Daylight Saving	Daylight Saving	Ljetno vrijeme
+Standard Time	Standard Time	Standardno vrijeme
+Break	Break	Pauza
+Focus	Focus	Fokus
+Runs About	Runs About	Traje oko
+Ideal, without losses	Ideal, without losses	Idealno, bez gubitaka
+Generate	Generate	Generiši
+Number	Number	Broj
+Not Saved	Not Saved	Nije sačuvano
+Not Loaded	Not Loaded	Nije učitano
+Decimal	Decimal	Decimalno
+No Rate for %s	No Rate for %s	Nema kursa za %s
+Resistance	Resistance	Otpor
+Time's Up	Time's Up	Vrijeme je isteklo
+Digital	Digital	Digitalni
+Analog	Analog	Analogni
+Hybrid	Hybrid	Hibridni
+That did not work	That did not work	To nije uspjelo
+Playing the preview	Playing the preview	Reprodukcija
+Preparing audio	Preparing audio	Priprema zvuka
+No waveform	No waveform	Nema talasa
+Task name	Task name	Naziv zadatka
+Not Connected	Not Connected	Nije povezano
+Working	Working	U toku
+Synced	Synced	Sinhronizirano
+Authorize on Your Phone	Authorize on Your Phone	Odobri na telefonu
+Beats	Beats	Taktovi
+Tap	Tap	Takt
+Mute	Mute	Utišaj
+Unmute	Unmute	Uključi zvuk
+Muted	Muted	Utišano
+Not yet	Not yet	Još ne
+No weather yet	No weather yet	Još nema prognoze
+Find a City	Find a City	Nađi grad
+Saved City	Saved City	Sačuvani grad
+Home City	Home City	Moj grad
+My Location	My Location	Moja lokacija
+Add a City	Add a City	Dodaj grad
+Update Now	Update Now	Ažuriraj sada
+Humidity	Humidity	Vlažnost
+Could not search	Could not search	Pretraga nije uspjela
+No place has that name	No place has that name	Nema takvog mjesta
+Check the spelling	Check the spelling	Provjeri pravopis
+Search for a place by name	Search for a place by name	Traži mjesto po imenu
+Wi-Fi is off	Wi-Fi is off	Wi-Fi je isključen
+Turn on Wi-Fi to get the weather	Turn on Wi-Fi to get the weather	Uključi Wi-Fi za prognozu
+Couldn't reach the weather service	Couldn't reach the weather service	Služba za prognozu nije dostupna
+Check the SD card	Check the SD card	Provjeri SD karticu
+Last update failed	Last update failed	Zadnje ažuriranje nije uspjelo
+Forecasts	Forecasts	Prognoze
+Clear	Clear	Vedro
+Mostly clear	Mostly clear	Pretežno vedro
+Partly cloudy	Partly cloudy	Djelimično oblačno
+Cloudy	Cloudy	Oblačno
+Showers	Showers	Pljuskovi
+Thunderstorms	Thunderstorms	Grmljavina
+Fog	Fog	Magla
+Automatic, from your Wi-Fi	Automatic, from your Wi-Fi	Automatski, preko Wi-Fi
+Find My Location Automatically	Find My Location Automatically	Automatski nađi moju lokaciju
+By your internet address, not GPS	By your internet address, not GPS	Po internet adresi, ne GPS
+Remove Saved City	Remove Saved City	Ukloni sačuvani grad
+Choose your Home City	Choose your Home City	Odaberi svoj grad
+No Saved City	No Saved City	Nema sačuvanog grada
+Length	Length	Dužina
+Mass	Mass	Masa
+Volume	Volume	Zapremina
+Area	Area	Površina
+Data	Data	Podaci
+Data Rate	Data Rate	Brzina podataka
+Pressure	Pressure	Pritisak
+Force	Force	Sila
+Torque	Torque	Moment
+Fuel Economy	Fuel Economy	Potrošnja goriva
+Angle	Angle	Ugao
+Flow	Flow	Protok
+Density	Density	Gustina
+Acceleration	Acceleration	Ubrzanje
+Electric Charge	Electric Charge	Električni naboj
+Magnetic Field	Magnetic Field	Magnetno polje
+Radiation Dose	Radiation Dose	Doza zračenja
+Countdown running	Countdown running	Odbrojavanje traje
+Paused / ready	Paused / ready	Pauza / spremno
+Keeps time while Utilities stays open	Keeps time while Utilities stays open	Mjeri dok je aplikacija otvorena
+Must be above 0	Must be above 0	Mora biti veće od 0
+Below absolute zero	Below absolute zero	Ispod apsolutne nule
+Divide by zero	Divide by zero	Dijeljenje s nulom
+Out of range	Out of range	Izvan opsega
+Voltage	Voltage	Napon
+Output	Output	Izlaz
+Capacity	Capacity	Kapacitet
+Battery	Battery	Baterija
+Task	Task	Zadatak
+New Task	New Task	Novi zadatak
+Delete Task?	Delete Task?	Obrisati zadatak?
+Calculator	Calculator	Kalkulator
+Current	Current	Struja
+Load	Load	Opterećenje
+Power	Power	Snaga
+Light	Light	Osvijetljenost
+Silent: No Ringtone Saved	Silent: No Ringtone Saved	Bez melodije: tiho
+Divider	Divider	Djelitelj
+Cleared	Cleared	Melodija uklonjena
+Connect Google Calendar	Connect Google Calendar	Poveži Google Calendar
+Ringtone Editor	Ringtone Editor	Uredi melodiju
+Not readable, or shorter than 5 seconds	Not readable, or shorter than 5 seconds	Kraće od 5 sekundi ili nečitljivo
+Time elapsed	Time elapsed	Vrijeme je isteklo
+Updating…	Updating…	Ažuriranje…
+Working…	Working…	U toku…
+Preparing audio…	Preparing audio…	Priprema zvuka…
+Input	Input	Ulaz
+City name:	City name:	Ime grada:
+Type a place to search for	Type a place to search for	Traži mjesto po imenu
+Disconnect?	Disconnect?	Prekini vezu?
+Total %d	Total %d	Ukupno: %d
+Before:	Before:	Ranije:
+Counter %c	Counter %c	Brojač događaja %c
+Lap %u	Lap %u	Krug %u
+Heads %d	Heads %d	Glava %d
+Tails %d	Tails %d	Pismo %d
+Decimal %s	Decimal %s	Decimalno %s
+Hex %s	Hex %s	Heksa %s
+Binary %s	Binary %s	Binarno %s
+%s ahead of %s	%s ahead of %s	%s ispred: %s
+%s behind %s	%s behind %s	%s iza: %s
+From Today, %s	From Today, %s	Od danas, %s
+Last Synced: %s	Last Synced: %s	Sinhronizirano: %s
+Last Synced: Never	Last Synced: Never	Sinhronizirano: —
+%u of %u	%u of %u	%u od %u
+Finding where you are…	Finding where you are…	Tražim…
+Where you are isn't known	Where you are isn't known	Moja lokacija
+Add one from Weather's first page	Add one from Weather's first page	Dodaj grad
+Choose your Home City in Settings	Choose your Home City in Settings	Odaberi svoj grad
+Turn on Wi-Fi to search	Turn on Wi-Fi to search	Wi-Fi je isključen
+Refresh forecasts	Refresh forecasts	Prognoze
+Try again	Try again	Pokušajte ponovo
+Cities not loaded	Cities not loaded	Nije učitano
+Weather shows what it last got	Weather shows what it last got	Zadnje ažuriranje nije uspjelo
+Search again: the results changed	Search again: the results changed	Pretraga nije uspjela
+Can't save that place	Can't save that place	Nije sačuvano
+Can't remove the Saved City	Can't remove the Saved City	Nije sačuvano
+Can't change the Home City	Can't change the Home City	Nije sačuvano
+Could not save temperature units	Could not save temperature units	Nije sačuvano
+Saved City removed	Saved City removed	Nema sačuvanog grada
+Finding your location	Finding your location	Tražim…
+%.60s is your %s	%.60s is your %s	%.60s: %s
+H %s  L %s · Humidity %d%%	H %s  L %s · Humidity %d%%	%s / %s · Vlažnost %d%%
+Humidity %d%%	Humidity %d%%	Vlažnost %d%%
+%s · %s / %s · Rain %d%%	%s · %s / %s · Rain %d%%	%s · %s / %s · Kiša %d%%
+Weather unavailable - try again	Weather unavailable - try again	Prognoza nedostupna. Pokušaj opet
+No Songs	No Songs	—
+Folder unavailable	Folder unavailable	Nedostupno
+key:Clear	key:Clear	Očisti
+From	From	Min.
+To	To	Max.
+Kilometers	Kilometers	Kilometri
+Miles	Miles	Milje
+Meters	Meters	M
+Feet	Feet	Stope
+Centimeters	Centimeters	Centimetri
+Inches	Inches	Inči
+Millimeters	Millimeters	Milimetri
+Yards	Yards	Jardi
+Nautical Miles	Nautical Miles	Nautičke milje
+Micrometers	Micrometers	Mikrometri
+Nanometers	Nanometers	Nanometri
+Points	Points	DTP tačke
+Fathoms	Fathoms	Hvat
+Furlongs	Furlongs	Osmina milje
+Astronomical Units	Astronomical Units	Astronomske jedinice
+Light-Years	Light-Years	Svjetlosne godine
+Parsecs	Parsecs	Parseci
+Kilograms	Kilograms	Kilogrami
+Pounds	Pounds	Funte
+Grams	Grams	Grami
+Ounces	Ounces	Unce
+Milligrams	Milligrams	Miligrami
+Micrograms	Micrograms	Mikrogrami
+Metric Tons	Metric Tons	Metričke tone
+Stones	Stones	Stone
+Carats	Carats	Karati
+Grains	Grains	Grain
+Troy Ounces	Troy Ounces	Fine unce
+Celsius	Celsius	Stepeni Celzijusa
+Fahrenheit	Fahrenheit	Stepeni Farenhajta
+Kelvin	Kelvin	Kelvini
+Square Meters	Square Meters	Kvadratni metri
+Square Feet	Square Feet	Kvadratne stope
+Square Kilometers	Square Kilometers	Kvadratni kilometri
+Square Miles	Square Miles	Kvadratne milje
+Hectares	Hectares	Hektari
+Acres	Acres	Akeri
+Square Yards	Square Yards	Kvadratni jardi
+Square Centimeters	Square Centimeters	Kvadratni centimetri
+Square Inches	Square Inches	Kvadratni inči
+Liters	Liters	Litri
+US Gallons	US Gallons	Galoni
+Milliliters	Milliliters	Mililitri
+US Fluid Ounces	US Fluid Ounces	Tečne unce
+US Cups	US Cups	Šolje
+US Pints	US Pints	Pinte
+US Quarts	US Quarts	Četvrtine
+US Tablespoons	US Tablespoons	Kašike
+US Teaspoons	US Teaspoons	Kašičice
+Metric Cups	Metric Cups	Metričke šolje
+UK Gallons	UK Gallons	Brit. galoni
+UK Quarts	UK Quarts	Imperijalni kvarc
+UK Fluid Ounces	UK Fluid Ounces	Imp. tekuće unce
+Cubic Meters	Cubic Meters	Kubni metri
+Cubic Centimeters	Cubic Centimeters	Kubni centimetri
+Cubic Feet	Cubic Feet	Kubne stope
+Cubic Inches	Cubic Inches	Kubni inči
+Cubic Yards	Cubic Yards	Kubni jardi
+Oil Barrels	Oil Barrels	Bareli
+Kilometers/Hour	Kilometers/Hour	Kilometri na sat
+Miles/Hour	Miles/Hour	Milje na sat
+Meters/Second	Meters/Second	Metri u sekundi
+Knots	Knots	Čvorovi
+Speed of Light	Speed of Light	c
+Hours	Hours	Sati
+Minutes	Minutes	Minute
+Seconds	Seconds	Sekunde
+Milliseconds	Milliseconds	Milisekunde
+Microseconds	Microseconds	Mikrosekunde
+Nanoseconds	Nanoseconds	Nanosekunde
+Days	Days	Dani
+Weeks	Weeks	Sedmice
+Average Months	Average Months	Ø mjeseci
+Average Years	Average Years	Ø godine
+Decades	Decades	Decenije
+Centuries	Centuries	Stoljeća
+Megabytes	Megabytes	Megabajti
+Bits	Bits	Biti
+Bytes	Bytes	Bajtovi
+Kilobits	Kilobits	Kilobiti
+Kilobytes	Kilobytes	Kilobajti
+Megabits	Megabits	Megabiti
+Gigabits	Gigabits	Gigabiti
+Gigabytes	Gigabytes	Gigabajti
+Terabytes	Terabytes	Terabajti
+Petabytes	Petabytes	Petabajti
+Bar	Bar	Bar
+Pounds/Sq Inch	Pounds/Sq Inch	Funte po kvadratnom inču
+Pascals	Pascals	Paskali
+Hectopascals	Hectopascals	Hektopaskali
+Kilopascals	Kilopascals	Kilopaskali
+Megapascals	Megapascals	Megapaskali
+Millibars	Millibars	Milibari
+Atmospheres	Atmospheres	Atmosfere
+mm of Mercury	mm of Mercury	Milimetri živinog stuba
+Inches of Mercury	Inches of Mercury	Inči živinog stuba
+Kilojoules	Kilojoules	Kilodžuli
+Kilocalories	Kilocalories	Kilokalorije
+Joules	Joules	Džuli
+Calories	Calories	Kalorije
+Kilowatt-Hours	Kilowatt-Hours	Kilovat-sat
+US Therms	US Therms	US therm
+Electronvolts	Electronvolts	Elektron volti
+Kilowatts	Kilowatts	Kilovati
+Horsepower	Horsepower	Konjske snage
+Watts	Watts	Vati
+Milliwatts	Milliwatts	Milivati
+Megawatts	Megawatts	Megavati
+Newtons	Newtons	Njutni
+Pounds-Force	Pounds-Force	Funte sile
+Newton-Meters	Newton-Meters	Njutn-metri
+Pound-Feet	Pound-Feet	Funte sile po stopi
+Degrees	Degrees	Stepeni
+Radians	Radians	Radijani
+Arcminutes	Arcminutes	Ugaone minute
+Arcseconds	Arcseconds	Ugaone sekunde
+Turns	Turns	Okret
+Hertz	Hertz	Herci
+Kilohertz	Kilohertz	Kiloherci
+Megahertz	Megahertz	Megaherci
+Gigahertz	Gigahertz	Gigaherci
+US Miles/Gallon	US Miles/Gallon	Milje po galonu
+Liters/100 km	Liters/100 km	Litri na 100 kilometara
+UK Miles/Gallon	UK Miles/Gallon	Milje po brit. galonu
+Meters/Second Sq	Meters/Second Sq	Metri u sekundi na kvadrat
+Standard Gravity	Standard Gravity	G
+Lux	Lux	Luksi
+Months	Months	Mjeseci
+Square Millimeters	Square Millimeters	mm²
+Feet/Second	Feet/Second	ft/s
+Centimeters/Second	Centimeters/Second	cm/s
+Mebibytes	Mebibytes	MiB
+Kibibytes	Kibibytes	KiB
+Gibibytes	Gibibytes	GiB
+Tebibytes	Tebibytes	TiB
+Pebibytes	Pebibytes	PiB
+Megabits/Second	Megabits/Second	Mbit/s
+Megabytes/Second	Megabytes/Second	MB/s
+Bits/Second	Bits/Second	bit/s
+Kilobits/Second	Kilobits/Second	kbit/s
+Kilobytes/Second	Kilobytes/Second	kB/s
+Mebibytes/Second	Mebibytes/Second	MiB/s
+Gigabits/Second	Gigabits/Second	Gbit/s
+Gigabytes/Second	Gigabytes/Second	GB/s
+Inches of Water	Inches of Water	inH2O
+Megajoules	Megajoules	MJ
+Watt-Hours	Watt-Hours	Wh
+Foot-Pounds	Foot-Pounds	ft-lbf
+BTU/Hour	BTU/Hour	BTU/h
+Foot-Pounds/Second	Foot-Pounds/Second	ft-lbf/s
+Kilonewtons	Kilonewtons	kN
+Kilograms-Force	Kilograms-Force	kgf
+Grams-Force	Grams-Force	gf
+Ounces-Force	Ounces-Force	ozf
+Pound-Inches	Pound-Inches	lbf-in
+Ounce-Inches	Ounce-Inches	ozf-in
+Kilogram-Meters	Kilogram-Meters	kgf-m
+Kilogram-Centimeters	Kilogram-Centimeters	kgf-cm
+Milliradians	Milliradians	mrad
+Gradians	Gradians	gon
+Radians/Second	Radians/Second	rad/s
+Kilometers/Liter	Kilometers/Liter	km/L
+Kilograms/Cubic m	Kilograms/Cubic m	kg/m³
+Pounds/Cubic Foot	Pounds/Cubic Foot	lb/ft³
+Grams/Cubic cm	Grams/Cubic cm	g/cm³
+Pounds/Cubic Inch	Pounds/Cubic Inch	lb/in³
+Pounds/US Gallon	Pounds/US Gallon	lb/gal (US)
+Liters/Minute	Liters/Minute	L/min
+US Gallons/Minute	US Gallons/Minute	gal/min (US)
+Liters/Second	Liters/Second	L/s
+Milliliters/Minute	Milliliters/Minute	mL/min
+Cubic Meters/Hour	Cubic Meters/Hour	m³/h
+Cubic Feet/Minute	Cubic Feet/Minute	ft³/min
+Feet/Second Sq	Feet/Second Sq	ft/s²
+Milliamp-Hours	Milliamp-Hours	mAh
+Coulombs	Coulombs	C
+Amp-Hours	Amp-Hours	Ah
+Foot-Candles	Foot-Candles	fc
+Nits	Nits	cd/m²
+Teslas	Teslas	T
+Milliteslas	Milliteslas	mT
+Microteslas	Microteslas	µT
+Millisieverts	Millisieverts	mSv
+Sieverts	Sieverts	Sv
+Microsieverts	Microsieverts	µSv
+Turns/Minute (RPM)	Turns/Minute (RPM)	RPM
+Beats/Minute (BPM)	Beats/Minute (BPM)	BPM
+UK Pints	UK Pints	pt (UK)
+US Tons	US Tons	t (US)
+UK Tons	UK Tons	t (UK)
+%dh	%dh	%d h
+%dh %02dm	%dh %02dm	%d h %02d m
+%.3g min	%.3g min	%.3g min.
+%.3g hours	%.3g hours	%.3g h
+%.3g days	%.3g days	%.3g dana
+%.3g years	%.3g years	%.3g god.
++1 Day	+1 Day	+1 dan
+-1 Day	-1 Day	-1 dan
+%d sec	%d sec	%d sek.
+In %lld days	In %lld days	Za %lld dana
+%lld days ago	%lld days ago	Prije %lld dana
+month:January	month:January	januar
+title:January	title:January	Januar
+mon:Jan	mon:Jan	jan
+month:February	month:February	februar
+title:February	title:February	Februar
+mon:Feb	mon:Feb	feb
+month:March	month:March	mart
+title:March	title:March	Mart
+mon:Mar	mon:Mar	mar
+month:April	month:April	april
+title:April	title:April	April
+mon:Apr	mon:Apr	apr
+month:May	month:May	maj
+title:May	title:May	Maj
+mon:May	mon:May	maj
+month:June	month:June	juni
+title:June	title:June	Juni
+mon:Jun	mon:Jun	jun
+month:July	month:July	juli
+title:July	title:July	Juli
+mon:Jul	mon:Jul	jul
+month:August	month:August	august
+title:August	title:August	August
+mon:Aug	mon:Aug	aug
+month:September	month:September	septembar
+title:September	title:September	Septembar
+mon:Sep	mon:Sep	sep
+month:October	month:October	oktobar
+title:October	title:October	Oktobar
+mon:Oct	mon:Oct	okt
+month:November	month:November	novembar
+title:November	title:November	Novembar
+mon:Nov	mon:Nov	nov
+month:December	month:December	decembar
+title:December	title:December	Decembar
+mon:Dec	mon:Dec	dec
+day:Monday	day:Monday	Ponedjeljak
+wd:Mon	wd:Mon	pon
+col:Mo	col:Mo	pon
+day:Tuesday	day:Tuesday	Utorak
+wd:Tue	wd:Tue	uto
+col:Tu	col:Tu	uto
+day:Wednesday	day:Wednesday	Srijeda
+wd:Wed	wd:Wed	sri
+col:We	col:We	sri
+day:Thursday	day:Thursday	Četvrtak
+wd:Thu	wd:Thu	čet
+col:Th	col:Th	čet
+day:Friday	day:Friday	Petak
+wd:Fri	wd:Fri	pet
+col:Fr	col:Fr	pet
+day:Saturday	day:Saturday	Subota
+wd:Sat	wd:Sat	sub
+col:Sa	col:Sa	sub
+day:Sunday	day:Sunday	Nedjelja
+wd:Sun	wd:Sun	ned
+col:Su	col:Su	ned
+AM	AM	a. m.
+PM	PM	p. m.
+%d %s %d	%d %s %d	%d. %s %d
+%d %s	%d %s	%d. %s
+title:%s %d	title:%s %d	%s %d
+US Dollar	US Dollar	Američki dolar
+Euro	Euro	Euro
+British Pound	British Pound	Britanska funta
+Japanese Yen	Japanese Yen	Japanski jen
+Chinese Yuan	Chinese Yuan	Kineski juan
+Vietnamese Dong	Vietnamese Dong	Vijetnamski dong
+South Korean Won	South Korean Won	Južnokorejski von
+Australian Dollar	Australian Dollar	Australijski dolar
+Canadian Dollar	Canadian Dollar	Kanadski dolar
+Singapore Dollar	Singapore Dollar	Singapurski dolar
+Hong Kong Dollar	Hong Kong Dollar	Honkonški dolar
+Taiwan Dollar	Taiwan Dollar	Novi tajvanski dolar
+Thai Baht	Thai Baht	Tajlandski baht
+Indian Rupee	Indian Rupee	Indijska rupija
+Swiss Franc	Swiss Franc	Švicarski franak
+Mexican Peso	Mexican Peso	Meksički pezos
+Philippine Peso	Philippine Peso	Filipinski pezos
+Malaysian Ringgit	Malaysian Ringgit	Malezijski ringit
+Indonesian Rupiah	Indonesian Rupiah	Indonežanska rupija
+NZ Dollar	NZ Dollar	Novozelandski dolar
+Afghan Afghani	Afghan Afghani	Afganistanski afgan
+Albanian Lek	Albanian Lek	Albanski lek
+Algerian Dinar	Algerian Dinar	Alžirski dinar
+Angolan Kwanza	Angolan Kwanza	Angolska kvanza
+Argentine Peso	Argentine Peso	Argentinski pezos
+Armenian Dram	Armenian Dram	Armenski dram
+Aruban Florin	Aruban Florin	Arubanski florin
+Azerbaijani Manat	Azerbaijani Manat	Azerbejdžanski manat
+Bahamian Dollar	Bahamian Dollar	Bahamski dolar
+Bahraini Dinar	Bahraini Dinar	Bahreinski dinar
+Bangladeshi Taka	Bangladeshi Taka	Bangladeška taka
+Barbadian Dollar	Barbadian Dollar	Barbadoski dolar
+Belarusian Ruble	Belarusian Ruble	Bjeloruska rublja
+Belize Dollar	Belize Dollar	Belizeanski dolar
+Bermudian Dollar	Bermudian Dollar	Bermudski dolar
+Bhutan Ngultrum	Bhutan Ngultrum	Butanski ngultrum
+Bolivian Boliviano	Bolivian Boliviano	Bolivijski boliviano
+Bosnian Mark	Bosnian Mark	Bosanskohercegovačka konvertibilna marka
+Botswana Pula	Botswana Pula	Bocvanska pula
+Brazilian Real	Brazilian Real	Brazilski real
+Brunei Dollar	Brunei Dollar	Brunejski dolar
+Burundian Franc	Burundian Franc	Burundski franak
+Cambodian Riel	Cambodian Riel	Kambodžanski rijel
+Cape Verde	Cape Verde	Kape Verde
+Cayman Dollar	Cayman Dollar	Kajmanski dolar
+Central Africa	Central Africa	Centralnoafrički franak (CFA)
+CFP Franc	CFP Franc	Franak (CFP)
+Chilean Peso	Chilean Peso	Čileanski pezos
+Colombian Peso	Colombian Peso	Kolumbijski pezos
+Comorian Franc	Comorian Franc	Komorski franak
+Congolese Franc	Congolese Franc	Kongoanski franak
+Costa Rican Colon	Costa Rican Colon	Kostarikanski kolon
+Cuban Peso	Cuban Peso	Kubanski pezos
+Czech Koruna	Czech Koruna	Češka kruna
+Danish Krone	Danish Krone	Danska kruna
+Djibouti Franc	Djibouti Franc	Džibutski franak
+Dominican Peso	Dominican Peso	Dominikanski pezos
+East Caribbean	East Caribbean	Istočnokaripski dolar
+Egyptian Pound	Egyptian Pound	Egipatska funta
+Eritrean Nakfa	Eritrean Nakfa	Eritrejska nakfa
+Eswatini Lilangeni	Eswatini Lilangeni	Svazilendski lilangeni
+Ethiopian Birr	Ethiopian Birr	Etiopski bir
+Falkland Pound	Falkland Pound	Folklandska funta
+Fijian Dollar	Fijian Dollar	Fidžijski dolar
+Gambian Dalasi	Gambian Dalasi	Gambijski dalasi
+Georgian Lari	Georgian Lari	Gruzijski lari
+Ghanaian Cedi	Ghanaian Cedi	Ganski cedi
+Gibraltar Pound	Gibraltar Pound	Gibraltarska funta
+Guatemala	Guatemala	Gvatemala
+Guinean Franc	Guinean Franc	Gvinejski franak
+Guyanese Dollar	Guyanese Dollar	Gvajanski dolar
+Haitian Gourde	Haitian Gourde	Haićanski gurd
+Honduran Lempira	Honduran Lempira	Honduraška lempira
+Hungarian Forint	Hungarian Forint	Mađarska forinta
+Icelandic Krona	Icelandic Krona	Islandska kruna
+Iranian Rial	Iranian Rial	Iranski rijal
+Iraqi Dinar	Iraqi Dinar	Irački dinar
+Israeli Shekel	Israeli Shekel	Izraelski novi šekel
+Jamaican Dollar	Jamaican Dollar	Jamajčanski dolar
+Jordanian Dinar	Jordanian Dinar	Jordanski dinar
+Kazakh Tenge	Kazakh Tenge	Kazahstanski tenge
+Kenyan Shilling	Kenyan Shilling	Kenijski šiling
+Kuwaiti Dinar	Kuwaiti Dinar	Kuvajtski dinar
+Kyrgyz Som	Kyrgyz Som	Kirgistanski som
+Lao Kip	Lao Kip	Laoski kip
+Lebanese Pound	Lebanese Pound	Libanska funta
+Lesotho Loti	Lesotho Loti	Lesotski loti
+Liberian Dollar	Liberian Dollar	Liberijski dolar
+Libyan Dinar	Libyan Dinar	Libijski dinar
+Macanese Pataca	Macanese Pataca	Makaonska pataka
+Macedonian Denar	Macedonian Denar	Makedonski denar
+Malagasy Ariary	Malagasy Ariary	Malagaški arijari
+Malawian Kwacha	Malawian Kwacha	Malavijska kvača
+Maldivian Rufiyaa	Maldivian Rufiyaa	Maldivska rufija
+Mauritania	Mauritania	Mauritanijska ugvija
+Mauritian Rupee	Mauritian Rupee	Mauricijska rupija
+Moldovan Leu	Moldovan Leu	Moldavski lej
+Mongolian Tugrik	Mongolian Tugrik	Mongolski tugrik
+Moroccan Dirham	Moroccan Dirham	Marokanski dirham
+Mozambique	Mozambique	Mozambijski metikal
+Myanmar Kyat	Myanmar Kyat	Mijanmarski kjat
+Namibian Dollar	Namibian Dollar	Namibijski dolar
+Nepalese Rupee	Nepalese Rupee	Nepalska rupija
+Nicaragua	Nicaragua	Nikaragvanska kordoba
+Nigerian Naira	Nigerian Naira	Nigerijska naira
+Norwegian Krone	Norwegian Krone	Norveška kruna
+Omani Rial	Omani Rial	Omanski rijal
+Pakistani Rupee	Pakistani Rupee	Pakistanska rupija
+Panama	Panama	Panamska balboa
+Papua Kina	Papua Kina	Kina Papue Nove Gvineje
+Paraguay Guarani	Paraguay Guarani	Paragvajski gvarani
+Peruvian Sol	Peruvian Sol	Peruanski sol
+Polish Zloty	Polish Zloty	Poljski zlot
+Qatari Riyal	Qatari Riyal	Katarski rijal
+Romanian Leu	Romanian Leu	Rumunski lej
+Russian Ruble	Russian Ruble	Ruska rublja
+Rwandan Franc	Rwandan Franc	Ruandski franak
+Saint Helena	Saint Helena	Svetohelenska funta
+Samoan Tala	Samoan Tala	Samoanska tala
+Sao Tome Dobra	Sao Tome Dobra	Dobra Sao Toma i Principa
+Saudi Riyal	Saudi Riyal	Saudijski rijal
+Serbian Dinar	Serbian Dinar	Srpski dinar
+Seychelles Rupee	Seychelles Rupee	Sejšelska rupija
+Sierra Leone	Sierra Leone	Sijeraleonski leone
+Solomon Dollar	Solomon Dollar	Solomonski dolar
+Somali Shilling	Somali Shilling	Somalski šiling
+South African Rand	South African Rand	Južnoafrički rand
+South Sudan	South Sudan	Južnosudanska funta
+Sri Lankan Rupee	Sri Lankan Rupee	Šrilankanska rupija
+Sudanese Pound	Sudanese Pound	Sudanska funta
+Suriname Dollar	Suriname Dollar	Surinamski dolar
+Swedish Krona	Swedish Krona	Švedska kruna
+Syrian Pound	Syrian Pound	Sirijska funta
+Tajik Somoni	Tajik Somoni	Tadžikistanski somoni
+Tanzanian Shilling	Tanzanian Shilling	Tanzanijski šiling
+Tongan Paanga	Tongan Paanga	Tonganska panga
+Trinidad Dollar	Trinidad Dollar	Trinidadtobaški dolar
+Tunisian Dinar	Tunisian Dinar	Tuniški dinar
+Turkish Lira	Turkish Lira	Turska lira
+Turkmen Manat	Turkmen Manat	Turkmenistanski manat
+UAE Dirham	UAE Dirham	Dirham Ujedinjenih Arapskih Emirata
+Ugandan Shilling	Ugandan Shilling	Ugandski šiling
+Ukrainian Hryvnia	Ukrainian Hryvnia	Ukrajinska hrivnja
+Uruguayan Peso	Uruguayan Peso	Urugvajski pezos
+Uzbek Som	Uzbek Som	Uzbekistanski som
+Vanuatu Vatu	Vanuatu Vatu	Vanuatski vatu
+Venezuelan Bolivar	Venezuelan Bolivar	Venecuelanski bolivar
+West African Franc	West African Franc	Zapadnoafrički franak (CFA)
+Yemeni Rial	Yemeni Rial	Jemenski rijal
+Zambian Kwacha	Zambian Kwacha	Zambijska kvača
+Honolulu	Honolulu	Honolulu
+Moscow	Moscow	Moskva
+Ho Chi Minh City	Ho Chi Minh City	Ho Ši Min
+South Georgia	South Georgia	South Georgia
+Kathmandu	Kathmandu	Katmandu
+Yangon	Yangon	Rangun
+United States	United States	Sjedinjene Države
+United Kingdom	United Kingdom	Ujedinjeno Kraljevstvo
+France	France	Francuska
+Germany	Germany	Njemačka
+Russia	Russia	Rusija
+United Arab Emirates	United Arab Emirates	Ujedinjeni Arapski Emirati
+India	India	Indija
+Vietnam	Vietnam	Vijetnam
+Singapore	Singapore	Singapur
+Japan	Japan	Japan
+Australia	Australia	Australija
+New Zealand	New Zealand	Novi Zeland
+Los Angeles	Los Angeles	Los Angeles
+New York	New York	New York
+Chicago	Chicago	Chicago
+Denver	Denver	Denver
+London	London	London
+Paris	Paris	Pariz
+Berlin	Berlin	Berlin
+Dubai	Dubai	Dubai
+Mumbai	Mumbai	Mumbai
+Tokyo	Tokyo	Tokio
+Sydney	Sydney	Sidnej
+Auckland	Auckland	Auckland
+Pago Pago	Pago Pago	Pago Pago
+Marquesas	Marquesas	Marquesas
+Gambier Islands	Gambier Islands	Gambier Islands
+Pitcairn	Pitcairn	Pitkern
+Phoenix	Phoenix	Phoenix
+Bogota	Bogota	Bogota
+San Juan	San Juan	Portoriko
+Buenos Aires	Buenos Aires	Buenos Aires
+Accra	Accra	Accra
+Lagos	Lagos	Lagos
+Johannesburg	Johannesburg	Johannesburg
+Nairobi	Nairobi	Nairobi
+Tehran	Tehran	Teheran
+Muscat	Muscat	Muskat
+Kabul	Kabul	Kabul
+Karachi	Karachi	Karači
+Dhaka	Dhaka	Daka
+Eucla	Eucla	Eucla
+Darwin	Darwin	Darwin
+Brisbane	Brisbane	Brisbane
+Noumea	Noumea	Noumea
+Tarawa	Tarawa	Tarawa
+Apia	Apia	Apia
+Kiritimati	Kiritimati	Kiritimati
+Caribbean Guilder	Caribbean Guilder	Caribbean Guilder

@@ -48,7 +48,7 @@ struct app {
     char calendar_agenda[6][160];
     unsigned calendar_agenda_count;
     bool calendar_auto;
-    char calendar_url[512], calendar_last[32];
+    char calendar_url[512], calendar_last[128];
     int year, month; /* Calendar: month is zero-based (0 = January). */
     struct task tasks[TASK_LIMIT];
     int task_count, task_index;

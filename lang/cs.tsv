@@ -1,0 +1,716 @@
+# Čeština
+Utilities	Utilities	Nástroje
+Calendar	Calendar	Kalendář
+Previous	Previous	Předchozí
+Today	Today	Dnes
+Tomorrow	Tomorrow	Zítra
+Day	Day	Den
+Night	Night	Noc
+Offline	Offline	Offline
+No Connection	No Connection	Bez připojení
+Try Again	Try Again	Zkusit znovu
+Disconnect	Disconnect	Odpojit
+Unavailable	Unavailable	Nedostupné
+Stop	Stop	Zastavit
+Running	Running	Běží
+End	End	Konec
+Preview	Preview	Ukázka
+Weather	Weather	Počasí
+Playing	Playing	Přehrává se
+Searching…	Searching…	Hledá se…
+Overcast	Overcast	Zataženo
+Drizzle	Drizzle	Mrholení
+Rain	Rain	Déšť
+Snow	Snow	Sníh
+Snow showers	Snow showers	Sněhové přeháňky
+Energy	Energy	Energie
+Speed	Speed	Rychlost
+Time	Time	Čas
+Temperature	Temperature	Teplota
+Skip	Skip	Přeskočit
+Lap	Lap	Mezičas
+No Events	No Events	Žádné události
+Delete Task	Delete Task	Smazat úkol
+Updated	Updated	Aktualizováno
+Saved	Saved	Uloženo
+Reset	Reset	Obnovit
+Pause	Pause	Pozastavit
+Cancel	Cancel	Zrušit
+Save	Save	Uložit
+Delete	Delete	Smazat
+Done	Done	Hotovo
+None	None	Žádná
+Song	Song	Skladba
+Settings	Settings	Nastavení
+Connected	Connected	Připojeno
+Paused	Paused	Pozastaveno
+Frequency	Frequency	Frekvence
+Brightness	Brightness	Jas
+Places	Places	Místa
+Resume	Resume	Pokračovat
+Start	Start	Start
+Stopped	Stopped	Zastaveno
+Next	Next	Další
+clip:Start	clip:Start	Začátek
+clip:End	clip:End	Konec
+World Clock	World Clock	Světový čas
+Stopwatch	Stopwatch	Stopky
+Timer	Timer	Časovač
+To-Do List	To-Do List	Seznam úkolů
+Unit Converter	Unit Converter	Převodník jednotek
+Currency Converter	Currency Converter	Převodník měn
+Metronome	Metronome	Metronom
+Date Calculator	Date Calculator	Kalkulačka dat
+Binary Calculator	Binary Calculator	Binární kalkulačka
+Engineering	Engineering	Technika
+Event Counter	Event Counter	Počítadlo
+Random Generator	Random Generator	Generátor náhody
+Timer Ringtone	Timer Ringtone	Tón časovače
+Edit Ringtone	Edit Ringtone	Upravit tón
+Choose Song	Choose Song	Vybrat skladbu
+Preview Ringtone	Preview Ringtone	Přehrát tón
+Clear Ringtone	Clear Ringtone	Odebrat tón
+No Ringtone	No Ringtone	Žádný tón
+Set Timer	Set Timer	Nastavit časovač
+Add Time Zone	Add Time Zone	Přidat časové pásmo
+Sync Now	Sync Now	Synchronizovat
+Swap	Swap	Prohodit
+Updating	Updating	Aktualizace
+Get Rates	Get Rates	Načíst kurzy
+Rates of %s	Rates of %s	Kurzy z %s
+Roll	Roll	Hodit
+1 Die	1 Die	1 kostka
+2 Dice	2 Dice	2 kostky
+Flip	Flip	Hodit
+Dice	Dice	Kostky
+Coin	Coin	Mince
+Heads	Heads	Panna
+Tails	Tails	Orel
+Ohm's Law	Ohm's Law	Ohmův zákon
+Dismiss	Dismiss	Zavřít
+Mark Open	Mark Open	Nehotovo
+Mark Done	Mark Done	Hotovo
+Reset Counter?	Reset Counter?	Vynulovat počítadlo?
+Same time as %s	Same time as %s	Stejný čas jako %s
+Daylight Saving	Daylight Saving	Letní čas
+Standard Time	Standard Time	Standardní čas
+Break	Break	Přestávka
+Focus	Focus	Soustředění
+Runs About	Runs About	Vydrží asi
+Ideal, without losses	Ideal, without losses	Ideálně, bez ztrát
+Generate	Generate	Vygenerovat
+Number	Number	Číslo
+Not Saved	Not Saved	Neuloženo
+Not Loaded	Not Loaded	Nenačteno
+Decimal	Decimal	Desítkově
+No Rate for %s	No Rate for %s	Žádný kurz pro %s
+Resistance	Resistance	Odpor
+Time's Up	Time's Up	Čas vypršel
+Digital	Digital	Digitální
+Analog	Analog	Analogové
+Hybrid	Hybrid	Hybridní
+That did not work	That did not work	To se nepovedlo
+Playing the preview	Playing the preview	Přehrává se ukázka
+Preparing audio	Preparing audio	Příprava zvuku
+No waveform	No waveform	Žádná křivka
+Task name	Task name	Název úkolu
+Not Connected	Not Connected	Nepřipojeno
+Working	Working	Probíhá
+Synced	Synced	Synchronizováno
+Authorize on Your Phone	Authorize on Your Phone	Povolte v telefonu
+Beats	Beats	Doby
+Tap	Tap	Ťukni
+Mute	Mute	Ztlumit
+Unmute	Unmute	Zapnout zvuk
+Muted	Muted	Ztlumeno
+Not yet	Not yet	Zatím ne
+No weather yet	No weather yet	Počasí zatím není
+Find a City	Find a City	Najít město
+Saved City	Saved City	Uložené město
+Home City	Home City	Domovské město
+My Location	My Location	Moje poloha
+Add a City	Add a City	Přidat město
+Update Now	Update Now	Aktualizovat
+Humidity	Humidity	Vlhkost
+Could not search	Could not search	Hledání selhalo
+No place has that name	No place has that name	Takové místo není
+Check the spelling	Check the spelling	Zkontrolujte pravopis
+Search for a place by name	Search for a place by name	Hledat místo podle názvu
+Wi-Fi is off	Wi-Fi is off	Wi-Fi je vypnutá
+Turn on Wi-Fi to get the weather	Turn on Wi-Fi to get the weather	Pro počasí zapněte Wi-Fi
+Couldn't reach the weather service	Couldn't reach the weather service	Služba počasí je nedostupná
+Check the SD card	Check the SD card	Zkontrolujte SD kartu
+Last update failed	Last update failed	Poslední aktualizace selhala
+Forecasts	Forecasts	Předpovědi
+Clear	Clear	Jasno
+Mostly clear	Mostly clear	Převážně jasno
+Partly cloudy	Partly cloudy	Polojasno
+Cloudy	Cloudy	Oblačno
+Showers	Showers	Přeháňky
+Thunderstorms	Thunderstorms	Bouřky
+Fog	Fog	Mlha
+Automatic, from your Wi-Fi	Automatic, from your Wi-Fi	Automaticky, podle Wi-Fi
+Find My Location Automatically	Find My Location Automatically	Zjišťovat mou polohu
+By your internet address, not GPS	By your internet address, not GPS	Podle internetové adresy, ne GPS
+Remove Saved City	Remove Saved City	Odebrat uložené město
+Choose your Home City	Choose your Home City	Vyberte domovské město
+No Saved City	No Saved City	Žádné uložené město
+Length	Length	Délka
+Mass	Mass	Hmotnost
+Volume	Volume	Objem
+Area	Area	Plocha
+Data	Data	Data
+Data Rate	Data Rate	Rychlost dat
+Pressure	Pressure	Tlak
+Force	Force	Síla
+Torque	Torque	Točivý moment
+Fuel Economy	Fuel Economy	Spotřeba paliva
+Angle	Angle	Úhel
+Flow	Flow	Průtok
+Density	Density	Hustota
+Acceleration	Acceleration	Zrychlení
+Electric Charge	Electric Charge	Elektrický náboj
+Magnetic Field	Magnetic Field	Magnetické pole
+Radiation Dose	Radiation Dose	Dávka záření
+Countdown running	Countdown running	Odpočet běží
+Paused / ready	Paused / ready	Pozastaveno / připraveno
+Keeps time while Utilities stays open	Keeps time while Utilities stays open	Měří, dokud je aplikace otevřená
+Must be above 0	Must be above 0	Musí být větší než 0
+Below absolute zero	Below absolute zero	Pod absolutní nulou
+Divide by zero	Divide by zero	Dělení nulou
+Out of range	Out of range	Mimo rozsah
+Voltage	Voltage	Napětí
+Output	Output	Výstup
+Capacity	Capacity	Kapacita
+Battery	Battery	Baterie
+Task	Task	Úkol
+New Task	New Task	Nový úkol
+Delete Task?	Delete Task?	Smazat úkol?
+Calculator	Calculator	Kalkulačka
+Current	Current	Proud
+Load	Load	Zátěž
+Power	Power	Výkon
+Light	Light	Osvětlení
+Silent: No Ringtone Saved	Silent: No Ringtone Saved	Bez tónu: tiše
+Divider	Divider	Dělič
+Cleared	Cleared	Tón odebrán
+Connect Google Calendar	Connect Google Calendar	Připojit Google Calendar
+Ringtone Editor	Ringtone Editor	Upravit tón
+Not readable, or shorter than 5 seconds	Not readable, or shorter than 5 seconds	Kratší než 5 sekund, nebo nečitelné
+Time elapsed	Time elapsed	Čas vypršel
+Updating…	Updating…	Aktualizace…
+Working…	Working…	Probíhá…
+Preparing audio…	Preparing audio…	Příprava zvuku…
+Input	Input	Vstup
+City name:	City name:	Název města:
+Type a place to search for	Type a place to search for	Hledat místo podle názvu
+Disconnect?	Disconnect?	Odpojit?
+Total %d	Total %d	Součet: %d
+Before:	Before:	Předtím:
+Counter %c	Counter %c	Počítadlo %c
+Lap %u	Lap %u	Mezičas %u
+Heads %d	Heads %d	Panna %d
+Tails %d	Tails %d	Orel %d
+Decimal %s	Decimal %s	Desítkově %s
+Hex %s	Hex %s	Hex %s
+Binary %s	Binary %s	Binární %s
+%s ahead of %s	%s ahead of %s	%s napřed: %s
+%s behind %s	%s behind %s	%s pozadu: %s
+From Today, %s	From Today, %s	Od dneška, %s
+Last Synced: %s	Last Synced: %s	Synchronizace: %s
+Last Synced: Never	Last Synced: Never	Synchronizace: —
+%u of %u	%u of %u	%u z %u
+Finding where you are…	Finding where you are…	Hledá se…
+Where you are isn't known	Where you are isn't known	Moje poloha
+Add one from Weather's first page	Add one from Weather's first page	Přidat město
+Choose your Home City in Settings	Choose your Home City in Settings	Vyberte domovské město
+Turn on Wi-Fi to search	Turn on Wi-Fi to search	Wi-Fi je vypnutá
+Refresh forecasts	Refresh forecasts	Předpovědi
+Try again	Try again	Zkusit znovu
+Cities not loaded	Cities not loaded	Nenačteno
+Weather shows what it last got	Weather shows what it last got	Poslední aktualizace selhala
+Search again: the results changed	Search again: the results changed	Hledání selhalo
+Can't save that place	Can't save that place	Neuloženo
+Can't remove the Saved City	Can't remove the Saved City	Neuloženo
+Can't change the Home City	Can't change the Home City	Neuloženo
+Could not save temperature units	Could not save temperature units	Neuloženo
+Saved City removed	Saved City removed	Žádné uložené město
+Finding your location	Finding your location	Hledá se…
+%.60s is your %s	%.60s is your %s	%.60s: %s
+H %s  L %s · Humidity %d%%	H %s  L %s · Humidity %d%%	%s / %s · Vlhkost %d%%
+Humidity %d%%	Humidity %d%%	Vlhkost %d%%
+%s · %s / %s · Rain %d%%	%s · %s / %s · Rain %d%%	%s · %s / %s · Déšť %d%%
+Weather unavailable - try again	Weather unavailable - try again	Počasí není dostupné. Zkuste znovu
+No Songs	No Songs	—
+Folder unavailable	Folder unavailable	Nedostupné
+key:Clear	key:Clear	Vymazat
+From	From	Min.
+To	To	Max.
+Kilometers	Kilometers	Kilometry
+Miles	Miles	Míle
+Meters	Meters	Metry
+Feet	Feet	Stopy
+Centimeters	Centimeters	Centimetry
+Inches	Inches	Palce
+Millimeters	Millimeters	Milimetry
+Yards	Yards	Yardy
+Nautical Miles	Nautical Miles	Námořní míle
+Micrometers	Micrometers	Mikrometry
+Nanometers	Nanometers	Nanometry
+Points	Points	Body
+Fathoms	Fathoms	Sáhy
+Furlongs	Furlongs	Furlongy
+Astronomical Units	Astronomical Units	Astronomické jednotky
+Light-Years	Light-Years	Světelné roky
+Parsecs	Parsecs	Parseky
+Kilograms	Kilograms	Kilogramy
+Pounds	Pounds	Libry
+Grams	Grams	Gramy
+Ounces	Ounces	Unce
+Milligrams	Milligrams	Miligramy
+Micrograms	Micrograms	Mikrogramy
+Metric Tons	Metric Tons	Tuny
+Stones	Stones	Kameny
+Carats	Carats	Karáty
+Grains	Grains	Grainy
+Troy Ounces	Troy Ounces	Trojské unce
+Celsius	Celsius	Stupně Celsia
+Fahrenheit	Fahrenheit	Stupně Fahrenheita
+Kelvin	Kelvin	Kelviny
+Square Meters	Square Meters	Metry čtvereční
+Square Feet	Square Feet	Stopy čtvereční
+Square Kilometers	Square Kilometers	Kilometry čtvereční
+Square Miles	Square Miles	Míle čtvereční
+Hectares	Hectares	Hektary
+Acres	Acres	Akry
+Square Yards	Square Yards	Yardy čtvereční
+Square Centimeters	Square Centimeters	Centimetry čtvereční
+Square Inches	Square Inches	Palce čtvereční
+Liters	Liters	Litry
+US Gallons	US Gallons	Galony
+Milliliters	Milliliters	Mililitry
+US Fluid Ounces	US Fluid Ounces	Duté unce
+US Cups	US Cups	Šálky
+US Pints	US Pints	Pinty
+US Quarts	US Quarts	Kvarty
+US Tablespoons	US Tablespoons	Lžíce
+US Teaspoons	US Teaspoons	Lžičky
+Metric Cups	Metric Cups	Metrické šálky
+UK Gallons	UK Gallons	Britské galony
+UK Quarts	UK Quarts	Britské kvarty
+UK Fluid Ounces	UK Fluid Ounces	Britské duté unce
+Cubic Meters	Cubic Meters	Metry krychlové
+Cubic Centimeters	Cubic Centimeters	Centimetry krychlové
+Cubic Feet	Cubic Feet	Stopy krychlové
+Cubic Inches	Cubic Inches	Palce krychlové
+Cubic Yards	Cubic Yards	Yardy krychlové
+Oil Barrels	Oil Barrels	Barely
+Kilometers/Hour	Kilometers/Hour	Kilometry za hodinu
+Miles/Hour	Miles/Hour	Míle za hodinu
+Meters/Second	Meters/Second	Metry za sekundu
+Knots	Knots	Uzly
+Speed of Light	Speed of Light	Světlo
+Hours	Hours	Hodiny
+Minutes	Minutes	Minuty
+Seconds	Seconds	Sekundy
+Milliseconds	Milliseconds	Milisekundy
+Microseconds	Microseconds	Mikrosekundy
+Nanoseconds	Nanoseconds	Nanosekundy
+Days	Days	Dny
+Weeks	Weeks	Týdny
+Average Months	Average Months	Ø měsíce
+Average Years	Average Years	Ø roky
+Decades	Decades	Desetiletí
+Centuries	Centuries	Století
+Megabytes	Megabytes	Megabajty
+Bits	Bits	Bity
+Bytes	Bytes	Bajty
+Kilobits	Kilobits	Kilobity
+Kilobytes	Kilobytes	Kilobajty
+Megabits	Megabits	Megabity
+Gigabits	Gigabits	Gigabity
+Gigabytes	Gigabytes	Gigabajty
+Terabytes	Terabytes	Terabajty
+Petabytes	Petabytes	Petabajty
+Bar	Bar	Bary
+Pounds/Sq Inch	Pounds/Sq Inch	Libry na čtvereční palec
+Pascals	Pascals	Pascaly
+Hectopascals	Hectopascals	Hektopascaly
+Kilopascals	Kilopascals	Kilopascaly
+Megapascals	Megapascals	Megapascaly
+Millibars	Millibars	Milibary
+Atmospheres	Atmospheres	Atmosféry
+mm of Mercury	mm of Mercury	Milimetry rtuťového sloupce
+Inches of Mercury	Inches of Mercury	Palce rtuťového sloupce
+Kilojoules	Kilojoules	Kilojouly
+Kilocalories	Kilocalories	Kilokalorie
+Joules	Joules	Jouly
+Calories	Calories	Kalorie
+Kilowatt-Hours	Kilowatt-Hours	Kilowatthodiny
+US Therms	US Therms	Thermy
+Electronvolts	Electronvolts	Elektronvolty
+Kilowatts	Kilowatts	Kilowatty
+Horsepower	Horsepower	Koňská síla
+Watts	Watts	Watty
+Milliwatts	Milliwatts	Miliwatty
+Megawatts	Megawatts	Megawatty
+Newtons	Newtons	Newtony
+Pounds-Force	Pounds-Force	Libry síly
+Newton-Meters	Newton-Meters	Newtonmetry
+Pound-Feet	Pound-Feet	Librostopy
+Degrees	Degrees	Stupně
+Radians	Radians	Radiány
+Arcminutes	Arcminutes	Minuty
+Arcseconds	Arcseconds	Vteřiny
+Turns	Turns	Otáčky
+Hertz	Hertz	Hertzy
+Kilohertz	Kilohertz	Kilohertzy
+Megahertz	Megahertz	Megahertzy
+Gigahertz	Gigahertz	Gigahertzy
+US Miles/Gallon	US Miles/Gallon	Míle na galon
+Liters/100 km	Liters/100 km	Litry na sto kilometrů
+UK Miles/Gallon	UK Miles/Gallon	Míle na britský galon
+Meters/Second Sq	Meters/Second Sq	Metry za sekundu na druhou
+Standard Gravity	Standard Gravity	Gravitační síla
+Lux	Lux	Luxy
+Months	Months	Měsíce
+Square Millimeters	Square Millimeters	mm²
+Feet/Second	Feet/Second	ft/s
+Centimeters/Second	Centimeters/Second	cm/s
+Mebibytes	Mebibytes	MiB
+Kibibytes	Kibibytes	KiB
+Gibibytes	Gibibytes	GiB
+Tebibytes	Tebibytes	TiB
+Pebibytes	Pebibytes	PiB
+Megabits/Second	Megabits/Second	Mbit/s
+Megabytes/Second	Megabytes/Second	MB/s
+Bits/Second	Bits/Second	bit/s
+Kilobits/Second	Kilobits/Second	kbit/s
+Kilobytes/Second	Kilobytes/Second	kB/s
+Mebibytes/Second	Mebibytes/Second	MiB/s
+Gigabits/Second	Gigabits/Second	Gbit/s
+Gigabytes/Second	Gigabytes/Second	GB/s
+Inches of Water	Inches of Water	inH2O
+Megajoules	Megajoules	MJ
+Watt-Hours	Watt-Hours	Wh
+Foot-Pounds	Foot-Pounds	ft-lbf
+BTU/Hour	BTU/Hour	BTU/h
+Foot-Pounds/Second	Foot-Pounds/Second	ft-lbf/s
+Kilonewtons	Kilonewtons	kN
+Kilograms-Force	Kilograms-Force	kgf
+Grams-Force	Grams-Force	gf
+Ounces-Force	Ounces-Force	ozf
+Pound-Inches	Pound-Inches	lbf-in
+Ounce-Inches	Ounce-Inches	ozf-in
+Kilogram-Meters	Kilogram-Meters	kgf-m
+Kilogram-Centimeters	Kilogram-Centimeters	kgf-cm
+Milliradians	Milliradians	mrad
+Gradians	Gradians	gon
+Radians/Second	Radians/Second	rad/s
+Kilometers/Liter	Kilometers/Liter	km/L
+Kilograms/Cubic m	Kilograms/Cubic m	kg/m³
+Pounds/Cubic Foot	Pounds/Cubic Foot	lb/ft³
+Grams/Cubic cm	Grams/Cubic cm	g/cm³
+Pounds/Cubic Inch	Pounds/Cubic Inch	lb/in³
+Pounds/US Gallon	Pounds/US Gallon	lb/gal (US)
+Liters/Minute	Liters/Minute	L/min
+US Gallons/Minute	US Gallons/Minute	gal/min (US)
+Liters/Second	Liters/Second	L/s
+Milliliters/Minute	Milliliters/Minute	mL/min
+Cubic Meters/Hour	Cubic Meters/Hour	m³/h
+Cubic Feet/Minute	Cubic Feet/Minute	ft³/min
+Feet/Second Sq	Feet/Second Sq	ft/s²
+Milliamp-Hours	Milliamp-Hours	mAh
+Coulombs	Coulombs	C
+Amp-Hours	Amp-Hours	Ah
+Foot-Candles	Foot-Candles	fc
+Nits	Nits	cd/m²
+Teslas	Teslas	T
+Milliteslas	Milliteslas	mT
+Microteslas	Microteslas	µT
+Millisieverts	Millisieverts	mSv
+Sieverts	Sieverts	Sv
+Microsieverts	Microsieverts	µSv
+Turns/Minute (RPM)	Turns/Minute (RPM)	RPM
+Beats/Minute (BPM)	Beats/Minute (BPM)	BPM
+UK Pints	UK Pints	pt (UK)
+US Tons	US Tons	t (US)
+UK Tons	UK Tons	t (UK)
+%dh	%dh	%d h
+%dh %02dm	%dh %02dm	%d h %02d m
+%.3g min	%.3g min	%.3g min
+%.3g hours	%.3g hours	%.3g h
+%.3g days	%.3g days	%.3g dnů
+%.3g years	%.3g years	%.3g let
++1 Day	+1 Day	+1 den
+-1 Day	-1 Day	-1 den
+%d sec	%d sec	%d s
+In %lld days	In %lld days	Za %lld dní
+%lld days ago	%lld days ago	Před %lld dny
+month:January	month:January	ledna
+title:January	title:January	Leden
+mon:Jan	mon:Jan	led
+month:February	month:February	února
+title:February	title:February	Únor
+mon:Feb	mon:Feb	úno
+month:March	month:March	března
+title:March	title:March	Březen
+mon:Mar	mon:Mar	bře
+month:April	month:April	dubna
+title:April	title:April	Duben
+mon:Apr	mon:Apr	dub
+month:May	month:May	května
+title:May	title:May	Květen
+mon:May	mon:May	kvě
+month:June	month:June	června
+title:June	title:June	Červen
+mon:Jun	mon:Jun	čvn
+month:July	month:July	července
+title:July	title:July	Červenec
+mon:Jul	mon:Jul	čvc
+month:August	month:August	srpna
+title:August	title:August	Srpen
+mon:Aug	mon:Aug	srp
+month:September	month:September	září
+title:September	title:September	Září
+mon:Sep	mon:Sep	zář
+month:October	month:October	října
+title:October	title:October	Říjen
+mon:Oct	mon:Oct	říj
+month:November	month:November	listopadu
+title:November	title:November	Listopad
+mon:Nov	mon:Nov	lis
+month:December	month:December	prosince
+title:December	title:December	Prosinec
+mon:Dec	mon:Dec	pro
+day:Monday	day:Monday	Pondělí
+wd:Mon	wd:Mon	po
+col:Mo	col:Mo	po
+day:Tuesday	day:Tuesday	Úterý
+wd:Tue	wd:Tue	út
+col:Tu	col:Tu	út
+day:Wednesday	day:Wednesday	Středa
+wd:Wed	wd:Wed	st
+col:We	col:We	st
+day:Thursday	day:Thursday	Čtvrtek
+wd:Thu	wd:Thu	čt
+col:Th	col:Th	čt
+day:Friday	day:Friday	Pátek
+wd:Fri	wd:Fri	pá
+col:Fr	col:Fr	pá
+day:Saturday	day:Saturday	Sobota
+wd:Sat	wd:Sat	so
+col:Sa	col:Sa	so
+day:Sunday	day:Sunday	Neděle
+wd:Sun	wd:Sun	ne
+col:Su	col:Su	ne
+AM	AM	dop.
+PM	PM	odp.
+%d %s %d	%d %s %d	%d. %s %d
+%d %s	%d %s	%d. %s
+title:%s %d	title:%s %d	%s %d
+US Dollar	US Dollar	Americký dolar
+Euro	Euro	Euro
+British Pound	British Pound	Britská libra
+Japanese Yen	Japanese Yen	Japonský jen
+Chinese Yuan	Chinese Yuan	Čínský jüan
+Vietnamese Dong	Vietnamese Dong	Vietnamský dong
+South Korean Won	South Korean Won	Jihokorejský won
+Australian Dollar	Australian Dollar	Australský dolar
+Canadian Dollar	Canadian Dollar	Kanadský dolar
+Singapore Dollar	Singapore Dollar	Singapurský dolar
+Hong Kong Dollar	Hong Kong Dollar	Hongkongský dolar
+Taiwan Dollar	Taiwan Dollar	Tchajwanský dolar
+Thai Baht	Thai Baht	Thajský baht
+Indian Rupee	Indian Rupee	Indická rupie
+Swiss Franc	Swiss Franc	Švýcarský frank
+Mexican Peso	Mexican Peso	Mexické peso
+Philippine Peso	Philippine Peso	Filipínské peso
+Malaysian Ringgit	Malaysian Ringgit	Malajsijský ringgit
+Indonesian Rupiah	Indonesian Rupiah	Indonéská rupie
+NZ Dollar	NZ Dollar	Novozélandský dolar
+Afghan Afghani	Afghan Afghani	Afghánský afghán
+Albanian Lek	Albanian Lek	Albánský lek
+Algerian Dinar	Algerian Dinar	Alžírský dinár
+Angolan Kwanza	Angolan Kwanza	Angolská kwanza
+Argentine Peso	Argentine Peso	Argentinské peso
+Armenian Dram	Armenian Dram	Arménský dram
+Aruban Florin	Aruban Florin	Arubský zlatý
+Azerbaijani Manat	Azerbaijani Manat	Ázerbájdžánský manat
+Bahamian Dollar	Bahamian Dollar	Bahamský dolar
+Bahraini Dinar	Bahraini Dinar	Bahrajnský dinár
+Bangladeshi Taka	Bangladeshi Taka	Bangladéšská taka
+Barbadian Dollar	Barbadian Dollar	Barbadoský dolar
+Belarusian Ruble	Belarusian Ruble	Běloruský rubl
+Belize Dollar	Belize Dollar	Belizský dolar
+Bermudian Dollar	Bermudian Dollar	Bermudský dolar
+Bhutan Ngultrum	Bhutan Ngultrum	Bhútánský ngultrum
+Bolivian Boliviano	Bolivian Boliviano	Bolivijský boliviano
+Bosnian Mark	Bosnian Mark	Bosenská konvertibilní marka
+Botswana Pula	Botswana Pula	Botswanská pula
+Brazilian Real	Brazilian Real	Brazilský real
+Brunei Dollar	Brunei Dollar	Brunejský dolar
+Burundian Franc	Burundian Franc	Burundský frank
+Cambodian Riel	Cambodian Riel	Kambodžský riel
+Cape Verde	Cape Verde	Kapverdy
+Cayman Dollar	Cayman Dollar	Kajmanský dolar
+Central Africa	Central Africa	CFA/BEAC frank
+CFP Franc	CFP Franc	CFP frank
+Chilean Peso	Chilean Peso	Chilské peso
+Colombian Peso	Colombian Peso	Kolumbijské peso
+Comorian Franc	Comorian Franc	Komorský frank
+Congolese Franc	Congolese Franc	Konžský frank
+Costa Rican Colon	Costa Rican Colon	Kostarický colón
+Cuban Peso	Cuban Peso	Kubánské peso
+Czech Koruna	Czech Koruna	Česká koruna
+Danish Krone	Danish Krone	Dánská koruna
+Djibouti Franc	Djibouti Franc	Džibutský frank
+Dominican Peso	Dominican Peso	Dominikánské peso
+East Caribbean	East Caribbean	Východokaribský dolar
+Egyptian Pound	Egyptian Pound	Egyptská libra
+Eritrean Nakfa	Eritrean Nakfa	Eritrejská nakfa
+Eswatini Lilangeni	Eswatini Lilangeni	Svazijský lilangeni
+Ethiopian Birr	Ethiopian Birr	Etiopský birr
+Falkland Pound	Falkland Pound	Falklandská libra
+Fijian Dollar	Fijian Dollar	Fidžijský dolar
+Gambian Dalasi	Gambian Dalasi	Gambijský dalasi
+Georgian Lari	Georgian Lari	Gruzínské lari
+Ghanaian Cedi	Ghanaian Cedi	Ghanský cedi
+Gibraltar Pound	Gibraltar Pound	Gibraltarská libra
+Guatemala	Guatemala	Guatemalský quetzal
+Guinean Franc	Guinean Franc	Guinejský frank
+Guyanese Dollar	Guyanese Dollar	Guyanský dolar
+Haitian Gourde	Haitian Gourde	Haitský gourde
+Honduran Lempira	Honduran Lempira	Honduraská lempira
+Hungarian Forint	Hungarian Forint	Maďarský forint
+Icelandic Krona	Icelandic Krona	Islandská koruna
+Iranian Rial	Iranian Rial	Íránský rijál
+Iraqi Dinar	Iraqi Dinar	Irácký dinár
+Israeli Shekel	Israeli Shekel	Izraelský nový šekel
+Jamaican Dollar	Jamaican Dollar	Jamajský dolar
+Jordanian Dinar	Jordanian Dinar	Jordánský dinár
+Kazakh Tenge	Kazakh Tenge	Kazašské tenge
+Kenyan Shilling	Kenyan Shilling	Keňský šilink
+Kuwaiti Dinar	Kuwaiti Dinar	Kuvajtský dinár
+Kyrgyz Som	Kyrgyz Som	Kyrgyzský som
+Lao Kip	Lao Kip	Laoský kip
+Lebanese Pound	Lebanese Pound	Libanonská libra
+Lesotho Loti	Lesotho Loti	Lesothský loti
+Liberian Dollar	Liberian Dollar	Liberijský dolar
+Libyan Dinar	Libyan Dinar	Libyjský dinár
+Macanese Pataca	Macanese Pataca	Macajská pataca
+Macedonian Denar	Macedonian Denar	Makedonský denár
+Malagasy Ariary	Malagasy Ariary	Madagaskarský ariary
+Malawian Kwacha	Malawian Kwacha	Malawijská kwacha
+Maldivian Rufiyaa	Maldivian Rufiyaa	Maledivská rupie
+Mauritania	Mauritania	Mauritánská ouguiya
+Mauritian Rupee	Mauritian Rupee	Mauricijská rupie
+Moldovan Leu	Moldovan Leu	Moldavský leu
+Mongolian Tugrik	Mongolian Tugrik	Mongolský tugrik
+Moroccan Dirham	Moroccan Dirham	Marocký dinár
+Mozambique	Mozambique	Mozambický metical
+Myanmar Kyat	Myanmar Kyat	Myanmarský kyat
+Namibian Dollar	Namibian Dollar	Namibijský dolar
+Nepalese Rupee	Nepalese Rupee	Nepálská rupie
+Nicaragua	Nicaragua	Nikaragujská córdoba
+Nigerian Naira	Nigerian Naira	Nigerijská naira
+Norwegian Krone	Norwegian Krone	Norská koruna
+Omani Rial	Omani Rial	Ománský rijál
+Pakistani Rupee	Pakistani Rupee	Pákistánská rupie
+Panama	Panama	Panamská balboa
+Papua Kina	Papua Kina	Papuánská nová kina
+Paraguay Guarani	Paraguay Guarani	Paraguajské guarani
+Peruvian Sol	Peruvian Sol	Peruánský sol
+Polish Zloty	Polish Zloty	Polský zlotý
+Qatari Riyal	Qatari Riyal	Katarský rijál
+Romanian Leu	Romanian Leu	Rumunský leu
+Russian Ruble	Russian Ruble	Ruský rubl
+Rwandan Franc	Rwandan Franc	Rwandský frank
+Saint Helena	Saint Helena	Svatohelenská libra
+Samoan Tala	Samoan Tala	Samojská tala
+Sao Tome Dobra	Sao Tome Dobra	Svatotomášská dobra
+Saudi Riyal	Saudi Riyal	Saúdský rijál
+Serbian Dinar	Serbian Dinar	Srbský dinár
+Seychelles Rupee	Seychelles Rupee	Seychelská rupie
+Sierra Leone	Sierra Leone	Sierraleonský leone
+Solomon Dollar	Solomon Dollar	Šalamounský dolar
+Somali Shilling	Somali Shilling	Somálský šilink
+South African Rand	South African Rand	Jihoafrický rand
+South Sudan	South Sudan	Jihosúdánská libra
+Sri Lankan Rupee	Sri Lankan Rupee	Srílanská rupie
+Sudanese Pound	Sudanese Pound	Súdánská libra
+Suriname Dollar	Suriname Dollar	Surinamský dolar
+Swedish Krona	Swedish Krona	Švédská koruna
+Syrian Pound	Syrian Pound	Syrská libra
+Tajik Somoni	Tajik Somoni	Tádžické somoni
+Tanzanian Shilling	Tanzanian Shilling	Tanzanský šilink
+Tongan Paanga	Tongan Paanga	Tonžská paanga
+Trinidad Dollar	Trinidad Dollar	Trinidadský dolar
+Tunisian Dinar	Tunisian Dinar	Tuniský dinár
+Turkish Lira	Turkish Lira	Turecká lira
+Turkmen Manat	Turkmen Manat	Turkmenský manat
+UAE Dirham	UAE Dirham	SAE dirham
+Ugandan Shilling	Ugandan Shilling	Ugandský šilink
+Ukrainian Hryvnia	Ukrainian Hryvnia	Ukrajinská hřivna
+Uruguayan Peso	Uruguayan Peso	Uruguayské peso
+Uzbek Som	Uzbek Som	Uzbecký sum
+Vanuatu Vatu	Vanuatu Vatu	Vanuatský vatu
+Venezuelan Bolivar	Venezuelan Bolivar	Venezuelský bolívar
+West African Franc	West African Franc	CFA/BCEAO frank
+Yemeni Rial	Yemeni Rial	Jemenský rijál
+Zambian Kwacha	Zambian Kwacha	Zambijská kwacha
+Honolulu	Honolulu	Honolulu
+Moscow	Moscow	Moskva
+Ho Chi Minh City	Ho Chi Minh City	Ho Či Minovo město
+South Georgia	South Georgia	Jižní Georgie
+Kathmandu	Kathmandu	Káthmándú
+Yangon	Yangon	Rangún
+United States	United States	Spojené státy
+United Kingdom	United Kingdom	Spojené království
+France	France	Francie
+Germany	Germany	Německo
+Russia	Russia	Rusko
+United Arab Emirates	United Arab Emirates	Spojené arabské emiráty
+India	India	Indie
+Vietnam	Vietnam	Vietnam
+Singapore	Singapore	Singapur
+Japan	Japan	Japonsko
+Australia	Australia	Austrálie
+New Zealand	New Zealand	Nový Zéland
+Los Angeles	Los Angeles	Los Angeles
+New York	New York	New York
+Chicago	Chicago	Chicago
+Denver	Denver	Denver
+London	London	Londýn
+Paris	Paris	Paříž
+Berlin	Berlin	Berlín
+Dubai	Dubai	Dubaj
+Mumbai	Mumbai	Bombaj
+Tokyo	Tokyo	Tokio
+Sydney	Sydney	Sydney
+Auckland	Auckland	Auckland
+Pago Pago	Pago Pago	Pago Pago
+Marquesas	Marquesas	Markézy
+Gambier Islands	Gambier Islands	Gambierovy ostrovy
+Pitcairn	Pitcairn	Pitcairnovy ostrovy
+Phoenix	Phoenix	Phoenix
+Bogota	Bogota	Bogotá
+San Juan	San Juan	Portoriko
+Buenos Aires	Buenos Aires	Buenos Aires
+Accra	Accra	Accra
+Lagos	Lagos	Lagos
+Johannesburg	Johannesburg	Johannesburg
+Nairobi	Nairobi	Nairobi
+Tehran	Tehran	Teherán
+Muscat	Muscat	Maskat
+Kabul	Kabul	Kábul
+Karachi	Karachi	Karáčí
+Dhaka	Dhaka	Dháka
+Eucla	Eucla	Eucla
+Darwin	Darwin	Darwin
+Brisbane	Brisbane	Brisbane
+Noumea	Noumea	Nouméa
+Tarawa	Tarawa	Tarawa
+Apia	Apia	Apia
+Kiritimati	Kiritimati	Kiritimati
+Caribbean Guilder	Caribbean Guilder	Caribbean Guilder

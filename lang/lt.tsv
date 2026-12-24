@@ -1,0 +1,716 @@
+# Lietuvių
+Utilities	Utilities	Įrankiai
+Calendar	Calendar	Kalendorius
+Previous	Previous	Ankstesnis
+Today	Today	Šiandien
+Tomorrow	Tomorrow	Rytoj
+Day	Day	Diena
+Night	Night	Naktis
+Offline	Offline	Neprisijungta
+No Connection	No Connection	Nėra ryšio
+Try Again	Try Again	Bandyti dar kartą
+Disconnect	Disconnect	Atjungti
+Unavailable	Unavailable	Nepasiekiamas
+Stop	Stop	Sustabdyti
+Running	Running	Veikia
+End	End	Pabaiga
+Preview	Preview	Klausyti
+Weather	Weather	Orai
+Playing	Playing	Grojama
+Searching…	Searching…	Ieškoma…
+Overcast	Overcast	Apsiniaukę
+Drizzle	Drizzle	Dulksna
+Rain	Rain	Lietus
+Snow	Snow	Sniegas
+Snow showers	Snow showers	Trumpas snygis
+Energy	Energy	Energija
+Speed	Speed	Greitis
+Time	Time	Laikas
+Temperature	Temperature	Temperatūra
+Skip	Skip	Praleisti
+Lap	Lap	Ratas
+No Events	No Events	Nėra įvykių
+Delete Task	Delete Task	Ištrinti užduotį
+Updated	Updated	Atnaujinta
+Saved	Saved	Išsaugota
+Reset	Reset	Atstatyti
+Pause	Pause	Pauzė
+Cancel	Cancel	Atšaukti
+Save	Save	Išsaugoti
+Delete	Delete	Ištrinti
+Done	Done	Baigta
+None	None	Nėra
+Song	Song	Daina
+Settings	Settings	Nustatymai
+Connected	Connected	Prisijungta
+Paused	Paused	Pristabdyta
+Frequency	Frequency	Dažnis
+Brightness	Brightness	Skaistis
+Places	Places	Vietos
+Resume	Resume	Tęsti
+Start	Start	Pradėti
+Stopped	Stopped	Sustabdyta
+Next	Next	Kitas
+clip:Start	clip:Start	Pradžia
+clip:End	clip:End	Pabaiga
+World Clock	World Clock	Pasaulio laikrodis
+Stopwatch	Stopwatch	Chronometras
+Timer	Timer	Laikmatis
+To-Do List	To-Do List	Užduočių sąrašas
+Unit Converter	Unit Converter	Vienetų keitiklis
+Currency Converter	Currency Converter	Valiutų keitiklis
+Metronome	Metronome	Metronomas
+Date Calculator	Date Calculator	Datų skaičiuotuvas
+Binary Calculator	Binary Calculator	Dvejetainis skaičiuotuvas
+Engineering	Engineering	Inžinerija
+Event Counter	Event Counter	Skaitiklis
+Random Generator	Random Generator	Atsitiktinumo generatorius
+Timer Ringtone	Timer Ringtone	Laikmačio melodija
+Edit Ringtone	Edit Ringtone	Keisti melodiją
+Choose Song	Choose Song	Pasirinkti dainą
+Preview Ringtone	Preview Ringtone	Klausyti melodijos
+Clear Ringtone	Clear Ringtone	Pašalinti melodiją
+No Ringtone	No Ringtone	Nėra melodijos
+Set Timer	Set Timer	Nustatyti laikmatį
+Add Time Zone	Add Time Zone	Pridėti laiko juostą
+Sync Now	Sync Now	Sinchronizuoti dabar
+Swap	Swap	Sukeisti
+Updating	Updating	Atnaujinama
+Get Rates	Get Rates	Gauti kursus
+Rates of %s	Rates of %s	Kursai: %s
+Roll	Roll	Mesti
+1 Die	1 Die	1 kauliukas
+2 Dice	2 Dice	2 kauliukai
+Flip	Flip	Mesti
+Dice	Dice	Kauliukai
+Coin	Coin	Moneta
+Heads	Heads	Herbas
+Tails	Tails	Skaičius
+Ohm's Law	Ohm's Law	Omo dėsnis
+Dismiss	Dismiss	Uždaryti
+Mark Open	Mark Open	Neatlikta
+Mark Done	Mark Done	Atlikta
+Reset Counter?	Reset Counter?	Nunulinti skaitiklį?
+Same time as %s	Same time as %s	Toks pat laikas: %s
+Daylight Saving	Daylight Saving	Vasaros laikas
+Standard Time	Standard Time	Žiemos laikas
+Break	Break	Pertrauka
+Focus	Focus	Darbas
+Runs About	Runs About	Veiks apie
+Ideal, without losses	Ideal, without losses	Idealu, be nuostolių
+Generate	Generate	Kurti
+Number	Number	Skaičius
+Not Saved	Not Saved	Neišsaugota
+Not Loaded	Not Loaded	Neįkelta
+Decimal	Decimal	Dešimtainis
+No Rate for %s	No Rate for %s	Nėra kurso: %s
+Resistance	Resistance	Varža
+Time's Up	Time's Up	Laikas baigėsi
+Digital	Digital	Skaitmeninis
+Analog	Analog	Rodyklinis
+Hybrid	Hybrid	Mišrus
+That did not work	That did not work	Nepavyko
+Playing the preview	Playing the preview	Grojama peržiūra
+Preparing audio	Preparing audio	Ruošiamas garsas
+No waveform	No waveform	Nėra bangos
+Task name	Task name	Užduoties pavadinimas
+Not Connected	Not Connected	Neprisijungta
+Working	Working	Vykdoma
+Synced	Synced	Sinchronizuota
+Authorize on Your Phone	Authorize on Your Phone	Leiskite telefone
+Beats	Beats	Taktai
+Tap	Tap	Bakst.
+Mute	Mute	Nutildyti
+Unmute	Unmute	Įjungti garsą
+Muted	Muted	Nutildyta
+Not yet	Not yet	Dar ne
+No weather yet	No weather yet	Orų dar nėra
+Find a City	Find a City	Rasti miestą
+Saved City	Saved City	Išsaugotas miestas
+Home City	Home City	Mano miestas
+My Location	My Location	Mano vieta
+Add a City	Add a City	Pridėti miestą
+Update Now	Update Now	Atnaujinti
+Humidity	Humidity	Drėgmė
+Could not search	Could not search	Paieška nepavyko
+No place has that name	No place has that name	Tokios vietos nėra
+Check the spelling	Check the spelling	Patikrinkite rašybą
+Search for a place by name	Search for a place by name	Ieškoti vietos pagal pavadinimą
+Wi-Fi is off	Wi-Fi is off	Wi-Fi išjungtas
+Turn on Wi-Fi to get the weather	Turn on Wi-Fi to get the weather	Orams gauti įjunkite Wi-Fi
+Couldn't reach the weather service	Couldn't reach the weather service	Orų tarnyba nepasiekiama
+Check the SD card	Check the SD card	Patikrinkite SD kortelę
+Last update failed	Last update failed	Paskutinis atnaujinimas nepavyko
+Forecasts	Forecasts	Prognozės
+Clear	Clear	Giedra
+Mostly clear	Mostly clear	Daugiausia giedra
+Partly cloudy	Partly cloudy	Debesuota su pragiedruliais
+Cloudy	Cloudy	Debesuota
+Showers	Showers	Trumpi lietūs
+Thunderstorms	Thunderstorms	Perkūnija
+Fog	Fog	Rūkas
+Automatic, from your Wi-Fi	Automatic, from your Wi-Fi	Automatiškai, pagal Wi-Fi
+Find My Location Automatically	Find My Location Automatically	Nustatyti mano vietą
+By your internet address, not GPS	By your internet address, not GPS	Pagal interneto adresą, ne GPS
+Remove Saved City	Remove Saved City	Pašalinti išsaugotą miestą
+Choose your Home City	Choose your Home City	Pasirinkite savo miestą
+No Saved City	No Saved City	Nėra išsaugoto miesto
+Length	Length	Ilgis
+Mass	Mass	Masė
+Volume	Volume	Tūris
+Area	Area	Plotas
+Data	Data	Duomenys
+Data Rate	Data Rate	Duomenų sparta
+Pressure	Pressure	Slėgis
+Force	Force	Jėga
+Torque	Torque	Sukimo momentas
+Fuel Economy	Fuel Economy	Degalų sąnaudos
+Angle	Angle	Kampas
+Flow	Flow	Srautas
+Density	Density	Tankis
+Acceleration	Acceleration	Pagreitis
+Electric Charge	Electric Charge	Elektros krūvis
+Magnetic Field	Magnetic Field	Magnetinis laukas
+Radiation Dose	Radiation Dose	Spinduliuotės dozė
+Countdown running	Countdown running	Skaičiuojama atgal
+Paused / ready	Paused / ready	Pauzė / paruošta
+Keeps time while Utilities stays open	Keeps time while Utilities stays open	Skaičiuoja, kol programa atverta
+Must be above 0	Must be above 0	Turi būti daugiau nei 0
+Below absolute zero	Below absolute zero	Žemiau absoliutaus nulio
+Divide by zero	Divide by zero	Dalyba iš nulio
+Out of range	Out of range	Už ribų
+Voltage	Voltage	Įtampa
+Output	Output	Išėjimas
+Capacity	Capacity	Talpa
+Battery	Battery	Baterija
+Task	Task	Užduotis
+New Task	New Task	Nauja užduotis
+Delete Task?	Delete Task?	Ištrinti užduotį?
+Calculator	Calculator	Skaičiuotuvas
+Current	Current	Srovė
+Load	Load	Apkrova
+Power	Power	Galia
+Light	Light	Apšvieta
+Silent: No Ringtone Saved	Silent: No Ringtone Saved	Be melodijos: tyla
+Divider	Divider	Daliklis
+Cleared	Cleared	Melodija pašalinta
+Connect Google Calendar	Connect Google Calendar	Prijungti Google Calendar
+Ringtone Editor	Ringtone Editor	Keisti melodiją
+Not readable, or shorter than 5 seconds	Not readable, or shorter than 5 seconds	Trumpiau nei 5 s arba neskaitoma
+Time elapsed	Time elapsed	Laikas baigėsi
+Updating…	Updating…	Atnaujinama…
+Working…	Working…	Vykdoma…
+Preparing audio…	Preparing audio…	Ruošiamas garsas…
+Input	Input	Įėjimas
+City name:	City name:	Miesto pavadinimas:
+Type a place to search for	Type a place to search for	Ieškoti vietos pagal pavadinimą
+Disconnect?	Disconnect?	Atjungti?
+Total %d	Total %d	Iš viso: %d
+Before:	Before:	Anksčiau:
+Counter %c	Counter %c	Skaitiklis %c
+Lap %u	Lap %u	Ratas %u
+Heads %d	Heads %d	Herbas %d
+Tails %d	Tails %d	Skaičius %d
+Decimal %s	Decimal %s	Dešimtainis %s
+Hex %s	Hex %s	Šešiol. %s
+Binary %s	Binary %s	Sukompiliuotos programos %s
+%s ahead of %s	%s ahead of %s	%s anksčiau: %s
+%s behind %s	%s behind %s	%s vėliau: %s
+From Today, %s	From Today, %s	Nuo šiandien, %s
+Last Synced: %s	Last Synced: %s	Sinchronizuota: %s
+Last Synced: Never	Last Synced: Never	Sinchronizuota: —
+%u of %u	%u of %u	%u iš %u
+Finding where you are…	Finding where you are…	Ieškoma…
+Where you are isn't known	Where you are isn't known	Mano vieta
+Add one from Weather's first page	Add one from Weather's first page	Pridėti miestą
+Choose your Home City in Settings	Choose your Home City in Settings	Pasirinkite savo miestą
+Turn on Wi-Fi to search	Turn on Wi-Fi to search	Wi-Fi išjungtas
+Refresh forecasts	Refresh forecasts	Prognozės
+Try again	Try again	Bandyti dar kartą
+Cities not loaded	Cities not loaded	Neįkelta
+Weather shows what it last got	Weather shows what it last got	Paskutinis atnaujinimas nepavyko
+Search again: the results changed	Search again: the results changed	Paieška nepavyko
+Can't save that place	Can't save that place	Neišsaugota
+Can't remove the Saved City	Can't remove the Saved City	Neišsaugota
+Can't change the Home City	Can't change the Home City	Neišsaugota
+Could not save temperature units	Could not save temperature units	Neišsaugota
+Saved City removed	Saved City removed	Nėra išsaugoto miesto
+Finding your location	Finding your location	Ieškoma…
+%.60s is your %s	%.60s is your %s	%.60s: %s
+H %s  L %s · Humidity %d%%	H %s  L %s · Humidity %d%%	%s / %s · Drėgmė %d%%
+Humidity %d%%	Humidity %d%%	Drėgmė %d%%
+%s · %s / %s · Rain %d%%	%s · %s / %s · Rain %d%%	%s · %s / %s · Lietus %d%%
+Weather unavailable - try again	Weather unavailable - try again	Orai nepasiekiami. Bandykite vėl
+No Songs	No Songs	—
+Folder unavailable	Folder unavailable	Nepasiekiamas
+key:Clear	key:Clear	Išvalyti
+From	From	Min.
+To	To	Max.
+Kilometers	Kilometers	Kilometrai
+Miles	Miles	Mylios
+Meters	Meters	Metrai
+Feet	Feet	Pėdos
+Centimeters	Centimeters	Centimetrai
+Inches	Inches	Coliai
+Millimeters	Millimeters	Milimetrai
+Yards	Yards	Jardai
+Nautical Miles	Nautical Miles	Jūrmylės
+Micrometers	Micrometers	Mikrometrai
+Nanometers	Nanometers	Nanometrai
+Points	Points	Punktai
+Fathoms	Fathoms	Fadomai
+Furlongs	Furlongs	Furlongai
+Astronomical Units	Astronomical Units	Astronominiai vienetai
+Light-Years	Light-Years	Šviesmečiai
+Parsecs	Parsecs	Parsekas
+Kilograms	Kilograms	Kilogramai
+Pounds	Pounds	Svarai
+Grams	Grams	Gramai
+Ounces	Ounces	Uncijos
+Milligrams	Milligrams	Miligramai
+Micrograms	Micrograms	Mikrogramai
+Metric Tons	Metric Tons	Metrinės tonos
+Stones	Stones	Stonai
+Carats	Carats	Karatai
+Grains	Grains	Grūdas
+Troy Ounces	Troy Ounces	Trojos uncijos
+Celsius	Celsius	Celsijaus laipsniai
+Fahrenheit	Fahrenheit	Farenheito laipsniai
+Kelvin	Kelvin	Kelvinai
+Square Meters	Square Meters	Kvadratiniai metrai
+Square Feet	Square Feet	Kvadratinės pėdos
+Square Kilometers	Square Kilometers	Kvadratiniai kilometrai
+Square Miles	Square Miles	Kvadratinės mylios
+Hectares	Hectares	Hektarai
+Acres	Acres	Akrai
+Square Yards	Square Yards	Kvadratiniai jardai
+Square Centimeters	Square Centimeters	Kvadratiniai centimetrai
+Square Inches	Square Inches	Kvadratiniai coliai
+Liters	Liters	Litrai
+US Gallons	US Gallons	Galonai
+Milliliters	Milliliters	Mililitrai
+US Fluid Ounces	US Fluid Ounces	Skysčio uncijos
+US Cups	US Cups	Stiklinės
+US Pints	US Pints	Pintos
+US Quarts	US Quarts	Kvortos
+US Tablespoons	US Tablespoons	Valgomieji šaukštai
+US Teaspoons	US Teaspoons	Arbatiniai šaukšteliai
+Metric Cups	Metric Cups	Matavimo puodeliai
+UK Gallons	UK Gallons	Imperinis galonas
+UK Quarts	UK Quarts	Imp. kvorta
+UK Fluid Ounces	UK Fluid Ounces	Imperatoriškosios skysčio uncijos
+Cubic Meters	Cubic Meters	Kubiniai metrai
+Cubic Centimeters	Cubic Centimeters	Kubiniai centimetrai
+Cubic Feet	Cubic Feet	Kubinės pėdos
+Cubic Inches	Cubic Inches	Kubiniai coliai
+Cubic Yards	Cubic Yards	Kubiniai jardai
+Oil Barrels	Oil Barrels	Bareliai
+Kilometers/Hour	Kilometers/Hour	Kilometrai per valandą
+Miles/Hour	Miles/Hour	Mylios per valandą
+Meters/Second	Meters/Second	Metrai per sekundę
+Knots	Knots	Mazgas
+Speed of Light	Speed of Light	c
+Hours	Hours	Valandos
+Minutes	Minutes	Minutės
+Seconds	Seconds	Sekundės
+Milliseconds	Milliseconds	Milisekundės
+Microseconds	Microseconds	Mikrosekundės
+Nanoseconds	Nanoseconds	Nanosekundės
+Days	Days	Dienos
+Weeks	Weeks	Savaitės
+Average Months	Average Months	Ø mėnesiai
+Average Years	Average Years	Ø metai
+Decades	Decades	Dekados
+Centuries	Centuries	Amžiai
+Megabytes	Megabytes	Megabaitai
+Bits	Bits	Bitai
+Bytes	Bytes	Baitai
+Kilobits	Kilobits	Kilobitai
+Kilobytes	Kilobytes	Kilobaitai
+Megabits	Megabits	Megabitai
+Gigabits	Gigabits	Gigabitai
+Gigabytes	Gigabytes	Gigabaitai
+Terabytes	Terabytes	Terabaitai
+Petabytes	Petabytes	Pentabaitai
+Bar	Bar	Baras
+Pounds/Sq Inch	Pounds/Sq Inch	Svarai kv. colyje
+Pascals	Pascals	Paskaliai
+Hectopascals	Hectopascals	Hektopaskaliai
+Kilopascals	Kilopascals	Kilopaskaliai
+Megapascals	Megapascals	Megapaskaliai
+Millibars	Millibars	Milibarai
+Atmospheres	Atmospheres	Atmosferos
+mm of Mercury	mm of Mercury	Gysidabrio stulpelio milimetrai
+Inches of Mercury	Inches of Mercury	Gyvsidabrio stulpelio coliai
+Kilojoules	Kilojoules	Kilodžauliai
+Kilocalories	Kilocalories	Kilokalorijos
+Joules	Joules	Džauliai
+Calories	Calories	Kalorijos
+Kilowatt-Hours	Kilowatt-Hours	Kilovatvalandės
+US Therms	US Therms	JAV termos
+Electronvolts	Electronvolts	Elektronvoltai
+Kilowatts	Kilowatts	Kilovatai
+Horsepower	Horsepower	Arklio galios
+Watts	Watts	Vatai
+Milliwatts	Milliwatts	Milivatai
+Megawatts	Megawatts	Megavatai
+Newtons	Newtons	Niutonai
+Pounds-Force	Pounds-Force	Jėgos svarai
+Newton-Meters	Newton-Meters	Niutonmetrai
+Pound-Feet	Pound-Feet	Svarų pėdos
+Degrees	Degrees	Laipsniai
+Radians	Radians	Radianai
+Arcminutes	Arcminutes	Kampo minutės
+Arcseconds	Arcseconds	Kampo sekundės
+Turns	Turns	Pilnas apsisukimas
+Hertz	Hertz	Hercai
+Kilohertz	Kilohertz	Kilohercai
+Megahertz	Megahertz	Megahercai
+Gigahertz	Gigahertz	Gigahercai
+US Miles/Gallon	US Miles/Gallon	Mylios už galoną
+Liters/100 km	Liters/100 km	Litrai 100 kilometrų
+UK Miles/Gallon	UK Miles/Gallon	Mylios už imperinį galoną
+Meters/Second Sq	Meters/Second Sq	Metrai per kvadratinę sekundę
+Standard Gravity	Standard Gravity	Laisvojo kritimo pagreičiai
+Lux	Lux	Liuksai
+Months	Months	Mėnesiai
+Square Millimeters	Square Millimeters	mm²
+Feet/Second	Feet/Second	ft/s
+Centimeters/Second	Centimeters/Second	cm/s
+Mebibytes	Mebibytes	MiB
+Kibibytes	Kibibytes	KiB
+Gibibytes	Gibibytes	GiB
+Tebibytes	Tebibytes	TiB
+Pebibytes	Pebibytes	PiB
+Megabits/Second	Megabits/Second	Mbit/s
+Megabytes/Second	Megabytes/Second	MB/s
+Bits/Second	Bits/Second	bit/s
+Kilobits/Second	Kilobits/Second	kbit/s
+Kilobytes/Second	Kilobytes/Second	kB/s
+Mebibytes/Second	Mebibytes/Second	MiB/s
+Gigabits/Second	Gigabits/Second	Gbit/s
+Gigabytes/Second	Gigabytes/Second	GB/s
+Inches of Water	Inches of Water	inH2O
+Megajoules	Megajoules	MJ
+Watt-Hours	Watt-Hours	Wh
+Foot-Pounds	Foot-Pounds	ft-lbf
+BTU/Hour	BTU/Hour	BTU/h
+Foot-Pounds/Second	Foot-Pounds/Second	ft-lbf/s
+Kilonewtons	Kilonewtons	kN
+Kilograms-Force	Kilograms-Force	kgf
+Grams-Force	Grams-Force	gf
+Ounces-Force	Ounces-Force	ozf
+Pound-Inches	Pound-Inches	lbf-in
+Ounce-Inches	Ounce-Inches	ozf-in
+Kilogram-Meters	Kilogram-Meters	kgf-m
+Kilogram-Centimeters	Kilogram-Centimeters	kgf-cm
+Milliradians	Milliradians	mrad
+Gradians	Gradians	gon
+Radians/Second	Radians/Second	rad/s
+Kilometers/Liter	Kilometers/Liter	km/L
+Kilograms/Cubic m	Kilograms/Cubic m	kg/m³
+Pounds/Cubic Foot	Pounds/Cubic Foot	lb/ft³
+Grams/Cubic cm	Grams/Cubic cm	g/cm³
+Pounds/Cubic Inch	Pounds/Cubic Inch	lb/in³
+Pounds/US Gallon	Pounds/US Gallon	lb/gal (US)
+Liters/Minute	Liters/Minute	L/min
+US Gallons/Minute	US Gallons/Minute	gal/min (US)
+Liters/Second	Liters/Second	L/s
+Milliliters/Minute	Milliliters/Minute	mL/min
+Cubic Meters/Hour	Cubic Meters/Hour	m³/h
+Cubic Feet/Minute	Cubic Feet/Minute	ft³/min
+Feet/Second Sq	Feet/Second Sq	ft/s²
+Milliamp-Hours	Milliamp-Hours	mAh
+Coulombs	Coulombs	C
+Amp-Hours	Amp-Hours	Ah
+Foot-Candles	Foot-Candles	fc
+Nits	Nits	cd/m²
+Teslas	Teslas	T
+Milliteslas	Milliteslas	mT
+Microteslas	Microteslas	µT
+Millisieverts	Millisieverts	mSv
+Sieverts	Sieverts	Sv
+Microsieverts	Microsieverts	µSv
+Turns/Minute (RPM)	Turns/Minute (RPM)	RPM
+Beats/Minute (BPM)	Beats/Minute (BPM)	BPM
+UK Pints	UK Pints	pt (UK)
+US Tons	US Tons	t (US)
+UK Tons	UK Tons	t (UK)
+%dh	%dh	%d h
+%dh %02dm	%dh %02dm	%d h %02d min.
+%.3g min	%.3g min	%.3g min.
+%.3g hours	%.3g hours	%.3g val.
+%.3g days	%.3g days	%.3g d.
+%.3g years	%.3g years	%.3g m.
++1 Day	+1 Day	+1 d.
+-1 Day	-1 Day	-1 d.
+%d sec	%d sec	%d sek.
+In %lld days	In %lld days	Po %lld d.
+%lld days ago	%lld days ago	Prieš %lld d.
+month:January	month:January	sausio
+title:January	title:January	Sausis
+mon:Jan	mon:Jan	saus.
+month:February	month:February	vasario
+title:February	title:February	Vasaris
+mon:Feb	mon:Feb	vas.
+month:March	month:March	kovo
+title:March	title:March	Kovas
+mon:Mar	mon:Mar	kov.
+month:April	month:April	balandžio
+title:April	title:April	Balandis
+mon:Apr	mon:Apr	bal.
+month:May	month:May	gegužės
+title:May	title:May	Gegužė
+mon:May	mon:May	geg.
+month:June	month:June	birželio
+title:June	title:June	Birželis
+mon:Jun	mon:Jun	birž.
+month:July	month:July	liepos
+title:July	title:July	Liepa
+mon:Jul	mon:Jul	liep.
+month:August	month:August	rugpjūčio
+title:August	title:August	Rugpjūtis
+mon:Aug	mon:Aug	rugp.
+month:September	month:September	rugsėjo
+title:September	title:September	Rugsėjis
+mon:Sep	mon:Sep	rugs.
+month:October	month:October	spalio
+title:October	title:October	Spalis
+mon:Oct	mon:Oct	spal.
+month:November	month:November	lapkričio
+title:November	title:November	Lapkritis
+mon:Nov	mon:Nov	lapkr.
+month:December	month:December	gruodžio
+title:December	title:December	Gruodis
+mon:Dec	mon:Dec	gruod.
+day:Monday	day:Monday	Pirmadienis
+wd:Mon	wd:Mon	pr
+col:Mo	col:Mo	Pr
+day:Tuesday	day:Tuesday	Antradienis
+wd:Tue	wd:Tue	an
+col:Tu	col:Tu	An
+day:Wednesday	day:Wednesday	Trečiadienis
+wd:Wed	wd:Wed	tr
+col:We	col:We	Tr
+day:Thursday	day:Thursday	Ketvirtadienis
+wd:Thu	wd:Thu	kt
+col:Th	col:Th	Kt
+day:Friday	day:Friday	Penktadienis
+wd:Fri	wd:Fri	pn
+col:Fr	col:Fr	Pn
+day:Saturday	day:Saturday	Šeštadienis
+wd:Sat	wd:Sat	št
+col:Sa	col:Sa	Št
+day:Sunday	day:Sunday	Sekmadienis
+wd:Sun	wd:Sun	sk
+col:Su	col:Su	Sk
+AM	AM	priešpiet
+PM	PM	popiet
+%d %s %d	%d %s %d	%3$d m. %2$s %1$d d.
+%d %s	%d %s	%2$s %1$d d.
+title:%s %d	title:%s %d	%2$d m. %1$s
+US Dollar	US Dollar	JAV doleris
+Euro	Euro	Euras
+British Pound	British Pound	Didžiosios Britanijos svaras
+Japanese Yen	Japanese Yen	Japonijos jena
+Chinese Yuan	Chinese Yuan	Kinijos ženminbi juanis
+Vietnamese Dong	Vietnamese Dong	Vietnamo dongas
+South Korean Won	South Korean Won	Pietų Korėjos vonas
+Australian Dollar	Australian Dollar	Australijos doleris
+Canadian Dollar	Canadian Dollar	Kanados doleris
+Singapore Dollar	Singapore Dollar	Singapūro doleris
+Hong Kong Dollar	Hong Kong Dollar	Honkongo doleris
+Taiwan Dollar	Taiwan Dollar	Taivano naujasis doleris
+Thai Baht	Thai Baht	Tailando batas
+Indian Rupee	Indian Rupee	Indijos rupija
+Swiss Franc	Swiss Franc	Šveicarijos frankas
+Mexican Peso	Mexican Peso	Meksikos pesas
+Philippine Peso	Philippine Peso	Filipinų pesas
+Malaysian Ringgit	Malaysian Ringgit	Malaizijos ringitas
+Indonesian Rupiah	Indonesian Rupiah	Indonezijos rupija
+NZ Dollar	NZ Dollar	Naujosios Zelandijos doleris
+Afghan Afghani	Afghan Afghani	Afganistano afganis
+Albanian Lek	Albanian Lek	Albanijos lekas
+Algerian Dinar	Algerian Dinar	Alžyro dinaras
+Angolan Kwanza	Angolan Kwanza	Angolos kvanza
+Argentine Peso	Argentine Peso	Argentinos pesas
+Armenian Dram	Armenian Dram	Armėnijos dramas
+Aruban Florin	Aruban Florin	Arubos guldenas
+Azerbaijani Manat	Azerbaijani Manat	Azerbaidžano manatas
+Bahamian Dollar	Bahamian Dollar	Bahamų doleris
+Bahraini Dinar	Bahraini Dinar	Bahreino dinaras
+Bangladeshi Taka	Bangladeshi Taka	Bangladešo taka
+Barbadian Dollar	Barbadian Dollar	Barbadoso doleris
+Belarusian Ruble	Belarusian Ruble	Baltarusijos rublis
+Belize Dollar	Belize Dollar	Belizo doleris
+Bermudian Dollar	Bermudian Dollar	Bermudos doleris
+Bhutan Ngultrum	Bhutan Ngultrum	Butano ngultrumas
+Bolivian Boliviano	Bolivian Boliviano	Bolivijos bolivijanas
+Bosnian Mark	Bosnian Mark	Bosnijos ir Hercegovinos konvertuojamoji markė
+Botswana Pula	Botswana Pula	Botsvanos pula
+Brazilian Real	Brazilian Real	Brazilijos realas
+Brunei Dollar	Brunei Dollar	Brunėjaus doleris
+Burundian Franc	Burundian Franc	Burundžio frankas
+Cambodian Riel	Cambodian Riel	Kambodžos rielis
+Cape Verde	Cape Verde	Žaliasis Kyšulys
+Cayman Dollar	Cayman Dollar	Kaimanų salų doleris
+Central Africa	Central Africa	CFA BEAC frankas
+CFP Franc	CFP Franc	CFP frankas
+Chilean Peso	Chilean Peso	Čilės pesas
+Colombian Peso	Colombian Peso	Kolumbijos pesas
+Comorian Franc	Comorian Franc	Komoro frankas
+Congolese Franc	Congolese Franc	Kongo frankas
+Costa Rican Colon	Costa Rican Colon	Kosta Rikos kolonas
+Cuban Peso	Cuban Peso	Kubos pesas
+Czech Koruna	Czech Koruna	Čekijos krona
+Danish Krone	Danish Krone	Danijos krona
+Djibouti Franc	Djibouti Franc	Džibučio frankas
+Dominican Peso	Dominican Peso	Dominikos pesas
+East Caribbean	East Caribbean	Rytų Karibų doleris
+Egyptian Pound	Egyptian Pound	Egipto svaras
+Eritrean Nakfa	Eritrean Nakfa	Eritrėjos nakfa
+Eswatini Lilangeni	Eswatini Lilangeni	Svazilando lilangenis
+Ethiopian Birr	Ethiopian Birr	Etiopijos biras
+Falkland Pound	Falkland Pound	Falklando salų svaras
+Fijian Dollar	Fijian Dollar	Fidžio doleris
+Gambian Dalasi	Gambian Dalasi	Gambijos dalasis
+Georgian Lari	Georgian Lari	Gruzijos laris
+Ghanaian Cedi	Ghanaian Cedi	Ganos sedis
+Gibraltar Pound	Gibraltar Pound	Gibraltaro svaras
+Guatemala	Guatemala	Gvatemala
+Guinean Franc	Guinean Franc	Gvinėjos frankas
+Guyanese Dollar	Guyanese Dollar	Gajanos doleris
+Haitian Gourde	Haitian Gourde	Haičio gurdas
+Honduran Lempira	Honduran Lempira	Hondūro lempira
+Hungarian Forint	Hungarian Forint	Vengrijos forintas
+Icelandic Krona	Icelandic Krona	Islandijos krona
+Iranian Rial	Iranian Rial	Irano rialas
+Iraqi Dinar	Iraqi Dinar	Irako dinaras
+Israeli Shekel	Israeli Shekel	Izraelio naujasis šekelis
+Jamaican Dollar	Jamaican Dollar	Jamaikos doleris
+Jordanian Dinar	Jordanian Dinar	Jordanijos dinaras
+Kazakh Tenge	Kazakh Tenge	Kazachstano tengė
+Kenyan Shilling	Kenyan Shilling	Kenijos šilingas
+Kuwaiti Dinar	Kuwaiti Dinar	Kuveito dinaras
+Kyrgyz Som	Kyrgyz Som	Kirgizijos somas
+Lao Kip	Lao Kip	Laoso kipas
+Lebanese Pound	Lebanese Pound	Libano svaras
+Lesotho Loti	Lesotho Loti	Lesoto lotis
+Liberian Dollar	Liberian Dollar	Liberijos doleris
+Libyan Dinar	Libyan Dinar	Libijos dinaras
+Macanese Pataca	Macanese Pataca	Makao pataka
+Macedonian Denar	Macedonian Denar	Makedonijos denaras
+Malagasy Ariary	Malagasy Ariary	Madagaskaro ariaris
+Malawian Kwacha	Malawian Kwacha	Malavio kvača
+Maldivian Rufiyaa	Maldivian Rufiyaa	Maldyvų rufija
+Mauritania	Mauritania	Mauritanijos ugija
+Mauritian Rupee	Mauritian Rupee	Mauricijaus rupija
+Moldovan Leu	Moldovan Leu	Moldovos lėja
+Mongolian Tugrik	Mongolian Tugrik	Mongolijos tugrikas
+Moroccan Dirham	Moroccan Dirham	Maroko dirhamas
+Mozambique	Mozambique	Mozambiko metikalis
+Myanmar Kyat	Myanmar Kyat	Mianmaro kijatas
+Namibian Dollar	Namibian Dollar	Namibijos doleris
+Nepalese Rupee	Nepalese Rupee	Nepalo rupija
+Nicaragua	Nicaragua	Nikaragvos kordoba
+Nigerian Naira	Nigerian Naira	Nigerijos naira
+Norwegian Krone	Norwegian Krone	Norvegijos krona
+Omani Rial	Omani Rial	Omano rialas
+Pakistani Rupee	Pakistani Rupee	Pakistano rupija
+Panama	Panama	Panamos balboja
+Papua Kina	Papua Kina	Papua Naujosios Gvinėjos kina
+Paraguay Guarani	Paraguay Guarani	Paragvajaus guaranis
+Peruvian Sol	Peruvian Sol	Peru solis
+Polish Zloty	Polish Zloty	Lenkijos zlotas
+Qatari Riyal	Qatari Riyal	Kataro rialas
+Romanian Leu	Romanian Leu	Rumunijos lėja
+Russian Ruble	Russian Ruble	Rusijos rublis
+Rwandan Franc	Rwandan Franc	Ruandos frankas
+Saint Helena	Saint Helena	Šv. Elenos salų svaras
+Samoan Tala	Samoan Tala	Samoa tala
+Sao Tome Dobra	Sao Tome Dobra	San Tomės ir Principės dobra
+Saudi Riyal	Saudi Riyal	Saudo Arabijos rijalas
+Serbian Dinar	Serbian Dinar	Serbijos dinaras
+Seychelles Rupee	Seychelles Rupee	Seišelių rupija
+Sierra Leone	Sierra Leone	Siera Leonės leonė
+Solomon Dollar	Solomon Dollar	Saliamono salų doleris
+Somali Shilling	Somali Shilling	Somalio šilingas
+South African Rand	South African Rand	Pietų Afrikos Respublikos randas
+South Sudan	South Sudan	Pietų Sudano svaras
+Sri Lankan Rupee	Sri Lankan Rupee	Šri Lankos rupija
+Sudanese Pound	Sudanese Pound	Sudano svaras
+Suriname Dollar	Suriname Dollar	Surimano doleris
+Swedish Krona	Swedish Krona	Švedijos krona
+Syrian Pound	Syrian Pound	Sirijos svaras
+Tajik Somoni	Tajik Somoni	Tadžikistano somonis
+Tanzanian Shilling	Tanzanian Shilling	Tanzanijos šilingas
+Tongan Paanga	Tongan Paanga	Tongo paanga
+Trinidad Dollar	Trinidad Dollar	Trinidado ir Tobago doleris
+Tunisian Dinar	Tunisian Dinar	Tuniso dinaras
+Turkish Lira	Turkish Lira	Turkijos lira
+Turkmen Manat	Turkmen Manat	Turkmėnistano manatas
+UAE Dirham	UAE Dirham	Jungtinių Arabų Emyratų dirhamas
+Ugandan Shilling	Ugandan Shilling	Ugandos šilingas
+Ukrainian Hryvnia	Ukrainian Hryvnia	Ukrainos grivina
+Uruguayan Peso	Uruguayan Peso	Urugvajaus pesas
+Uzbek Som	Uzbek Som	Uzbekistano sumas
+Vanuatu Vatu	Vanuatu Vatu	Vanuatu vatas
+Venezuelan Bolivar	Venezuelan Bolivar	Venesuelos bolivaras
+West African Franc	West African Franc	CFA BCEAO frankas
+Yemeni Rial	Yemeni Rial	Jemeno rialas
+Zambian Kwacha	Zambian Kwacha	Zambijos kvača
+Honolulu	Honolulu	Honolulu
+Moscow	Moscow	Maskva
+Ho Chi Minh City	Ho Chi Minh City	Hošiminas
+South Georgia	South Georgia	Pietų Džordžija
+Kathmandu	Kathmandu	Katmandu
+Yangon	Yangon	Rangūnas
+United States	United States	Jungtinės Valstijos
+United Kingdom	United Kingdom	Jungtinė Karalystė
+France	France	Prancūzija
+Germany	Germany	Vokietija
+Russia	Russia	Rusija
+United Arab Emirates	United Arab Emirates	Jungtiniai Arabų Emyratai
+India	India	Indija
+Vietnam	Vietnam	Vietnamas
+Singapore	Singapore	Singapūras
+Japan	Japan	Japonija
+Australia	Australia	Australija
+New Zealand	New Zealand	Naujoji Zelandija
+Los Angeles	Los Angeles	Los Andželas
+New York	New York	Niujorkas
+Chicago	Chicago	Čikaga
+Denver	Denver	Denveris
+London	London	Londonas
+Paris	Paris	Paryžius
+Berlin	Berlin	Berlynas
+Dubai	Dubai	Dubajus
+Mumbai	Mumbai	Mumbajus
+Tokyo	Tokyo	Tokijas
+Sydney	Sydney	Sidnėjus
+Auckland	Auckland	Oklandas
+Pago Pago	Pago Pago	Pago Pagas
+Marquesas	Marquesas	Markizo salos
+Gambier Islands	Gambier Islands	Gambyras
+Pitcairn	Pitcairn	Pitkerno sala
+Phoenix	Phoenix	Finiksas
+Bogota	Bogota	Bogota
+San Juan	San Juan	Puerto Rikas
+Buenos Aires	Buenos Aires	Buenos Airės
+Accra	Accra	Akra
+Lagos	Lagos	Lagosas
+Johannesburg	Johannesburg	Johanesburgas
+Nairobi	Nairobi	Nairobis
+Tehran	Tehran	Teheranas
+Muscat	Muscat	Maskatas
+Kabul	Kabul	Kabulas
+Karachi	Karachi	Karačis
+Dhaka	Dhaka	Daka
+Eucla	Eucla	Jukla
+Darwin	Darwin	Darvinas
+Brisbane	Brisbane	Brisbanas
+Noumea	Noumea	Numėja
+Tarawa	Tarawa	Tarava
+Apia	Apia	Apija
+Kiritimati	Kiritimati	Kiritimatis
+Caribbean Guilder	Caribbean Guilder	Caribbean Guilder

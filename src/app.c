@@ -1,5 +1,6 @@
 /* SPDX-License-Identifier: GPL-3.0-only */
 #include "app.h"
+#include "q2_lang.h"
 #include "font.h"
 #include "look.h"
 #include "worldclock.h"
@@ -12,6 +13,22 @@
 #include <stdlib.h>
 #include <string.h>
 #include <unistd.h>
+#define T(text) q2l_text(text)
+#define F(format) q2l_format(format)
+/* A word that means more than one thing in English: "clip:Start" has its own translation. */
+static const char *word(const char *key)
+{
+    const char *text = q2l_text(key);
+    return text == key ? strchr(key, ':') + 1 : text;
+}
+/* "December" of "month:": the group's name and the English one. */
+static const char *named(const char *group, const char *english)
+{
+    char key[40];
+    snprintf(key, sizeof key, "%s:%s", group, english);
+    const char *text = q2l_text(key);
+    return text == key ? english : text;
+}
 #define DOT " " GLYPH_DOT " " /* between a second line's parts, as Weather's */
 
 static Look LOOK;
@@ -93,7 +110,7 @@ static void t9_label(const struct app *app, int key, char *out, size_t size)
     case T9_DIGITS: snprintf(out, size, "%s", app->t9_digits ? "abc" : "123"); break;
     case T9_SPACE: snprintf(out, size, "space"); break;
     case T9_DONE: snprintf(out, size, "Done"); break;
-    case T9_CLEAR: snprintf(out, size, "Clear"); break;
+    case T9_CLEAR: snprintf(out, size, "%s", word("key:Clear")); break;
     case T9_COMMA: snprintf(out, size, "%s", app->t9_digits ? "1" : ","); break;
     default: t9_letters(app, key, out, size); break;
     }
@@ -624,20 +641,23 @@ static void converter_layout(const ConverterState *s,struct layout *layout)
 }
 /* How old the rates are, on the button that asks for new ones; then as the Unit Converter. */
 enum { REFRESH=2 };
+static void date_text(char *out,size_t size,int day,int month,int year,bool short_name);
 static void currency_layout(const struct app *app,struct layout *layout)
 {
     const ConverterState *s=&app->currency.keys;
     const CurrencyRates *r=&app->currency.rates;
-    char text[40], day[24]="";
+    char text[96], day[40]="";
     double value;
     if(r->fetched) {
         time_t published=(time_t)r->published;
         struct tm date;
-        if(gmtime_r(&published,&date)) snprintf(day,sizeof day,"%d %.3s %d",date.tm_mday,months[date.tm_mon],date.tm_year+1900);
+        if(gmtime_r(&published,&date)) date_text(day,sizeof day,date.tm_mday,date.tm_mon,date.tm_year+1900,true);
     }
-    if(app->currency.status==CURRENCY_FETCH_BUSY) snprintf(text,sizeof text,"Updating" GLYPH_ELLIPSIS);
-    else if(!r->fetched) snprintf(text,sizeof text,"%s",app->currency.status==CURRENCY_FETCH_FAILED?"No Connection" DOT "Try Again":"Get Rates");
-    else snprintf(text,sizeof text,app->currency.status==CURRENCY_FETCH_FAILED?"Offline" DOT "%s":"Rates of %s",day);
+    if(app->currency.status==CURRENCY_FETCH_BUSY) snprintf(text,sizeof text,"%s" GLYPH_ELLIPSIS,T("Updating"));
+    else if(!r->fetched) snprintf(text,sizeof text,"%s%s%s",T(app->currency.status==CURRENCY_FETCH_FAILED?"No Connection":"Get Rates"),
+        app->currency.status==CURRENCY_FETCH_FAILED?DOT:"",app->currency.status==CURRENCY_FETCH_FAILED?T("Try Again"):"");
+    else if(app->currency.status==CURRENCY_FETCH_FAILED) snprintf(text,sizeof text,"%s" DOT "%s",T("Offline"),day);
+    else snprintf(text,sizeof text,F("Rates of %s"),day);
     button(layout,82,31,211,24,REFRESH,text);
     currency_group(text,sizeof text,s->entry);
     card(layout,14,74,170,58,1,text);
@@ -797,7 +817,7 @@ static void make_layout(const struct app *app, struct layout *layout)
     case EDIT_TASK:
         /* T9 keypad under the field and the open key's letters. */
         for (int key = 0; key < T9_KEYS; ++key) {
-            char label[8];
+            char label[48];
             t9_label(app, key, label, sizeof label);
             button(layout, KB_X + key % 4 * (KB_W + KB_GAP_X), KB_Y + key / 4 * (KB_H + KB_GAP_Y),
                    KB_W, KB_H, key, label);
@@ -1605,6 +1625,7 @@ void app_input(struct app *app, const char *message, int64_t now, const struct t
  * pop-up's title and its rows, a tool's result, the clocks' digits. */
 enum role { BODY, SMALL, TITLE, BUTTON, POP_TITLE, POP_TEXT, BIG, DIGITS };
 enum align { LEFT, CENTRE, RIGHT };
+enum { PHRASE_SIZE = 256 };
 
 static const Face *face(enum role role)
 {
@@ -1706,6 +1727,65 @@ static int glyph(const Face *f, char c)
     return code - f->first;
 }
 
+/* Text in Q2 Pod's language is drawn from its own file (q2_lang.h), at the size the role has in the
+ * app's faces or a smaller one that fits. English, and what the owner typed, are the app's own. */
+static const struct { unsigned char size, slot_cap; } PHRASE[] = {
+    [BODY] = {17, 12}, [SMALL] = {14, 10}, [TITLE] = {17, 12}, [BUTTON] = {18, 13},
+    [POP_TITLE] = {17, 12}, [POP_TEXT] = {15, 11}, [BIG] = {28, 20}, [DIGITS] = {28, 20},
+};
+static bool verbatim; /* what is drawn now is the owner's own words */
+
+/* text as q2_lang.h draws it, its signs as Unicode, or false when the app's own face does. */
+static bool translated(char *out, size_t size, const char *text)
+{
+    static const char *const signs[] = {[031] = "\u00b5", [032] = "\u03a9", [033] = "\u2026", [034] = "\u00f7",
+                                        [035] = "\u00d7", [036] = "\u2212", [037] = "\u00b7"};
+    if (!q2l_on())
+        return false;
+    const char *phrase = verbatim ? text : q2l_text(text);
+    bool foreign = phrase != text;
+    size_t n = 0;
+    for (const char *c = phrase; *c; ++c) {
+        unsigned char code = (unsigned char)*c;
+        const char *sign = code >= 031 && code <= 037 ? signs[code] : NULL;
+        size_t w = sign ? strlen(sign) : 1;
+        if (n + w >= size)
+            break;
+        memcpy(out + n, sign ? sign : c, w);
+        n += w;
+        foreign = foreign || code >= 0x80;
+    }
+    out[n] = 0;
+    return foreign;
+}
+/* The size for w pixels; the text loses its end, for an ellipsis, when even the smallest is too wide. */
+static int phrase_fit(char *text, size_t size, enum role role, int w)
+{
+    int fit = q2l_fit(text, PHRASE[role].size, w);
+    if (q2l_width(text, fit) <= w)
+        return fit;
+    size_t n = strlen(text);
+    if (n > size - 4)
+        n = size - 4;
+    do {
+        while (n && ((unsigned char)text[n - 1] & 0xc0) == 0x80)
+            --n;
+        if (n)
+            --n;
+        strcpy(text + n, "\u2026");
+    } while (n && q2l_width(text, fit) > w);
+    return fit;
+}
+static int text_width(enum role role, const char *text);
+/* The width label() gives text in w pixels. */
+static int label_width(enum role role, const char *text, int w)
+{
+    char phrase[PHRASE_SIZE];
+    if (!translated(phrase, sizeof phrase, text))
+        return text_width(role, text);
+    return q2l_width(phrase, phrase_fit(phrase, sizeof phrase, role, w));
+}
+
 static int text_width(enum role role, const char *text)
 {
     const Face *f = face(role);
@@ -1791,10 +1871,27 @@ static int wrap_lines(const char *text, int width, char lines[][TASK_LENGTH + 4]
     return count;
 }
 
+struct ink { uint32_t *pixels; unsigned stride; uint32_t color; };
+static void put_ink(void *context, int x, int y, unsigned alpha)
+{
+    const struct ink *ink = context;
+    plot(ink->pixels, ink->stride, x, y, ink->color, alpha);
+}
+static int q2l_cap(int size) { return size >= 28 ? 20 : size * 3 / 4; }
+
 /* Text in a box, centred in its height and cut to its width. */
 static void label(uint32_t *pixels, unsigned stride, enum role role, enum align align,
                   int x, int y, int w, int h, const char *text, uint32_t color)
 {
+    char phrase[PHRASE_SIZE];
+    if (role != DIGITS && translated(phrase, sizeof phrase, text)) {
+        int size = phrase_fit(phrase, sizeof phrase, role, w), room = w - q2l_width(phrase, size);
+        struct ink ink = {pixels, stride, color};
+        /* its capitals on the rows of the face's own */
+        q2l_draw(phrase, size, size, x + (align == LEFT ? 0 : align == CENTRE ? room / 2 : room),
+                 y + (h - face(role)->height) / 2 + face(role)->height / 2 - q2l_cap(size) / 2, WIDTH, put_ink, &ink);
+        return;
+    }
     char cut[176];
     fit_text(cut, sizeof cut, role, text, w, false);
     int room = w - text_width(role, cut);
@@ -1845,7 +1942,7 @@ static void draw_row(uint32_t *pixels, unsigned stride, const struct button *ite
     int first_y = detail ? y + (LOOK.classic ? -1 : 4) : y, first_h = detail ? LOOK.classic ? 28 : 32 : item->h;
     if (value && *value) {
         label(pixels, stride, BODY, RIGHT, x, first_y, end - x, first_h, value, ink);
-        end -= text_width(BODY, value) + 12;
+        end -= label_width(BODY, value, end - x) + 12;
     }
     label(pixels, stride, BODY, LEFT, x, first_y, end - x, first_h, item->label, ink);
     if (detail)
@@ -1857,7 +1954,8 @@ static void draw_row(uint32_t *pixels, unsigned stride, const struct button *ite
 static void control(uint32_t *pixels, unsigned stride, int x, int y, int w, int h, int radius, bool lit, const char *text)
 {
     round_fill(pixels, stride, x, y, w, h, radius, lit ? LOOK.lit : LOOK.rest);
-    label(pixels, stride, BUTTON, CENTRE, x + 3, y, w - 6, h, text, lit ? LOOK.lit_ink : LOOK.ink);
+    int edge = q2l_on() && radius > 12 ? 8 : 3; /* a longer word keeps clear of the round ends */
+    label(pixels, stride, BUTTON, CENTRE, x + edge, y, w - 2 * edge, h, text, lit ? LOOK.lit_ink : LOOK.ink);
 }
 
 static void pill(uint32_t *pixels, unsigned stride, const struct button *item, bool lit)
@@ -1869,7 +1967,8 @@ static void pill(uint32_t *pixels, unsigned stride, const struct button *item, b
 static void popup_text(uint32_t *pixels, unsigned stride, enum role role, int x, int y, int w, enum align align,
                        const char *text, uint32_t color)
 {
-    if (POPUP.style != POPUP_MINIMAL) {
+    char phrase[PHRASE_SIZE];
+    if (POPUP.style != POPUP_MINIMAL || translated(phrase, sizeof phrase, text)) {
         label(pixels, stride, role, align, x, y, w, POP_ROW, text, color);
         return;
     }
@@ -1928,12 +2027,25 @@ static void draw_popup(const struct app *app, uint32_t *pixels, unsigned stride)
     }
 }
 
+/* A date in the language's own order: "24 December 2026", without a year when it is 0. English is
+ * always the first. short_name: "Dec". */
+static void date_text(char *out, size_t size, int day, int month, int year, bool short_name)
+{
+    char name[4];
+    snprintf(name, sizeof name, "%.3s", months[month]);
+    const char *phrase = short_name ? named("mon", name) : named("month", months[month]);
+    if (year)
+        snprintf(out, size, F("%d %s %d"), day, phrase, year);
+    else
+        snprintf(out, size, F("%d %s"), day, phrase);
+}
+
 static void draw_calendar(const struct app *app, uint32_t *pixels, unsigned stride, const struct tm *today)
 {
     static const char *const weekdays[] = {"Su", "Mo", "Tu", "We", "Th", "Fr", "Sa"};
     char text[32];
     for (int i = 0; i < 7; ++i)
-        label(pixels, stride, SMALL, CENTRE, 19 + i * 48, 42, 48, 24, weekdays[i], LOOK.quiet);
+        label(pixels, stride, SMALL, CENTRE, 19 + i * 48, 42, 48, 24, named("col", weekdays[i]), LOOK.quiet);
     int first = first_weekday(app->year, app->month);
     int days = days_in_month(app->year, app->month);
     /* A Gregorian month occupies at most six rows. */
@@ -1970,7 +2082,7 @@ void app_time(char *text, size_t size, int hour, int min)
     if (LOOK.hours24)
         snprintf(text, size, "%02d:%02d", hour, min);
     else
-        snprintf(text, size, "%d:%02d %s", (hour + 11) % 12 + 1, min, hour < 12 ? "AM" : "PM");
+        snprintf(text, size, "%d:%02d %s", (hour + 11) % 12 + 1, min, T(hour < 12 ? "AM" : "PM"));
 }
 
 static void draw_world_clock_row(struct app *app, uint32_t *pixels, unsigned stride,
@@ -1981,20 +2093,23 @@ static void draw_world_clock_row(struct app *app, uint32_t *pixels, unsigned str
     int year, month, mday, hour, min, sec, wday;
     wc_local_time(city, utc, &year, &month, &mday, &hour, &min, &sec, &wday);
     static const char *const wd[] = {"Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"};
-    static const char *const mo[] = {"Jan", "Feb", "Mar", "Apr", "May", "Jun",
-                                     "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"};
-    char time[16], sub[64], offset[16];
+    char time[24], sub[160], date[48], offset[16];
     app_time(time, sizeof time, hour, min);
     format_offset(offset, sizeof offset, wc_offset_minutes(city, utc));
     int64_t city_day = wc_days_from_civil(year, (unsigned)month, (unsigned)mday);
     int64_t home_day = wc_days_from_civil(today->tm_year + 1900, (unsigned)today->tm_mon + 1,
                                           (unsigned)today->tm_mday);
-    const char *roll = city_day > home_day ? DOT "+1 Day" : city_day < home_day ? DOT "-1 Day" : "";
-    snprintf(sub, sizeof sub, "%s %d %s" DOT "%s%s" DOT "%s%s", wd[wday], mday, mo[month - 1],
-             offset, wc_is_dst(city, utc) ? " DST" : "", hour >= 6 && hour < 18 ? "Day" : "Night",
-             roll);
-    if (text_width(SMALL, sub) > 306 - LOOK.text_x) /* draw_row's room: without the weekday, the day mark is not cut */
-        memmove(sub, sub + 4, strlen(sub + 4) + 1);
+    const char *roll = city_day > home_day ? T("+1 Day") : city_day < home_day ? T("-1 Day") : "";
+    date_text(date, sizeof date, mday, month - 1, 0, true);
+    /* draw_row's room: without the weekday, the day mark is not cut */
+    for (int whole = 1; whole >= 0; --whole) {
+        snprintf(sub, sizeof sub, "%s%s%s" DOT "%s%s" DOT "%s%s%s", whole ? named("wd", wd[wday]) : "", whole ? " " : "", date,
+                 offset, wc_is_dst(city, utc) ? " DST" : "", T(hour >= 6 && hour < 18 ? "Day" : "Night"),
+                 *roll ? DOT : "", roll);
+        char phrase[PHRASE_SIZE];
+        if ((translated(phrase, sizeof phrase, sub) ? q2l_width(phrase, 12) : text_width(SMALL, sub)) <= 306 - LOOK.text_x)
+            break;
+    }
     draw_row(pixels, stride, item, item->code == app->focus, sub, time, true);
 }
 
@@ -2304,6 +2419,26 @@ static void draw_metronome(struct app *app, uint32_t *pixels, unsigned stride,
     disc(pixels, stride, METRO_CX, METRO_PIVOT_Y, 2, METRO_GOLD);
 }
 
+/* How far a city is from the first, minutes ahead of it. */
+static void from_home(char *out, size_t size, int minutes)
+{
+    int away = minutes < 0 ? -minutes : minutes;
+    const char *home = T(WC_CITIES[0].name);
+    char span[48];
+    if (!away) {
+        snprintf(out, size, F("Same time as %s"), home);
+        return;
+    }
+    if (away % 60)
+        snprintf(span, sizeof span, F("%dh %02dm"), away / 60, away % 60);
+    else
+        snprintf(span, sizeof span, F("%dh"), away / 60);
+    if (minutes > 0)
+        snprintf(out, size, F("%s ahead of %s"), span, home);
+    else
+        snprintf(out, size, F("%s behind %s"), span, home);
+}
+
 static void draw_world_clock_map(struct app *app, uint32_t *pixels, unsigned stride,
                                  int64_t utc)
 {
@@ -2378,29 +2513,18 @@ static void draw_world_clock_map(struct app *app, uint32_t *pixels, unsigned str
     int year, month, mday, hour, min, sec, wday;
     wc_local_time(city, utc, &year, &month, &mday, &hour, &min, &sec, &wday);
     static const char *const wd[] = {"Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"};
-    static const char *const mo[] = {"Jan", "Feb", "Mar", "Apr", "May", "Jun",
-                                     "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"};
-    char offset[16], time[16], text[80];
+    char offset[16], time[24], text[200], date[48];
     format_offset(offset, sizeof offset, wc_offset_minutes(city, utc));
-    snprintf(text, sizeof text, "%s, %s", city->name, city->country);
+    snprintf(text, sizeof text, "%s, %s", T(city->name), T(city->country));
     line(pixels, stride, BODY, WC_MAP_INFO_Y + 12, text, LOOK.ink);
     app_time(time, sizeof time, hour, min);
     snprintf(text, sizeof text, "%s (%s)" DOT "%s", wc_abbreviation(city, utc), offset, time);
     line(pixels, stride, BODY, WC_MAP_INFO_Y + 35, text, LOOK.ink);
     int diff = wc_offset_minutes(city, utc) - wc_offset_minutes(&WC_CITIES[0], utc);
-    char difftext[48];
-    if (!diff)
-        snprintf(difftext, sizeof difftext, "Same time as Los Angeles");
-    else {
-        int ad = diff < 0 ? -diff : diff;
-        if (ad % 60)
-            snprintf(difftext, sizeof difftext, "%dh %02dm %s Los Angeles", ad / 60, ad % 60,
-                     diff > 0 ? "ahead of" : "behind");
-        else
-            snprintf(difftext, sizeof difftext, "%dh %s Los Angeles", ad / 60,
-                     diff > 0 ? "ahead of" : "behind");
-    }
-    snprintf(text, sizeof text, "%s %d %s" DOT "%s", wd[wday], mday, mo[month - 1], difftext);
+    char difftext[120];
+    from_home(difftext, sizeof difftext, diff);
+    date_text(date, sizeof date, mday, month - 1, 0, true);
+    snprintf(text, sizeof text, "%s %s" DOT "%s", named("wd", wd[wday]), date, difftext);
     line(pixels, stride, SMALL, WC_MAP_INFO_Y + 57, text, LOOK.quiet);
 }
 
@@ -2412,7 +2536,7 @@ static void draw_world_clock_detail(struct app *app, uint32_t *pixels, unsigned 
     wc_local_time(city, utc, &year, &month, &mday, &hour, &min, &sec, &wday);
     static const char *const wd[] = {"Sunday", "Monday", "Tuesday", "Wednesday",
                                      "Thursday", "Friday", "Saturday"};
-    char value[64], offset[16];
+    char value[200], date[64], offset[16];
     if (LOOK.hours24)
         snprintf(value, sizeof value, "%02d:%02d:%02d", hour, min, sec);
     else
@@ -2420,25 +2544,15 @@ static void draw_world_clock_detail(struct app *app, uint32_t *pixels, unsigned 
     big_digits(pixels, stride, 84, value, LOOK.ink);
     if (!LOOK.hours24)
         line(pixels, stride, BODY, 148, hour < 12 ? "AM" : "PM", LOOK.ink);
-    snprintf(value, sizeof value, "%s, %d %s %d", wd[wday], mday, months[month - 1], year);
+    date_text(date, sizeof date, mday, month - 1, year, false);
+    snprintf(value, sizeof value, "%s, %s", named("day", wd[wday]), date);
     line(pixels, stride, BODY, 178, value, LOOK.ink);
     format_offset(offset, sizeof offset, wc_offset_minutes(city, utc));
     snprintf(value, sizeof value, "%s" DOT "%s" DOT "%s", offset,
-             wc_is_dst(city, utc) ? "Daylight Saving" : "Standard Time",
-             hour >= 6 && hour < 18 ? "Day" : "Night");
+             T(wc_is_dst(city, utc) ? "Daylight Saving" : "Standard Time"),
+             T(hour >= 6 && hour < 18 ? "Day" : "Night"));
     line(pixels, stride, SMALL, 206, value, LOOK.quiet);
-    int diff = wc_offset_minutes(city, utc) - wc_offset_minutes(&WC_CITIES[0], utc);
-    if (!diff)
-        snprintf(value, sizeof value, "Same time as %s", WC_CITIES[0].name);
-    else {
-        int abs_diff = diff < 0 ? -diff : diff;
-        if (abs_diff % 60)
-            snprintf(value, sizeof value, "%dh %02dm %s %s", abs_diff / 60, abs_diff % 60,
-                     diff > 0 ? "ahead of" : "behind", WC_CITIES[0].name);
-        else
-            snprintf(value, sizeof value, "%dh %s %s", abs_diff / 60,
-                     diff > 0 ? "ahead of" : "behind", WC_CITIES[0].name);
-    }
+    from_home(value, sizeof value, wc_offset_minutes(city, utc) - wc_offset_minutes(&WC_CITIES[0], utc));
     line(pixels, stride, SMALL, 228, value, LOOK.quiet);
 }
 
@@ -2495,19 +2609,19 @@ static void die(uint32_t *pixels,unsigned stride,int x,int face)
 }
 static void draw_random(const RandomState *r,uint32_t *pixels,unsigned stride)
 {
-    char text[80];
+    char text[160];
     if(r->kind==RANDOM_NUMBER) {
         snprintf(text,sizeof text,"%d",r->result);
         label(pixels,stride,DIGITS,CENTRE,84,116,207,face(DIGITS)->height,text,LOOK.ink);
         if(!r->before_count) return;
-        int n=snprintf(text,sizeof text,"Before: ");
+        int n=snprintf(text,sizeof text,"%s ",T("Before:"));
         for(int i=0;i<r->before_count;i++) n+=snprintf(text+n,sizeof text-(size_t)n,"%s%d",i?", ":"",r->before[i]);
         line(pixels,stride,SMALL,212,text,LOOK.quiet);
     } else if(r->kind==RANDOM_DICE) {
         if(r->dice==1) { die(pixels,stride,137,r->face[0]); return; }
         die(pixels,stride,78,r->face[0]);
         die(pixels,stride,197,r->face[1]);
-        snprintf(text,sizeof text,"Total %d",r->face[0]+r->face[1]);
+        snprintf(text,sizeof text,F("Total %d"),r->face[0]+r->face[1]);
         line(pixels,stride,SMALL,212,text,LOOK.quiet);
     } else {
         uint32_t edge=blend(LOOK.ink,LOOK.page,40);
@@ -2516,7 +2630,9 @@ static void draw_random(const RandomState *r,uint32_t *pixels,unsigned stride)
         disc(pixels,stride,187,138,47,edge);
         disc(pixels,stride,187,138,46,LOOK.ink);
         label(pixels,stride,BIG,CENTRE,137,120,101,36,r->heads?"Heads":"Tails",LOOK.page);
-        snprintf(text,sizeof text,"Heads %d" DOT "Tails %d",r->heads_count,r->tails_count);
+        int n=snprintf(text,sizeof text,F("Heads %d"),r->heads_count);
+        n+=snprintf(text+n,sizeof text-(size_t)n,DOT);
+        snprintf(text+n,sizeof text-(size_t)n,F("Tails %d"),r->tails_count);
         line(pixels,stride,SMALL,214,text,LOOK.quiet);
     }
 }
@@ -2525,15 +2641,19 @@ static void draw_date(const DateState *s,uint32_t *pixels,unsigned stride,const 
 {
     static const char *const days[]={"Sunday","Monday","Tuesday","Wednesday","Thursday","Friday","Saturday"};
     int year,month,day,weekday;
-    char text[64];
+    char text[200],date[64],full[120];
     date_result(&(DateState){0},today,&year,&month,&day,&weekday);
-    snprintf(text,sizeof text,"From Today, %s %d %s",days[weekday],day,months[month-1]);
+    date_text(date,sizeof date,day,month-1,0,false);
+    snprintf(full,sizeof full,"%s %s",named("day",days[weekday]),date);
+    snprintf(text,sizeof text,F("From Today, %s"),full);
     line(pixels,stride,SMALL,44,text,LOOK.quiet);
     long long away=date_result(s,today,&year,&month,&day,&weekday);
-    line(pixels,stride,BODY,164,days[weekday],LOOK.quiet);
-    snprintf(text,sizeof text,"%d %s %d",day,months[month-1],year);
+    line(pixels,stride,BODY,164,named("day",days[weekday]),LOOK.quiet);
+    date_text(text,sizeof text,day,month-1,year,false);
     line(pixels,stride,BIG,190,text,LOOK.ink);
     if(!away) snprintf(text,sizeof text,"Today");
+    else if(q2l_on() && away>0) snprintf(text,sizeof text,F("In %lld days"),away);
+    else if(q2l_on()) snprintf(text,sizeof text,F("%lld days ago"),-away);
     else snprintf(text,sizeof text,away>0?"In %lld %s":"%lld %s ago",away>0?away:-away,away==1||away==-1?"day":"days");
     line(pixels,stride,SMALL,218,text,LOOK.quiet);
 }
@@ -2561,17 +2681,17 @@ static void result(uint32_t *pixels,unsigned stride,int x,int y,const char *name
 static void draw_engineering(const EngineeringState *e,uint32_t *pixels,unsigned stride)
 {
     double a=engineering_value(e,0),b=engineering_value(e,1);
-    char text[32];
+    char text[64];
     if(e->mode==ENG_BATTERY) {
         round_fill(pixels,stride,42,100,120,70,14,LOOK.ink);
         round_fill(pixels,stride,45,103,114,64,11,LOOK.page);
         round_fill(pixels,stride,165,121,7,28,3,LOOK.ink);
         for(int i=0;i<4;i++) round_fill(pixels,stride,50+i*26,108,23,54,6,LOOK.lit);
         double hours=a/b;
-        if(hours<1) snprintf(text,sizeof text,"%.3g min",hours*60);
-        else if(hours<72) snprintf(text,sizeof text,"%.3g %s",hours,hours<1.005?"hour":"hours");
-        else if(hours<8760) snprintf(text,sizeof text,"%.3g days",hours/24);
-        else snprintf(text,sizeof text,"%.3g years",hours/8760);
+        if(hours<1) snprintf(text,sizeof text,F("%.3g min"),hours*60);
+        else if(hours<72) snprintf(text,sizeof text,hours<1.005 && !q2l_on()?"%.3g hour":F("%.3g hours"),hours);
+        else if(hours<8760) snprintf(text,sizeof text,F("%.3g days"),hours/24);
+        else snprintf(text,sizeof text,F("%.3g years"),hours/8760);
         result(pixels,stride,206,102,"Runs About",text);
         label(pixels,stride,SMALL,LEFT,206,154,154,18,"Ideal, without losses",LOOK.quiet);
         return;
@@ -2610,10 +2730,10 @@ static void draw_engineering(const EngineeringState *e,uint32_t *pixels,unsigned
 
 static void draw_counter(const EventCounterState *e,uint32_t *pixels,unsigned stride)
 {
-    char text[24];
+    char text[96];
     snprintf(text,sizeof text,"%d",e->values[e->selected]);
     big_digits(pixels,stride,124,text,LOOK.ink);
-    snprintf(text,sizeof text,"Counter %c",'A'+e->selected);
+    snprintf(text,sizeof text,F("Counter %c"),'A'+e->selected);
     if(e->save_error || e->load_failed) line(pixels,stride,SMALL,196,e->save_error?"Not Saved":"Not Loaded",LOOK.ink);
     else line(pixels,stride,SMALL,196,text,LOOK.quiet);
 }
@@ -2632,15 +2752,17 @@ static void in_base(char *text,size_t size,unsigned value,int base)
 static void draw_binary(const BinaryState *b,uint32_t *pixels,unsigned stride)
 {
     static const char *const ops[]={"AND","OR","XOR","","","","+",GLYPH_MINUS,GLYPH_TIMES,GLYPH_DIVIDE};
-    char two[24],ten[24],sixteen[24],text[80];
+    char two[24],ten[24],sixteen[24],text[200];
     unsigned shown=b->op && !b->operand?b->held:b->value;
     in_base(two,sizeof two,shown,2);
     in_base(ten,sizeof ten,shown,10);
     in_base(sixteen,sizeof sixteen,shown,16);
     if(b->error) { label(pixels,stride,BIG,RIGHT,24,34,327,36,"Divide by zero",LOOK.ink); return; }
     label(pixels,stride,BIG,RIGHT,24,34,327,36,b->base==2?two:b->base==10?ten:sixteen,LOOK.ink);
-    if(b->base==2) snprintf(text,sizeof text,"Decimal %s" DOT "Hex %s",ten,sixteen);
-    else snprintf(text,sizeof text,"Binary %s" DOT "%s %s",two,b->base==10?"Hex":"Decimal",b->base==10?sixteen:ten);
+    int n=b->base==2?snprintf(text,sizeof text,F("Decimal %s"),ten):snprintf(text,sizeof text,F("Binary %s"),two);
+    n+=snprintf(text+n,sizeof text-(size_t)n,DOT);
+    if(b->base==16) snprintf(text+n,sizeof text-(size_t)n,F("Decimal %s"),ten);
+    else snprintf(text+n,sizeof text-(size_t)n,F("Hex %s"),sixteen);
     label(pixels,stride,SMALL,RIGHT,24,72,327,20,text,LOOK.quiet);
     /* Beside the number, or where a binary one leaves room. */
     if(b->op) label(pixels,stride,b->base==2?BODY:BIG,LEFT,28,b->base==2?70:34,90,b->base==2?24:36,ops[b->op-BIN_AND],LOOK.quiet);
@@ -2651,7 +2773,7 @@ static void draw_currency(const struct app *app,uint32_t *pixels,unsigned stride
 {
     static const char *const by[CURRENCY_SOURCES]={"Rates By exchangerate-api.com","Rates By frankfurter.dev"};
     const ConverterState *s=&app->currency.keys;
-    char number[32], text[64];
+    char number[32], text[120];
     double rate;
     if(!app->currency.rates.fetched) return;
     line(pixels,stride,SMALL,299,by[app->currency.rates.source],LOOK.quiet);
@@ -2659,7 +2781,7 @@ static void draw_currency(const struct app *app,uint32_t *pixels,unsigned stride
     if(currency_convert(&app->currency.rates,s->from,s->to,1,&rate)) {
         currency_rate_text(number,sizeof number,rate);
         snprintf(text,sizeof text,"1 %s = %s %s",currency_code(s->from),number,currency_code(s->to));
-    } else snprintf(text,sizeof text,"No Rate for %s",currency_code(app->currency.rates.rate[s->from]>0?s->to:s->from));
+    } else snprintf(text,sizeof text,F("No Rate for %s"),currency_code(app->currency.rates.rate[s->from]>0?s->to:s->from));
     line(pixels,stride,SMALL,65,text,LOOK.quiet);
 }
 
@@ -2667,7 +2789,7 @@ static const char *card_name(const struct app *app,int i,char *text,size_t size)
 {
     if(app->screen==CURRENCY) {
         int which=i==1?app->currency.keys.from:app->currency.keys.to;
-        snprintf(text,size,"%s" DOT "%s",currency_code(which),currency_name(which));
+        snprintf(text,size,"%s" DOT "%s",currency_code(which),T(currency_name(which)));
         return text;
     }
     const ConverterState *c=&app->extra.converter;
@@ -2679,7 +2801,7 @@ static const char *card_name(const struct app *app,int i,char *text,size_t size)
 static void draw_tool(const struct app *app,uint32_t *pixels,unsigned stride,const struct layout *layout,int64_t now,const struct tm *today)
 {
     const ExtraTools *t=&app->extra;
-    char name[48];
+    char name[160];
     int chosen=app->screen==RANDOMIZER?t->random.kind:app->screen==ENGINEERING?t->engineering.mode:t->counter.selected;
     switch(app->screen) {
     case POMODORO: draw_pomodoro(&t->pomo,pixels,stride,now); break;
@@ -2840,9 +2962,9 @@ static void draw_stopwatch(struct app *app,uint32_t *pixels,unsigned stride,cons
         big_digits(pixels,stride,app->lap_count?54:118,value,LOOK.ink);
         unsigned count=app->lap_count<LAP_LIMIT?app->lap_count:LAP_LIMIT;
         for(unsigned i=0;i<count;i++) {
-            char lap[48],num[32];
+            char lap[96],num[32];
             format_elapsed(num,sizeof num,app->laps[i]);
-            snprintf(lap,sizeof lap,"Lap %u",app->lap_count-i);
+            snprintf(lap,sizeof lap,F("Lap %u"),app->lap_count-i);
             int y=126+(int)i*30;
             fill(pixels,stride,20,y,335,1,LOOK.rest);
             label(pixels,stride,BODY,LEFT,25,y,160,30,lap,LOOK.quiet);
@@ -2855,8 +2977,11 @@ static void draw_stopwatch(struct app *app,uint32_t *pixels,unsigned stride,cons
 
 static void draw_clip(struct app *app,uint32_t *pixels,unsigned stride)
 {
-    char text[96];
+    char text[96], preparing[96];
+    snprintf(preparing,sizeof preparing,"%s" GLYPH_ELLIPSIS,T("Preparing audio"));
+    verbatim=true;
     line(pixels,stride,BODY,48,app->clip_title,LOOK.ink);
+    verbatim=false;
     if(app->clip_duration<5) {
         line(pixels,stride,SMALL,74,"Not readable, or shorter than 5 seconds",LOOK.quiet);
         return;
@@ -2895,17 +3020,29 @@ static void draw_clip(struct app *app,uint32_t *pixels,unsigned stride)
     for(int i=0;i<3;i++) {
         static const struct { int x,w; } chip[]={{134,106},{20,110},{244,110}};
         bool on=app->clip_focus==i, lit=on && app->clip_edit;
-        if(i==0) snprintf(text,sizeof text,"%d sec",app->clip_length);
-        else snprintf(text,sizeof text,"%s %d:%02d",i==1?"Start":"End",(i==1?app->clip_start:end)/60,(i==1?app->clip_start:end)%60);
+        if(i==0) snprintf(text,sizeof text,F("%d sec"),app->clip_length);
+        else snprintf(text,sizeof text,"%s %d:%02d",word(i==1?"clip:Start":"clip:End"),(i==1?app->clip_start:end)/60,(i==1?app->clip_start:end)%60);
         if(on) round_fill(pixels,stride,chip[i].x,205,chip[i].w,28,14,lit?LOOK.lit:LOOK.rest);
         label(pixels,stride,BODY,CENTRE,chip[i].x,205,chip[i].w,28,text,lit?LOOK.lit_ink:LOOK.ink);
     }
     line(pixels,stride,SMALL,245,app->clip_status<0?app->clip_error[0]?app->clip_error:"That did not work":
-         app->clip_status==1?"Playing the preview":app->clip_status==2?"Preparing audio" GLYPH_ELLIPSIS:
+         app->clip_status==1?"Playing the preview":app->clip_status==2?preparing:
          app->clip_wave_ready?"":"No waveform",LOOK.quiet);
     for(int i=0;i<2;i++)
         control(pixels,stride,20+i*172,258,163,36,18,app->clip_focus==i+3,i?"Save":"Preview");
 }
+static const char *month_title(int month, int year)
+{
+    static char text[80];
+    static const char key[] = "title:%s %d";
+    const char *form = q2l_format(key);
+    if (form == key)
+        snprintf(text, sizeof text, "%s %d", named("title", months[month]), year);
+    else
+        snprintf(text, sizeof text, form, named("title", months[month]), year);
+    return text;
+}
+
 void app_draw(struct app *app, uint32_t *pixels, unsigned stride, int64_t now, time_t utc, const struct tm *today)
 {
     extra_tick(&app->extra,now);
@@ -2923,17 +3060,20 @@ void app_draw(struct app *app, uint32_t *pixels, unsigned stride, int64_t now, t
     fill(pixels, stride, 0, 0, WIDTH, HEIGHT, LOOK.page);
     fill(pixels, stride, 0, 0, WIDTH, LOOK.bar_h, LOOK.bar);
     fill(pixels, stride, 0, LOOK.bar_h - 1, WIDTH, 1, LOOK.bar_line);
-    char title[32];
+    char title[120];
     if (app->screen == CALENDAR)
-        snprintf(title, sizeof title, "%s %d", months[app->month], app->year);
+        snprintf(title, sizeof title, "%s", month_title(app->month, app->year));
     else if(app->screen==CAL_AGENDA)
-        snprintf(title,sizeof title,"%s %d",months[app->month],app->calendar_day);
+        {
+        if(q2l_on()) date_text(title,sizeof title,app->calendar_day,app->month,0,false);
+        else snprintf(title,sizeof title,"%s %d",months[app->month],app->calendar_day);
+    }
     else if (app->screen == WC_DETAIL)
         snprintf(title, sizeof title, "%s", WC_CITIES[app->wc_selected].name);
     else
         snprintf(title, sizeof title, "%s", titles[app->screen]);
     label(pixels, stride, TITLE, CENTRE, 60, 0, WIDTH - 120, LOOK.bar_h, title, LOOK.ink);
-    char value[64];
+    char value[160];
     if(app->screen==RINGTONE) { draw_clip(app,pixels,stride); return; }
     if(app->screen==COUNTDOWN) { draw_timer(app,pixels,stride,&layout,now); return; }
     if(tool_screen(app)) {
@@ -2946,6 +3086,8 @@ void app_draw(struct app *app, uint32_t *pixels, unsigned stride, int64_t now, t
     case METRONOME: {
         char tempo[96],unused[96];
         extra_display(&app->extra,TOOL_METRONOME,now,today,tempo,sizeof tempo,unused,sizeof unused,unused,0);
+        char *muted=q2l_on()?strstr(tempo,"Muted"):NULL;
+        if(muted) snprintf(muted,sizeof tempo-(size_t)(muted-tempo),"%s",T("Muted"));
         draw_metronome(app,pixels,stride,now,tempo);
         break;
     }
@@ -2959,16 +3101,20 @@ void app_draw(struct app *app, uint32_t *pixels, unsigned stride, int64_t now, t
         for (int i = 0; i < layout.count; ++i) {
             const struct button *item = &layout.items[i];
             bool task = item->code < app->task_count;
+            verbatim = task;
             draw_row(pixels, stride, item, item->code == app->focus, NULL,
-                     task ? app->tasks[item->code].done ? "Done" : "" : app->save_failed ? "Not Saved" : "", true);
+                     task ? app->tasks[item->code].done ? T("Done") : "" : app->save_failed ? "Not Saved" : "", true);
+            verbatim = false;
         }
         return;
     case TASK_ACTIONS: {
         char lines[TASK_LINES][TASK_LENGTH + 4];
         int count = wrap_lines(app->tasks[app->task_index].text, WIDTH - 2 * LOOK.text_x, lines, TASK_LINES);
+        verbatim = true;
         for (int i = 0; i < count; ++i)
             label(pixels, stride, BODY, LEFT, LOOK.text_x, LOOK.bar_h + 8 + i * TASK_LINE_H, WIDTH - 2 * LOOK.text_x,
                   TASK_LINE_H, lines[i], LOOK.ink);
+        verbatim = false;
         break;
     }
     case EDIT_TASK: {
@@ -2978,8 +3124,10 @@ void app_draw(struct app *app, uint32_t *pixels, unsigned stride, int64_t now, t
         int pending = t9_pending(app, now);
         char shown[TASK_LENGTH + 8];
         fit_text(shown, sizeof shown, BODY, app->draft[0] ? app->draft : "Task name", 300, true);
+        verbatim = app->draft[0];
         round_fill(pixels, stride, 20, 34, WIDTH - 40, 30, 8, LOOK.rest);
         label(pixels, stride, BODY, LEFT, 30, 34, 300, 30, shown, app->draft[0] ? LOOK.ink : LOOK.quiet);
+        verbatim = false;
         int caret = app->draft[0] ? 30 + text_width(BODY, shown) : 27;
         if (pending >= 0 && app->draft[0]) {
             int w = text_width(BODY, shown + strlen(shown) - 1);
@@ -3000,7 +3148,7 @@ void app_draw(struct app *app, uint32_t *pixels, unsigned stride, int64_t now, t
             }
         }
         if (app->draft[0]) {
-            snprintf(value, sizeof value, "%u of %u", (unsigned)strlen(app->draft) % 1000u, (unsigned)TASK_LENGTH);
+            snprintf(value, sizeof value, F("%u of %u"), (unsigned)strlen(app->draft) % 1000u, (unsigned)TASK_LENGTH);
             label(pixels, stride, SMALL, RIGHT, 200, 66, 150, 24, app->save_failed ? "Not Saved" : value, LOOK.quiet);
         }
         break;
@@ -3028,10 +3176,16 @@ void app_draw(struct app *app, uint32_t *pixels, unsigned stride, int64_t now, t
     case CAL_AGENDA:
         if(!app->calendar_agenda_count) line(pixels,stride,BODY,150,"No Events",LOOK.quiet);
         for(unsigned i=0;i<6 && i+(unsigned)app->calendar_page*6<app->calendar_agenda_count;++i)
-            label(pixels,stride,BODY,LEFT,22,36+(int)i*37,331,37,app->calendar_agenda[i],LOOK.ink);
+{
+                verbatim=true;
+                label(pixels,stride,BODY,LEFT,22,36+(int)i*37,331,37,app->calendar_agenda[i],LOOK.ink);
+                verbatim=false;
+            }
         break;
     case CAL_SETTINGS: {
-        static const char *const status[]={"Not Connected",("Working" GLYPH_ELLIPSIS),"Synced","","Authorize on Your Phone","Connected"};
+        char working[80];
+        snprintf(working,sizeof working,"%s" GLYPH_ELLIPSIS,T("Working"));
+        const char *const status[]={"Not Connected",working,"Synced","","Authorize on Your Phone","Connected"};
         int state=app->calendar_status;
         for(int i=0;i<layout.count;i++)
             draw_row(pixels,stride,&layout.items[i],i==app->focus,

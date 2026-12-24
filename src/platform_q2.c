@@ -10,6 +10,7 @@
 #include "browse.h"
 #ifdef METRO_AUDIO
 #include "metronome_audio.h"
+#include "q2_lang.h"
 #endif
 
 #include <errno.h>
@@ -314,6 +315,7 @@ int main(int argc, char **argv)
     int sock = input_socket();
     if (sock < 0)
         goto unmap;
+    q2l_init("/mnt/data", q2_app_path("lang"));
     struct app app;
     char session[128] = "";
     int pair_from = 0, pair_to = 0;
@@ -385,8 +387,10 @@ int main(int argc, char **argv)
             if(status==CAL_SYNC_PENDING && *calendar_pairing_url()) snprintf(app.calendar_url,sizeof app.calendar_url,"%s",calendar_pairing_url());
             else if(status==CAL_SYNC_CONNECTED || status==CAL_SYNC_OK || status==CAL_SYNC_AUTH) app.calendar_url[0]=0;
             if(status==CAL_SYNC_OK && previous!=status) {
-                size_t n=strftime(app.calendar_last,sizeof app.calendar_last,"Last Synced: %m/%d ",&today);
-                app_time(app.calendar_last+n,sizeof app.calendar_last-n,today.tm_hour,today.tm_min);
+                char when[40];
+                size_t n=strftime(when,sizeof when,"%m/%d ",&today);
+                app_time(when+n,sizeof when-n,today.tm_hour,today.tm_min);
+                snprintf(app.calendar_last,sizeof app.calendar_last,q2l_format("Last Synced: %s"),when);
             }
             if(app.calendar_request && (status!=CAL_SYNC_BUSY || app.calendar_request==5)) { /* Disconnect does not wait */
                 int request=app.calendar_request;

@@ -1,0 +1,716 @@
+# Magyar
+Utilities	Utilities	Segédprogramok
+Calendar	Calendar	Naptár
+Previous	Previous	Előző
+Today	Today	Ma
+Tomorrow	Tomorrow	Holnap
+Day	Day	Nap
+Night	Night	Éjszaka
+Offline	Offline	Offline
+No Connection	No Connection	Nincs kapcsolat
+Try Again	Try Again	Újra
+Disconnect	Disconnect	Leválasztás
+Unavailable	Unavailable	Nem érhető el
+Stop	Stop	Leállítás
+Running	Running	Fut
+End	End	Vége
+Preview	Preview	Meghallgatás
+Weather	Weather	Időjárás
+Playing	Playing	Lejátszás
+Searching…	Searching…	Keresés…
+Overcast	Overcast	Borult
+Drizzle	Drizzle	Szitáló eső
+Rain	Rain	Eső
+Snow	Snow	Hó
+Snow showers	Snow showers	Hózápor
+Energy	Energy	Energia
+Speed	Speed	Sebesség
+Time	Time	Idő
+Temperature	Temperature	Hőmérséklet
+Skip	Skip	Kihagyás
+Lap	Lap	Kör
+No Events	No Events	Nincsenek események
+Delete Task	Delete Task	Feladat törlése
+Updated	Updated	Frissítve
+Saved	Saved	Elmentve
+Reset	Reset	Nullázás
+Pause	Pause	Szünet
+Cancel	Cancel	Mégse
+Save	Save	Mentés
+Delete	Delete	Törlés
+Done	Done	Kész
+None	None	Nincs
+Song	Song	Dal
+Settings	Settings	Beállítások
+Connected	Connected	Csatlakoztatva
+Paused	Paused	Szünet
+Frequency	Frequency	Frekvencia
+Brightness	Brightness	Fénysűrűség
+Places	Places	Helyek
+Resume	Resume	Folytatás
+Start	Start	Indítás
+Stopped	Stopped	Leállítva
+Next	Next	Következő
+clip:Start	clip:Start	Eleje
+clip:End	clip:End	Vége
+World Clock	World Clock	Világóra
+Stopwatch	Stopwatch	Stopper
+Timer	Timer	Időzítő
+To-Do List	To-Do List	Teendők
+Unit Converter	Unit Converter	Mértékegység-váltó
+Currency Converter	Currency Converter	Valutaváltó
+Metronome	Metronome	Metronóm
+Date Calculator	Date Calculator	Dátumszámoló
+Binary Calculator	Binary Calculator	Bináris számológép
+Engineering	Engineering	Műszaki
+Event Counter	Event Counter	Számláló
+Random Generator	Random Generator	Véletlengenerátor
+Timer Ringtone	Timer Ringtone	Időzítő hangja
+Edit Ringtone	Edit Ringtone	Hang szerkesztése
+Choose Song	Choose Song	Dal választása
+Preview Ringtone	Preview Ringtone	Hang meghallgatása
+Clear Ringtone	Clear Ringtone	Hang törlése
+No Ringtone	No Ringtone	Nincs hang
+Set Timer	Set Timer	Időzítő beállítása
+Add Time Zone	Add Time Zone	Időzóna hozzáadása
+Sync Now	Sync Now	Szinkronizálás
+Swap	Swap	Csere
+Updating	Updating	Frissítés
+Get Rates	Get Rates	Árfolyamok
+Rates of %s	Rates of %s	Árfolyam: %s
+Roll	Roll	Dobás
+1 Die	1 Die	1 kocka
+2 Dice	2 Dice	2 kocka
+Flip	Flip	Dobás
+Dice	Dice	Kockák
+Coin	Coin	Érme
+Heads	Heads	Fej
+Tails	Tails	Írás
+Ohm's Law	Ohm's Law	Ohm törvénye
+Dismiss	Dismiss	Bezárás
+Mark Open	Mark Open	Nyitott
+Mark Done	Mark Done	Kész
+Reset Counter?	Reset Counter?	Számláló nullázása?
+Same time as %s	Same time as %s	Azonos idő: %s
+Daylight Saving	Daylight Saving	Nyári idő
+Standard Time	Standard Time	Téli idő
+Break	Break	Szünet
+Focus	Focus	Fókusz
+Runs About	Runs About	Kitart kb.
+Ideal, without losses	Ideal, without losses	Ideális, veszteség nélkül
+Generate	Generate	Létrehozás
+Number	Number	Szám
+Not Saved	Not Saved	Nincs mentve
+Not Loaded	Not Loaded	Nincs betöltve
+Decimal	Decimal	Decimális
+No Rate for %s	No Rate for %s	Nincs árfolyam: %s
+Resistance	Resistance	Ellenállás
+Time's Up	Time's Up	Lejárt az idő
+Digital	Digital	Digitális
+Analog	Analog	Analóg
+Hybrid	Hybrid	Hibrid
+That did not work	That did not work	Ez nem sikerült
+Playing the preview	Playing the preview	Előnézet lejátszása
+Preparing audio	Preparing audio	Hang előkészítése
+No waveform	No waveform	Nincs hullámforma
+Task name	Task name	Feladat neve
+Not Connected	Not Connected	Nincs kapcsolat
+Working	Working	Folyamatban
+Synced	Synced	Szinkronizálva
+Authorize on Your Phone	Authorize on Your Phone	Engedélyezd a telefonon
+Beats	Beats	Ütések
+Tap	Tap	Koppints
+Mute	Mute	Némítás
+Unmute	Unmute	Hang be
+Muted	Muted	Némítva
+Not yet	Not yet	Még nem
+No weather yet	No weather yet	Még nincs időjárás
+Find a City	Find a City	Város keresése
+Saved City	Saved City	Mentett város
+Home City	Home City	Saját város
+My Location	My Location	Helyzetem
+Add a City	Add a City	Város hozzáadása
+Update Now	Update Now	Frissítés most
+Humidity	Humidity	Páratartalom
+Could not search	Could not search	A keresés nem sikerült
+No place has that name	No place has that name	Nincs ilyen nevű hely
+Check the spelling	Check the spelling	Ellenőrizd az írásmódot
+Search for a place by name	Search for a place by name	Hely keresése név szerint
+Wi-Fi is off	Wi-Fi is off	A Wi-Fi ki van kapcsolva
+Turn on Wi-Fi to get the weather	Turn on Wi-Fi to get the weather	Az időjáráshoz kapcsold be a Wi-Fit
+Couldn't reach the weather service	Couldn't reach the weather service	Az időjárás-szolgáltatás nem érhető el
+Check the SD card	Check the SD card	Ellenőrizd az SD-kártyát
+Last update failed	Last update failed	Az utolsó frissítés nem sikerült
+Forecasts	Forecasts	Előrejelzések
+Clear	Clear	Derült
+Mostly clear	Mostly clear	Többnyire derült
+Partly cloudy	Partly cloudy	Részben felhős
+Cloudy	Cloudy	Felhős
+Showers	Showers	Záporok
+Thunderstorms	Thunderstorms	Zivatarok
+Fog	Fog	Köd
+Automatic, from your Wi-Fi	Automatic, from your Wi-Fi	Automatikus, Wi-Fi alapján
+Find My Location Automatically	Find My Location Automatically	Helyzetem automatikus keresése
+By your internet address, not GPS	By your internet address, not GPS	Internetcím alapján, nem GPS
+Remove Saved City	Remove Saved City	Mentett város törlése
+Choose your Home City	Choose your Home City	Válaszd ki a városod
+No Saved City	No Saved City	Nincs mentett város
+Length	Length	Hossz
+Mass	Mass	Tömeg
+Volume	Volume	Térfogat
+Area	Area	Terület
+Data	Data	Adat
+Data Rate	Data Rate	Adatsebesség
+Pressure	Pressure	Nyomás
+Force	Force	Erő
+Torque	Torque	Nyomaték
+Fuel Economy	Fuel Economy	Fogyasztás
+Angle	Angle	Szög
+Flow	Flow	Áramlás
+Density	Density	Sűrűség
+Acceleration	Acceleration	Gyorsulás
+Electric Charge	Electric Charge	Elektromos töltés
+Magnetic Field	Magnetic Field	Mágneses mező
+Radiation Dose	Radiation Dose	Sugárdózis
+Countdown running	Countdown running	Visszaszámlálás fut
+Paused / ready	Paused / ready	Szünet / kész
+Keeps time while Utilities stays open	Keeps time while Utilities stays open	Addig mér, amíg az alkalmazás nyitva van
+Must be above 0	Must be above 0	0-nál nagyobb legyen
+Below absolute zero	Below absolute zero	Abszolút nulla alatt
+Divide by zero	Divide by zero	Osztás nullával
+Out of range	Out of range	Tartományon kívül
+Voltage	Voltage	Feszültség
+Output	Output	Kimenet
+Capacity	Capacity	Kapacitás
+Battery	Battery	Akkumulátor
+Task	Task	Feladat
+New Task	New Task	Új feladat
+Delete Task?	Delete Task?	Törlöd a feladatot?
+Calculator	Calculator	Számológép
+Current	Current	Áram
+Load	Load	Terhelés
+Power	Power	Teljesítmény
+Light	Light	Megvilágítás
+Silent: No Ringtone Saved	Silent: No Ringtone Saved	Nincs hang: néma
+Divider	Divider	Feszültségosztó
+Cleared	Cleared	Hang törölve
+Connect Google Calendar	Connect Google Calendar	Google Naptár csatlakoztatása
+Ringtone Editor	Ringtone Editor	Hang szerkesztése
+Not readable, or shorter than 5 seconds	Not readable, or shorter than 5 seconds	5 mp-nél rövidebb vagy olvashatatlan
+Time elapsed	Time elapsed	Lejárt az idő
+Updating…	Updating…	Frissítés…
+Working…	Working…	Folyamatban…
+Preparing audio…	Preparing audio…	Hang előkészítése…
+Input	Input	Bemenet
+City name:	City name:	Város neve:
+Type a place to search for	Type a place to search for	Hely keresése név szerint
+Disconnect?	Disconnect?	Leválasztás?
+Total %d	Total %d	Összesen: %d
+Before:	Before:	Korábban:
+Counter %c	Counter %c	Számláló %c
+Lap %u	Lap %u	Kör %u
+Heads %d	Heads %d	Fej %d
+Tails %d	Tails %d	Írás %d
+Decimal %s	Decimal %s	Decimális %s
+Hex %s	Hex %s	Hexa %s
+Binary %s	Binary %s	Bináris %s
+%s ahead of %s	%s ahead of %s	%s előny: %s
+%s behind %s	%s behind %s	%s késés: %s
+From Today, %s	From Today, %s	Mától, %s
+Last Synced: %s	Last Synced: %s	Szinkronizálva: %s
+Last Synced: Never	Last Synced: Never	Szinkronizálva: —
+%u of %u	%u of %u	%u / %u
+Finding where you are…	Finding where you are…	Keresés…
+Where you are isn't known	Where you are isn't known	Helyzetem
+Add one from Weather's first page	Add one from Weather's first page	Város hozzáadása
+Choose your Home City in Settings	Choose your Home City in Settings	Válaszd ki a városod
+Turn on Wi-Fi to search	Turn on Wi-Fi to search	A Wi-Fi ki van kapcsolva
+Refresh forecasts	Refresh forecasts	Előrejelzések
+Try again	Try again	Újra
+Cities not loaded	Cities not loaded	Nincs betöltve
+Weather shows what it last got	Weather shows what it last got	Az utolsó frissítés nem sikerült
+Search again: the results changed	Search again: the results changed	A keresés nem sikerült
+Can't save that place	Can't save that place	Nincs mentve
+Can't remove the Saved City	Can't remove the Saved City	Nincs mentve
+Can't change the Home City	Can't change the Home City	Nincs mentve
+Could not save temperature units	Could not save temperature units	Nincs mentve
+Saved City removed	Saved City removed	Nincs mentett város
+Finding your location	Finding your location	Keresés…
+%.60s is your %s	%.60s is your %s	%.60s: %s
+H %s  L %s · Humidity %d%%	H %s  L %s · Humidity %d%%	%s / %s · Páratartalom %d%%
+Humidity %d%%	Humidity %d%%	Páratartalom %d%%
+%s · %s / %s · Rain %d%%	%s · %s / %s · Rain %d%%	%s · %s / %s · Eső %d%%
+Weather unavailable - try again	Weather unavailable - try again	Az időjárás nem elérhető. Próbáld újra
+No Songs	No Songs	—
+Folder unavailable	Folder unavailable	Nem érhető el
+key:Clear	key:Clear	Törlés
+From	From	Min.
+To	To	Max.
+Kilometers	Kilometers	Kilométer
+Miles	Miles	Mérföld
+Meters	Meters	Méter
+Feet	Feet	Láb
+Centimeters	Centimeters	Centiméter
+Inches	Inches	Hüvelyk
+Millimeters	Millimeters	Milliméter
+Yards	Yards	Yard
+Nautical Miles	Nautical Miles	Tengeri mérföld
+Micrometers	Micrometers	Mikrométer
+Nanometers	Nanometers	Nanométer
+Points	Points	Pont
+Fathoms	Fathoms	Öl
+Furlongs	Furlongs	Furlong
+Astronomical Units	Astronomical Units	Csillagászati egység
+Light-Years	Light-Years	Fényév
+Parsecs	Parsecs	Parszek
+Kilograms	Kilograms	Kilogramm
+Pounds	Pounds	Font
+Grams	Grams	Gramm
+Ounces	Ounces	Uncia
+Milligrams	Milligrams	Milligramm
+Micrograms	Micrograms	Mikrogramm
+Metric Tons	Metric Tons	Metrikus tonna
+Stones	Stones	Stone
+Carats	Carats	Karát
+Grains	Grains	Grain
+Troy Ounces	Troy Ounces	Troy uncia
+Celsius	Celsius	Celsius-fok
+Fahrenheit	Fahrenheit	Fahrenheit-fok
+Kelvin	Kelvin	Kelvin
+Square Meters	Square Meters	Négyzetméter
+Square Feet	Square Feet	Négyzetláb
+Square Kilometers	Square Kilometers	Négyzetkilométer
+Square Miles	Square Miles	Négyzetmérföld
+Hectares	Hectares	Hektár
+Acres	Acres	Hold
+Square Yards	Square Yards	Négyzetyard
+Square Centimeters	Square Centimeters	Négyzetcentiméter
+Square Inches	Square Inches	Négyzethüvelyk
+Liters	Liters	Liter
+US Gallons	US Gallons	Gallon
+Milliliters	Milliliters	Milliliter
+US Fluid Ounces	US Fluid Ounces	Folyadékuncia
+US Cups	US Cups	Csésze
+US Pints	US Pints	Pint
+US Quarts	US Quarts	Quart
+US Tablespoons	US Tablespoons	Evőkanál
+US Teaspoons	US Teaspoons	Kávéskanál
+Metric Cups	Metric Cups	Bögre
+UK Gallons	UK Gallons	Birodalmi gallon
+UK Quarts	UK Quarts	Birodalmi kvart
+UK Fluid Ounces	UK Fluid Ounces	Bir. folyadék uncia
+Cubic Meters	Cubic Meters	Köbméter
+Cubic Centimeters	Cubic Centimeters	Köbcentiméter
+Cubic Feet	Cubic Feet	Köbláb
+Cubic Inches	Cubic Inches	Köbhüvelyk
+Cubic Yards	Cubic Yards	Köbyard
+Oil Barrels	Oil Barrels	Hordó
+Kilometers/Hour	Kilometers/Hour	Kilométer per óra
+Miles/Hour	Miles/Hour	Mérföld per óra
+Meters/Second	Meters/Second	Méter per másodperc
+Knots	Knots	Csomó
+Speed of Light	Speed of Light	c
+Hours	Hours	Óra
+Minutes	Minutes	Perc
+Seconds	Seconds	Másodperc
+Milliseconds	Milliseconds	Ezredmásodperc
+Microseconds	Microseconds	Mikroszekundum
+Nanoseconds	Nanoseconds	Nanoszekundum
+Days	Days	Nap
+Weeks	Weeks	Hét
+Average Months	Average Months	Ø hónap
+Average Years	Average Years	Ø év
+Decades	Decades	Évtized
+Centuries	Centuries	Évszázad
+Megabytes	Megabytes	Megabájt
+Bits	Bits	Bit
+Bytes	Bytes	Bájt
+Kilobits	Kilobits	Kilobit
+Kilobytes	Kilobytes	Kilobájt
+Megabits	Megabits	Megabit
+Gigabits	Gigabits	Gigabit
+Gigabytes	Gigabytes	Gigabájt
+Terabytes	Terabytes	Terabájt
+Petabytes	Petabytes	Petabájt
+Bar	Bar	Bar
+Pounds/Sq Inch	Pounds/Sq Inch	Font per négyzethüvelyk
+Pascals	Pascals	Pascal
+Hectopascals	Hectopascals	Hektopascal
+Kilopascals	Kilopascals	Kilopascal
+Megapascals	Megapascals	Megapascal
+Millibars	Millibars	Millibar
+Atmospheres	Atmospheres	Atmoszféra
+mm of Mercury	mm of Mercury	Higanymilliméter
+Inches of Mercury	Inches of Mercury	Higanyhüvelyk
+Kilojoules	Kilojoules	Kilojoule
+Kilocalories	Kilocalories	Kilokalória
+Joules	Joules	Joule
+Calories	Calories	Kalória
+Kilowatt-Hours	Kilowatt-Hours	Kilowattóra
+US Therms	US Therms	Amerikai therm
+Electronvolts	Electronvolts	Elektronvolt
+Kilowatts	Kilowatts	Kilowatt
+Horsepower	Horsepower	Lóerő
+Watts	Watts	Watt
+Milliwatts	Milliwatts	Milliwatt
+Megawatts	Megawatts	Megawatt
+Newtons	Newtons	Newton
+Pounds-Force	Pounds-Force	Fonterő
+Newton-Meters	Newton-Meters	Newtonméter
+Pound-Feet	Pound-Feet	Fontláb
+Degrees	Degrees	Fok
+Radians	Radians	Radián
+Arcminutes	Arcminutes	Ívperc
+Arcseconds	Arcseconds	Ívmásodperc
+Turns	Turns	Fordulat
+Hertz	Hertz	Hertz
+Kilohertz	Kilohertz	Kilohertz
+Megahertz	Megahertz	Megahertz
+Gigahertz	Gigahertz	Gigahertz
+US Miles/Gallon	US Miles/Gallon	Mérföld per gallon
+Liters/100 km	Liters/100 km	Liter/100 km
+UK Miles/Gallon	UK Miles/Gallon	Mérföld/birodalmi gallon
+Meters/Second Sq	Meters/Second Sq	Méter per másodpercnégyzet
+Standard Gravity	Standard Gravity	G gyorsulás
+Lux	Lux	Lux
+Months	Months	Hónap
+Square Millimeters	Square Millimeters	mm²
+Feet/Second	Feet/Second	ft/s
+Centimeters/Second	Centimeters/Second	cm/s
+Mebibytes	Mebibytes	MiB
+Kibibytes	Kibibytes	KiB
+Gibibytes	Gibibytes	GiB
+Tebibytes	Tebibytes	TiB
+Pebibytes	Pebibytes	PiB
+Megabits/Second	Megabits/Second	Mbit/s
+Megabytes/Second	Megabytes/Second	MB/s
+Bits/Second	Bits/Second	bit/s
+Kilobits/Second	Kilobits/Second	kbit/s
+Kilobytes/Second	Kilobytes/Second	kB/s
+Mebibytes/Second	Mebibytes/Second	MiB/s
+Gigabits/Second	Gigabits/Second	Gbit/s
+Gigabytes/Second	Gigabytes/Second	GB/s
+Inches of Water	Inches of Water	inH2O
+Megajoules	Megajoules	MJ
+Watt-Hours	Watt-Hours	Wh
+Foot-Pounds	Foot-Pounds	ft-lbf
+BTU/Hour	BTU/Hour	BTU/h
+Foot-Pounds/Second	Foot-Pounds/Second	ft-lbf/s
+Kilonewtons	Kilonewtons	kN
+Kilograms-Force	Kilograms-Force	kgf
+Grams-Force	Grams-Force	gf
+Ounces-Force	Ounces-Force	ozf
+Pound-Inches	Pound-Inches	lbf-in
+Ounce-Inches	Ounce-Inches	ozf-in
+Kilogram-Meters	Kilogram-Meters	kgf-m
+Kilogram-Centimeters	Kilogram-Centimeters	kgf-cm
+Milliradians	Milliradians	mrad
+Gradians	Gradians	gon
+Radians/Second	Radians/Second	rad/s
+Kilometers/Liter	Kilometers/Liter	km/L
+Kilograms/Cubic m	Kilograms/Cubic m	kg/m³
+Pounds/Cubic Foot	Pounds/Cubic Foot	lb/ft³
+Grams/Cubic cm	Grams/Cubic cm	g/cm³
+Pounds/Cubic Inch	Pounds/Cubic Inch	lb/in³
+Pounds/US Gallon	Pounds/US Gallon	lb/gal (US)
+Liters/Minute	Liters/Minute	L/min
+US Gallons/Minute	US Gallons/Minute	gal/min (US)
+Liters/Second	Liters/Second	L/s
+Milliliters/Minute	Milliliters/Minute	mL/min
+Cubic Meters/Hour	Cubic Meters/Hour	m³/h
+Cubic Feet/Minute	Cubic Feet/Minute	ft³/min
+Feet/Second Sq	Feet/Second Sq	ft/s²
+Milliamp-Hours	Milliamp-Hours	mAh
+Coulombs	Coulombs	C
+Amp-Hours	Amp-Hours	Ah
+Foot-Candles	Foot-Candles	fc
+Nits	Nits	cd/m²
+Teslas	Teslas	T
+Milliteslas	Milliteslas	mT
+Microteslas	Microteslas	µT
+Millisieverts	Millisieverts	mSv
+Sieverts	Sieverts	Sv
+Microsieverts	Microsieverts	µSv
+Turns/Minute (RPM)	Turns/Minute (RPM)	RPM
+Beats/Minute (BPM)	Beats/Minute (BPM)	BPM
+UK Pints	UK Pints	pt (UK)
+US Tons	US Tons	t (US)
+UK Tons	UK Tons	t (UK)
+%dh	%dh	%d ó
+%dh %02dm	%dh %02dm	%d ó %02d p
+%.3g min	%.3g min	%.3g p
+%.3g hours	%.3g hours	%.3g ó
+%.3g days	%.3g days	%.3g nap
+%.3g years	%.3g years	%.3g év
++1 Day	+1 Day	+1 nap
+-1 Day	-1 Day	-1 nap
+%d sec	%d sec	%d mp
+In %lld days	In %lld days	%lld nap múlva
+%lld days ago	%lld days ago	%lld napja
+month:January	month:January	január
+title:January	title:January	Január
+mon:Jan	mon:Jan	jan.
+month:February	month:February	február
+title:February	title:February	Február
+mon:Feb	mon:Feb	febr.
+month:March	month:March	március
+title:March	title:March	Március
+mon:Mar	mon:Mar	márc.
+month:April	month:April	április
+title:April	title:April	Április
+mon:Apr	mon:Apr	ápr.
+month:May	month:May	május
+title:May	title:May	Május
+mon:May	mon:May	máj.
+month:June	month:June	június
+title:June	title:June	Június
+mon:Jun	mon:Jun	jún.
+month:July	month:July	július
+title:July	title:July	Július
+mon:Jul	mon:Jul	júl.
+month:August	month:August	augusztus
+title:August	title:August	Augusztus
+mon:Aug	mon:Aug	aug.
+month:September	month:September	szeptember
+title:September	title:September	Szeptember
+mon:Sep	mon:Sep	szept.
+month:October	month:October	október
+title:October	title:October	Október
+mon:Oct	mon:Oct	okt.
+month:November	month:November	november
+title:November	title:November	November
+mon:Nov	mon:Nov	nov.
+month:December	month:December	december
+title:December	title:December	December
+mon:Dec	mon:Dec	dec.
+day:Monday	day:Monday	Hétfő
+wd:Mon	wd:Mon	H
+col:Mo	col:Mo	H
+day:Tuesday	day:Tuesday	Kedd
+wd:Tue	wd:Tue	K
+col:Tu	col:Tu	K
+day:Wednesday	day:Wednesday	Szerda
+wd:Wed	wd:Wed	Sze
+col:We	col:We	Sze
+day:Thursday	day:Thursday	Csütörtök
+wd:Thu	wd:Thu	Cs
+col:Th	col:Th	Cs
+day:Friday	day:Friday	Péntek
+wd:Fri	wd:Fri	P
+col:Fr	col:Fr	P
+day:Saturday	day:Saturday	Szombat
+wd:Sat	wd:Sat	Szo
+col:Sa	col:Sa	Szo
+day:Sunday	day:Sunday	Vasárnap
+wd:Sun	wd:Sun	V
+col:Su	col:Su	V
+AM	AM	de.
+PM	PM	du.
+%d %s %d	%d %s %d	%3$d. %2$s %1$d.
+%d %s	%d %s	%2$s %1$d.
+title:%s %d	title:%s %d	%2$d. %1$s
+US Dollar	US Dollar	USA-dollár
+Euro	Euro	Euró
+British Pound	British Pound	Angol font
+Japanese Yen	Japanese Yen	Japán jen
+Chinese Yuan	Chinese Yuan	Kínai jüan
+Vietnamese Dong	Vietnamese Dong	Vietnámi dong
+South Korean Won	South Korean Won	Dél-koreai won
+Australian Dollar	Australian Dollar	Ausztrál dollár
+Canadian Dollar	Canadian Dollar	Kanadai dollár
+Singapore Dollar	Singapore Dollar	Szingapúri dollár
+Hong Kong Dollar	Hong Kong Dollar	Hongkongi dollár
+Taiwan Dollar	Taiwan Dollar	Tajvani új dollár
+Thai Baht	Thai Baht	Thai baht
+Indian Rupee	Indian Rupee	Indiai rúpia
+Swiss Franc	Swiss Franc	Svájci frank
+Mexican Peso	Mexican Peso	Mexikói peso
+Philippine Peso	Philippine Peso	Fülöp-szigeteki peso
+Malaysian Ringgit	Malaysian Ringgit	Malajziai ringgit
+Indonesian Rupiah	Indonesian Rupiah	Indonéz rúpia
+NZ Dollar	NZ Dollar	Új-zélandi dollár
+Afghan Afghani	Afghan Afghani	Afgán afghani
+Albanian Lek	Albanian Lek	Albán lek
+Algerian Dinar	Algerian Dinar	Algériai dínár
+Angolan Kwanza	Angolan Kwanza	Angolai kwanza
+Argentine Peso	Argentine Peso	Argentin peso
+Armenian Dram	Armenian Dram	Örmény dram
+Aruban Florin	Aruban Florin	Arubai florin
+Azerbaijani Manat	Azerbaijani Manat	Azerbajdzsáni manat
+Bahamian Dollar	Bahamian Dollar	Bahamai dollár
+Bahraini Dinar	Bahraini Dinar	Bahreini dinár
+Bangladeshi Taka	Bangladeshi Taka	Bangladesi taka
+Barbadian Dollar	Barbadian Dollar	Barbadosi dollár
+Belarusian Ruble	Belarusian Ruble	Belarusz rubel
+Belize Dollar	Belize Dollar	Belize-i dollár
+Bermudian Dollar	Bermudian Dollar	Bermudai dollár
+Bhutan Ngultrum	Bhutan Ngultrum	Bhutáni ngultrum
+Bolivian Boliviano	Bolivian Boliviano	Bolíviai boliviano
+Bosnian Mark	Bosnian Mark	Bosznia-hercegovinai konvertibilis márka
+Botswana Pula	Botswana Pula	Botswanai pula
+Brazilian Real	Brazilian Real	Brazil real
+Brunei Dollar	Brunei Dollar	Brunei dollár
+Burundian Franc	Burundian Franc	Burundi frank
+Cambodian Riel	Cambodian Riel	Kambodzsai riel
+Cape Verde	Cape Verde	Zöld-foki szigetek
+Cayman Dollar	Cayman Dollar	Kajmán-szigeteki dollár
+Central Africa	Central Africa	CFA frank BEAC
+CFP Franc	CFP Franc	Csendes-óceáni valutaközösségi frank
+Chilean Peso	Chilean Peso	Chilei peso
+Colombian Peso	Colombian Peso	Kolumbiai peso
+Comorian Franc	Comorian Franc	Comorei frank
+Congolese Franc	Congolese Franc	Kongói frank
+Costa Rican Colon	Costa Rican Colon	Costa Rica-i colon
+Cuban Peso	Cuban Peso	Kubai peso
+Czech Koruna	Czech Koruna	Cseh korona
+Danish Krone	Danish Krone	Dán korona
+Djibouti Franc	Djibouti Franc	Dzsibuti frank
+Dominican Peso	Dominican Peso	Dominikai peso
+East Caribbean	East Caribbean	Kelet-karibi dollár
+Egyptian Pound	Egyptian Pound	Egyiptomi font
+Eritrean Nakfa	Eritrean Nakfa	Eritreai nakfa
+Eswatini Lilangeni	Eswatini Lilangeni	Szvázi lilangeni
+Ethiopian Birr	Ethiopian Birr	Etiópiai birr
+Falkland Pound	Falkland Pound	Falkland-szigeteki font
+Fijian Dollar	Fijian Dollar	Fidzsi dollár
+Gambian Dalasi	Gambian Dalasi	Gambiai dalasi
+Georgian Lari	Georgian Lari	Grúz lari
+Ghanaian Cedi	Ghanaian Cedi	Ghánai cedi
+Gibraltar Pound	Gibraltar Pound	Gibraltári font
+Guatemala	Guatemala	Guatemalai quetzal
+Guinean Franc	Guinean Franc	Guineai frank
+Guyanese Dollar	Guyanese Dollar	Guyanai dollár
+Haitian Gourde	Haitian Gourde	Haiti gourde
+Honduran Lempira	Honduran Lempira	Hondurasi lempira
+Hungarian Forint	Hungarian Forint	Magyar forint
+Icelandic Krona	Icelandic Krona	Izlandi korona
+Iranian Rial	Iranian Rial	Iráni riál
+Iraqi Dinar	Iraqi Dinar	Iraki dínár
+Israeli Shekel	Israeli Shekel	Izraeli új sékel
+Jamaican Dollar	Jamaican Dollar	Jamaicai dollár
+Jordanian Dinar	Jordanian Dinar	Jordániai dínár
+Kazakh Tenge	Kazakh Tenge	Kazahsztáni tenge
+Kenyan Shilling	Kenyan Shilling	Kenyai shilling
+Kuwaiti Dinar	Kuwaiti Dinar	Kuvaiti dínár
+Kyrgyz Som	Kyrgyz Som	Kirgizisztáni szom
+Lao Kip	Lao Kip	Laoszi kip
+Lebanese Pound	Lebanese Pound	Libanoni font
+Lesotho Loti	Lesotho Loti	Lesothoi loti
+Liberian Dollar	Liberian Dollar	Libériai dollár
+Libyan Dinar	Libyan Dinar	Líbiai dínár
+Macanese Pataca	Macanese Pataca	Makaói pataca
+Macedonian Denar	Macedonian Denar	Macedón dénár
+Malagasy Ariary	Malagasy Ariary	Madagaszkári ariary
+Malawian Kwacha	Malawian Kwacha	Malawi kwacha
+Maldivian Rufiyaa	Maldivian Rufiyaa	Maldív-szigeteki rufiyaa
+Mauritania	Mauritania	Mauritániai ouguiya
+Mauritian Rupee	Mauritian Rupee	Mauritiusi rúpia
+Moldovan Leu	Moldovan Leu	Moldován lei
+Mongolian Tugrik	Mongolian Tugrik	Mongóliai tugrik
+Moroccan Dirham	Moroccan Dirham	Marokkói dirham
+Mozambique	Mozambique	Mozambiki metikális
+Myanmar Kyat	Myanmar Kyat	Mianmari kyat
+Namibian Dollar	Namibian Dollar	Namíbiai dollár
+Nepalese Rupee	Nepalese Rupee	Nepáli rúpia
+Nicaragua	Nicaragua	Nicaraguai córdoba
+Nigerian Naira	Nigerian Naira	Nigériai naira
+Norwegian Krone	Norwegian Krone	Norvég korona
+Omani Rial	Omani Rial	Ománi riál
+Pakistani Rupee	Pakistani Rupee	Pakisztáni rúpia
+Panama	Panama	Panamai balboa
+Papua Kina	Papua Kina	Pápua új-guineai kina
+Paraguay Guarani	Paraguay Guarani	Paraguayi guarani
+Peruvian Sol	Peruvian Sol	Perui sol
+Polish Zloty	Polish Zloty	Lengyel zloty
+Qatari Riyal	Qatari Riyal	Katari riál
+Romanian Leu	Romanian Leu	Román lej
+Russian Ruble	Russian Ruble	Orosz rubel
+Rwandan Franc	Rwandan Franc	Ruandai frank
+Saint Helena	Saint Helena	Szent Ilona-i font
+Samoan Tala	Samoan Tala	Nyugat-szamoai tala
+Sao Tome Dobra	Sao Tome Dobra	São Tomé és Príncipe-i dobra
+Saudi Riyal	Saudi Riyal	Szaúdi riál
+Serbian Dinar	Serbian Dinar	Szerb dinár
+Seychelles Rupee	Seychelles Rupee	Seychelle-szigeteki rúpia
+Sierra Leone	Sierra Leone	Sierra Leone-i leone
+Solomon Dollar	Solomon Dollar	Salamon-szigeteki dollár
+Somali Shilling	Somali Shilling	Szomáli shilling
+South African Rand	South African Rand	Dél-afrikai rand
+South Sudan	South Sudan	Dél-szudáni font
+Sri Lankan Rupee	Sri Lankan Rupee	Srí Lanka-i rúpia
+Sudanese Pound	Sudanese Pound	Szudáni font
+Suriname Dollar	Suriname Dollar	Suriname-i dollár
+Swedish Krona	Swedish Krona	Svéd korona
+Syrian Pound	Syrian Pound	Szíriai font
+Tajik Somoni	Tajik Somoni	Tádzsikisztáni somoni
+Tanzanian Shilling	Tanzanian Shilling	Tanzániai shilling
+Tongan Paanga	Tongan Paanga	Tongai paanga
+Trinidad Dollar	Trinidad Dollar	Trinidad és Tobago-i dollár
+Tunisian Dinar	Tunisian Dinar	Tunéziai dínár
+Turkish Lira	Turkish Lira	Török líra
+Turkmen Manat	Turkmen Manat	Türkmenisztáni manat
+UAE Dirham	UAE Dirham	EAE-dirham
+Ugandan Shilling	Ugandan Shilling	Ugandai shilling
+Ukrainian Hryvnia	Ukrainian Hryvnia	Ukrán hrivnya
+Uruguayan Peso	Uruguayan Peso	Uruguayi peso
+Uzbek Som	Uzbek Som	Üzbegisztáni szom
+Vanuatu Vatu	Vanuatu Vatu	Vanuatui vatu
+Venezuelan Bolivar	Venezuelan Bolivar	Venezuelai bolivar
+West African Franc	West African Franc	CFA frank BCEAO
+Yemeni Rial	Yemeni Rial	Jemeni riál
+Zambian Kwacha	Zambian Kwacha	Zambiai kwacha
+Honolulu	Honolulu	Honolulu
+Moscow	Moscow	Moszkva
+Ho Chi Minh City	Ho Chi Minh City	Ho Si Minh-város
+South Georgia	South Georgia	Déli-Georgia
+Kathmandu	Kathmandu	Katmandu
+Yangon	Yangon	Yangon
+United States	United States	Egyesült Államok
+United Kingdom	United Kingdom	Egyesült Királyság
+France	France	Franciaország
+Germany	Germany	Németország
+Russia	Russia	Oroszország
+United Arab Emirates	United Arab Emirates	Egyesült Arab Emírségek
+India	India	India
+Vietnam	Vietnam	Vietnám
+Singapore	Singapore	Szingapúr
+Japan	Japan	Japán
+Australia	Australia	Ausztrália
+New Zealand	New Zealand	Új-Zéland
+Los Angeles	Los Angeles	Los Angeles
+New York	New York	New York
+Chicago	Chicago	Chicago
+Denver	Denver	Denver
+London	London	London
+Paris	Paris	Párizs
+Berlin	Berlin	Berlin
+Dubai	Dubai	Dubaj
+Mumbai	Mumbai	Mumbai
+Tokyo	Tokyo	Tokió
+Sydney	Sydney	Sydney
+Auckland	Auckland	Auckland
+Pago Pago	Pago Pago	Pago Pago
+Marquesas	Marquesas	Marquesas-szigetek
+Gambier Islands	Gambier Islands	Gambier-szigetek
+Pitcairn	Pitcairn	Pitcairn-szigetek
+Phoenix	Phoenix	Phoenix
+Bogota	Bogota	Bogotá
+San Juan	San Juan	San Juan
+Buenos Aires	Buenos Aires	Buenos Aires
+Accra	Accra	Accra
+Lagos	Lagos	Lagos
+Johannesburg	Johannesburg	Johannesburg
+Nairobi	Nairobi	Nairobi
+Tehran	Tehran	Teherán
+Muscat	Muscat	Maszkat
+Kabul	Kabul	Kabul
+Karachi	Karachi	Karacsi
+Dhaka	Dhaka	Dakka
+Eucla	Eucla	Eucla
+Darwin	Darwin	Darwin
+Brisbane	Brisbane	Brisbane
+Noumea	Noumea	Noumea
+Tarawa	Tarawa	Tarawa
+Apia	Apia	Apia
+Kiritimati	Kiritimati	Kiritimati-sziget
+Caribbean Guilder	Caribbean Guilder	Caribbean Guilder

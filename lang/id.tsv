@@ -1,0 +1,716 @@
+# Bahasa Indonesia
+Utilities	Utilities	Utilitas
+Calendar	Calendar	Kalender
+Previous	Previous	Sebelumnya
+Today	Today	Hari ini
+Tomorrow	Tomorrow	Besok
+Day	Day	Hari
+Night	Night	Malam
+Offline	Offline	Offline
+No Connection	No Connection	Tidak Ada Koneksi
+Try Again	Try Again	Coba Lagi
+Disconnect	Disconnect	Putuskan
+Unavailable	Unavailable	Tidak tersedia
+Stop	Stop	Berhenti
+Running	Running	Berjalan
+End	End	Akhir
+Preview	Preview	Dengarkan
+Weather	Weather	Cuaca
+Playing	Playing	Memutar
+Searching…	Searching…	Mencari…
+Overcast	Overcast	Mendung
+Drizzle	Drizzle	Gerimis
+Rain	Rain	Hujan
+Snow	Snow	Salju
+Snow showers	Snow showers	Hujan salju
+Energy	Energy	Energi
+Speed	Speed	Kecepatan
+Time	Time	Waktu
+Temperature	Temperature	Suhu
+Skip	Skip	Lewati
+Lap	Lap	Putaran
+No Events	No Events	Tidak ada acara
+Delete Task	Delete Task	Hapus Tugas
+Updated	Updated	Diperbarui
+Saved	Saved	Disimpan
+Reset	Reset	Reset
+Pause	Pause	Jeda
+Cancel	Cancel	Batal
+Save	Save	Simpan
+Delete	Delete	Hapus
+Done	Done	Selesai
+None	None	Tidak ada
+Song	Song	Lagu
+Settings	Settings	Pengaturan
+Connected	Connected	Tersambung
+Paused	Paused	Dijeda
+Frequency	Frequency	Frekuensi
+Brightness	Brightness	Luminansi
+Places	Places	Tempat
+Resume	Resume	Lanjutkan
+Start	Start	Mulai
+Stopped	Stopped	Dihentikan
+Next	Next	Berikutnya
+clip:Start	clip:Start	Awal
+clip:End	clip:End	Akhir
+World Clock	World Clock	Jam Dunia
+Stopwatch	Stopwatch	Stopwatch
+Timer	Timer	Timer
+To-Do List	To-Do List	Daftar Tugas
+Unit Converter	Unit Converter	Konverter Satuan
+Currency Converter	Currency Converter	Konverter Mata Uang
+Metronome	Metronome	Metronom
+Date Calculator	Date Calculator	Kalkulator Tanggal
+Binary Calculator	Binary Calculator	Kalkulator Biner
+Engineering	Engineering	Teknik
+Event Counter	Event Counter	Penghitung
+Random Generator	Random Generator	Generator Acak
+Timer Ringtone	Timer Ringtone	Nada Timer
+Edit Ringtone	Edit Ringtone	Edit Nada
+Choose Song	Choose Song	Pilih Lagu
+Preview Ringtone	Preview Ringtone	Dengarkan Nada
+Clear Ringtone	Clear Ringtone	Hapus Nada
+No Ringtone	No Ringtone	Tanpa Nada
+Set Timer	Set Timer	Atur Timer
+Add Time Zone	Add Time Zone	Tambah Zona Waktu
+Sync Now	Sync Now	Sinkronkan Sekarang
+Swap	Swap	Tukar
+Updating	Updating	Memperbarui
+Get Rates	Get Rates	Ambil Kurs
+Rates of %s	Rates of %s	Kurs %s
+Roll	Roll	Lempar
+1 Die	1 Die	1 Dadu
+2 Dice	2 Dice	2 Dadu
+Flip	Flip	Lempar
+Dice	Dice	Dadu
+Coin	Coin	Koin
+Heads	Heads	Kepala
+Tails	Tails	Ekor
+Ohm's Law	Ohm's Law	Hukum Ohm
+Dismiss	Dismiss	Tutup
+Mark Open	Mark Open	Belum Selesai
+Mark Done	Mark Done	Selesai
+Reset Counter?	Reset Counter?	Setel ulang penghitung?
+Same time as %s	Same time as %s	Waktu sama dengan %s
+Daylight Saving	Daylight Saving	Waktu Musim Panas
+Standard Time	Standard Time	Waktu Standar
+Break	Break	Istirahat
+Focus	Focus	Fokus
+Runs About	Runs About	Tahan Sekitar
+Ideal, without losses	Ideal, without losses	Ideal, tanpa rugi daya
+Generate	Generate	Buat
+Number	Number	Angka
+Not Saved	Not Saved	Belum Disimpan
+Not Loaded	Not Loaded	Tidak Dimuat
+Decimal	Decimal	Desimal
+No Rate for %s	No Rate for %s	Tidak ada kurs untuk %s
+Resistance	Resistance	Hambatan
+Time's Up	Time's Up	Waktu Habis
+Digital	Digital	Digital
+Analog	Analog	Analog
+Hybrid	Hybrid	Hibrida
+That did not work	That did not work	Tidak berhasil
+Playing the preview	Playing the preview	Memutar pratinjau
+Preparing audio	Preparing audio	Menyiapkan audio
+No waveform	No waveform	Tidak ada gelombang
+Task name	Task name	Nama tugas
+Not Connected	Not Connected	Tidak Terhubung
+Working	Working	Diproses
+Synced	Synced	Tersinkron
+Authorize on Your Phone	Authorize on Your Phone	Izinkan di ponselmu
+Beats	Beats	Ketukan
+Tap	Tap	Ketuk
+Mute	Mute	Bisukan
+Unmute	Unmute	Bunyikan
+Muted	Muted	Bisu
+Not yet	Not yet	Belum
+No weather yet	No weather yet	Belum ada cuaca
+Find a City	Find a City	Cari Kota
+Saved City	Saved City	Kota Tersimpan
+Home City	Home City	Kota Asal
+My Location	My Location	Lokasi Saya
+Add a City	Add a City	Tambah Kota
+Update Now	Update Now	Perbarui Sekarang
+Humidity	Humidity	Kelembapan
+Could not search	Could not search	Gagal mencari
+No place has that name	No place has that name	Tidak ada tempat bernama itu
+Check the spelling	Check the spelling	Periksa ejaannya
+Search for a place by name	Search for a place by name	Cari tempat berdasarkan nama
+Wi-Fi is off	Wi-Fi is off	Wi-Fi mati
+Turn on Wi-Fi to get the weather	Turn on Wi-Fi to get the weather	Nyalakan Wi-Fi untuk melihat cuaca
+Couldn't reach the weather service	Couldn't reach the weather service	Layanan cuaca tidak terjangkau
+Check the SD card	Check the SD card	Periksa kartu SD
+Last update failed	Last update failed	Pembaruan terakhir gagal
+Forecasts	Forecasts	Prakiraan
+Clear	Clear	Cerah
+Mostly clear	Mostly clear	Umumnya cerah
+Partly cloudy	Partly cloudy	Cerah berawan
+Cloudy	Cloudy	Berawan
+Showers	Showers	Hujan deras
+Thunderstorms	Thunderstorms	Badai petir
+Fog	Fog	Kabut
+Automatic, from your Wi-Fi	Automatic, from your Wi-Fi	Otomatis, dari Wi-Fi
+Find My Location Automatically	Find My Location Automatically	Temukan Lokasi Saya Otomatis
+By your internet address, not GPS	By your internet address, not GPS	Dari alamat internet, bukan GPS
+Remove Saved City	Remove Saved City	Hapus Kota Tersimpan
+Choose your Home City	Choose your Home City	Pilih Kota Asal
+No Saved City	No Saved City	Tidak Ada Kota Tersimpan
+Length	Length	Panjang
+Mass	Mass	Massa
+Volume	Volume	Volume
+Area	Area	Luas
+Data	Data	Data
+Data Rate	Data Rate	Laju Data
+Pressure	Pressure	Tekanan
+Force	Force	Gaya
+Torque	Torque	Torsi
+Fuel Economy	Fuel Economy	Konsumsi BBM
+Angle	Angle	Sudut
+Flow	Flow	Aliran
+Density	Density	Kerapatan
+Acceleration	Acceleration	Percepatan
+Electric Charge	Electric Charge	Muatan Listrik
+Magnetic Field	Magnetic Field	Medan Magnet
+Radiation Dose	Radiation Dose	Dosis Radiasi
+Countdown running	Countdown running	Hitung mundur berjalan
+Paused / ready	Paused / ready	Dijeda / siap
+Keeps time while Utilities stays open	Keeps time while Utilities stays open	Berjalan selama Utilities terbuka
+Must be above 0	Must be above 0	Harus di atas 0
+Below absolute zero	Below absolute zero	Di bawah nol mutlak
+Divide by zero	Divide by zero	Pembagian dengan nol
+Out of range	Out of range	Di luar jangkauan
+Voltage	Voltage	Tegangan
+Output	Output	Keluaran
+Capacity	Capacity	Kapasitas
+Battery	Battery	Baterai
+Task	Task	Tugas
+New Task	New Task	Tugas Baru
+Delete Task?	Delete Task?	Hapus Tugas?
+Calculator	Calculator	Kalkulator
+Current	Current	Arus
+Load	Load	Beban
+Power	Power	Daya
+Light	Light	Iluminasi
+Silent: No Ringtone Saved	Silent: No Ringtone Saved	Tanpa nada: senyap
+Divider	Divider	Pembagi
+Cleared	Cleared	Nada dihapus
+Connect Google Calendar	Connect Google Calendar	Hubungkan Google Kalender
+Ringtone Editor	Ringtone Editor	Edit Nada
+Not readable, or shorter than 5 seconds	Not readable, or shorter than 5 seconds	Kurang dari 5 detik, atau tidak terbaca
+Time elapsed	Time elapsed	Waktu habis
+Updating…	Updating…	Memperbarui…
+Working…	Working…	Diproses…
+Preparing audio…	Preparing audio…	Menyiapkan audio…
+Input	Input	Masukan
+City name:	City name:	Nama kota:
+Type a place to search for	Type a place to search for	Cari tempat berdasarkan nama
+Disconnect?	Disconnect?	Putuskan?
+Total %d	Total %d	Total: %d
+Before:	Before:	Sebelumnya:
+Counter %c	Counter %c	Penghitung %c
+Lap %u	Lap %u	Putaran %u
+Heads %d	Heads %d	Kepala %d
+Tails %d	Tails %d	Ekor %d
+Decimal %s	Decimal %s	Desimal %s
+Hex %s	Hex %s	Heksa %s
+Binary %s	Binary %s	Biner %s
+%s ahead of %s	%s ahead of %s	%s lebih awal dari %s
+%s behind %s	%s behind %s	%s di belakang %s
+From Today, %s	From Today, %s	Dari hari ini, %s
+Last Synced: %s	Last Synced: %s	Sinkron: %s
+Last Synced: Never	Last Synced: Never	Sinkron: —
+%u of %u	%u of %u	%u dari %u
+Finding where you are…	Finding where you are…	Mencari…
+Where you are isn't known	Where you are isn't known	Lokasi Saya
+Add one from Weather's first page	Add one from Weather's first page	Tambah Kota
+Choose your Home City in Settings	Choose your Home City in Settings	Pilih Kota Asal
+Turn on Wi-Fi to search	Turn on Wi-Fi to search	Wi-Fi mati
+Refresh forecasts	Refresh forecasts	Prakiraan
+Try again	Try again	Coba Lagi
+Cities not loaded	Cities not loaded	Tidak Dimuat
+Weather shows what it last got	Weather shows what it last got	Pembaruan terakhir gagal
+Search again: the results changed	Search again: the results changed	Gagal mencari
+Can't save that place	Can't save that place	Belum Disimpan
+Can't remove the Saved City	Can't remove the Saved City	Belum Disimpan
+Can't change the Home City	Can't change the Home City	Belum Disimpan
+Could not save temperature units	Could not save temperature units	Belum Disimpan
+Saved City removed	Saved City removed	Tidak Ada Kota Tersimpan
+Finding your location	Finding your location	Mencari…
+%.60s is your %s	%.60s is your %s	%.60s: %s
+H %s  L %s · Humidity %d%%	H %s  L %s · Humidity %d%%	%s / %s · Kelembapan %d%%
+Humidity %d%%	Humidity %d%%	Kelembapan %d%%
+%s · %s / %s · Rain %d%%	%s · %s / %s · Rain %d%%	%s · %s / %s · Hujan %d%%
+Weather unavailable - try again	Weather unavailable - try again	Cuaca tidak tersedia. Coba lagi
+No Songs	No Songs	—
+Folder unavailable	Folder unavailable	Tidak tersedia
+key:Clear	key:Clear	Kosongkan
+From	From	Min.
+To	To	Max.
+Kilometers	Kilometers	Kilometer
+Miles	Miles	Mil
+Meters	Meters	Meter
+Feet	Feet	Kaki
+Centimeters	Centimeters	Sentimeter
+Inches	Inches	Inci
+Millimeters	Millimeters	Milimeter
+Yards	Yards	Yard
+Nautical Miles	Nautical Miles	Mil laut
+Micrometers	Micrometers	Mikrometer
+Nanometers	Nanometers	Nanometer
+Points	Points	Poin
+Fathoms	Fathoms	Depa
+Furlongs	Furlongs	Furlong
+Astronomical Units	Astronomical Units	Satuan astronomi
+Light-Years	Light-Years	Tahun cahaya
+Parsecs	Parsecs	Parsec
+Kilograms	Kilograms	Kilogram
+Pounds	Pounds	Pound
+Grams	Grams	Gram
+Ounces	Ounces	Ounce
+Milligrams	Milligrams	Miligram
+Micrograms	Micrograms	Mikrogram
+Metric Tons	Metric Tons	Metrik ton
+Stones	Stones	Stone
+Carats	Carats	Karat
+Grains	Grains	Grain
+Troy Ounces	Troy Ounces	Troy ons
+Celsius	Celsius	Derajat Celsius
+Fahrenheit	Fahrenheit	Derajat Fahrenheit
+Kelvin	Kelvin	Kelvin
+Square Meters	Square Meters	Meter persegi
+Square Feet	Square Feet	Kaki persegi
+Square Kilometers	Square Kilometers	Kilometer persegi
+Square Miles	Square Miles	Mil persegi
+Hectares	Hectares	Hektare
+Acres	Acres	Ekar
+Square Yards	Square Yards	Yard persegi
+Square Centimeters	Square Centimeters	Sentimeter persegi
+Square Inches	Square Inches	Inci persegi
+Liters	Liters	Liter
+US Gallons	US Gallons	Galon
+Milliliters	Milliliters	Mililiter
+US Fluid Ounces	US Fluid Ounces	Fluid ounce
+US Cups	US Cups	Cup
+US Pints	US Pints	Pint
+US Quarts	US Quarts	Quart
+US Tablespoons	US Tablespoons	Sendok makan
+US Teaspoons	US Teaspoons	Sendok teh
+Metric Cups	Metric Cups	Metric cup
+UK Gallons	UK Gallons	Galon Imp.
+UK Quarts	UK Quarts	Quart Imp.
+UK Fluid Ounces	UK Fluid Ounces	Imp. fluid ounce
+Cubic Meters	Cubic Meters	Meter kubik
+Cubic Centimeters	Cubic Centimeters	Sentimeter kubik
+Cubic Feet	Cubic Feet	Kaki kubik
+Cubic Inches	Cubic Inches	Inci kubik
+Cubic Yards	Cubic Yards	Yard kubik
+Oil Barrels	Oil Barrels	Barrel
+Kilometers/Hour	Kilometers/Hour	Kilometer per jam
+Miles/Hour	Miles/Hour	Mil per jam
+Meters/Second	Meters/Second	Meter per detik
+Knots	Knots	Knot
+Speed of Light	Speed of Light	Cahaya
+Hours	Hours	Jam
+Minutes	Minutes	Menit
+Seconds	Seconds	Detik
+Milliseconds	Milliseconds	Milidetik
+Microseconds	Microseconds	Mikrodetik
+Nanoseconds	Nanoseconds	Nanodetik
+Days	Days	Hari
+Weeks	Weeks	Minggu
+Average Months	Average Months	Ø bulan
+Average Years	Average Years	Ø tahun
+Decades	Decades	Dekade
+Centuries	Centuries	Abad
+Megabytes	Megabytes	Megabyte
+Bits	Bits	Bit
+Bytes	Bytes	Byte
+Kilobits	Kilobits	Kilobit
+Kilobytes	Kilobytes	Kilobyte
+Megabits	Megabits	Megabit
+Gigabits	Gigabits	Gigabit
+Gigabytes	Gigabytes	Gigabyte
+Terabytes	Terabytes	Terabyte
+Petabytes	Petabytes	Petabyte
+Bar	Bar	Bar
+Pounds/Sq Inch	Pounds/Sq Inch	Pound per inci persegi
+Pascals	Pascals	Pascal
+Hectopascals	Hectopascals	Hektopascal
+Kilopascals	Kilopascals	Kilopascal
+Megapascals	Megapascals	Megapascal
+Millibars	Millibars	Milibar
+Atmospheres	Atmospheres	Atmosfer
+mm of Mercury	mm of Mercury	Milimeter raksa
+Inches of Mercury	Inches of Mercury	Inci raksa
+Kilojoules	Kilojoules	Kilojoule
+Kilocalories	Kilocalories	Kilokalori
+Joules	Joules	Joule
+Calories	Calories	Kalori
+Kilowatt-Hours	Kilowatt-Hours	Kilowatt-jam
+US Therms	US Therms	Therm AS
+Electronvolts	Electronvolts	Elektronvolt
+Kilowatts	Kilowatts	Kilowatt
+Horsepower	Horsepower	Daya kuda
+Watts	Watts	Watt
+Milliwatts	Milliwatts	Miliwatt
+Megawatts	Megawatts	Megawatt
+Newtons	Newtons	Newton
+Pounds-Force	Pounds-Force	Pound gaya
+Newton-Meters	Newton-Meters	Newton meter
+Pound-Feet	Pound-Feet	Pound kaki
+Degrees	Degrees	Derajat
+Radians	Radians	Radian
+Arcminutes	Arcminutes	Menit busur
+Arcseconds	Arcseconds	Detik busur
+Turns	Turns	Revolusi
+Hertz	Hertz	Hertz
+Kilohertz	Kilohertz	Kilohertz
+Megahertz	Megahertz	Megahertz
+Gigahertz	Gigahertz	Gigahertz
+US Miles/Gallon	US Miles/Gallon	Mil per galon
+Liters/100 km	Liters/100 km	Liter per 100 kilometer
+UK Miles/Gallon	UK Miles/Gallon	Mil per galon Imp.
+Meters/Second Sq	Meters/Second Sq	Meter per detik persegi
+Standard Gravity	Standard Gravity	G-force
+Lux	Lux	Lux
+Months	Months	Bulan
+Square Millimeters	Square Millimeters	mm²
+Feet/Second	Feet/Second	ft/s
+Centimeters/Second	Centimeters/Second	cm/s
+Mebibytes	Mebibytes	MiB
+Kibibytes	Kibibytes	KiB
+Gibibytes	Gibibytes	GiB
+Tebibytes	Tebibytes	TiB
+Pebibytes	Pebibytes	PiB
+Megabits/Second	Megabits/Second	Mbit/s
+Megabytes/Second	Megabytes/Second	MB/s
+Bits/Second	Bits/Second	bit/s
+Kilobits/Second	Kilobits/Second	kbit/s
+Kilobytes/Second	Kilobytes/Second	kB/s
+Mebibytes/Second	Mebibytes/Second	MiB/s
+Gigabits/Second	Gigabits/Second	Gbit/s
+Gigabytes/Second	Gigabytes/Second	GB/s
+Inches of Water	Inches of Water	inH2O
+Megajoules	Megajoules	MJ
+Watt-Hours	Watt-Hours	Wh
+Foot-Pounds	Foot-Pounds	ft-lbf
+BTU/Hour	BTU/Hour	BTU/h
+Foot-Pounds/Second	Foot-Pounds/Second	ft-lbf/s
+Kilonewtons	Kilonewtons	kN
+Kilograms-Force	Kilograms-Force	kgf
+Grams-Force	Grams-Force	gf
+Ounces-Force	Ounces-Force	ozf
+Pound-Inches	Pound-Inches	lbf-in
+Ounce-Inches	Ounce-Inches	ozf-in
+Kilogram-Meters	Kilogram-Meters	kgf-m
+Kilogram-Centimeters	Kilogram-Centimeters	kgf-cm
+Milliradians	Milliradians	mrad
+Gradians	Gradians	gon
+Radians/Second	Radians/Second	rad/s
+Kilometers/Liter	Kilometers/Liter	km/L
+Kilograms/Cubic m	Kilograms/Cubic m	kg/m³
+Pounds/Cubic Foot	Pounds/Cubic Foot	lb/ft³
+Grams/Cubic cm	Grams/Cubic cm	g/cm³
+Pounds/Cubic Inch	Pounds/Cubic Inch	lb/in³
+Pounds/US Gallon	Pounds/US Gallon	lb/gal (US)
+Liters/Minute	Liters/Minute	L/min
+US Gallons/Minute	US Gallons/Minute	gal/min (US)
+Liters/Second	Liters/Second	L/s
+Milliliters/Minute	Milliliters/Minute	mL/min
+Cubic Meters/Hour	Cubic Meters/Hour	m³/h
+Cubic Feet/Minute	Cubic Feet/Minute	ft³/min
+Feet/Second Sq	Feet/Second Sq	ft/s²
+Milliamp-Hours	Milliamp-Hours	mAh
+Coulombs	Coulombs	C
+Amp-Hours	Amp-Hours	Ah
+Foot-Candles	Foot-Candles	fc
+Nits	Nits	cd/m²
+Teslas	Teslas	T
+Milliteslas	Milliteslas	mT
+Microteslas	Microteslas	µT
+Millisieverts	Millisieverts	mSv
+Sieverts	Sieverts	Sv
+Microsieverts	Microsieverts	µSv
+Turns/Minute (RPM)	Turns/Minute (RPM)	RPM
+Beats/Minute (BPM)	Beats/Minute (BPM)	BPM
+UK Pints	UK Pints	pt (UK)
+US Tons	US Tons	t (US)
+UK Tons	UK Tons	t (UK)
+%dh	%dh	%d j
+%dh %02dm	%dh %02dm	%d j %02d mnt
+%.3g min	%.3g min	%.3g mnt
+%.3g hours	%.3g hours	%.3g j
+%.3g days	%.3g days	%.3g hr
+%.3g years	%.3g years	%.3g thn
++1 Day	+1 Day	+1 hr
+-1 Day	-1 Day	-1 hr
+%d sec	%d sec	%d dtk
+In %lld days	In %lld days	Dalam %lld hari
+%lld days ago	%lld days ago	%lld hari lalu
+month:January	month:January	Januari
+title:January	title:January	Januari
+mon:Jan	mon:Jan	Jan
+month:February	month:February	Februari
+title:February	title:February	Februari
+mon:Feb	mon:Feb	Feb
+month:March	month:March	Maret
+title:March	title:March	Maret
+mon:Mar	mon:Mar	Mar
+month:April	month:April	April
+title:April	title:April	April
+mon:Apr	mon:Apr	Apr
+month:May	month:May	Mei
+title:May	title:May	Mei
+mon:May	mon:May	Mei
+month:June	month:June	Juni
+title:June	title:June	Juni
+mon:Jun	mon:Jun	Jun
+month:July	month:July	Juli
+title:July	title:July	Juli
+mon:Jul	mon:Jul	Jul
+month:August	month:August	Agustus
+title:August	title:August	Agustus
+mon:Aug	mon:Aug	Agu
+month:September	month:September	September
+title:September	title:September	September
+mon:Sep	mon:Sep	Sep
+month:October	month:October	Oktober
+title:October	title:October	Oktober
+mon:Oct	mon:Oct	Okt
+month:November	month:November	November
+title:November	title:November	November
+mon:Nov	mon:Nov	Nov
+month:December	month:December	Desember
+title:December	title:December	Desember
+mon:Dec	mon:Dec	Des
+day:Monday	day:Monday	Senin
+wd:Mon	wd:Mon	Sen
+col:Mo	col:Mo	Sen
+day:Tuesday	day:Tuesday	Selasa
+wd:Tue	wd:Tue	Sel
+col:Tu	col:Tu	Sel
+day:Wednesday	day:Wednesday	Rabu
+wd:Wed	wd:Wed	Rab
+col:We	col:We	Rab
+day:Thursday	day:Thursday	Kamis
+wd:Thu	wd:Thu	Kam
+col:Th	col:Th	Kam
+day:Friday	day:Friday	Jumat
+wd:Fri	wd:Fri	Jum
+col:Fr	col:Fr	Jum
+day:Saturday	day:Saturday	Sabtu
+wd:Sat	wd:Sat	Sab
+col:Sa	col:Sa	Sab
+day:Sunday	day:Sunday	Minggu
+wd:Sun	wd:Sun	Min
+col:Su	col:Su	Min
+AM	AM	AM
+PM	PM	PM
+%d %s %d	%d %s %d	%d %s %d
+%d %s	%d %s	%d %s
+title:%s %d	title:%s %d	%s %d
+US Dollar	US Dollar	Dolar Amerika Serikat
+Euro	Euro	Euro
+British Pound	British Pound	Pound Inggris
+Japanese Yen	Japanese Yen	Yen Jepang
+Chinese Yuan	Chinese Yuan	Yuan Tiongkok
+Vietnamese Dong	Vietnamese Dong	Dong Vietnam
+South Korean Won	South Korean Won	Won Korea Selatan
+Australian Dollar	Australian Dollar	Dolar Australia
+Canadian Dollar	Canadian Dollar	Dolar Kanada
+Singapore Dollar	Singapore Dollar	Dolar Singapura
+Hong Kong Dollar	Hong Kong Dollar	Dolar Hong Kong
+Taiwan Dollar	Taiwan Dollar	Dolar Baru Taiwan
+Thai Baht	Thai Baht	Baht Thailand
+Indian Rupee	Indian Rupee	Rupee India
+Swiss Franc	Swiss Franc	Franc Swiss
+Mexican Peso	Mexican Peso	Peso Meksiko
+Philippine Peso	Philippine Peso	Peso Filipina
+Malaysian Ringgit	Malaysian Ringgit	Ringgit Malaysia
+Indonesian Rupiah	Indonesian Rupiah	Rupiah Indonesia
+NZ Dollar	NZ Dollar	Dolar Selandia Baru
+Afghan Afghani	Afghan Afghani	Afgani Afganistan
+Albanian Lek	Albanian Lek	Lek Albania
+Algerian Dinar	Algerian Dinar	Dinar Aljazair
+Angolan Kwanza	Angolan Kwanza	Kwanza Angola
+Argentine Peso	Argentine Peso	Peso Argentina
+Armenian Dram	Armenian Dram	Dram Armenia
+Aruban Florin	Aruban Florin	Florin Aruba
+Azerbaijani Manat	Azerbaijani Manat	Manat Azerbaijan
+Bahamian Dollar	Bahamian Dollar	Dolar Bahama
+Bahraini Dinar	Bahraini Dinar	Dinar Bahrain
+Bangladeshi Taka	Bangladeshi Taka	Taka Bangladesh
+Barbadian Dollar	Barbadian Dollar	Dolar Barbados
+Belarusian Ruble	Belarusian Ruble	Rubel Belarusia
+Belize Dollar	Belize Dollar	Dolar Belize
+Bermudian Dollar	Bermudian Dollar	Dolar Bermuda
+Bhutan Ngultrum	Bhutan Ngultrum	Ngultrum Bhutan
+Bolivian Boliviano	Bolivian Boliviano	Boliviano
+Bosnian Mark	Bosnian Mark	Mark Konvertibel Bosnia-Herzegovina
+Botswana Pula	Botswana Pula	Pula Botswana
+Brazilian Real	Brazilian Real	Real Brasil
+Brunei Dollar	Brunei Dollar	Dolar Brunei
+Burundian Franc	Burundian Franc	Franc Burundi
+Cambodian Riel	Cambodian Riel	Riel Kamboja
+Cape Verde	Cape Verde	Tanjung Verde
+Cayman Dollar	Cayman Dollar	Dolar Kepulauan Cayman
+Central Africa	Central Africa	Franc CFA Afrika Tengah
+CFP Franc	CFP Franc	Franc CFP
+Chilean Peso	Chilean Peso	Peso Cile
+Colombian Peso	Colombian Peso	Peso Kolombia
+Comorian Franc	Comorian Franc	Franc Komoro
+Congolese Franc	Congolese Franc	Franc Kongo
+Costa Rican Colon	Costa Rican Colon	Colon Kosta Rika
+Cuban Peso	Cuban Peso	Peso Kuba
+Czech Koruna	Czech Koruna	Koruna Ceko
+Danish Krone	Danish Krone	Krone Denmark
+Djibouti Franc	Djibouti Franc	Franc Jibuti
+Dominican Peso	Dominican Peso	Peso Dominika
+East Caribbean	East Caribbean	Dolar Karibia Timur
+Egyptian Pound	Egyptian Pound	Pound Mesir
+Eritrean Nakfa	Eritrean Nakfa	Nakfa Eritrea
+Eswatini Lilangeni	Eswatini Lilangeni	Lilangeni Swaziland
+Ethiopian Birr	Ethiopian Birr	Birr Etiopia
+Falkland Pound	Falkland Pound	Pound Kepulauan Falkland
+Fijian Dollar	Fijian Dollar	Dolar Fiji
+Gambian Dalasi	Gambian Dalasi	Dalasi Gambia
+Georgian Lari	Georgian Lari	Lari Georgia
+Ghanaian Cedi	Ghanaian Cedi	Cedi Ghana
+Gibraltar Pound	Gibraltar Pound	Pound Gibraltar
+Guatemala	Guatemala	Quetzal Guatemala
+Guinean Franc	Guinean Franc	Franc Guinea
+Guyanese Dollar	Guyanese Dollar	Dolar Guyana
+Haitian Gourde	Haitian Gourde	Gourde Haiti
+Honduran Lempira	Honduran Lempira	Lempira Honduras
+Hungarian Forint	Hungarian Forint	Forint Hungaria
+Icelandic Krona	Icelandic Krona	Krona Islandia
+Iranian Rial	Iranian Rial	Rial Iran
+Iraqi Dinar	Iraqi Dinar	Dinar Irak
+Israeli Shekel	Israeli Shekel	Shekel Baru Israel
+Jamaican Dollar	Jamaican Dollar	Dolar Jamaika
+Jordanian Dinar	Jordanian Dinar	Dinar Yordania
+Kazakh Tenge	Kazakh Tenge	Tenge Kazakhstan
+Kenyan Shilling	Kenyan Shilling	Shilling Kenya
+Kuwaiti Dinar	Kuwaiti Dinar	Dinar Kuwait
+Kyrgyz Som	Kyrgyz Som	Som Kirgizstan
+Lao Kip	Lao Kip	Kip Laos
+Lebanese Pound	Lebanese Pound	Pound Lebanon
+Lesotho Loti	Lesotho Loti	Loti Lesotho
+Liberian Dollar	Liberian Dollar	Dolar Liberia
+Libyan Dinar	Libyan Dinar	Dinar Libya
+Macanese Pataca	Macanese Pataca	Pataca Makau
+Macedonian Denar	Macedonian Denar	Denar Makedonia
+Malagasy Ariary	Malagasy Ariary	Ariary Madagaskar
+Malawian Kwacha	Malawian Kwacha	Kwacha Malawi
+Maldivian Rufiyaa	Maldivian Rufiyaa	Rufiyaa Maladewa
+Mauritania	Mauritania	Ouguiya Mauritania
+Mauritian Rupee	Mauritian Rupee	Rupee Mauritius
+Moldovan Leu	Moldovan Leu	Leu Moldova
+Mongolian Tugrik	Mongolian Tugrik	Tugrik Mongolia
+Moroccan Dirham	Moroccan Dirham	Dirham Maroko
+Mozambique	Mozambique	Metical Mozambik
+Myanmar Kyat	Myanmar Kyat	Kyat Myanmar
+Namibian Dollar	Namibian Dollar	Dolar Namibia
+Nepalese Rupee	Nepalese Rupee	Rupee Nepal
+Nicaragua	Nicaragua	Cordoba Nikaragua
+Nigerian Naira	Nigerian Naira	Naira Nigeria
+Norwegian Krone	Norwegian Krone	Krone Norwegia
+Omani Rial	Omani Rial	Rial Oman
+Pakistani Rupee	Pakistani Rupee	Rupee Pakistan
+Panama	Panama	Balboa Panama
+Papua Kina	Papua Kina	Kina Papua Nugini
+Paraguay Guarani	Paraguay Guarani	Guarani Paraguay
+Peruvian Sol	Peruvian Sol	Sol Peru
+Polish Zloty	Polish Zloty	Zloty Polandia
+Qatari Riyal	Qatari Riyal	Rial Qatar
+Romanian Leu	Romanian Leu	Leu Rumania
+Russian Ruble	Russian Ruble	Rubel Rusia
+Rwandan Franc	Rwandan Franc	Franc Rwanda
+Saint Helena	Saint Helena	Pound Saint Helena
+Samoan Tala	Samoan Tala	Tala Samoa
+Sao Tome Dobra	Sao Tome Dobra	Dobra Sao Tome dan Principe
+Saudi Riyal	Saudi Riyal	Riyal Arab Saudi
+Serbian Dinar	Serbian Dinar	Dinar Serbia
+Seychelles Rupee	Seychelles Rupee	Rupee Seychelles
+Sierra Leone	Sierra Leone	Leone Sierra Leone
+Solomon Dollar	Solomon Dollar	Dolar Kepulauan Solomon
+Somali Shilling	Somali Shilling	Shilling Somalia
+South African Rand	South African Rand	Rand Afrika Selatan
+South Sudan	South Sudan	Pound Sudan Selatan
+Sri Lankan Rupee	Sri Lankan Rupee	Rupee Sri Lanka
+Sudanese Pound	Sudanese Pound	Pound Sudan
+Suriname Dollar	Suriname Dollar	Dolar Suriname
+Swedish Krona	Swedish Krona	Krona Swedia
+Syrian Pound	Syrian Pound	Pound Suriah
+Tajik Somoni	Tajik Somoni	Somoni Tajikistan
+Tanzanian Shilling	Tanzanian Shilling	Shilling Tanzania
+Tongan Paanga	Tongan Paanga	Paʻanga Tonga
+Trinidad Dollar	Trinidad Dollar	Dolar Trinidad dan Tobago
+Tunisian Dinar	Tunisian Dinar	Dinar Tunisia
+Turkish Lira	Turkish Lira	Lira Turki
+Turkmen Manat	Turkmen Manat	Manat Turkmenistan
+UAE Dirham	UAE Dirham	Dirham Uni Emirat Arab
+Ugandan Shilling	Ugandan Shilling	Shilling Uganda
+Ukrainian Hryvnia	Ukrainian Hryvnia	Hryvnia Ukraina
+Uruguayan Peso	Uruguayan Peso	Peso Uruguay
+Uzbek Som	Uzbek Som	Som Uzbekistan
+Vanuatu Vatu	Vanuatu Vatu	Vatu Vanuatu
+Venezuelan Bolivar	Venezuelan Bolivar	Bolivar Venezuela
+West African Franc	West African Franc	Franc CFA Afrika Barat
+Yemeni Rial	Yemeni Rial	Rial Yaman
+Zambian Kwacha	Zambian Kwacha	Kwacha Zambia
+Honolulu	Honolulu	Honolulu
+Moscow	Moscow	Moskwa
+Ho Chi Minh City	Ho Chi Minh City	Ho Chi Minh
+South Georgia	South Georgia	Georgia Selatan
+Kathmandu	Kathmandu	Kathmandu
+Yangon	Yangon	Rangoon
+United States	United States	Amerika Serikat
+United Kingdom	United Kingdom	Inggris Raya
+France	France	Prancis
+Germany	Germany	Jerman
+Russia	Russia	Rusia
+United Arab Emirates	United Arab Emirates	Uni Emirat Arab
+India	India	India
+Vietnam	Vietnam	Vietnam
+Singapore	Singapore	Singapura
+Japan	Japan	Jepang
+Australia	Australia	Australia
+New Zealand	New Zealand	Selandia Baru
+Los Angeles	Los Angeles	Los Angeles
+New York	New York	New York
+Chicago	Chicago	Chicago
+Denver	Denver	Denver
+London	London	London
+Paris	Paris	Paris
+Berlin	Berlin	Berlin
+Dubai	Dubai	Dubai
+Mumbai	Mumbai	Mumbai
+Tokyo	Tokyo	Tokyo
+Sydney	Sydney	Sydney
+Auckland	Auckland	Auckland
+Pago Pago	Pago Pago	Pago Pago
+Marquesas	Marquesas	Marquesas
+Gambier Islands	Gambier Islands	Gambier Islands
+Pitcairn	Pitcairn	Pitcairn
+Phoenix	Phoenix	Phoenix
+Bogota	Bogota	Bogota
+San Juan	San Juan	San Juan
+Buenos Aires	Buenos Aires	Buenos Aires
+Accra	Accra	Accra
+Lagos	Lagos	Lagos
+Johannesburg	Johannesburg	Johannesburg
+Nairobi	Nairobi	Nairobi
+Tehran	Tehran	Teheran
+Muscat	Muscat	Muskat
+Kabul	Kabul	Kabul
+Karachi	Karachi	Karachi
+Dhaka	Dhaka	Dhaka
+Eucla	Eucla	Eucla
+Darwin	Darwin	Darwin
+Brisbane	Brisbane	Brisbane
+Noumea	Noumea	Noumea
+Tarawa	Tarawa	Tarawa
+Apia	Apia	Apia
+Kiritimati	Kiritimati	Kiritimati
+Caribbean Guilder	Caribbean Guilder	Caribbean Guilder
