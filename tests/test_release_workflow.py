@@ -125,6 +125,10 @@ class ReleaseJob(unittest.TestCase):
         self.assertIn("          RELEASE_TAG: ${{ steps.version.outputs.tag }}\n", WORKFLOW)
         self.assertNotIn("${{", script("Publish validated install ZIP"))
 
+    def test_release_waits_for_the_build_and_the_sanitizers(self):
+        self.assertIn("    needs: [build, sanitizers]\n", WORKFLOW.split("\n  release:\n", 1)[1])
+        self.assertRegex(WORKFLOW, r'make check CFLAGS="[^"]*-fsanitize=address,undefined -fno-sanitize-recover=all"')
+
     def test_new_version_is_tagged_and_published(self):
         self.version("2.1.0")
         self.assertTrue(self.run_job(), self.log)
