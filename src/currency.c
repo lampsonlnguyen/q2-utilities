@@ -158,7 +158,8 @@ bool currency_parse(int source, const char *reply, CurrencyRates *out)
 bool currency_stale(const CurrencyRates *r, int64_t now)
 {
     if (!r->fetched || r->fetched > now + 60) return true; /* none, or the clock was set back */
-    return now - r->published >= 24 * 3600 + 1800 && now - r->fetched >= 3600;
+    int64_t from = r->published < r->fetched ? r->published : r->fetched; /* a date ahead of its reply is no reason to wait */
+    return now - from >= 24 * 3600 + 1800 && now - r->fetched >= 3600;
 }
 bool currency_convert(const CurrencyRates *r, int from, int to, double amount, double *out)
 {
