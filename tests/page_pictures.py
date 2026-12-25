@@ -17,8 +17,8 @@ programs, folder = sys.argv[1:3], Path(sys.argv[3])
 
 
 def pictures(program):
-    """The name of each picture (page, theme, place) and its pixels."""
-    with subprocess.Popen([program], stdout=subprocess.PIPE) as run:
+    """The name of each picture (page, theme, place) and its pixels. Its folder has the app's lang/."""
+    with subprocess.Popen([Path(program).resolve()], cwd=Path(program).parent, stdout=subprocess.PIPE) as run:
         while line := run.stdout.readline().decode():
             yield tuple(line.rstrip("\n").split("\t")), run.stdout.read(SIZE[0] * SIZE[1] * 4)
     if run.returncode:
@@ -51,4 +51,5 @@ print(f"## {len(count)} of {len({page for page, _, _ in before | after})} pages 
 if count:
     print("| Page | Pictures | Themes |\n| --- | --- | --- |")
 for page in count:
-    print(f"| {page} | {count[page]} | {', '.join(theme for at, theme in first if at == page)} |")
+    themes, to, languages = ", ".join(theme for at, theme in first if at == page).partition(" in ")
+    print(f"| {page} | {count[page]} | {themes}{to}{languages.replace('Modern light in ', '')} |")
