@@ -5,7 +5,7 @@ name: Menu texts
 # Files changed, counts the rows; the run's own page lists them.
 on:
   pull_request:
-    paths: ['src/**', 'lang/**', 'tests/menu_texts.py', '.github/workflows/menu-texts.yml']
+    paths: ['src/**', 'lang/**', 'tests/menu_texts.py', 'tests/pretend_internet.c', 'tests/test_pages.py', '.github/workflows/menu-texts.yml']
 
 permissions:
   contents: read
@@ -19,12 +19,14 @@ jobs:
         with:
           fetch-depth: 2 # the pull request merged into main, and main itself
       - run: sudo apt-get update && sudo apt-get install -y gcc make libcurl4-openssl-dev
+      - run: sudo mkdir -p /mnt/mmc/Empty && sudo touch /mnt/mmc/Song.mp3 # the app takes songs from nowhere else
       - name: Read and compare
         run: |
           main=$RUNNER_TEMP/main
           git worktree add --detach "$main" HEAD^1
           reads() { # <the app's folder> <the file for its texts>
-            make -C "$1" build/host/utilities-menu build/host/weather-integrated &&
+            make -C "$1" build/host/utilities-menu &&
+            make -C "$1" CC="cc $PWD/tests/pretend_internet.c" build/host/weather-integrated &&
             python3 tests/menu_texts.py "$1/build/host/utilities-menu" "$1/build/host/weather-integrated" "$1/lang" > "$2"
           }
           if reads "$main" "$RUNNER_TEMP/before" && reads . "$RUNNER_TEMP/after"; then
