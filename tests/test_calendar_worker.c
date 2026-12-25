@@ -29,9 +29,9 @@
 #define OLD "Q2CAL/1\n2026-12-21\t2026-12-21\t09:00-10:00\tOld\n"
 #define NEW "Q2CAL/1\n2026-12-22\t2026-12-22\tAll day\tNew\n"
 
-/* The vault: its credential, whether it is installed, and how many looks it takes until it listens. */
+/* The vault: its credential, whether it is installed, has been stopped, and how many looks it takes until it listens. */
 static char vault[128];
-static int installed, asleep, socket_file, naps, far_end = -1, refuses;
+static int installed, stopped, asleep, socket_file, naps, far_end = -1, refuses;
 static int vault_socket(int domain, int type, int protocol)
 {
     int pair[2];
@@ -43,7 +43,7 @@ static int vault_connect(int fd, const struct sockaddr *address, socklen_t size)
 {
     (void)fd; (void)size;
     assert(!strcmp(((const struct sockaddr_un *)address)->sun_path, "/tmp/q2-vault.sock"));
-    if (installed && !asleep) return 0;
+    if (installed && !stopped && !asleep) return 0;
     close(far_end);
     return -1;
 }
@@ -77,6 +77,7 @@ static ssize_t vault_recv(int fd, void *out, size_t size, int flags)
 static int vault_access(const char *path, int mode)
 {
     if (!strcmp(path, "/tmp/q2-vault.sock")) return socket_file && !asleep ? 0 : -1;
+    if (!strcmp(path, "/tmp/q2-vault")) return installed && !stopped ? 0 : -1; /* its pid file */
     if (strstr(path, "q2-vault")) return installed ? 0 : -1;
     return access(path, mode);
 }
@@ -152,7 +153,7 @@ static void given(const char *credential)
 {
     snprintf(vault, sizeof vault, "%s", credential);
     installed = socket_file = 1;
-    asleep = naps = refuses = no_curl = no_thread = card_full = 0;
+    stopped = asleep = naps = refuses = no_curl = no_thread = card_full = 0;
     status_code = events_code = pair_code = disconnect_code = 200;
     status_body = "{\"status\":\"connected\"}\n";
     events_body = NEW;
@@ -223,6 +224,10 @@ static void check_vault(void)
     given(DEVICE);
     installed = 0;
     assert(does(CAL_OP_SYNC, "") == CAL_SYNC_ERROR && !naps);
+    given(DEVICE);
+    stopped = 1; /* as Q2 Pod does without Wi-Fi: nobody would start it while Calendar waits */
+    socket_file = 0;
+    assert(does(CAL_OP_SYNC, "") == CAL_SYNC_ERROR && !naps && holds_only(OLD));
     given(DEVICE);
     refuses = 1; /* it listens, but gives no usable answer: asking again would not help */
     assert(does(CAL_OP_SYNC, "") == CAL_SYNC_ERROR && !naps);

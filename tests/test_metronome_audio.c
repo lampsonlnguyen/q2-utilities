@@ -24,6 +24,8 @@ static int card_open(snd_pcm_t **out, const char *name, snd_pcm_stream_t stream,
     assert(stream == SND_PCM_STREAM_PLAYBACK && !flags && !is_open);
     assert(settings_fresh); /* ALSA reads them only once by itself, and they name the headset */
     settings_fresh = 0;
+    const char *locks = getenv("LIBASOUND_THREAD_SAFE"); /* with ALSA's own locks a Bluetooth headset's plug-in waits for itself */
+    assert(locks && !strcmp(locks, "0"));
     ++tries;
     if (busy) { --busy; return -EBUSY; }
     snprintf(device, sizeof device, "%s", name);
@@ -267,6 +269,7 @@ static void check_thread(void)
 
 int main(void)
 {
+    unsetenv("LIBASOUND_THREAD_SAFE");
     check_card();
     check_write();
     check_beats();

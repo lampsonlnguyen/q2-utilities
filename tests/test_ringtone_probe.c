@@ -1,8 +1,21 @@
 /* SPDX-License-Identifier: GPL-3.0-only */
 #define _GNU_SOURCE
 #include <assert.h>
+#include <dirent.h>
+#include <errno.h>
+#include <fcntl.h>
+#include <limits.h>
 #include <poll.h>
+#include <signal.h>
+#include <stdio.h>
+#include <stdlib.h>
 #include <string.h>
+#include <strings.h>
+#include <sys/socket.h>
+#include <sys/stat.h>
+#include <sys/time.h>
+#include <sys/un.h>
+#include <sys/wait.h>
 #include <unistd.h>
 
 static int failure, late; /* late: nothing is read before FFmpeg has ended */
@@ -27,11 +40,32 @@ static int test_poll(struct pollfd *p, nfds_t n, int ms)
 #define poll test_poll
 #define fork test_fork
 #define execv test_exec
+/* The player asks for a file's kind and size with statx, other machines with stat: here as on the player. */
+#include "../src/app.h"
+#ifndef __mips__
+#define __mips__ 1
 #include "../src/browse.c"
+#undef __mips__
+#else
+#include "../src/browse.c"
+#endif
+
+static void check_file_info(void)
+{
+    char name[] = "build/host/file-info-XXXXXX";
+    unsigned mode;
+    uint64_t size;
+    int file = mkstemp(name);
+    assert(file >= 0 && write(file, "hello", 5) == 5 && !close(file));
+    assert(!file_info(name, &mode, &size) && S_ISREG(mode) && size == 5);
+    assert(!file_info("build/host", &mode, &size) && S_ISDIR(mode));
+    assert(!unlink(name) && file_info(name, &mode, &size) == -1);
+}
 
 int main(void)
 {
     char *args[] = {"ffmpeg", NULL};
+    check_file_info();
     for (failure = 1; failure <= 2; ++failure) {
         char log[32] = "Unknown encoder";
         assert(ffmpeg(args, log, sizeof log) == -1 && !log[0]);

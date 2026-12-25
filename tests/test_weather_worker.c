@@ -353,6 +353,7 @@ static void check_old_week(void)
     got = page("location", "0", NULL);
     assert(shows(got, "\tUpdated\tToday, 12:30\t") && shows(got, "60" DEG " Rain\tHumidity 45%25\t"));
     assert(shows(got, "\tMonday 21\tOvercast" DOT "10" DEG) && !strstr(got, "\tTomorrow\tOvercast" DOT "11" DEG));
+    assert(rt.error == WEATHER_FETCH && shows(page("settings", "", NULL), "info\t\tLast update failed\t")); /* so it is asked again soon */
 }
 
 /* The time of the last update and whose Today it was go by the player's own clock, summer time included. */
@@ -489,6 +490,9 @@ static void check_choice(void)
 
     /* A home chosen by hand is not looked for again. */
     page("cities", "0", "Oslo");
+    no_sync = 1; /* the card does not take it */
+    assert(shows(page("savecity", "0 48.000000 0.000000", NULL), "Can't save that place") && strstr(text(HOME "/weather/state"), "0|1|Bergen|") && !there(HOME "/weather/state.tmp"));
+    no_sync = 0;
     assert(shows(page("savecity", "0 48.000000 0.000000", NULL), "Oslo is your Home City"));
     looks = 0;
     refresh();
@@ -788,6 +792,10 @@ static void check_proxy(void)
     assert(!strcmp(through_proxy("Q2SPOT/1\n7\tweather\n"), "Q2SPOT/1\n7\tok\t\t\nQ2SPOT/1\n7\tweather\n"));
     pid_t first = child;
     assert(first > 0 && shows(through_proxy("Q2SPOT/1\n7\twx-now\n"), "wx-now") && child == first); /* one worker for all */
+    siginfo_t end;
+    assert(!kill(first, SIGKILL) && !waitid(P_PID, (id_t)first, &end, WEXITED | WNOWAIT)); /* it has ended, and nobody has noticed: the next page gets a new one */
+    assert(!strncmp(through_proxy("Q2SPOT/1\n7\tweather\n"), "Q2SPOT/1\n7\tok\t", 14) && child > 0 && child != first);
+    first = child;
     impatient = 1;
     weather_browse_stop(); /* asked to end, then ended */
     impatient = 0;

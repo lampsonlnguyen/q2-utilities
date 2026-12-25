@@ -8,6 +8,7 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
+#include <unistd.h>
 #include "../src/http.h"
 
 const char *weather_condition(int code); /* art.c */
@@ -219,8 +220,8 @@ static void check_search(void)
     assert(weather_geocode("x", city, sizeof city, &lat, &lon) == -1);
 }
 
-static int temp, humidity, code, high[7], low[7], rain[7], codes[7];
-static char dates[7][11];
+static int temp, humidity, code, high[8], low[8], rain[8], codes[8]; /* a week, and one more that nobody asks for */
+static char dates[8][11];
 static long updated;
 static int forecast(void)
 {
@@ -289,12 +290,14 @@ static void check_forecast(void)
         SAMPLE("2026-12-25T00:00:00Z", "\"air_temperature\":4", OUTLOOK("heavysleet", "0"))
         SAMPLE("2026-12-26T00:00:00Z", "\"air_temperature\":4", OUTLOOK("fog", "0"))
         SAMPLE("2026-12-27T00:00:00Z", "\"air_temperature\":4", OUTLOOK("cloudy", "0"))
+        SAMPLE("2026-12-27T12:00:00Z", "\"air_temperature\":9", OUTLOOK("cloudy", "30"))
         SAMPLE("2026-12-28T00:00:00Z", "\"air_temperature\":40", OUTLOOK("fog", "100")) /* an eighth day */
         "{}]}}";
+    for (int i = 0; i < 8; ++i) { high[i] = 99; low[i] = -99; rain[i] = 100; codes[i] = 99; } /* nothing of what was there before counts */
     assert(forecast() == 0 && !strcmp(asked, "45") && temp == -4 && humidity == 81 && code == 0 && updated > 0);
-    static const int highs[7] = { 2, 4, 4, 4, 4, 4, 4 }, lows[7] = { -4, 1, 4, 4, 4, 4, 4 }, rains[7] = { 60, 20, -1, 100, 0, 0, 0 }, skies[7] = { 61, 2, 71, 95, 67, 45, 3 };
+    static const int highs[7] = { 2, 4, 4, 4, 4, 4, 9 }, lows[7] = { -4, 1, 4, 4, 4, 4, 4 }, rains[7] = { 60, 20, -1, 100, 0, 0, 30 }, skies[7] = { 61, 2, 71, 95, 67, 45, 3 };
     assert(!memcmp(high, highs, sizeof highs) && !memcmp(low, lows, sizeof lows) && !memcmp(rain, rains, sizeof rains) && !memcmp(codes, skies, sizeof skies));
-    assert(!strcmp(dates[0], "2026-12-21") && !strcmp(dates[6], "2026-12-27") && strstr(url, "lat=59.9000&lon=10.7500"));
+    assert(!strcmp(dates[0], "2026-12-21") && !strcmp(dates[6], "2026-12-27") && high[7] == 99 && low[7] == -99 && rain[7] == 100 && codes[7] == 99 && !*dates[7] && strstr(url, "lat=59.9000&lon=10.7500"));
 
     /* Too few days: only what it is now. Clouds say it where no word does. */
     static const struct { const char *body; int code, humidity; } now[] = {
@@ -338,8 +341,40 @@ static void check_words(void)
             assert(!strcmp(weather_condition(c), known[i].words) && !strcmp(weather_description(c), known[i].shorter));
 }
 
+/* An answer that does not fit with its end is none, and nothing is written behind the room for it. */
+static void check_room(void)
+{
+    static char text[1012], room[1013];
+    for (size_t n = 1009; n <= 1011; ++n) {
+        silence();
+        memset(text, 'x', n);
+        text[n] = 0;
+        memset(room, 'y', sizeof room);
+        body[IPWHO] = text;
+        assert(http_get("https://ipwho.is/", room, 1010) == (n == 1009 ? 0 : -1));
+        assert((n > 1009 || !strcmp(room, text)) && room[1010] == 'y' && room[1011] == 'y');
+    }
+}
+
+/* Settings sends its reader to weather.log: what each service answered is there. */
+static void check_log(void)
+{
+    char city[64], log[4096] = "";
+    double lat, lon;
+    assert(!system("rm -rf build/host/weather-sources && mkdir -p build/host/weather-sources/build") && !chdir("build/host/weather-sources"));
+    silence();
+    body[IPWHO] = "Forbidden";
+    status = 403;
+    assert(weather_geolocate(city, sizeof city, &lat, &lon) == -1);
+    FILE *f = fopen("build/weather.log", "r");
+    assert(f && fread(log, 1, sizeof log - 1, f) && !fclose(f) && !chdir("../../.."));
+    assert(strstr(log, "ipwho.is: curl=0 HTTP=403") && strstr(log, "ipapi.co location: curl=28 HTTP=0"));
+}
+
 int main(void)
 {
+    check_room();
+    check_log();
     check_home();
     check_search();
     check_forecast();
