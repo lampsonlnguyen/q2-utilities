@@ -84,13 +84,26 @@ jobs:
           include-hidden-files: true
           if-no-files-found: error
 
+  # The same checks with AddressSanitizer and UndefinedBehaviorSanitizer: a read or write past the end that changes no
+  # result passes the ones above.
+  sanitizers:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: Install test tools
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y make gcc python3 python3-pil python3-flask python3-requests libasound2-dev libcurl4-openssl-dev
+      - name: Test with sanitizers
+        run: make check CFLAGS="-O1 -g -Wall -Wextra -fsanitize=address,undefined -fno-sanitize-recover=all"
+
   # A main-branch VERSION bump produces a release only after the complete
   # Q2 MIPS/host-test artifact job succeeds. Existing v* tag releases continue
   # to work. Publishing on main requires a *new* VERSION, so normal edits do
   # not silently emit new versions.
   release:
     if: startsWith(github.ref, 'refs/tags/v') || (github.event_name == 'push' && github.ref == 'refs/heads/main')
-    needs: build
+    needs: [build, sanitizers]
     runs-on: ubuntu-24.04
     permissions:
       contents: write
