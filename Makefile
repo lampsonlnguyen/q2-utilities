@@ -89,6 +89,7 @@ check: check-languages
 check-languages: build/host/lang_check
 	python3 tools/langpack.py check
 	./build/host/lang_check lang
+	python3 tests/test_text_length.py
 build/host/lang_check: tests/lang_check.c src/q2_lang.c src/q2_lang.h
 	mkdir -p $(@D)
 	cc -std=c11 -D_GNU_SOURCE -O1 -g -Wall -Wextra -Werror -fsanitize=address,undefined -Isrc tests/lang_check.c src/q2_lang.c -o $@
