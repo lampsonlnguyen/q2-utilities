@@ -142,6 +142,14 @@ build/host/test_app_logic: tests/test_app_logic.c src/app.c src/look.c src/world
 	mkdir -p $(@D)
 	$(CC) $(CPPFLAGS) $(CFLAGS) -std=gnu11 -Isrc -o $@ tests/test_app_logic.c src/look.c src/worldclock.c src/extra_tools.c src/currency.c src/q2_lang.c
 
+.PHONY: check-tool-language
+check: check-tool-language
+check-tool-language: build/host/test_tool_language
+	./build/host/test_tool_language
+build/host/test_tool_language: tests/test_tool_language.c src/app.c src/look.c src/worldclock.c src/extra_tools.c src/currency.c src/q2_lang.c src/q2_lang.h src/app.h src/worldclock_data.inc
+	mkdir -p $(@D)
+	$(CC) $(CPPFLAGS) $(CFLAGS) -std=gnu11 -Isrc -o $@ tests/test_tool_language.c src/look.c src/worldclock.c src/extra_tools.c src/currency.c src/q2_lang.c -lm
+
 .PHONY: check-tool-screens
 check: check-tool-screens
 check-tool-screens: build/host/test_tool_screens
