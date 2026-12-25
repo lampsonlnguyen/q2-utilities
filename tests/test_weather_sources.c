@@ -70,6 +70,16 @@ static void silence(void)
     asked[0] = 0;
 }
 
+/* What goes to the log names the service that failed. */
+static void check_blame(void)
+{
+    static const char *const names[SERVICES] = { "ipwho.is:", "ipapi.co location:", "open-meteo geocoding:", "nominatim geocoding:", "open-meteo forecast:", "met.no forecast:" };
+    char answer[8];
+    silence();
+    for (int i = 0; i < SERVICES; ++i)
+        assert(http_get(hosts[i], answer, sizeof answer) == -1 && !strncmp(weather_http_error(), names[i], strlen(names[i])));
+}
+
 static void check_home(void)
 {
     static const char good[] = "{\"success\":true,\"city\":\"Hu\xe1\xba\xbf\",\"latitude\":16.46,\"longitude\":107.59}";
@@ -342,6 +352,7 @@ int main(void)
     check_search();
     check_forecast();
     check_words();
+    check_blame();
     puts("Weather source checks passed");
     return 0;
 }

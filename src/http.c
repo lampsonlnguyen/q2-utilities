@@ -81,10 +81,10 @@ int http_get(const char *url, char *body, size_t capacity) {
         const char *endpoint = strstr(url, "api.met.no")                    ? "met.no forecast"
                                : strstr(url, "nominatim.openstreetmap.org") ? "nominatim geocoding"
                                : strstr(url, "ipapi.co")                    ? "ipapi.co location"
-                               : strstr(url, "api.open-meteo.com")          ? "open-meteo forecast"
                                : strstr(url, "geocoding-api.open-meteo.com")
-                                   ? "open-meteo geocoding"
-                                   : "ipwho.is";
+                                   ? "open-meteo geocoding" /* before the forecast's, which its address contains */
+                               : strstr(url, "api.open-meteo.com")          ? "open-meteo forecast"
+                                                                            : "ipwho.is";
         snprintf(error_text, sizeof error_text, "%s: curl=%d HTTP=%ld bytes=%zu", endpoint, result,
                  status, r.used);
         weather_log("HTTP", error_text);
