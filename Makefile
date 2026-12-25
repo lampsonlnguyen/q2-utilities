@@ -210,6 +210,11 @@ check: check-release
 check-release:
 	python3 tests/test_release_workflow.py
 
+.PHONY: check-screenshots
+check: check-screenshots
+check-screenshots: src/worldclock_data.inc
+	python3 tests/test_readme_screenshots.py
+
 .PHONY: check-launcher
 check: check-launcher
 check-launcher:
