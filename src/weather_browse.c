@@ -759,7 +759,7 @@ static void page_settings(Reply *r) {
     else if (error && !pending && !wifi_link())
         info(r, q2l_text("Wi-Fi is off"), q2l_text("Weather shows what it last got"));
     else if (error && !pending)
-        info(r, q2l_text("Last update failed"), "Details in .utilities/weather/weather.log");
+        info(r, q2l_text("Last update failed"), q2_app_path("weather/weather.log") + sizeof Q2_CARD_ROOT); /* without "/mnt/mmc/" */
     info(r, q2l_text("Forecasts"), "Open-Meteo" DOT "MET Norway, CC BY 4.0");
     info(r, q2l_text("Places"), "Open-Meteo" DOT "OpenStreetMap, ODbL");
     /* asked again every 2 s, so a choice's subtitle and an update show at once */
