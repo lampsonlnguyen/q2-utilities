@@ -5,7 +5,9 @@
     langpack.py build [code ...]   writes the .q2l files (needs Pillow with Raqm, and the fonts;
                                    arabic-reshaper and python-bidi for Arabic)
     langpack.py check              every language has every text, its printf conversions are the
-                                   English's, and its .q2l is current (needs nothing)
+                                   English's, and its .q2l files are current and hold those
+                                   texts, which no diff shows (needs nothing; the letters'
+                                   pictures and, in Arabic, their order are not compared)
 
 A table is Q2 Pod's own language format: "# <name>", then key<TAB>English<TAB>translation.
 lang/pack.json: the font ("face": a file here, or a system font) and the sizes, largest first:
@@ -156,9 +158,8 @@ def compile_pack(code, lines, letters):
     open(os.path.join(LANG, code + '.q2l'), 'wb').write(out)
 
 
-def build(code):
-    if code == 'ascii':
-        return compile_pack(code, [], {chr(c): chr(c) for c in range(32, 127)})
+def drawn(code):
+    """A language's lines as they are drawn, and the letters they need."""
     private, lines, letters = {}, [], {}
     for english, text in sorted(table(code).items(), key=lambda p: p[0].encode()):
         if code == 'ar':
@@ -172,8 +173,14 @@ def build(code):
         lines.append((english, line))
     for ch in PACK.get('extra', ''):   # signs the app puts between texts
         letters.setdefault(ch, ch)
-    compile_pack(code, lines, letters)
-    menu(code)
+    return lines, letters
+
+
+def build(code):
+    if code == 'ascii':
+        return compile_pack(code, [], {chr(c): chr(c) for c in range(32, 127)})
+    compile_pack(code, *drawn(code))
+    open(os.path.join(LANG, code + '.menu.q2l'), 'wb').write(menu(code))
 
 
 def menu(code):
@@ -185,8 +192,37 @@ def menu(code):
             offsets.append(head + len(blob))
             blob += text.encode() + b'\0'
     out = struct.pack('<4sHBB', b'Q2L2', len(lines), 1, 0) + b''.join(struct.pack('<I', o) for o in offsets)
-    out += struct.pack('<BBBBHHI', 1, 0, 0, 0, 0, 0, head) + bytes(blob) + stamp(code)
-    open(os.path.join(LANG, code + '.menu.q2l'), 'wb').write(out)
+    return out + struct.pack('<BBBBHHI', 1, 0, 0, 0, 0, 0, head) + bytes(blob) + stamp(code)
+
+
+def texts(data):
+    """The (English, translation) pairs of a compiled file."""
+    at = struct.unpack_from(f'<{2 * struct.unpack_from("<H", data, 4)[0]}I', data, 8)
+    ends = [data.index(b'\0', start) for start in at]
+    if sum(ends) - sum(at) > len(data):   # texts inside each other: a copy of each could take all the memory there is
+        raise ValueError
+    found = [data[start:end].decode() for start, end in zip(at, ends)]
+    return list(zip(found[::2], found[1::2]))
+
+
+def unordered(lines):
+    """Joining Arabic and turning it round needs the two modules: without them, the letters of each line."""
+    def letters(text):
+        text = unicodedata.normalize('NFKC', re.sub(r'%\d\$', '%', text))
+        return sorted(c for c in text if unicodedata.category(c) != 'Mn' and c != '\u0640')
+    return [(english, letters(text)) for english, text in lines]
+
+
+def faithful(code, data):
+    """Whether a compiled file, its stamp aside, says what its table does."""
+    try:
+        if code.endswith('.menu'):
+            return data == menu(code.removesuffix('.menu'))
+        if code == 'ar':
+            return unordered(texts(data)) == unordered(sorted(table(code).items(), key=lambda p: p[0].encode()))
+        return texts(data) == ([] if code == 'ascii' else drawn(code)[0])
+    except (ValueError, struct.error):   # damaged
+        return False
 
 
 def check():
@@ -201,11 +237,17 @@ def check():
             if not translation or specs(text) != specs(translation):
                 bad = 1
                 print(f'{code}: {text!r}: {translation!r} has other conversions')
-    for code in codes() + ['ascii'] + [c + '.menu' for c in codes()]:
+    compiled = codes() + ['ascii'] + [c + '.menu' for c in codes()]
+    for code in compiled:
         path = os.path.join(LANG, code + '.q2l')
-        if not os.path.exists(path) or open(path, 'rb').read()[-8:] != stamp(code.removesuffix('.menu')):
+        data = open(path, 'rb').read(1 << 20) if os.path.exists(path) else b''   # the app takes 768 KB at most
+        if data[-8:] != stamp(code.removesuffix('.menu')) or not faithful(code, data):
             bad = 1
             print(f'{code}: run tools/langpack.py build')
+    for name in sorted(os.listdir(LANG)):   # every .q2l goes on the card
+        if name.endswith('.q2l') and name[:-4] not in compiled:
+            bad = 1
+            print(f'{name}: no table')
     print(f'{len(codes())} languages, {len(english[1])} texts')
     return bad
 
