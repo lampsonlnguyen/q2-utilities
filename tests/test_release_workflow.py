@@ -52,7 +52,9 @@ if args[:2] == ["release", "create"]:
     assert "--verify-tag" in args and args[2] in tags and args[2] not in releases, args
     notes = open(option("--notes-file")).read() if "--notes-file" in args else "generated"
     assert notes != "generated" or "--generate-notes" in args, args
-    releases[args[2]] = {"notes": notes, "files": {os.path.basename(args[3]): open(args[3]).read()}}
+    marks = [arg for arg in args if arg.startswith(("--latest", "--prerelease"))]
+    assert len(marks) == 1, args
+    releases[args[2]] = {"notes": notes, "files": {os.path.basename(args[3]): open(args[3]).read()}, "mark": marks[0]}
     end(0)
 if args[:2] == ["release", "upload"]:
     files, name = releases[args[2]]["files"], os.path.basename(args[3])
@@ -60,6 +62,10 @@ if args[:2] == ["release", "upload"]:
         end(1, err="asset under the same name already exists: [%%s]" %% name)
     files[name] = open(args[3]).read()
     end(0)
+if args[:4] == ["release", "list", "--exclude-drafts", "--exclude-pre-releases"] and option("--jq") == ".[].tagName":
+    if repo.get("no_list"):
+        end(1, err="HTTP 502")
+    end(0, "".join(tag + "\n" for tag, release in releases.items() if release.get("mark") != "--prerelease"))
 sys.exit("unexpected: gh " + " ".join(args))
 ''' % sys.executable
 
@@ -187,6 +193,43 @@ class ReleaseJob(unittest.TestCase):
         self.assertFalse(self.run_job("refs/tags/v2.0.0"))
         self.assertIn("already exists", self.log)
         self.assertEqual(self.file(), "published")
+
+    def test_only_the_highest_version_is_marked_latest(self):
+        # Q2 Pod offers what is Latest as an update, whatever is installed.
+        for published, tag, mark in (
+                (["v2.0.0"], "v2.0.1", "--latest"),
+                (["v2.0.9"], "v2.0.10", "--latest"),  # by number, not by letter
+                (["v2.0.10", "v2.0.9"], "v2.0.11", "--latest"),
+                ([], "v1.0.0", "--latest"),  # a copy of the repository without any release
+                (["1.2.0", "0.1"], "v1.0.0", "--latest"),  # the first ones had no v
+                (["v2.0.0"], "v1.9.1", "--latest=false"),  # a fix for an older line, or a late run
+                (["v2.0.10"], "v2.0.9", "--latest=false"),
+                (["v2.0.0"], "v2.1.0-beta.1", "--prerelease"),
+                (["v2.0.0"], "v2.1", "--prerelease")):
+            with self.subTest(published=published, tag=tag):
+                self.repo.update(tags={tag: HERE}, releases={old: self.release("published", old) for old in published})
+                self.assertTrue(self.run_job("refs/tags/" + tag), self.log)
+                self.assertEqual(self.repo["releases"][tag]["mark"], mark)
+                self.assertEqual(self.file(tag), "this build")
+
+    def test_a_beta_does_not_hold_back_the_next_version(self):
+        self.repo["tags"]["v2.1.0-beta.1"] = HERE
+        (self.dir / "docs/releases/v2.1.0-beta.1.md").write_text("Please try")
+        self.assertTrue(self.run_job("refs/tags/v2.1.0-beta.1"), self.log)
+        beta = self.repo["releases"]["v2.1.0-beta.1"]
+        self.assertEqual((beta["mark"], beta["notes"]), ("--prerelease", "Please try"))
+        self.version("2.0.1")
+        self.assertTrue(self.run_job(), self.log)
+        self.assertEqual(self.repo["releases"]["v2.0.1"]["mark"], "--latest")
+
+    def test_nothing_is_published_while_the_other_releases_are_unknown(self):
+        self.version("2.1.0")
+        self.repo["no_list"] = True
+        self.assertFalse(self.run_job())
+        self.assertEqual(list(self.repo["releases"]), ["v2.0.0"])
+        self.repo["no_list"] = False  # run again
+        self.assertTrue(self.run_job(), self.log)
+        self.assertEqual(self.repo["releases"]["v2.1.0"]["mark"], "--latest")
 
     def test_unusable_version_stops_the_job(self):
         for text in ("", "2.1", "v2.1.0", "2.1.0-beta", "2.1.0; true"):
