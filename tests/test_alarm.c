@@ -267,6 +267,7 @@ static void check_alarm(void)
 
     now_ms = 1000;
     alarm_deadline(61000);
+    assert(!strcmp(text(deadline), "61000\n")); /* the next Timer page reads this too, and takes nothing else */
     alarm_poll();
     assert(!strcmp(text(state), "hold=1\n") && silent()); /* the player stays awake */
     now_ms = 60999;
@@ -607,7 +608,14 @@ static void check_service(void)
     stopped = 0;
     turn = 0;
     step = breaks;
+    alarm_deadline(now_ms + 5000);
     assert(menu_serve() == 0 && turn == 1 && weather_stopped == 2 && !there("/tmp/q2-utilities.browse.sock"));
+    /* A Timer that runs outlives the service, for the next one to ring. */
+    alarm_poll();
+    assert(silent() && there("/tmp/q2-utilities.state"));
+    now_ms += 5000;
+    alarm_poll();
+    assert(rings("alarm.mp3") && !there("/tmp/q2-utilities.timer"));
     no_bind = 1;
     assert(menu_serve() == 1);
     no_bind = 0;

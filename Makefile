@@ -195,6 +195,14 @@ build/host/test_alarm: tests/test_alarm.c src/browse.c src/browse.h src/app.h sr
 clean:
 	rm -rf build dist
 
+.PHONY: check-menu-tools
+check: check-menu-tools
+check-menu-tools: build/host/test_menu_tools
+	./build/host/test_menu_tools
+build/host/test_menu_tools: tests/test_menu_tools.c src/browse.c src/app.c src/look.c src/worldclock.c src/extra_tools.c src/currency.c src/app.h src/browse.h src/look.h src/worldclock.h src/extra_tools.h src/currency.h src/converter_units.h src/font.h src/worldclock_data.inc src/weather_proxy.h src/q2_app_dir.h
+	mkdir -p $(@D)
+	$(CC) $(CPPFLAGS) $(CFLAGS) -std=gnu11 -DHOST_TEST -Isrc -o $@ tests/test_menu_tools.c src/look.c src/worldclock.c src/extra_tools.c src/currency.c -lm src/q2_lang.c
+
 .PHONY: check-card-failures
 check: check-card-failures
 check-card-failures: build/host/test_card_failures
