@@ -141,14 +141,31 @@ static void check_files(void)
     assert(currency_save(ROOT "/rates", &rates) && access(ROOT "/rates.new", F_OK) && currency_load(ROOT "/rates", &in));
     assert(in.published == rates.published && in.fetched == rates.fetched && in.source == rates.source);
     for (int i = 0; i < currency_count(); ++i) assert(fabs(in.rate[i] - rates.rate[i]) <= rates.rate[i] * 1e-9);
+    for (int bad = 5; bad < currency_count(); ++bad) { /* one damaged line: every other rate is still there */
+        char all[8192], code[8];
+        FILE *whole = fopen(ROOT "/rates", "r+");
+        assert(whole);
+        all[fread(all, 1, sizeof all - 1, whole)] = 0;
+        snprintf(code, sizeof code, "\n%s ", currency_code(bad));
+        char *at = strstr(all, code);
+        assert(at);
+        at[5 + bad % 2] = '#'; /* the number's first character, or its second */
+        rewind(whole);
+        assert(fputs(all, whole) >= 0 && !fclose(whole));
+        assert(currency_load(ROOT "/rates", &in));
+        for (int i = 0; i < currency_count(); ++i) assert((in.rate[i] > 0) == (i != bad && i != 4));
+        assert(currency_save(ROOT "/rates", &rates) && currency_load(ROOT "/rates", &in));
+    }
     struct stat st;
     assert(!stat(ROOT "/rates", &st));
     CurrencyRates kept = in;
-    for (off_t size = st.st_size; size >= 0; size -= 7) { /* written halfway */
-        assert(!truncate(ROOT "/rates", size));
-        if (!currency_load(ROOT "/rates", &in)) assert(!memcmp(&kept, &in, sizeof in));
-        in = kept;
-    }
+    for (off_t size = st.st_size; size >= 0; size -= 7)
+        for (int zeros = 0; zeros < 2; ++zeros) { /* written halfway: the rest is missing, or zeros */
+            assert(!truncate(ROOT "/rates", zeros ? st.st_size : size));
+            if (!currency_load(ROOT "/rates", &in)) assert(!memcmp(&kept, &in, sizeof in));
+            for (int i = 0; i < currency_count(); ++i) assert(!in.rate[i] || in.rate[i] == kept.rate[i]); /* no half of a number */
+            in = kept;
+        }
     assert(!currency_load(ROOT "/rates", &in));
     assert(!currency_pair_load(ROOT "/pair", &from, &to) && from == 7);
     assert(currency_pair_save(ROOT "/pair", 5, 0) && currency_pair_load(ROOT "/pair", &from, &to) && from == 5 && to == 0);
