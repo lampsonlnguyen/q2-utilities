@@ -543,6 +543,26 @@ static void check_unread(void)
     assert(app.extra.counter.values[0] == 1 && shows("Not Saved") && hides("Not Loaded"));
 }
 
+/* With 64 cities the list is full. It says that the next one is not kept, and Add Time Zone finds it again on the map. */
+static void check_full(void)
+{
+    assert(!system("rm -rf build/host/full && mkdir -p build/host/full"));
+    app_init(&app, "build/host/full/tasks.tsv");
+    for (; app.wc_count < 63; ++app.wc_count) app.wc_saved[app.wc_count] = WC_MAP_ORDER[app.wc_count];
+    static const int picks[] = { 63, 5, 64 }; /* the last there is room for, one that is there, one too many */
+    for (int i = 0; i < 3; ++i) {
+        app.screen = WC_MAP;
+        app.wc_map = picks[i];
+        does(CENTRE_PRESS);
+        assert(app.screen == WORLD_CLOCK && app.wc_count == 64 && app.focus == picks[i]);
+        assert(app.wc_save_failed == (i == 2) && (i < 2 || shows("Not Saved")));
+    }
+    does(CENTRE_PRESS);
+    assert(app.screen == WC_MAP && app.wc_map == 64);
+    app_init(&app, "build/host/full/tasks.tsv");
+    assert(app.wc_count == 64 && app.wc_saved[63] == WC_MAP_ORDER[63]);
+}
+
 static void press(int code)
 {
     struct layout layout;
@@ -1483,6 +1503,7 @@ int main(void)
     check_rows();
     check_add_zone();
     check_unread();
+    check_full();
     check_calendar();
     check_calendar_steps();
     check_cards();

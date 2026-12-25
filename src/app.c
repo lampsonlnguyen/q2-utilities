@@ -262,7 +262,10 @@ static void wc_add(struct app *app)
 {
     int city = WC_MAP_ORDER[app->wc_map], row = 0;
     while (row < app->wc_count && app->wc_saved[row] != city) ++row;
-    if (row == app->wc_count && app->wc_count < 64) {
+    if (row == 64) { /* The list is full: say so, and find the same city again as below. */
+        app->wc_save_failed = true;
+        app->wc_selected = city;
+    } else if (row == app->wc_count) {
         app->wc_saved[app->wc_count++] = city;
         app->wc_save_failed = !wc_save(app);
         if (app->wc_save_failed) {
