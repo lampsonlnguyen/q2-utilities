@@ -361,6 +361,35 @@ static void check_map(void)
     assert(app.screen == WORLD_CLOCK && !app.wc_count);
 }
 
+/* The pin is drawn where a tap picks its city, and the lit hour of the scale is the pin's. */
+static uint32_t seen(int x, int y) { return pixels[x * HEIGHT + HEIGHT - 1 - y] & 0xffffff; } /* the screen is mounted on its side */
+static void check_map_picture(void)
+{
+    open_tool(WC_MAP);
+    for (int i = 0; i < WC_MAP_COUNT; i += 9) {
+        int left = WIDTH, right = 0, top = HEIGHT, bottom = 0, from = WIDTH, to = 0;
+        app.wc_map = i;
+        const struct wc_city *city = pinned();
+        if (city->lat < -52 || city->lat > 78 || fabs(city->lon) > 172) continue; /* a pin at the edge is cut */
+        draw();
+        for (int y = WC_MAP_Y; y < WC_MAP_Y + WC_MAP_H; ++y)
+            for (int x = WC_MAP_X; x < WC_MAP_X + WC_MAP_W; ++x)
+                if (seen(x, y) == LOOK.lit) {
+                    left = x < left ? x : left; right = x > right ? x : right;
+                    top = y < top ? y : top; bottom = y > bottom ? y : bottom;
+                }
+        for (int x = 0; x < WIDTH; ++x) /* between the map and the scale there is only the lit hour */
+            if (seen(x, WC_MAP_Y + WC_MAP_H) != LOOK.page) { from = x < from ? x : from; to = x; }
+        int x = (left + right) / 2, y = (top + bottom) / 2;
+        assert(right - left == 10 && bottom - top == 10);
+        tap(x, y);
+        if (apart(pinned()->lon, city->lon) > 2 || fabs(pinned()->lat - city->lat) > 2)
+            fprintf(stderr, "%s is drawn at %d, %d, where a tap picks %s\n", city->name, x, y, pinned()->name);
+        assert(apart(pinned()->lon, city->lon) <= 2 && fabs(pinned()->lat - city->lat) <= 2);
+        assert(x >= from - 1 && x <= to + 1 && to - from <= WC_MAP_W / 24 + 1);
+    }
+}
+
 static void pin(const char *name)
 {
     for (app.wc_map = 0; strcmp(pinned()->name, name); ++app.wc_map) assert(app.wc_map < WC_MAP_COUNT - 1);
@@ -886,6 +915,7 @@ int main(void)
     check_silent_timer();
     check_clip();
     check_map();
+    check_map_picture();
     check_times();
     check_rows();
     check_unread();
