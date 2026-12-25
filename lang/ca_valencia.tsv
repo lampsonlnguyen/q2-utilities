@@ -205,7 +205,7 @@ Preparing audio…	Preparing audio…	Preparant l’àudio…
 Input	Input	Entrada
 City name:	City name:	Nom de la ciutat:
 Type a place to search for	Type a place to search for	Cerca un lloc pel nom
-Disconnect?	Disconnect?	Desconnecta?
+Disconnect?	Disconnect?	Vols desconnectar?
 Total %d	Total %d	Total: %d
 Before:	Before:	Abans:
 Counter %c	Counter %c	Comptador %c
@@ -232,8 +232,8 @@ Cities not loaded	Cities not loaded	No carregat
 Weather shows what it last got	Weather shows what it last got	Ha fallat l’última actualització
 Search again: the results changed	Search again: the results changed	No s’ha pogut cercar
 Can't save that place	Can't save that place	No desat
-Can't remove the Saved City	Can't remove the Saved City	No desat
-Can't change the Home City	Can't change the Home City	No desat
+Can't remove the Saved City	Can't remove the Saved City	No s’ha pogut llevar la ciutat desada
+Can't change the Home City	Can't change the Home City	No s’ha pogut canviar la ciutat principal
 Could not save temperature units	Could not save temperature units	No desat
 Saved City removed	Saved City removed	Cap ciutat desada
 Finding your location	Finding your location	S’està cercant…

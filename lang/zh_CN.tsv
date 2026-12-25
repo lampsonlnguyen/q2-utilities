@@ -232,8 +232,8 @@ Cities not loaded	Cities not loaded	未载入
 Weather shows what it last got	Weather shows what it last got	上次更新失败
 Search again: the results changed	Search again: the results changed	无法搜索
 Can't save that place	Can't save that place	未保存
-Can't remove the Saved City	Can't remove the Saved City	未保存
-Can't change the Home City	Can't change the Home City	未保存
+Can't remove the Saved City	Can't remove the Saved City	无法移除已保存的城市
+Can't change the Home City	Can't change the Home City	无法更改你的城市
 Could not save temperature units	Could not save temperature units	未保存
 Saved City removed	Saved City removed	没有已保存的城市
 Finding your location	Finding your location	正在搜索…

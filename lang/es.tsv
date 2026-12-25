@@ -205,7 +205,7 @@ Preparing audio…	Preparing audio…	Preparando el audio…
 Input	Input	Entrada
 City name:	City name:	Nombre de la ciudad:
 Type a place to search for	Type a place to search for	Busca un lugar por su nombre
-Disconnect?	Disconnect?	Desconectar?
+Disconnect?	Disconnect?	¿Desconectar?
 Total %d	Total %d	Total: %d
 Before:	Before:	Antes:
 Counter %c	Counter %c	Contador %c
@@ -232,8 +232,8 @@ Cities not loaded	Cities not loaded	No cargado
 Weather shows what it last got	Weather shows what it last got	Falló la última actualización
 Search again: the results changed	Search again: the results changed	No se pudo buscar
 Can't save that place	Can't save that place	No guardado
-Can't remove the Saved City	Can't remove the Saved City	No guardado
-Can't change the Home City	Can't change the Home City	No guardado
+Can't remove the Saved City	Can't remove the Saved City	No se pudo quitar la ciudad guardada
+Can't change the Home City	Can't change the Home City	No se pudo cambiar tu ciudad
 Could not save temperature units	Could not save temperature units	No guardado
 Saved City removed	Saved City removed	Sin ciudad guardada
 Finding your location	Finding your location	Buscando…

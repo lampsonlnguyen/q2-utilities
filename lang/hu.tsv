@@ -232,8 +232,8 @@ Cities not loaded	Cities not loaded	Nincs betöltve
 Weather shows what it last got	Weather shows what it last got	Az utolsó frissítés nem sikerült
 Search again: the results changed	Search again: the results changed	A keresés nem sikerült
 Can't save that place	Can't save that place	Nincs mentve
-Can't remove the Saved City	Can't remove the Saved City	Nincs mentve
-Can't change the Home City	Can't change the Home City	Nincs mentve
+Can't remove the Saved City	Can't remove the Saved City	A mentett város törlése nem sikerült
+Can't change the Home City	Can't change the Home City	A saját város módosítása nem sikerült
 Could not save temperature units	Could not save temperature units	Nincs mentve
 Saved City removed	Saved City removed	Nincs mentett város
 Finding your location	Finding your location	Keresés…

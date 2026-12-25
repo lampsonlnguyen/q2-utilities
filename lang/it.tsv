@@ -205,7 +205,7 @@ Preparing audio…	Preparing audio…	Preparazione audio…
 Input	Input	Ingresso
 City name:	City name:	Nome della città:
 Type a place to search for	Type a place to search for	Cerca un luogo per nome
-Disconnect?	Disconnect?	Scollega?
+Disconnect?	Disconnect?	Scollegare?
 Total %d	Total %d	Totale: %d
 Before:	Before:	Prima:
 Counter %c	Counter %c	Contatore %c
@@ -232,8 +232,8 @@ Cities not loaded	Cities not loaded	Non caricato
 Weather shows what it last got	Weather shows what it last got	Ultimo aggiornamento non riuscito
 Search again: the results changed	Search again: the results changed	Ricerca non riuscita
 Can't save that place	Can't save that place	Non salvato
-Can't remove the Saved City	Can't remove the Saved City	Non salvato
-Can't change the Home City	Can't change the Home City	Non salvato
+Can't remove the Saved City	Can't remove the Saved City	Impossibile rimuovere la città salvata
+Can't change the Home City	Can't change the Home City	Impossibile cambiare la tua città
 Could not save temperature units	Could not save temperature units	Non salvato
 Saved City removed	Saved City removed	Nessuna città salvata
 Finding your location	Finding your location	Ricerca…

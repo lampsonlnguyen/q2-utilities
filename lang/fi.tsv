@@ -205,7 +205,7 @@ Preparing audio…	Preparing audio…	Valmistellaan ääntä…
 Input	Input	Tulo
 City name:	City name:	Kaupungin nimi:
 Type a place to search for	Type a place to search for	Hae paikkaa nimellä
-Disconnect?	Disconnect?	Katkaise yhteys?
+Disconnect?	Disconnect?	Katkaistaanko yhteys?
 Total %d	Total %d	Yhteensä: %d
 Before:	Before:	Aiemmin:
 Counter %c	Counter %c	Laskuri %c
@@ -232,8 +232,8 @@ Cities not loaded	Cities not loaded	Ei ladattu
 Weather shows what it last got	Weather shows what it last got	Viime päivitys epäonnistui
 Search again: the results changed	Search again: the results changed	Haku epäonnistui
 Can't save that place	Can't save that place	Ei tallennettu
-Can't remove the Saved City	Can't remove the Saved City	Ei tallennettu
-Can't change the Home City	Can't change the Home City	Ei tallennettu
+Can't remove the Saved City	Can't remove the Saved City	Tallennetun kaupungin poisto epäonnistui
+Can't change the Home City	Can't change the Home City	Kotikaupungin vaihto epäonnistui
 Could not save temperature units	Could not save temperature units	Ei tallennettu
 Saved City removed	Saved City removed	Ei tallennettua kaupunkia
 Finding your location	Finding your location	Etsitään…

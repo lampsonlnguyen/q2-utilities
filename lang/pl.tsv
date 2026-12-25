@@ -205,7 +205,7 @@ Preparing audio…	Preparing audio…	Przygotowanie dźwięku…
 Input	Input	Wejście
 City name:	City name:	Nazwa miasta:
 Type a place to search for	Type a place to search for	Szukaj miejsca po nazwie
-Disconnect?	Disconnect?	Rozłącz?
+Disconnect?	Disconnect?	Rozłączyć?
 Total %d	Total %d	Suma: %d
 Before:	Before:	Wcześniej:
 Counter %c	Counter %c	Licznik zdarzeń %c
@@ -232,8 +232,8 @@ Cities not loaded	Cities not loaded	Nie wczytano
 Weather shows what it last got	Weather shows what it last got	Ostatnia aktualizacja nieudana
 Search again: the results changed	Search again: the results changed	Nie udało się wyszukać
 Can't save that place	Can't save that place	Nie zapisano
-Can't remove the Saved City	Can't remove the Saved City	Nie zapisano
-Can't change the Home City	Can't change the Home City	Nie zapisano
+Can't remove the Saved City	Can't remove the Saved City	Nie udało się usunąć zapisanego miasta
+Can't change the Home City	Can't change the Home City	Nie udało się zmienić twojego miasta
 Could not save temperature units	Could not save temperature units	Nie zapisano
 Saved City removed	Saved City removed	Brak zapisanego miasta
 Finding your location	Finding your location	Wyszukiwanie…

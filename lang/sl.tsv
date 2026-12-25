@@ -205,7 +205,7 @@ Preparing audio…	Preparing audio…	Priprava zvoka…
 Input	Input	Vhod
 City name:	City name:	Ime mesta:
 Type a place to search for	Type a place to search for	Išči kraj po imenu
-Disconnect?	Disconnect?	Odklopi?
+Disconnect?	Disconnect?	Odklopim koledar?
 Total %d	Total %d	Skupaj: %d
 Before:	Before:	Prej:
 Counter %c	Counter %c	Števec dogodkov %c
@@ -232,8 +232,8 @@ Cities not loaded	Cities not loaded	Ni naloženo
 Weather shows what it last got	Weather shows what it last got	Zadnja posodobitev ni uspela
 Search again: the results changed	Search again: the results changed	Iskanje ni uspelo
 Can't save that place	Can't save that place	Ni shranjeno
-Can't remove the Saved City	Can't remove the Saved City	Ni shranjeno
-Can't change the Home City	Can't change the Home City	Ni shranjeno
+Can't remove the Saved City	Can't remove the Saved City	Odstranitev shranjenega mesta ni uspela
+Can't change the Home City	Can't change the Home City	Sprememba domačega mesta ni uspela
 Could not save temperature units	Could not save temperature units	Ni shranjeno
 Saved City removed	Saved City removed	Ni shranjenega mesta
 Finding your location	Finding your location	Iskanje…

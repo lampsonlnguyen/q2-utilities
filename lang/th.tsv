@@ -205,7 +205,7 @@ Preparing audio…	Preparing audio…	กำลังเตรียมเสี
 Input	Input	อินพุต
 City name:	City name:	ชื่อเมือง:
 Type a place to search for	Type a place to search for	ค้นหาสถานที่ตามชื่อ
-Disconnect?	Disconnect?	ตัดการเชื่อมต่อ
+Disconnect?	Disconnect?	ตัดการเชื่อมต่อไหม
 Total %d	Total %d	รวม: %d
 Before:	Before:	ก่อนหน้า:
 Counter %c	Counter %c	ตัวนับเหตุการณ์ %c
@@ -232,8 +232,8 @@ Cities not loaded	Cities not loaded	โหลดไม่ได้
 Weather shows what it last got	Weather shows what it last got	อัปเดตล่าสุดไม่สำเร็จ
 Search again: the results changed	Search again: the results changed	ค้นหาไม่ได้
 Can't save that place	Can't save that place	ยังไม่บันทึก
-Can't remove the Saved City	Can't remove the Saved City	ยังไม่บันทึก
-Can't change the Home City	Can't change the Home City	ยังไม่บันทึก
+Can't remove the Saved City	Can't remove the Saved City	ไม่สามารถลบเมืองที่บันทึกได้
+Can't change the Home City	Can't change the Home City	ไม่สามารถเปลี่ยนเมืองของคุณได้
 Could not save temperature units	Could not save temperature units	ยังไม่บันทึก
 Saved City removed	Saved City removed	ไม่มีเมืองที่บันทึก
 Finding your location	Finding your location	กำลังค้นหา…

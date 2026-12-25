@@ -104,6 +104,21 @@ int main(int argc, char **argv) {
     closedir(dir);
     CHECK(languages > 1);
 
+    /* An older Romanian title has its letters with a cedilla. The texts have none, but they are drawn, not as "?". */
+    static const char *const older[] = {"?", "\u015e", "\u015f", "\u0162", "\u0163"};
+    unsigned long unknown = 0;
+    file("q2-lang-ro.tsv", "#", 1);
+    config("[Q2POD]\nLANG=ro\n");
+    CHECK(q2l_init(data, lang));
+    for (unsigned i = 0; i < sizeof older / sizeof *older; ++i) {
+        ink = 0;
+        q2l_draw(older[i], 24, 24, 0, 0, 375, put, NULL);
+        CHECK(ink && ink != unknown);
+        if (!i) unknown = ink;
+    }
+    snprintf(path, sizeof path, "%s/q2-lang-ro.tsv", data);
+    CHECK(!unlink(path));
+
     /* English: no key, an empty key, a code that isn't one, a language there's no file for. */
     file("q2-lang-xx.tsv", "#", 1);
     static const char *const english[] = {"", "[Q2POD]\nLANG=\n", "[Q2POD]\nLANG=../vi\n", "[SYSSET]\nLANG=xx\n",
