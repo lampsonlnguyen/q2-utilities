@@ -8,6 +8,45 @@ If the helper rejects an expired or revoked refresh grant, the Q2 shows **Not Co
 
 References: https://developers.google.com/identity/protocols/oauth2/web-server and https://developers.google.com/identity/protocols/oauth2/limited-input-device
 
+## Running the helper
+
+In Google Cloud, in one project:
+
+- Enable the Google Calendar API. Without it, a Q2 connects but never syncs.
+- Create an OAuth client of the type "Web application". Its authorized redirect URI is the helper's address with `/callback` at the end, such as `https://calendar.example.org/callback`.
+- While the publishing status is "Testing", only the test users listed there can sign in, and [Google ends each connection after seven days](https://support.google.com/cloud/answer/15549945).
+
+On the server, the helper needs Python 3.10 or newer (on Debian and Ubuntu also the package `python3-venv`) and these environment variables:
+
+| Variable | Value |
+| --- | --- |
+| `PUBLIC_BASE_URL` | The helper's address on the internet, such as `https://calendar.example.org`. |
+| `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET` | From the OAuth client. |
+| `CALENDAR_DB` | The file with the connected Q2s, somewhere it survives an update. If this is not set: `calendar-sessions.sqlite3` in the folder the helper is started from. |
+
+For example, with gunicorn behind an HTTPS proxy on the same computer:
+
+```sh
+cd tools/calendar_helper
+python3 -m venv venv
+venv/bin/pip install -r requirements.txt gunicorn
+venv/bin/gunicorn --workers 1 --threads 8 --bind 127.0.0.1:5000 app:app
+```
+
+**Run one process, and one copy of the helper.** It keeps the sign-ins that are under way in memory, and a second process does not know them. With more than one, a Q2 that has just shown its link can go back to **Not Connected**, the link can fail, and **Disconnect** during a sign-in can leave the helper with a Google token that is still valid. Use more threads instead.
+
+Restarting the helper ends the sign-ins under way. Connected Q2s stay connected.
+
+## The helper's address on the Q2
+
+Put the address in a file named `calendar-server.txt` in the app's folder on the card. That is `.q2/apps/utilities/` or `.utilities/`, whichever has `q2-utilities` in it. The file has one line:
+
+```text
+https://calendar.example.org
+```
+
+It has to begin with `https://` in small letters, with no space before or after the address. Save it as plain text in UTF-8, not UTF-16 or "UTF-8 with BOM". Calendar reads it each time it is opened. If the file is missing or the address is wrong, **Connect Google Calendar** shows no link. It says **Unavailable**, and with a wrong address **Not Connected** again a few seconds later.
+
 ## The helper's certificate
 
 The Q2 checks the helper's certificate against the firmware's own list, `/etc/scrobble-ca.pem`, which is short: Let's Encrypt (ISRG Root X1 and X2), Google Trust Services (GTS Root R1, R3 and R4), Sectigo (USERTrust ECC and Public Server Authentication Root E46) and DigiCert (Global Root G2), as of December 2026. With a certificate from anyone else, or one you signed yourself, the Q2 shows **Unavailable**. Let the HTTPS proxy offer TLS 1.2 or 1.3; older versions are retired.
