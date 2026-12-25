@@ -2,10 +2,10 @@ name: Page pictures
 
 # Which of the tools' pages a pull request makes look different, for whoever reviews it. A difference is not an error, and
 # nothing waits for this. A note on the first changed line, under Files changed, names the pages; the run's own page has the list
-# with themes, and its artifact the pictures: main left, pull request right.
+# with themes, and a link to the pictures: main left, pull request right.
 on:
   pull_request:
-    paths: ['src/**', 'lang/**', 'tests/page_pictures.*', '.github/workflows/page-pictures.yml']
+    paths: ['src/**', 'lang/**', 'tools/gen_worldclock.py', 'tests/page_pictures.*', '.github/workflows/page-pictures.yml']
 
 permissions:
   contents: read
@@ -29,20 +29,29 @@ jobs:
             cc -O2 -std=gnu11 -DSCREENS="$screens" -I"$1/src" -o "$1/pictures" "$2/tests/page_pictures.c" "$1"/src/{look,worldclock,extra_tools,currency,q2_lang}.c -lm
           }
           # The same program for both, or main's own when this one needs something that is new here.
-          if draws . . && { draws "$main" . || draws "$main" "$main"; } &&
-             python3 tests/page_pictures.py "$main/pictures" ./pictures "$RUNNER_TEMP/pages" > "$RUNNER_TEMP/list.md"; then
-            tee -a "$GITHUB_STEP_SUMMARY" < "$RUNNER_TEMP/list.md"
-            # The first changed line of src/, or of any other text: file=...,line=...,
-            at=$({ git diff -U0 HEAD^1 HEAD src; git diff -U0 HEAD^1 HEAD; } | awk '
-              /^\+\+\+ / { file = /^\+\+\+ b\// ? substr($0, 7) : "" }
-              /^@@ / && file { split(substr($3, 2), n, ","); print "file=" file ",line=" (n[1] ? n[1] : 1) ","; exit }')
-            says=$(sed -n '1s/## //p; s/^| \([^|]*\) | [0-9]* | .*/\1/p' "$RUNNER_TEMP/list.md" | paste -sd '~' | sed 's/~/%0A/g')
-            echo "::notice ${at}title=Page pictures::$says"
-          else
+          if ! { draws . . && { draws "$main" . || draws "$main" "$main"; } &&
+                 python3 tests/page_pictures.py "$main/pictures" ./pictures "$RUNNER_TEMP/page-pictures.html" > "$RUNNER_TEMP/list.md"; }; then
+            rm -f "$RUNNER_TEMP/list.md"
             echo "::warning::The pages could not be compared: see the log. tests/page_pictures.c may have to follow a change in src/app.h."
           fi
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        id: pictures
+        continue-on-error: true # the list is worth having without them
         with:
-          name: page-pictures
-          path: ${{ runner.temp }}/pages/*.png
+          path: ${{ runner.temp }}/page-pictures.html
+          archive: false # not zipped, so the browser shows it
           if-no-files-found: ignore
+      - name: Say which
+        env:
+          PICTURES: ${{ steps.pictures.outputs.artifact-url }}
+        run: |
+          list=$RUNNER_TEMP/list.md
+          [ -f "$list" ] || exit 0
+          { cat "$list"; [ -z "$PICTURES" ] || printf '\n**[See the pictures](%s)** (only when signed in to GitHub)\n' "$PICTURES"; } | tee -a "$GITHUB_STEP_SUMMARY"
+          # The first changed line of src/, or of any other text: file=...,line=...,
+          at=$({ git diff -U0 HEAD^1 HEAD src; git diff -U0 HEAD^1 HEAD; } | awk '
+            /^\+\+\+ / { file = /^\+\+\+ b\// ? substr($0, 7) : "" }
+            /^@@ / && file { split(substr($3, 2), n, ","); print "file=" file ",line=" (n[1] ? n[1] : 1) ","; exit }')
+          says=$({ sed -n '1s/## //p' "$list"; echo "$PICTURES"
+            sed -n 's/^| \([^|]*\) | [0-9]* | .*/\1/p' "$list" | awk 'NR <= 20; END { if (NR > 20) print "and " NR - 20 " more" }'; } | grep . | paste -sd '~' | sed 's/~/%0A/g')
+          echo "::notice ${at}title=Page pictures::$says"
