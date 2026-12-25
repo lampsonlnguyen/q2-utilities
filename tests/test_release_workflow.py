@@ -203,6 +203,7 @@ class BuildJob(unittest.TestCase):
     def test_no_python_package_is_installed_where_the_zip_is_built(self):
         self.assertEqual([name for name, job in self.jobs.items() if "upload-artifact@" in job], ["build"])
         self.assertNotRegex(self.jobs["build"], r"\bpip3?\b|\bvenv\b|python3-venv")
+        self.assertIn("\n    cache-mode: none\n", self.jobs["calendar-helper"])
 
     def test_the_helper_is_tested_before_and_stops_the_build(self):
         self.assertRegex(self.jobs["calendar-helper"], r'pip" install -r tools/calendar_helper/requirements\.txt')

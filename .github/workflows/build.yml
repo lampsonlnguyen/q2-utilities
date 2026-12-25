@@ -12,9 +12,10 @@ permissions:
 
 jobs:
   # With the newest packages from PyPI, as a new helper gets them. In a job of its own that is over before the build
-  # starts: what they run never shares a machine with the ZIP that is released.
+  # starts: what they run never shares a machine with the ZIP that is released, nor the cache its libraries come from.
   calendar-helper:
     runs-on: ubuntu-24.04
+    cache-mode: none
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - name: Install Python
