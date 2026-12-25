@@ -446,6 +446,11 @@ static void test_engineering(void) {
         }
     }
     press(&s,TOOL_ENGINEERING,13,1,0); assert(e->mode==2);
+    /* A resistor is one that can be bought: the E24 values of IEC 60063, from 1 ohm. */
+    static const double sold[]={1,1.1,1.2,1.3,1.5,1.6,1.8,2,2.2,2.4,2.7,3,3.3,3.6,3.9,4.3,4.7,5.1,5.6,6.2,6.8,7.5,8.2,9.1,10,11};
+    press(&s,TOOL_ENGINEERING,10,1,0);
+    extra_adjust(&s,TOOL_ENGINEERING,0,-10000);
+    for(unsigned i=0;i<sizeof sold/sizeof *sold;++i,extra_adjust(&s,TOOL_ENGINEERING,0,1)) assert(near(engineering_value(e,0),sold[i]));
 }
 
 /* 0-9 A-F digits; & | ^ ~ < > + - * / and =; c clears, d deletes, b changes the base. */

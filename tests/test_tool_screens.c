@@ -416,6 +416,40 @@ static void pin(const char *name)
     for (app.wc_map = 0; strcmp(pinned()->name, name); ++app.wc_map) assert(app.wc_map < WC_MAP_COUNT - 1);
     app.wc_selected = WC_MAP_ORDER[app.wc_map];
 }
+static uint32_t colour_at(int x, int y) { return pixels[x * HEIGHT + HEIGHT - 1 - y] & 0xffffff; }
+/* The land on the map is where it is on Earth: the bays are sea, and what is between them is not. */
+static void check_land(void)
+{
+    static const struct { int lon, lat; bool land; } places[] = {
+        {-100, 45, true}, {-93, 25, false}, {-60, -10, true}, {-35, 10, false}, {20, 10, true}, {2, -2, false}, {47, 24, true},
+        {65, 14, false}, {78, 20, true}, {88, 14, false}, {101, 25, true}, {100, 63, true}, {134, -25, true}, {130, -38, false}, {-40, 72, true}, {80, -25, false},
+    };
+    open_tool(WC_MAP);
+    draw();
+    for (unsigned i = 0; i < sizeof places / sizeof *places; ++i)
+        if ((colour_at(map_px(places[i].lon), map_py(places[i].lat)) != LOOK.page) != places[i].land) {
+            fprintf(stderr, "%d, %d: %06x\n", places[i].lon, places[i].lat, colour_at(map_px(places[i].lon), map_py(places[i].lat)));
+            assert(!"land or sea");
+        }
+}
+/* While a key's letters can still be changed they stand above the keyboard, the one in the text lit. */
+static void check_letters(void)
+{
+    static const int keys[] = { T9_COMMA, T9_ABC, T9_DEF, T9_GHI, T9_JKL, T9_MNO, T9_PQRS, T9_TUV, T9_WXYZ, T9_STOPS };
+    open_tool(EDIT_TASK);
+    for (unsigned i = 0; i < sizeof keys / sizeof *keys; ++i) {
+        int x = KB_X + keys[i] % 4 * (KB_W + KB_GAP_X) + KB_W / 2, y = KB_Y + keys[i] / 4 * (KB_H + KB_GAP_Y) + KB_H / 2;
+        tap(x, y);
+        draw();
+        assert(colour_at(36, 68) == LOOK.lit && colour_at(62, 68) != LOOK.lit);
+        tap(x, y);
+        draw();
+        assert(colour_at(36, 68) != LOOK.lit && colour_at(62, 68) == LOOK.lit);
+        now += T9_REPEAT_MS + 1;
+        draw();
+        assert(colour_at(36, 68) == LOOK.page && colour_at(62, 68) == LOOK.page);
+    }
+}
 /* The same moment around the world, worked out by hand; it is Los Angeles' winter, then its summer. */
 static void check_times(void)
 {
@@ -1019,6 +1053,8 @@ int main(void)
     check_map();
     check_map_picture();
     check_times();
+    check_land();
+    check_letters();
     check_rows();
     check_unread();
     check_calendar();
