@@ -100,9 +100,9 @@ Los Angeles, United States, 03:41").
 
 Turn the wheel to move the pin from city to city, west to east, or tap
 the map to jump to the nearest city (tapping the GMT scale picks by
-longitude alone). Press Centre, or tap the info panel, to open that
-city's detail view; press Return to go back to the list, focused on
-the pin's city. The map is drawn from coarse continent outlines in
+longitude alone). Press Centre, or tap the info panel, to add that city
+to the list, or to find it there; press Return to go back to the list
+without adding one. The map is drawn from coarse continent outlines in
 `src/app.c`, not from an image file: the map needs no external artwork, and
 each city carries its latitude, longitude, country, and abbreviation
 in `src/worldclock.c`. The Q2 is a colour screen, so each landmass gets
@@ -136,7 +136,7 @@ For upgrades, overwrite the shipped files without deleting saved data in `.utili
 
 The store derives the app ID `utilities` from this repository name. The ZIP must contain `.utilities/q2app` and `.utilities/q2-utilities`; the native menu service listens on `/tmp/q2-utilities.browse.sock`; full-screen tools use the input socket.
 
-`make check` runs the host checks with a C compiler. It exercises the on-screen touch targets, wheel and Centre navigation, lap and pause timing, a leap-day calendar, to-do persistence, calculator error recovery, and World Clock navigation plus its DST transitions (US/EU spring-forward and fall-back, Sydney/Auckland reversed seasons, leap-day rollover, half-hour Mumbai) and the world map picker (longitude order, nearest-city taps including across the date line, wheel to Tokyo, Centre to its detail view, Return back to the list).
+`make check` runs the host checks with a C compiler. It exercises the on-screen touch targets, wheel and Centre navigation, lap and pause timing, a leap-day calendar, to-do persistence, calculator error recovery, and World Clock navigation plus its DST transitions (US/EU spring-forward and fall-back, Sydney/Auckland reversed seasons, leap-day rollover, half-hour Mumbai) and the world map picker (longitude order, nearest-city taps including across the date line, Centre adding the city to the list, its detail view, Return back to the list).
 
 ## Credits
 

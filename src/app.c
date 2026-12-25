@@ -1169,8 +1169,8 @@ static void confirm_input(struct app *app, const char *message, int64_t now)
 /* World map picker input: the wheel steps the pin west to east through
  * the cities in longitude order (wc_map is a WC_MAP_ORDER position).
  * A tap on the map moves the pin to the nearest city, a tap on the GMT
- * strip below it picks by longitude alone, and a tap on the info panel
- * (or Centre) opens that city's detail view. Return goes back to the
+ * strip below it picks by longitude alone. Return goes back to the list;
+ * a tap on the info panel (or Centre) adds the city, if it is new, to the
  * list, focused on the pin's city. */
 /* The place in the middle of a pixel. Without fractions a finger on Vienna's pin picked Prague. */
 static double map_lon(int x)
