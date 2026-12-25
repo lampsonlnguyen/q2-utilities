@@ -17,6 +17,7 @@
 #include <signal.h>
 #include <stdio.h>
 #include <string.h>
+#include <sys/prctl.h>
 #include <sys/socket.h>
 #include <sys/time.h>
 #include <sys/un.h>
@@ -169,8 +170,10 @@ static int ffmpeg(char *const args[], char *log, size_t size)
     if(log && size) log[0]=0;
     int pipefd[2];
     if(pipe(pipefd)) return -1;
-    pid_t child=fork();
+    pid_t parent=getpid(), child=fork();
     if(child==0) {
+        /* A tool that Q2 Pod kills takes it along: it would hold the card until the song is over. */
+        if(prctl(PR_SET_PDEATHSIG,SIGKILL,0,0,0) || getppid()!=parent) _exit(126);
         close(pipefd[0]);
         dup2(pipefd[1],STDERR_FILENO);
         close(pipefd[1]);
@@ -362,10 +365,10 @@ bool ringtone_load(struct app *app,const char *context)
     if(app->clip_start>duration-app->clip_length) app->clip_start=duration-app->clip_length;
     /* Downsample on-device to 1 kHz mono PCM; stream into 320 peak bins.
      * /tmp is RAM: -fs stops at 16 MB, after 2 h 13 min; later bars stay empty. */
-    char raw[80];
-    snprintf(raw,sizeof raw,"/tmp/q2-utilities-wave.%ld.raw",(long)getpid());
+    /* One name for all: what an editor that was killed left there is written over, and removed. */
+    char raw[]="/tmp/q2-utilities-wave.raw";
     char *args[]={"ffmpeg","-nostdin","-v","error","-y","-i",song,
-        "-map","0:a:0","-vn","-ac","1","-ar","1000","-fs","16000000","-f","s16le",(char *)raw,NULL};
+        "-map","0:a:0","-vn","-ac","1","-ar","1000","-fs","16000000","-f","s16le",raw,NULL};
     if(ffmpeg(args,NULL,0)!=0) { unlink(raw); app->clip_status=-1; return true; }
     FILE *f=fopen(raw,"rb");
     if(f) {
