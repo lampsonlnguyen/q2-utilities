@@ -2998,7 +2998,7 @@ static void draw_clip(struct app *app,uint32_t *pixels,unsigned stride)
         plot(pixels,stride,x+15,y+87,x+15>=left&&x+15<right?LOOK.lit:LOOK.rest,round_alpha(x,y,345,112,12));
     if(app->clip_wave_ready) {
         for(int i=0;i<75;i++) {
-            int x=27+i*321/75;
+            int x=16+i*345/75; /* the part's scale: a sound is drawn where it is chosen */
             unsigned peak=0;
             int first=i*320/75,last=(i+1)*320/75;
             for(int j=first;j<last;j++) if(app->clip_wave[j]>peak) peak=app->clip_wave[j];
