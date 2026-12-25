@@ -97,6 +97,7 @@ void extra_init(ExtraTools *s, const char *task_path) {
         s->counter.load_failed=ferror(f)!=0;
         fclose(f);
         if(count==4 && extra==EOF)memcpy(s->counter.values,v,sizeof v);
+        else if(count || extra!=EOF)s->counter.load_failed=true; /* not empty, so there is something the next press must not write over */
     } else if(s->counter.path[0]) s->counter.load_failed=errno!=ENOENT;
 }
 void extra_enter(ExtraTools *s, ToolKind kind, int64_t now) {
