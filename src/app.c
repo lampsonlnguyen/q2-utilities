@@ -2007,7 +2007,7 @@ static void popup_text(uint32_t *pixels, unsigned stride, enum role role, int x,
 
 static void draw_popup(const struct app *app, uint32_t *pixels, unsigned stride)
 {
-    static const char *const titled[] = {"", "Delete Task?", "Disconnect?", "Reset Counter?", "Remove Saved City"};
+    static const char *const titled[] = {"", "Delete Task?", "Disconnect?", "Reset Counter?", "Remove Saved City?"};
     static const char *const acts[] = {"", "Delete", "Disconnect", "Reset", "Delete"};
     const char *title = titled[app->confirm];
     const char *rows[POP_ROWS] = {"Cancel", acts[app->confirm]};
