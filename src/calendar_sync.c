@@ -93,7 +93,9 @@ int calendar_operation_start(enum calendar_operation op,const char *base, const 
     if(curl_global_init(CURL_GLOBAL_DEFAULT)!=CURLE_OK) return 0;
     operation=op;
     if(op==CAL_OP_PAIR) pairing_url[0]=0;
-    strcpy(base_url,base);
+    /* As it comes from a computer: maybe with a text editor's mark before it, or a space after it. */
+    strcpy(base_url,base+(strncmp(base,"\xef\xbb\xbf",3) ? 0 : 3));
+    base_url[strcspn(base_url," \t")]=0;
     memset(credential,0,sizeof credential);
     strcpy(cache_path,cache);
     result=CAL_SYNC_BUSY;

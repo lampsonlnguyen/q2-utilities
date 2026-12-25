@@ -367,6 +367,23 @@ static void check_disconnect(void)
     }
 }
 
+/* The helper's address as it was typed on a computer. */
+static void check_address(void)
+{
+    static const char *const same[] = { BASE, BASE " ", BASE "\t", "\xef\xbb\xbf" BASE, "\xef\xbb\xbf" BASE " \t " };
+    for (unsigned i = 0; i < sizeof same / sizeof *same; ++i) {
+        given(DEVICE);
+        asked[0] = 0;
+        assert(calendar_sync_start(same[i], CACHE) && ended() == CAL_SYNC_OK && !strcmp(asked, "/events-native ") && holds_only(NEW));
+    }
+    static const char *const kept[] = { "https://helper.example/q2/calendar", "https://helper.example/", "\xef\xbb", "x", "" };
+    installed = 0; /* nothing is asked */
+    for (unsigned i = 0; i < sizeof kept / sizeof *kept; ++i) {
+        assert(calendar_sync_start(kept[i], CACHE) && ended() != CAL_SYNC_BUSY && !strcmp(base_url, kept[i]));
+    }
+    assert(calendar_sync_start("\xef\xbb\xbf ", CACHE) && ended() != CAL_SYNC_BUSY && !*base_url);
+}
+
 int main(void)
 {
     assert(!system("rm -rf " ROOT " && mkdir -p " ROOT));
@@ -375,6 +392,7 @@ int main(void)
     check_pairing();
     check_start();
     check_disconnect();
+    check_address();
     puts("Calendar worker checks passed");
     return 0;
 }
