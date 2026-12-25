@@ -155,12 +155,13 @@ static void check_files(void)
     struct stat st;
     assert(!stat(ROOT "/rates", &st));
     CurrencyRates kept = in;
-    for (off_t size = st.st_size; size >= 0; size -= 7) { /* written halfway */
-        assert(!truncate(ROOT "/rates", size));
-        if (!currency_load(ROOT "/rates", &in)) assert(!memcmp(&kept, &in, sizeof in));
-        for (int i = 0; i < currency_count(); ++i) assert(!in.rate[i] || in.rate[i] == kept.rate[i]); /* no half of a number */
-        in = kept;
-    }
+    for (off_t size = st.st_size; size >= 0; size -= 7)
+        for (int zeros = 0; zeros < 2; ++zeros) { /* written halfway: the rest is missing, or zeros */
+            assert(!truncate(ROOT "/rates", zeros ? st.st_size : size));
+            if (!currency_load(ROOT "/rates", &in)) assert(!memcmp(&kept, &in, sizeof in));
+            for (int i = 0; i < currency_count(); ++i) assert(!in.rate[i] || in.rate[i] == kept.rate[i]); /* no half of a number */
+            in = kept;
+        }
     assert(!currency_load(ROOT "/rates", &in));
     assert(!currency_pair_load(ROOT "/pair", &from, &to) && from == 7);
     assert(currency_pair_save(ROOT "/pair", 5, 0) && currency_pair_load(ROOT "/pair", &from, &to) && from == 5 && to == 0);
