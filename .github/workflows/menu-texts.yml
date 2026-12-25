@@ -1,0 +1,41 @@
+name: Menu texts
+
+# What a pull request makes the menu and Weather say, for whoever reviews it. Q2 Pod draws these pages, so their words are
+# compared, not pictures. A difference is not an error, and nothing waits for this. A note on the first changed line, under
+# Files changed, counts the rows; the run's own page lists them.
+on:
+  pull_request:
+    paths: ['src/**', 'lang/**', 'tests/menu_texts.py', '.github/workflows/menu-texts.yml']
+
+permissions:
+  contents: read
+
+jobs:
+  compare:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 2 # the pull request merged into main, and main itself
+      - run: sudo apt-get update && sudo apt-get install -y gcc make libcurl4-openssl-dev
+      - name: Read and compare
+        run: |
+          main=$RUNNER_TEMP/main
+          git worktree add --detach "$main" HEAD^1
+          reads() { # <the app's folder> <the file for its texts>
+            make -C "$1" build/host/utilities-menu build/host/weather-integrated &&
+            python3 tests/menu_texts.py "$1/build/host/utilities-menu" "$1/build/host/weather-integrated" "$1/lang" > "$2"
+          }
+          if reads "$main" "$RUNNER_TEMP/before" && reads . "$RUNNER_TEMP/after"; then
+            diff -U0 "$RUNNER_TEMP/before" "$RUNNER_TEMP/after" | grep '^[-+][a-z]' > "$RUNNER_TEMP/rows" || true
+            says="The menu and Weather: $(grep -c '^-' "$RUNNER_TEMP/rows" || true) rows gone, $(grep -c '^+' "$RUNNER_TEMP/rows" || true) new, of $(wc -l < "$RUNNER_TEMP/after") in all languages"
+            { echo "## $says"; echo '```diff'; cat "$RUNNER_TEMP/rows"; echo '```'; } | tee -a "$GITHUB_STEP_SUMMARY"
+            # The first changed line of src/, or of any other text: file=...,line=...,
+            at=$({ git diff -U0 HEAD^1 HEAD src; git diff -U0 HEAD^1 HEAD; } | awk '
+              /^\+\+\+ / { file = /^\+\+\+ b\// ? substr($0, 7) : "" }
+              /^@@ / && file { split(substr($3, 2), n, ","); print "file=" file ",line=" (n[1] ? n[1] : 1) ","; exit }')
+            echo "::notice ${at}title=Menu texts::$says"
+          else
+            echo "::warning::The menus could not be compared: see the log."
+          fi
