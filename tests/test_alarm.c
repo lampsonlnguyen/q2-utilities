@@ -66,8 +66,10 @@ static int card_closedir(DIR *d)
     free(names);
     return closedir(d);
 }
+static int lookups;
 static char *card_realpath(const char *path, char *out)
 {
+    ++lookups;
     char real[PATH_MAX];
     if (!realpath(at(path), real)) return NULL;
     size_t n = strlen(root);
@@ -501,6 +503,12 @@ static void check_songs(void)
             assert(is(line, want));
         }
         assert(songs == (pages < 3 ? 48 * pages : 97) && !strcmp(cursor, pages == 1 ? "47.mp3" : pages == 2 ? "95.mp3" : ""));
+    }
+    /* The folder, what is on the page and one that shows there is more: not each of its files. Backwards, each song may be on the page. */
+    for (order = 0; order < 2; ++order) {
+        lookups = 0;
+        page("folder", MUSIC "/Many", "");
+        assert(lookups == (order ? 1 + 97 : 1 + 48 + 1));
     }
     for (int i = 95; i < 97; ++i) { /* exactly a page more: no empty third page */
         snprintf(path, sizeof path, MUSIC "/Many/%02d.mp3", i);
