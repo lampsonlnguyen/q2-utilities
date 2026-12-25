@@ -298,6 +298,16 @@ static void check_clip(void)
     app.clip_wave_ready = true;
     for (int i = 0; i < 320; ++i) app.clip_wave[i] = (unsigned char)(i * 7);
     assert(hides("No waveform"));
+    /* A loud moment is drawn where a finger chooses it: the 320 values and the part have one scale. */
+    for (int loud = 12; loud < 320; ++loud) {
+        clip_at(0, 5, 3200);
+        memset(app.clip_wave, 0, sizeof app.clip_wave);
+        app.clip_wave[loud] = 255;
+        draw();
+        int x = 30;
+        while (x < WIDTH && (pixels[x * HEIGHT + HEIGHT - 1 - 102] & 0xffffff) != LOOK.quiet) ++x; /* only the tall bar is that high */
+        assert(fabs(x + 1 - (15 + 345 * (loud + .5) / 320)) <= 4);
+    }
     app.clip_wave_ready = false;
     app.clip_status = 0;
     assert(shows("No waveform"));
