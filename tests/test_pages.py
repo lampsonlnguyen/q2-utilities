@@ -77,7 +77,7 @@ def wifi_blame(binary):
             assert rows[2][3] == "Saved City \u00b7 " + want, (state, rows[2][3])
         finally:
             app.terminate()
-            app.wait(timeout=5)
+            assert app.wait(timeout=5) == 0, app.returncode
     assert log.read_bytes().count(b"Weather worker started") == 2
 
 
@@ -152,7 +152,7 @@ def main(binary):
         assert b"Browse request" not in diagnostics and b"Browse reply" not in diagnostics
     finally:
         app.terminate()
-        app.wait(timeout=5)
+        assert app.wait(timeout=5) == 0, app.returncode
     wifi_blame(binary)
     migration(binary)
     print("Weather card app pages passed")
@@ -188,7 +188,7 @@ def migration(binary):
                 assert not (new / "manual-home").exists()
             finally:
                 app.terminate()
-                app.wait(timeout=5)
+                assert app.wait(timeout=5) == 0, app.returncode
 
 
 def firmware_ask(sock, *args):
@@ -264,7 +264,8 @@ def integration(menu_binary, helper_binary):
             assert firmware_ask(sock, "wx-settings")[2][0][3] == "Fahrenheit"
         finally:
             app.terminate()
-            app.wait(timeout=5)
+            assert app.wait(timeout=5) == 0, app.returncode
+        assert b"exited (1)" not in log.read_bytes()  # nor did a Weather program of its own end with a sanitizer's report
         # The start script could not copy the files of the app's old folder: every page says so, nothing
         # is started that could save, and the service ends, so that Q2 Pod's Retry copies again.
         (data / "state").unlink()

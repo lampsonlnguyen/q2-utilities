@@ -115,7 +115,11 @@ class PlayerAndHelper(unittest.TestCase):
     def start(self, authorities):
         self.player = subprocess.Popen([PLAYER, helper.BASE, self.cache], stdin=subprocess.PIPE, stdout=subprocess.PIPE, text=True,
                                        env={**os.environ, "HELPER_CA": str(authorities), "no_proxy": "localhost"})
-        self.addCleanup(self.player.communicate)
+        self.addCleanup(self.stop, self.player)
+
+    def stop(self, player):
+        player.communicate()
+        self.assertEqual(player.returncode, 0)
 
     def press(self, button):
         self.player.stdin.write(button + "\n")
