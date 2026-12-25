@@ -272,7 +272,7 @@ static void check_pages(void)
     assert(shows(page("settings", "", NULL), "action\twx-refresh\tUpdate Now\tNot yet\t") && !strstr(page("settings", "", NULL), "Remove Saved City"));
     refresh();
     assert(rt.error == WEATHER_GEO && !calls);
-    assert(shows(page("menu", "", NULL), "\tMy Location\tChoose your Home City\t0\t") && shows(page("settings", "", NULL), "info\t\tLast update failed\t"));
+    assert(shows(page("menu", "", NULL), "\tMy Location\tChoose your Home City\t0\t") && shows(page("settings", "", NULL), "info\t\tLast update failed\t.q2/apps/utilities/weather/weather.log\t"));
     wifi(0);
     assert(shows(page("settings", "", NULL), "info\t\tWi-Fi is off\tWeather shows what it last got\t"));
 
