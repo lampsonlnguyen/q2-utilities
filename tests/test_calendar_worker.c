@@ -16,6 +16,7 @@
 #include <sys/socket.h>
 #include <sys/stat.h>
 #include <sys/un.h>
+#include <sys/wait.h>
 #include <time.h>
 #include <unistd.h>
 #include "calendar_http.h"
@@ -322,6 +323,22 @@ static void check_start(void)
     calendar_sync_stop();
     hangs_ms = 0;
     assert(!*vault && holds_only(NULL) && !curl_users && !active);
+    /* Where the helper takes longer than Q2 Pod waits for the tool, at least no events stay on the card. */
+    given(DEVICE);
+    int status;
+    pid_t tool = fork();
+    if (!tool) {
+        hangs_ms = 6000;
+        assert(calendar_operation_start(CAL_OP_DISCONNECT, BASE, CACHE));
+        alarm(3);
+        calendar_sync_stop();
+        _exit(0);
+    }
+    assert(waitpid(tool, &status, 0) == tool && WIFSIGNALED(status) && WTERMSIG(status) == SIGALRM && holds_only(NULL));
+    /* On an open page a Disconnect that fails keeps them, as the Q2 is still connected. */
+    given(DEVICE);
+    disconnect_code = 502;
+    assert(does(CAL_OP_DISCONNECT, "/disconnect ") == CAL_SYNC_ERROR && holds_only(OLD));
 }
 
 /* Disconnect does not wait for what is under way, and leaving the app at once does not lose it. */
