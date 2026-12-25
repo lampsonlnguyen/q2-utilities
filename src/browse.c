@@ -529,10 +529,13 @@ static void folder(FILE *out,const char *id,const char *path,const char *cursor)
         if(e->d_name[0]=='.'||strcmp(e->d_name,cursor)<=0||strpbrk(e->d_name,"\r\n\t")) continue;
         char full[PATH_SIZE];
         if(snprintf(full,sizeof full,"%s/%s",path,e->d_name)>=(int)sizeof full) continue;
-        bool dir=valid_path(full,true);
-        if(!dir&&!valid_path(full,false)) continue;
         unsigned i=0;
         while(i<n&&strcmp(entries[i].name,e->d_name)<0) i++;
+        /* Each look at a file can make the card read the folder from its start, and the alarm waits meanwhile: none for
+         * what comes after this page, or is no song by its name. */
+        if((i>=48&&more)||(e->d_type==DT_REG&&!audio_file(e->d_name))) continue;
+        bool dir=e->d_type!=DT_REG&&valid_path(full,true);
+        if(!dir&&!valid_path(full,false)) continue;
         if(i>=48) { more=true; continue; }
         if(n==48) more=true; else n++;
         memmove(entries+i+1,entries+i,(n-i-1)*sizeof entries[0]);
