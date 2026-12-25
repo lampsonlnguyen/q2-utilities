@@ -2489,12 +2489,17 @@ static void draw_world_clock_map(struct app *app, uint32_t *pixels, unsigned str
     };
     for (unsigned i = 0; i < sizeof polys / sizeof polys[0]; ++i)
         fill_poly(pixels, stride, polys[i].pts, polys[i].n, polys[i].color);
+    /* Antarctica is south of the map: no dots there, and its pin stands on the map's edge, not on the scale below. */
     for (int i = 0; i < WC_CITY_COUNT; ++i)
-        fill(pixels, stride, map_px(WC_CITIES[i].lon) - 1, map_py(WC_CITIES[i].lat) - 1,
-             3, 3, LOOK.ink);
-    disc(pixels, stride, map_px(city->lon), map_py(city->lat), 6, LOOK.page);
-    disc(pixels, stride, map_px(city->lon), map_py(city->lat), 5, LOOK.lit);
-    disc(pixels, stride, map_px(city->lon), map_py(city->lat), 2, LOOK.page);
+        if (map_py(WC_CITIES[i].lat) < WC_MAP_Y + WC_MAP_H)
+            fill(pixels, stride, map_px(WC_CITIES[i].lon) - 1, map_py(WC_CITIES[i].lat) - 1,
+                 3, 3, LOOK.ink);
+    int py = map_py(city->lat);
+    if (py >= WC_MAP_Y + WC_MAP_H)
+        py = WC_MAP_Y + WC_MAP_H - 1;
+    disc(pixels, stride, map_px(city->lon), py, 6, LOOK.page);
+    disc(pixels, stride, map_px(city->lon), py, 5, LOOK.lit);
+    disc(pixels, stride, map_px(city->lon), py, 2, LOOK.page);
     /* GMT strip: a tick every hour, labelled every four hours. */
     for (int k = 0; k <= 24; ++k)
         fill(pixels, stride, WC_MAP_X + k * WC_MAP_W / 24, WC_MAP_STRIP_Y, 1, 6, LOOK.quiet);
