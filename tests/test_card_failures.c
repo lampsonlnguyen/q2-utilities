@@ -258,6 +258,26 @@ static void check_unread(void)
     }
 }
 
+/* Nor are counters of which a part is damaged: the owner can still put them right on a computer. */
+static void check_damaged_counters(void)
+{
+    static const char *const damaged[] = { "120\n45\n9\n", "120\n45\n9\n7x\n", "120\n45\n9\n10000000\n", "120\n45\n9\n-7\n", "120\n45\n9\n7\n8\n", "A\n" };
+    for (unsigned i = 0; i < sizeof damaged / sizeof *damaged; ++i) {
+        size_t size = strlen(damaged[i]);
+        fresh(NULL);
+        put(COUNTERS, damaged[i], size);
+        app_init(&app, TASKS);
+        assert(app.extra.counter.load_failed); /* "Not Loaded" */
+        extra_action(&app.extra, TOOL_COUNTER, 0, 1000, &today);
+        assert(app.extra.counter.save_error && holds(COUNTERS, damaged[i], size, 1));
+    }
+    fresh(NULL);
+    put(COUNTERS, "", 0); /* nothing to lose */
+    app_init(&app, TASKS);
+    extra_action(&app.extra, TOOL_COUNTER, 0, 1000, &today);
+    assert(!app.extra.counter.save_error && holds(COUNTERS, "1\n0\n0\n0\n", 8, 1));
+}
+
 /* A long name wraps between words or, without any, between letters, and says when it is cut. */
 static void check_names(void)
 {
@@ -288,6 +308,7 @@ int main(void)
     check_cities();
     check_counters();
     check_unread();
+    check_damaged_counters();
     check_names();
     puts("Card failure checks passed");
     return 0;

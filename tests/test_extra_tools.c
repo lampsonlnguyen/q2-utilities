@@ -567,7 +567,7 @@ static void test_counters(void) {
     snprintf(tasks,sizeof tasks,"%s/tasks.tsv",dir);
     snprintf(path,sizeof path,"%s/counters.tsv",dir);
     ExtraTools s;
-    /* A damaged file counts as none: no part of it is used. */
+    /* No part of a damaged file is used, and it is not written over. An empty one has nothing to lose. */
     static const struct { const char *text; int ok; } files[]={
         {"1\n2\n3\n4\n",1},{"1 2 3 4",1},{"1\r\n2\r\n3\r\n4\r\n \t",1},{"0\n0\n0\n9999999\n",1},
         {"",0},{"1\n2\n3\n",0},{"1\n2\n3\n4\n5\n",0},{"1\n2\n3\n4x",0},{"1\n2\n3\n-4\n",0},{"1\n2\n3\n10000000\n",0},{"a\n2\n3\n4\n",0}};
@@ -578,7 +578,9 @@ static void test_counters(void) {
         int want[4]={0};
         if(files[i].ok) assert(sscanf(files[i].text,"%d%d%d%d",&want[0],&want[1],&want[2],&want[3])==4);
         assert(!memcmp(s.counter.values,want,sizeof want));
+        assert(s.counter.load_failed==(!files[i].ok && *files[i].text));
     }
+    assert(!unlink(path));
     extra_init(&s,tasks);
     press(&s,TOOL_COUNTER,1,1,0); assert(s.counter.values[0]==0); /* not below zero */
     press(&s,TOOL_COUNTER,13,1,0); assert(s.counter.selected==3);
