@@ -720,6 +720,36 @@ static void check_more(void)
     assert(!round_alpha(-1, 0, 9, 9, 2) && !round_alpha(0, 9, 9, 9, 2) && round_alpha(4, 4, 9, 9, 2) == 255);
 }
 
+/* One hour and one year are not said as several, and in another language it is that language's word. */
+static void check_battery(void)
+{
+    static const struct { int charge, current; const char *shown, *lasts; } known[] = {
+        { 0, 180, "10 mA", "1 hour" }, { 258, 90, "8800 mAh", "1 year" }, { 259, 90, "8900 mAh", "1.02 years" } };
+    open_tool(ENGINEERING);
+    app.extra.engineering.mode = ENG_BATTERY;
+    for (unsigned i = 0; i < sizeof known / sizeof *known; ++i) {
+        app.extra.engineering.at[ENG_BATTERY][0] = known[i].charge;
+        app.extra.engineering.at[ENG_BATTERY][1] = known[i].current;
+        assert(shows(known[i].shown) && shows(known[i].lasts));
+    }
+    static const struct { const char *code, *lasts[4]; } others[] = { /* one hour, 1.1 hours, one year, 1.02 years */
+        { "de", { "1 Std.", "1.1 Std.", "1 J", "1.02 J" } }, { "fr", { "1 h", "1.1 h", "1 an", "1.02 ans" } },
+        { "it", { "1 h", "1.1 h", "1 anno", "1.02 anni" } }, { "pl", { "1 godz.", "1.1 godz.", "1 rok", "1.02 roku" } },
+        { "ro", { "1 or\u0103", "1.1 ore", "1 an", "1.02 ani" } } };
+    static const int at[4][2] = { { 0, 180 }, { 1, 180 }, { 258, 90 }, { 259, 90 } };
+    for (unsigned i = 0; i < sizeof others / sizeof *others; ++i) {
+        char files[200];
+        sprintf(files, "mkdir -p build/host/battery && printf '[Q2POD]\\nLANG=%s\\n' > build/host/battery/config.ini && echo '#' > build/host/battery/q2-lang-%s.tsv",
+                others[i].code, others[i].code);
+        assert(!system(files) && q2l_init("build/host/battery", "lang"));
+        for (int k = 0; k < 4; ++k) {
+            memcpy(app.extra.engineering.at[ENG_BATTERY], at[k], sizeof at[k]);
+            assert(shows(others[i].lasts[k]));
+        }
+    }
+    assert(!q2l_init("build/host/no-such-folder", "lang"));
+}
+
 /* Exactly where a button, a handle or a part of the map ends. */
 static void check_edges(void)
 {
@@ -926,6 +956,7 @@ int main(void)
     check_calendar();
     check_cards();
     check_more();
+    check_battery();
     check_edges();
     check_currency();
     check_anything();
