@@ -11,6 +11,7 @@ import os
 import sqlite3
 import sys
 import tempfile
+import threading
 import unittest
 from pathlib import Path
 from unittest import mock
@@ -194,6 +195,77 @@ class HelperTest(unittest.TestCase):
         reply, sent = self.late_callback(disconnect=True)
         self.assertEqual(reply.status_code, 400)
         self.assertEqual(sent, {"token": "late-refresh"})
+
+    def test_no_token_is_lost_whenever_google_answers_a_disconnect(self):
+        """The browser comes back from Google each time Disconnect lets go of the lock, with the token still to be asked
+        for or already on its way."""
+        real = helper.lock
+
+        class Lock:
+            """The helper's own, but something happens right after it was released for the nth time."""
+            def __init__(self, turn, happens):
+                self.turn, self.happens = turn, happens
+
+            def __enter__(self):
+                real.acquire()
+
+            def __exit__(self, *_):
+                real.release()
+                self.turn -= 1
+                if self.turn == 0:
+                    self.happens()
+
+        for turn, asked in ((1, False), (2, False), (1, True), (2, True)):
+            with self.subTest(turn=turn, asked=asked):
+                data = self.client.post("/pair").get_json()
+                state = parse_qs(urlparse(self.client.get(data["url"]).location).query)["state"][0]
+                issued, revoked, pages, left = [], [], [], []
+                paused, done = threading.Event(), threading.Event()
+
+                def callback():
+                    pages.append(self.client.get("/callback", query_string={"state": state, "code": "c"}).status_code)
+                    done.set()
+
+                def disconnect():
+                    left.append(self.client.post("/disconnect", headers=bearer(data["device"])).status_code)
+
+                def pause():
+                    paused.set()
+                    done.wait(10)
+
+                player = threading.Thread(target=disconnect)
+
+                def provider(url, **kwargs):
+                    if url.endswith("/revoke"):
+                        revoked.append(kwargs["data"]["token"])
+                        return Reply()
+                    if asked:
+                        helper.lock = Lock(turn, pause)
+                        player.start()
+                        self.assertTrue(paused.wait(10))
+                    issued.append("late")
+                    return Reply(body={"refresh_token": "late"})
+
+                try:
+                    with mock.patch.object(helper.requests, "post", side_effect=provider):
+                        if asked:
+                            callback()
+                            player.join(10)
+                        else:
+                            helper.lock = Lock(turn, callback)
+                            disconnect()
+                finally:
+                    helper.lock = real
+                self.assertEqual((left, pages), ([200], [400]))  # neither the Q2 nor the browser says "connected"
+                self.assertEqual(revoked, issued)
+                self.assertEqual(issued, ["late"] if asked else [])
+                self.assertIsNone(helper.session_get(data["device"]))
+
+    def test_disconnect_leaves_the_pairing_of_another_q2(self):
+        ours, other = (self.client.post("/pair").get_json()["device"] for _ in range(2))
+        self.assertEqual(self.client.post("/disconnect", headers=bearer(ours)).status_code, 200)
+        self.assertEqual(self.client.get("/status", headers=bearer(ours)).status_code, 401)
+        self.assertEqual(self.client.get("/status", headers=bearer(other)).get_json(), {"status": "pending"})
 
     def test_expiry_during_exchange_revokes_the_late_refresh_token(self):
         reply, sent = self.late_callback()
