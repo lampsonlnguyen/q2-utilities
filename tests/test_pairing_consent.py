@@ -4,6 +4,8 @@
 A pairing link can be sent to anyone, and whoever finishes it gives the sender's Q2 their calendar. So a person is
 asked first, and only the browser that said yes can finish. Needs Flask and requests, skips without them, and never
 contacts Google."""
+import base64
+import hashlib
 import importlib.util
 import os
 import re
@@ -221,6 +223,73 @@ class PairingConsent(unittest.TestCase):
         self.assertEqual(page.headers.get("X-Frame-Options"), "DENY")
         self.assertIn("frame-ancestors 'none'", page.headers["Content-Security-Policy"])
         self.assertIn("default-src 'none'", page.headers["Content-Security-Policy"])
+
+
+class StrictGoogle:
+    """Google's side of the sign-in, with the rules its documentation has: an address of the client's own, a verifier
+    that fits the challenge (RFC 7636), codes that work once, and a refresh token only for offline access: at the first
+    consent, and again only when the person is asked again."""
+
+    def __init__(self):
+        self.codes, self.agreed_before, self.given = {}, False, []
+
+    def sign_in(self, address):
+        where = urlparse(address)
+        asked = {name: value for name, (value,) in parse_qs(where.query, strict_parsing=True).items()}
+        assert (where.scheme, where.netloc, where.path) == ("https", "accounts.google.com", "/o/oauth2/v2/auth")
+        assert (asked["client_id"], asked["redirect_uri"], asked["response_type"]) == ("client-id", BASE + "/callback", "code")
+        assert asked["code_challenge_method"] == "S256" and re.fullmatch("[A-Za-z0-9_-]{43}", asked["code_challenge"]), asked
+        code = f"code-{len(self.codes)}"
+        self.codes[code] = asked["code_challenge"], asked.get("access_type") == "offline" and (
+            not self.agreed_before or asked.get("prompt") == "consent")
+        self.agreed_before = True
+        return {"state": asked["state"], "code": code}
+
+    def post(self, url, data, **_):
+        assert url == "https://oauth2.googleapis.com/token"
+        challenge, lasting = self.codes.pop(data["code"], (None, False))
+        verifier = data.get("code_verifier", "")
+        fits = base64.urlsafe_b64encode(hashlib.sha256(verifier.encode()).digest()).decode().rstrip("=") == challenge
+        answer = mock.Mock(ok=False, status_code=400)
+        answer.json.return_value = {"error": "invalid_grant"}
+        if (fits and re.fullmatch("[A-Za-z0-9._~-]{43,128}", verifier) and data["grant_type"] == "authorization_code" and
+                (data["client_id"], data["client_secret"], data["redirect_uri"]) == ("client-id", "client-secret", BASE + "/callback")):
+            answer.ok, answer.status_code = True, 200
+            answer.json.return_value = {"access_token": "access", "expires_in": 3599, "token_type": "Bearer"}
+            if lasting:
+                self.given.append(f"refresh-{len(self.given)}")
+                answer.json.return_value["refresh_token"] = self.given[-1]
+        return answer
+
+
+class GoogleRules(unittest.TestCase):
+    def setUp(self):
+        helper.pairs.clear()
+        self.google = StrictGoogle()
+        post = mock.patch.object(helper.requests, "post", self.google.post)
+        post.start()
+        self.addCleanup(post.stop)
+
+    def connect(self, phone):
+        """One Q2's Connect, finished on the phone: the Q2's status, and the query Google sent the phone back with."""
+        q2 = helper.app.test_client()
+        pairing = q2.post("/pair", base_url=BASE).get_json()
+        page = phone.get("/authorize", code=pairing["code"])
+        link = unescape(re.search(r'href="([^"]+)"', page.text).group(1))
+        sent = phone.client.get(link, base_url=BASE, headers=phone.headers)
+        back = self.google.sign_in(sent.headers["Location"])
+        reply = phone.get("/callback", **back)
+        self.assertEqual(reply.status_code, 200, reply.text)
+        status = q2.get("/status", base_url=BASE, headers={"Authorization": "Bearer " + pairing["device"]}).get_json()["status"]
+        return status, back
+
+    def test_every_q2_of_one_account_connects(self):
+        phone = Browser()
+        for count in range(1, 4):       # the second is another Q2, or the same one after Disconnect
+            status, back = self.connect(phone)
+            self.assertEqual((status, len(self.google.given)), ("connected", count))
+            self.assertEqual(phone.get("/callback", **back).status_code, 400)       # the page loaded again
+        self.assertEqual(len(set(self.google.given)), 3)
 
 
 if __name__ == "__main__":
