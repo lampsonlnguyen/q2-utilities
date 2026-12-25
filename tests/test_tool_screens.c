@@ -479,7 +479,7 @@ static void check_times(void)
         sprintf(clock, "%02d%s", hour, strchr(known[i].time, ':'));
         assert(shows(clock) && hides("AM") && hides("PM"));
     }
-    does(DOWN); /* nothing to choose here */
+    does(DOWN); /* one row, and it is chosen */
     tap(180, 200);
     assert(app.screen == WC_DETAIL && !app.focus);
     app.wc_count = 2;
@@ -520,6 +520,39 @@ static void check_rows(void)
         assert(row && strstr(row, known[i].date) && strstr(row, known[i].zone));
         assert(known[i].mark ? strstr(row, known[i].mark) != NULL : !strstr(row, "1 Day"));
     }
+}
+
+/* A city can be taken off the list, after a question, and one that cannot be taken off the card stays. */
+static void check_remove(void)
+{
+    assert(!system("rm -rf build/host/remove && mkdir -p build/host/remove"));
+    app_init(&app, "build/host/remove/tasks.tsv");
+    for (; app.wc_count < 64; ++app.wc_count) app.wc_saved[app.wc_count] = WC_MAP_ORDER[app.wc_count];
+    static const int rows[] = { 1, 0, 61 };
+    for (int i = 0; i < 3; ++i) {
+        int city = app.wc_saved[rows[i]], after = rows[i] + 1 < app.wc_count ? app.wc_saved[rows[i] + 1] : -1;
+        list_open(&app, WORLD_CLOCK, rows[i]);
+        does(CENTRE_PRESS);
+        assert(app.screen == WC_DETAIL && app.wc_selected == city && shows("Remove Saved City"));
+        tap(180, LOOK.list_end - 10);
+        assert(app.confirm == CONFIRM_CITY && !app.confirm_act);
+        does(CENTRE_PRESS); /* Cancel */
+        assert(app.screen == WC_DETAIL && !app.confirm && app.wc_count == 64 - i);
+        does(CENTRE_PRESS); does(DOWN); does(CENTRE_PRESS);
+        assert(app.screen == WORLD_CLOCK && app.wc_count == 63 - i && app.focus == rows[i] && !app.wc_save_failed);
+        assert(after < 0 || app.wc_saved[rows[i]] == after);
+        for (int k = 0; k < app.wc_count; ++k) assert(app.wc_saved[k] != city);
+        int left[64];
+        memcpy(left, app.wc_saved, sizeof left);
+        app_init(&app, "build/host/remove/tasks.tsv");
+        assert(app.wc_count == 63 - i && !memcmp(left, app.wc_saved, (size_t)app.wc_count * sizeof *left));
+    }
+    int left[64];
+    memcpy(left, app.wc_saved, sizeof left);
+    app.task_path = "build/host/no-such-folder/tasks.tsv";
+    list_open(&app, WORLD_CLOCK, 5);
+    does(CENTRE_PRESS); does(CENTRE_PRESS); does(DOWN); does(CENTRE_PRESS);
+    assert(app.screen == WORLD_CLOCK && app.wc_count == 61 && app.focus == 5 && app.wc_save_failed && !memcmp(left, app.wc_saved, 61 * sizeof *left));
 }
 
 /* Cities and counters that could not be read, here links to themselves, are not shown as if there were none. */
@@ -1525,6 +1558,7 @@ int main(void)
     check_timer();
     check_silent_timer();
     check_clip();
+    check_remove();
     check_map();
     check_map_picture();
     check_times();

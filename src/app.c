@@ -277,6 +277,23 @@ static void wc_add(struct app *app)
     list_open(app, WORLD_CLOCK, row);
 }
 
+static void wc_remove(struct app *app)
+{
+    int row = 0;
+    while (row < app->wc_count && app->wc_saved[row] != app->wc_selected) ++row;
+    if (row == app->wc_count) return;
+    int *at = app->wc_saved + row, city = *at;
+    --app->wc_count;
+    memmove(at, at + 1, (size_t)(app->wc_count - row) * sizeof *at);
+    app->wc_save_failed = !wc_save(app);
+    if (app->wc_save_failed) {
+        memmove(at + 1, at, (size_t)(app->wc_count - row) * sizeof *at);
+        *at = city;
+        ++app->wc_count;
+    }
+    list_open(app, WORLD_CLOCK, row);
+}
+
 void app_init(struct app *app, const char *task_path)
 {
     *app = (struct app){ .task_path = task_path, .touch_button = -1, .number = "0",
@@ -778,7 +795,7 @@ static void make_layout(const struct app *app, struct layout *layout)
         break;
     }
     case WC_DETAIL:
-        /* Detail view has no buttons; Return goes back to the list. */
+        button(layout, 0, LOOK.list_end - LOOK.row_h, WIDTH, LOOK.row_h, 0, "Remove Saved City");
         break;
     case WC_MAP:
         /* The map picker has no list buttons; its input is separate. */
@@ -1000,8 +1017,7 @@ static void activate(struct app *app, int code, int64_t now, const struct tm *to
         app->wc_selected = app->wc_saved[code];
         screen(app, WC_DETAIL);
         break;
-    case WC_DETAIL:
-        break;
+    case WC_DETAIL: ask(app, CONFIRM_CITY); break;
     case WC_MAP:
         break;
     case TODO:
@@ -1160,6 +1176,8 @@ static void confirm_input(struct app *app, const char *message, int64_t now)
         return;
     if (about == CONFIRM_DELETE)
         task_action(app, 1);
+    else if (about == CONFIRM_CITY)
+        wc_remove(app);
     else if (about == CONFIRM_RESET)
         extra_action(&app->extra, TOOL_COUNTER, 2, now, NULL);
     else
@@ -1993,8 +2011,8 @@ static void popup_text(uint32_t *pixels, unsigned stride, enum role role, int x,
 
 static void draw_popup(const struct app *app, uint32_t *pixels, unsigned stride)
 {
-    static const char *const titled[] = {"", "Delete Task?", "Disconnect?", "Reset Counter?"};
-    static const char *const acts[] = {"", "Delete", "Disconnect", "Reset"};
+    static const char *const titled[] = {"", "Delete Task?", "Disconnect?", "Reset Counter?", "Remove Saved City"};
+    static const char *const acts[] = {"", "Delete", "Disconnect", "Reset", "Delete"};
     const char *title = titled[app->confirm];
     const char *rows[POP_ROWS] = {"Cancel", acts[app->confirm]};
     bool classic = POPUP.style == POPUP_CLASSIC, minimal = POPUP.style == POPUP_MINIMAL;
@@ -3223,8 +3241,8 @@ void app_draw(struct app *app, uint32_t *pixels, unsigned stride, int64_t now, t
             if (item->code <= 100) /* the days are drawn */
                 pill(pixels, stride, item, selected);
             break;
-        case HOME: case TASK_ACTIONS:
-            draw_row(pixels, stride, item, selected, NULL, "", app->screen != TASK_ACTIONS);
+        case HOME: case TASK_ACTIONS: case WC_DETAIL:
+            draw_row(pixels, stride, item, selected, NULL, "", app->screen == HOME);
             break;
         case CAL_SETTINGS:
             break;
