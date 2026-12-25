@@ -1,7 +1,8 @@
 name: Page pictures
 
 # Which of the tools' pages a pull request makes look different, for whoever reviews it. A difference is not an error, and
-# nothing waits for this. The list is on the run's own page, the pictures are in its artifact: main left, pull request right.
+# nothing waits for this. A note on the first changed line, under Files changed, names the pages; the run's own page has the list
+# with themes, and its artifact the pictures: main left, pull request right.
 on:
   pull_request:
     paths: ['src/**', 'tests/page_pictures.*', '.github/workflows/page-pictures.yml']
@@ -30,6 +31,12 @@ jobs:
           if draws . . && { draws "$main" . || draws "$main" "$main"; } &&
              python3 tests/page_pictures.py "$main/pictures" ./pictures "$RUNNER_TEMP/pages" > "$RUNNER_TEMP/list.md"; then
             tee -a "$GITHUB_STEP_SUMMARY" < "$RUNNER_TEMP/list.md"
+            # The first changed line of src/, or of any other text: file=...,line=...,
+            at=$({ git diff -U0 HEAD^1 HEAD src; git diff -U0 HEAD^1 HEAD; } | awk '
+              /^\+\+\+ / { file = /^\+\+\+ b\// ? substr($0, 7) : "" }
+              /^@@ / && file { split(substr($3, 2), n, ","); print "file=" file ",line=" (n[1] ? n[1] : 1) ","; exit }')
+            says=$(sed -n '1s/## //p; s/^| \([^|]*\) | [0-9]* | .*/\1/p' "$RUNNER_TEMP/list.md" | paste -sd '~' | sed 's/~/%0A/g')
+            echo "::notice ${at}title=Page pictures::$says"
           else
             echo "::warning::The pages could not be compared: see the log. tests/page_pictures.c may have to follow a change in src/app.h."
           fi
