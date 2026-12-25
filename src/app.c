@@ -2689,9 +2689,9 @@ static void draw_engineering(const EngineeringState *e,uint32_t *pixels,unsigned
         for(int i=0;i<4;i++) round_fill(pixels,stride,50+i*26,108,23,54,6,LOOK.lit);
         double hours=a/b;
         if(hours<1) snprintf(text,sizeof text,F("%.3g min"),hours*60);
-        else if(hours<72) snprintf(text,sizeof text,hours<1.005 && !q2l_on()?"%.3g hour":F("%.3g hours"),hours);
+        else if(hours<72) snprintf(text,sizeof text,F(hours<1.005?"%.3g hour":"%.3g hours"),hours);
         else if(hours<8760) snprintf(text,sizeof text,F("%.3g days"),hours/24);
-        else snprintf(text,sizeof text,hours<8760*1.005 && !q2l_on()?"%.3g year":F("%.3g years"),hours/8760);
+        else snprintf(text,sizeof text,F(hours<8760*1.005?"%.3g year":"%.3g years"),hours/8760);
         result(pixels,stride,206,102,"Runs About",text);
         label(pixels,stride,SMALL,LEFT,206,154,154,18,"Ideal, without losses",LOOK.quiet);
         return;

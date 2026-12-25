@@ -439,8 +439,10 @@ UK Tons	UK Tons	t (UK)
 %dh	%dh	%dt
 %dh %02dm	%dh %02dm	%dt %02dmin
 %.3g min	%.3g min	%.3g min
+%.3g hour	%.3g hour	%.3g t
 %.3g hours	%.3g hours	%.3g t
 %.3g days	%.3g days	%.3g pv
+%.3g year	%.3g year	%.3g v
 %.3g years	%.3g years	%.3g v
 +1 Day	+1 Day	+1 pv
 -1 Day	-1 Day	-1 pv

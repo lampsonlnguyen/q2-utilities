@@ -439,8 +439,10 @@ UK Tons	UK Tons	t (UK)
 %dh	%dh	%d giờ
 %dh %02dm	%dh %02dm	%d giờ %02d phút
 %.3g min	%.3g min	%.3g phút
+%.3g hour	%.3g hour	%.3g giờ
 %.3g hours	%.3g hours	%.3g giờ
 %.3g days	%.3g days	%.3g ngày
+%.3g year	%.3g year	%.3g năm
 %.3g years	%.3g years	%.3g năm
 +1 Day	+1 Day	+1 ngày
 -1 Day	-1 Day	-1 ngày
