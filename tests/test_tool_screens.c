@@ -744,6 +744,27 @@ static void check_cards(void)
     assert(t->binary.error && shows("Divide by zero"));
 }
 
+/* The Engineering Calculator's results, worked out by hand: Ohm's law, a divider, how long a battery lasts. */
+static void check_engineering(void)
+{
+    static const struct { int mode, at[3]; const char *says[5]; } pages[] = {
+        { ENG_OHM, { 112, 0 }, { "47 k" GLYPH_OMEGA, "100 " GLYPH_MICRO "A", "4.7 V", "470 " GLYPH_MICRO "W" } },
+        { ENG_OHM, { 0, 0 }, { "1 " GLYPH_OMEGA, "100 " GLYPH_MICRO "A", "100 " GLYPH_MICRO "V" } },
+        { ENG_OHM, { 168, 450 }, { "10 M" GLYPH_OMEGA, "10 A", "100 MV", "1 GW" } },
+        { ENG_DIVIDER, { 90, 72, 72 }, { "1 V", "1 k" GLYPH_OMEGA, "500 mV" } },
+        { ENG_BATTERY, { 0, 450 }, { "10 mAh", "10 A", "0.06 min" } },
+        { ENG_BATTERY, { 180, 270 }, { "1000 mAh", "100 mA", "10 hours" } },
+        { ENG_BATTERY, { 290, 180 }, { "30 Ah", "10 mA", "125 days" } },
+        { ENG_BATTERY, { 290, 90 }, { "30 Ah", "1 mA", "3.42 years" } } };
+    EngineeringState *e = &app.extra.engineering;
+    open_tool(ENGINEERING);
+    for (unsigned i = 0; i < sizeof pages / sizeof *pages; ++i) {
+        e->mode = pages[i].mode;
+        memcpy(e->at[e->mode], pages[i].at, sizeof pages[i].at);
+        for (int k = 0; k < 5 && pages[i].says[k]; ++k) assert(shows(pages[i].says[k]));
+    }
+}
+
 static void check_more(void)
 {
     open_tool(STOPWATCH);
@@ -983,6 +1004,7 @@ int main(void)
     check_calendar();
     check_calendar_steps();
     check_cards();
+    check_engineering();
     check_more();
     check_edges();
     check_currency();
