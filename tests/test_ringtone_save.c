@@ -8,6 +8,7 @@
 #include <dirent.h>
 #include <errno.h>
 #include <limits.h>
+#include <poll.h>
 #include <signal.h>
 #include <stdbool.h>
 #include <stdio.h>
@@ -22,6 +23,7 @@ static const char *full;   /* writing a file with this in its name finds the car
 static const char *stuck;  /* nothing can be renamed onto a file with this name */
 static int encoder;        /* the encoder's exit status */
 static int slow_ms;        /* how long each run of it takes */
+static int running = -1;   /* a pipe that says when it has begun */
 static const char *mp3_encoder = "libmp3lame"; /* the one it was built with: the Q2's own has none */
 
 /* After so many steps that change the card the power goes, or no more can be written, or one step is refused. */
@@ -102,6 +104,7 @@ static char *card_realpath(const char *path, char *out)
 static int fake_ffmpeg(const char *path, char *const args[])
 {
     (void)path;
+    if (running >= 0) assert(write(running, "", 1) == 1);
     nanosleep(&(struct timespec){ .tv_sec = slow_ms / 1000, .tv_nsec = slow_ms % 1000 * 1000000L }, NULL);
     const char *song = "", *start = "", *length = "", *codec = "", *out = "";
     for (int i = 0; args[i]; ++i) {
@@ -284,6 +287,26 @@ static void check_closing(void)
     }
 }
 
+/* An editor that is killed takes its encoder along, which would hold the card until the song is over. */
+static void check_killed(void)
+{
+    int alive[2], status;
+    char byte;
+    assert(!pipe(alive));
+    pid_t child = fork();
+    if (!child) {
+        running = alive[1];
+        slow_ms = 5000;
+        save(TWO, 40, 25);
+        _exit(0);
+    }
+    close(alive[1]);
+    assert(read(alive[0], &byte, 1) == 1 && !kill(child, SIGKILL) && waitpid(child, &status, 0) == child && WIFSIGNALED(status));
+    struct pollfd ends = { alive[0], POLLIN, 0 };
+    assert(poll(&ends, 1, 2000) == 1 && !read(alive[0], &byte, 1)); /* nobody holds the other end */
+    close(alive[0]);
+}
+
 int main(void)
 {
     char scratch[] = "/tmp/ringtone-save.XXXXXX", command[PATH_MAX + 32];
@@ -363,6 +386,7 @@ int main(void)
     saved(TWO, 40, 25);
     check_steps();
     check_closing();
+    check_killed();
     assert(save(TWO, 40, 25));
 
     /* A preview leaves the saved ringtone alone, whether or not it can be played. */

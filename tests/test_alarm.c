@@ -254,7 +254,8 @@ static void check_folder(void)
     assert(app.clip_start == 42 && app.clip_length == 12 && app.clip_status == -1); /* no waveform came */
     assert(alarm_play() && rings("alarm.mp3"));
     /* Another song starts from the beginning. */
-    assert(ringtone_load(&app, MUSIC "/two.mp3") && !app.clip_start && app.clip_length == 10);
+    put_file("/tmp/q2-utilities-wave.raw", "left by an editor that was killed");
+    assert(ringtone_load(&app, MUSIC "/two.mp3") && !app.clip_start && app.clip_length == 10 && !there("/tmp/q2-utilities-wave.raw"));
     assert(files(home) == 7); /* the program, the clip, its song and start, the preview and the two lists */
 }
 
