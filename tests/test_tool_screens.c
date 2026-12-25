@@ -687,6 +687,24 @@ static void check_more(void)
     assert(!round_alpha(-1, 0, 9, 9, 2) && !round_alpha(0, 9, 9, 9, 2) && round_alpha(4, 4, 9, 9, 2) == 255);
 }
 
+/* One hour and one year are not said as several, and in another language it is that language's word. */
+static void check_battery(void)
+{
+    static const struct { int charge, current; const char *shown, *lasts; } known[] = {
+        { 0, 180, "10 mA", "1 hour" }, { 258, 90, "8800 mAh", "1 year" }, { 259, 90, "8900 mAh", "1.02 years" } };
+    open_tool(ENGINEERING);
+    app.extra.engineering.mode = ENG_BATTERY;
+    for (unsigned i = 0; i < sizeof known / sizeof *known; ++i) {
+        app.extra.engineering.at[ENG_BATTERY][0] = known[i].charge;
+        app.extra.engineering.at[ENG_BATTERY][1] = known[i].current;
+        assert(shows(known[i].shown) && shows(known[i].lasts));
+    }
+    app.extra.engineering.at[ENG_BATTERY][0] = 258;
+    assert(!system("mkdir -p build/host/battery && printf '[Q2POD]\\nLANG=de\\n' > build/host/battery/config.ini && echo '#' > build/host/battery/q2-lang-de.tsv"));
+    assert(q2l_init("build/host/battery", "lang") && shows("1 J"));
+    assert(!q2l_init("build/host/no-such-folder", "lang"));
+}
+
 /* Exactly where a button, a handle or a part of the map ends. */
 static void check_edges(void)
 {
@@ -892,6 +910,7 @@ int main(void)
     check_calendar();
     check_cards();
     check_more();
+    check_battery();
     check_edges();
     check_currency();
     check_anything();
