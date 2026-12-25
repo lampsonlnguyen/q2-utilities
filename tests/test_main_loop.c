@@ -930,6 +930,53 @@ static const char *save_and_close(int at, int wait)
     assert(told == SIGTERM);
     return "w 0";
 }
+/* Only a session that runs keeps its page, so a paused one is closed after two minutes. It waits for as long as it takes. */
+static const char *pause_session(int at, int wait)
+{
+    const PomodoroState *p = &shown->extra.pomo;
+    switch (at) {
+    case 0: assert(wait == 1000 && !p->running); return "k u 218";
+    case 1: assert(p->running && in_use()); now_ms += (7 * 60 + 18) * 1000; return "k u 218";
+    }
+    assert(at == 2 && !p->running && p->remaining_ms == (17 * 60 + 42) * 1000 && wait == 1000 && !in_use());
+    raise(SIGTERM);
+    return INTERRUPTED;
+}
+static const char *resume_focus(int at, int wait)
+{
+    const PomodoroState *p = &shown->extra.pomo;
+    switch (at) {
+    case 0:
+        assert(!p->running && !p->phase && !p->sessions && p->work_minutes == 25 && p->break_minutes == 5 && wait == 1000);
+        assert(p->remaining_ms == (17 * 60 + 42) * 1000);
+        return "k u 218";
+    case 1: assert(p->running && p->due_ms == now_ms + (17 * 60 + 42) * 1000); now_ms = p->due_ms; return "w 0";
+    case 2: assert(p->running && p->phase == 1 && p->sessions == 1); now_ms += (2 * 60 + 10) * 1000; return "k u 218";
+    }
+    assert(at == 3 && !p->running && p->remaining_ms == (2 * 60 + 50) * 1000);
+    raise(SIGTERM);
+    return INTERRUPTED;
+}
+static const char *resume_break(int at, int wait)
+{
+    (void)wait;
+    const PomodoroState *p = &shown->extra.pomo;
+    if (!at) { assert(!p->running && p->phase == 1 && p->sessions == 1 && p->remaining_ms == (2 * 60 + 50) * 1000); return "k u 218"; }
+    assert(p->running && p->phase == 1 && p->due_ms == now_ms + (2 * 60 + 50) * 1000);
+    return "k u 170";
+}
+static void check_paused_session(void)
+{
+    remove("/tmp/q2-utilities.pomodoro");
+    remove(IN_USE);
+    assert(run("pomodoro", pause_session) == 0);
+    now_ms += 3 * 3600000;
+    assert(run("pomodoro", resume_focus) == 0);
+    now_ms += 9 * 3600000;
+    assert(run("pomodoro", resume_break) == 0 && turn == 2);
+    remove("/tmp/q2-utilities.pomodoro");
+    remove(IN_USE);
+}
 static void check_ringtone(void)
 {
     apply_ok = 1;
@@ -1441,6 +1488,7 @@ int main(void)
     check_stopwatch();
     check_tools();
     check_left_alone();
+    check_paused_session();
     check_ringtone();
     check_days();
     check_calendar();

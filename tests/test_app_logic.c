@@ -205,12 +205,56 @@ static void calculator_logic(void)
     calc(&app, "C", "0");
 }
 
+/* The calculator that Q2 Pod closed, opened again: from the line it left, or as new when it left none. */
+static void close_and_open(const struct app *before, struct app *after)
+{
+    char line[256];
+    *after = (struct app){ .screen = CALCULATOR, .number = "0" };
+    if (typed_write(before, line, sizeof line)) typed_read(after, line);
+}
+/* Whatever was pressed before, the keys after that do what they would have done on the page that stayed open. */
+static void calculator_closed(void)
+{
+    static const struct { const char *before, *shown, *after, *result; } sums[] = {
+        { "3-5=", "-2", "*3=", "-6" }, { "0-1/3=", "-0.333333333333", "*3=", "-1" }, { "7+", "7", "5=", "12" },
+        { "99999999999999*99999999999999=", "1e+28", "/99999999999999=", "1e+14" }, { "2/3*", "0.666666666667", "3=", "2" },
+        { "0.000001-0.0000005=", "5e-07", "*2=", "1e-06" }, { "8*1.5", "1.5", "0<<<<2=", "16" }, { "12=", "12", "7", "7" } };
+    struct app open, again;
+    for (size_t i = 0; i < sizeof sums / sizeof *sums; ++i) {
+        open = (struct app){ .screen = CALCULATOR, .number = "0" };
+        calc(&open, sums[i].before, sums[i].shown);
+        close_and_open(&open, &again);
+        calc(&again, "", sums[i].shown);
+        calc(&again, sums[i].after, sums[i].result);
+    }
+    static const char keys[] = "0123456789.+-*/=<C.123456789+-*/="; /* C and < less often than the rest */
+    uint32_t random = 20261225;
+    for (int round = 0; round < 20000; ++round) {
+        char typed[32] = "";
+        int length = 0, closed = 0;
+        open = (struct app){ .screen = CALCULATOR, .number = "0" };
+        for (int i = 0; i < 25; ++i) {
+            random = random * 1664525u + 1013904223u;
+            typed[length++] = keys[(random >> 16) % (sizeof keys - 1)];
+            typed[length] = 0;
+            calculate(&open, typed[length - 1]);
+            if (closed) calculate(&again, typed[length - 1]);
+            if (!closed && !open.error && (random >> 8) % 8 == 0) { close_and_open(&open, &again); closed = length; }
+            if (closed && (strcmp(open.number, again.number) || open.op != again.op || open.error != again.error)) {
+                fprintf(stderr, "calculator: %s, closed after %d keys: \"%s\", not \"%s\"\n", typed, closed, again.number, open.number);
+                assert(0);
+            }
+        }
+    }
+}
+
 int main(void)
 {
     calendar_math();
     calendar_navigation();
     stopwatch_readout();
     calculator_logic();
+    calculator_closed();
     puts("App logic checks passed");
     return 0;
 }
