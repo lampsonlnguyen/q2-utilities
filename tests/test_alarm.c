@@ -40,7 +40,8 @@ static FILE *card_fopen(const char *path, const char *mode)
     return *mode == 'w' && full && strstr(path, full) ? fopen("/dev/full", mode) : fopen(at(path), mode);
 }
 static int card_rename(const char *from, const char *to) { return rename(at(from), at(to)); }
-static int card_unlink(const char *path) { return unlink(at(path)); }
+static bool write_protected;
+static int card_unlink(const char *path) { return write_protected ? errno = EROFS, -1 : unlink(at(path)); }
 static int card_access(const char *path, int mode) { return access(at(path), mode); }
 static int card_stat(const char *path, struct stat *st) { return stat(at(path), st); }
 /* A card gives its names in any order: here sorted, backwards, or from both ends in turn. */
@@ -454,6 +455,9 @@ static void check_menu(void)
         "action\tpreview\tPreview Ringtone\t\t\t\nlist\tclear\tClear Ringtone\t\t\t\n"));
     assert(!rename(at("/tmp/q2-aside"), at(SONG)));
     assert(is(page("clear", "", ""), OK "info\t\tTimer Ringtone\tSaved\t\t\naction\tclearnow\tClear Ringtone\t\t\t\n") && there(in_app("alarm.mp3")));
+    write_protected = true; /* as Linux makes a damaged card: the ringtone is still there, and still rings */
+    assert(is(page("clearnow", "", ""), "Q2SPOT/1\n7\tok\tThat did not work\t\n") && there(in_app("alarm.mp3")) && there(in_app("alarm-song")));
+    write_protected = false;
     assert(is(page("clearnow", "", ""), "Q2SPOT/1\n7\tok\tCleared\t\n"));
     assert(!there(in_app("alarm.mp3")) && !there(in_app("alarm-song")) && !there(in_app("alarm-offset")) && there(SONG));
     assert(is(page("sound", "", ""), OK "info\t\tTimer Ringtone\tNone\t\t\n" CHOOSE));

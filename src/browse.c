@@ -601,7 +601,7 @@ static void reply(int fd)
         if(saved) row(out,"action","clearnow",q2l_text("Clear Ringtone"),"","");
     } else if(!strcmp(op,"clearnow")) {
         unlink(SONG_FILE); unlink(CLIP); unlink(OLD_CLIP); unlink(OFFSET);
-        header(out,id,q2l_text("Cleared"),"");
+        header(out,id,q2l_text(ringtone_saved()?"That did not work":"Cleared"),"");
     } else if(!strcmp(op,"folder")) {
         char *arg=request+9;
         arg=strchr(arg,'\t');
