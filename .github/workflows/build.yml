@@ -11,14 +11,34 @@ permissions:
   contents: read
 
 jobs:
+  # With the newest packages from PyPI, as a new helper gets them. In a job of its own that is over before the build
+  # starts: what they run never shares a machine with the ZIP that is released, nor the cache its libraries come from.
+  calendar-helper:
+    runs-on: ubuntu-24.04
+    cache-mode: none
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: Install Python
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y python3 python3-venv
+      - name: Calendar helper tests
+        run: |
+          python3 -m venv "$RUNNER_TEMP/helper"
+          "$RUNNER_TEMP/helper/bin/pip" install -r tools/calendar_helper/requirements.txt
+          # The test skips, and passes, without these: fail here instead.
+          "$RUNNER_TEMP/helper/bin/python" -c 'import flask, requests'
+          "$RUNNER_TEMP/helper/bin/python" tests/test_calendar_helper.py
+
   build:
+    needs: calendar-helper
     runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - name: Install build tools
         run: |
           sudo apt-get update
-          sudo apt-get install -y clang lld make gcc python3 python3-venv python3-pil python3-flask python3-requests zip unzip file squashfs-tools curl binutils libasound2-dev libcurl4-openssl-dev
+          sudo apt-get install -y clang lld make gcc python3 python3-pil python3-flask python3-requests zip unzip file squashfs-tools curl binutils libasound2-dev libcurl4-openssl-dev
       - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         id: sysroot
         with:
@@ -35,14 +55,6 @@ jobs:
         run: |
           make check
           make
-      # make check runs this test with the system python3, which has no Flask, so it skips there.
-      - name: Calendar helper tests
-        run: |
-          python3 -m venv "$RUNNER_TEMP/helper"
-          "$RUNNER_TEMP/helper/bin/pip" install -r tools/calendar_helper/requirements.txt
-          # The test skips, and passes, without these: fail here instead.
-          "$RUNNER_TEMP/helper/bin/python" -c 'import flask, requests'
-          "$RUNNER_TEMP/helper/bin/python" tests/test_calendar_helper.py
       - name: Verify install package
         run: |
           unzip -p dist/.utilities.zip .utilities/q2app | grep -Fx 'audio=2'
