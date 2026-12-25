@@ -14,6 +14,7 @@ import tempfile
 import threading
 import unittest
 from pathlib import Path
+from unittest import mock
 from urllib.parse import parse_qs, urlsplit
 
 try:
@@ -186,6 +187,15 @@ class PlayerAndHelper(unittest.TestCase):
         self.connect()
         self.assertNotEqual(self.address, first)
         self.assertEqual(self.browse(first, [])[0], 400)
+
+    def test_address_with_an_editors_mark_or_a_space(self):
+        for address in ("\ufeff" + helper.BASE, helper.BASE + " "):
+            with self.subTest(address=address):
+                with mock.patch.object(helper, "BASE", address):
+                    self.start(CERT)
+                self.connect()
+                self.assertEqual(self.press("Sync Now"), "Synced")
+                self.assertEqual(self.press("Disconnect"), "Not Connected")
 
     def test_a_helper_with_another_certificate_is_refused(self):
         self.start(OTHER)
