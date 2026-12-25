@@ -7,21 +7,45 @@ language of lang/. Run for two versions of the app, the difference is what a cha
 
 It starts at the menu and Timer's page and opens each row that leads to another page, so a new page is found by itself. Each row that
 does something is pressed once, on a player of its own: what it answers, and the rows that its page has only afterwards. Rows that
-start a tool are listed only. Weather has to be built with tests/pretend_internet.c, as .github/workflows/menu-texts.yml does."""
+start a tool are listed only. A row that is too long for the screen says so: Q2 Pod scrolls it, so that is no error.
+Weather has to be built with tests/pretend_internet.c, as .github/workflows/menu-texts.yml does."""
 import os
 import subprocess
 import sys
 import tempfile
 import time
+import unicodedata
 from concurrent.futures import ProcessPoolExecutor
 from contextlib import contextmanager
 from pathlib import Path
+
+from PIL import ImageFont
 
 from test_pages import STATE, ask
 
 MENU, WEATHER, LANG = (Path(name).resolve() for name in sys.argv[1:4])
 TYPED = "Q2ville", "Nowhere", "Offline"  # tests/pretend_internet.c knows the first, finds nothing for the second, and fails
-CARDS = {"": STATE, " (new card)": None}  # with two cities, their weather and a ringtone, and with nothing on it yet
+NO_WEATHER = "Q2W2\n" + "".join(f"{i}|1|{city}|0|0|0|0|0\n" + f"{i}|0|-|0|0|0|0\n" * 7
+                                for i, city in enumerate(("Westminster|51.500000|-0.140000", "Ho Chi Minh City|10.820000|106.630000")))
+CARDS = {"": STATE, " (no weather)": NO_WEATHER, " (new card)": None}  # two cities, their weather and a ringtone; two cities; nothing yet
+# Q2 Pod's widths: Liberation Sans has those of the player's own font, whose size is that of its letters times 1.16.
+REGULAR, BOLD = (ImageFont.truetype(f"/usr/share/fonts/truetype/liberation/LiberationSans-{face}.ttf", 1000) for face in ("Regular", "Bold"))
+
+
+def width(text, font, size):
+    """In pixels. Each letter's is rounded, as on the player; a Chinese, Japanese or Korean one is as wide as high."""
+    return sum(int(size * (1 if unicodedata.east_asian_width(letter) in "WF" else font.getlength(letter) / 1000) + .5) for letter in text)
+
+
+def too_long(kind, title, below):
+    """By how much, in Minimal and Modern or in Classic, whichever is worse. A row that opens a list has an arrow, so less room."""
+    if any("\u0600" <= letter <= "\u06ff" or "\u0e00" <= letter <= "\u0e7f" for letter in title + below):
+        return ""  # Arabic and Thai: the widths on the player are not known
+    minimal, classic = (276, 292) if kind == "list" else (299, 331)
+    bold = 20.6 if any("\u0400" <= letter <= "\u04ff" for letter in title) else 19.6  # Classic's font has no Cyrillic: another is used
+    more = max(width(title, REGULAR, 17.2) - minimal, width(below, REGULAR, 13.8) - minimal,
+               width(title, BOLD, bold) - classic, width(below, REGULAR, 14.6) - classic)
+    return f" ({more} px too long)" if more > 0 else ""
 
 
 def press(folder, *row):
@@ -53,6 +77,7 @@ def player(language, card):
         (app / "lang").symlink_to(LANG)
         if CARDS[card]:
             (weather / "state").write_text(CARDS[card])
+        if CARDS[card] == STATE:
             (app / "alarm.mp3").touch()
             (app / "alarm-song").write_text("/mnt/mmc/Song.mp3\n")  # shown only if there is one
             (weather / "manual-home").touch()  # the first city was chosen, not found
@@ -76,7 +101,8 @@ def pages(job):
 
     def tell(folder, name, status, message, rows):
         said = [f"{status} {message}".strip()] if (status, message) != ("ok", "") else []
-        said += [f"[{kind}] {title}" + (f" / {below}" if below else "") for kind, _, title, below, _, _ in rows]
+        said += [f"[{kind}] {title}" + (f" / {below}" if below else "") + too_long(kind, title, below)
+                 for kind, _, title, below, _, _ in rows]
         for line in said or ["(empty)"]:  # a path may be shown without its first 9 letters, on a player "/mnt/mmc/"
             lines.append(f"{language}{card}: {name}: {line}".replace(folder, "").replace(folder[9:], ""))
 
