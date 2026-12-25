@@ -288,6 +288,11 @@ weather-check: build/host/weather-pages build/host/weather-integrated build/host
 	./build/host/test_art
 	python3 -I tests/test_pages.py build/host/weather-pages build/host/utilities-menu build/host/weather-integrated
 
+.PHONY: check-menu-language
+check: check-menu-language
+check-menu-language: build/host/utilities-menu build/host/weather-integrated
+	python3 -B tests/test_menu_language.py $^
+
 .PHONY: check-weather-text
 check: check-weather-text
 check-weather-text: build/host/test_weather_text
