@@ -231,6 +231,11 @@ check-launcher:
 	python3 tests/test_launcher.py
 
 
+.PHONY: check-start-stop
+check: check-start-stop
+check-start-stop: build/host/utilities-menu build/host/weather-integrated
+	python3 -B tests/test_start_stop.py $^
+
 .PHONY: check-main-loop
 check: check-main-loop
 check-main-loop: build/host/test_main_loop
