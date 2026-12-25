@@ -29,8 +29,32 @@ static void expect(const char *code, int64_t when, int offset)
     assert(wc_offset_minutes(city, when) == offset);
 }
 
+/* The cities with a rule written by hand are in the catalogue once more, from tzdata: both show the same time and name for
+ * every hour of 2020 to 2050. A name that is only a number in tzdata ("+04") is the hand-written one's own (GST). */
+static void check_rules(void)
+{
+    int pairs = 0;
+    for (int i = 0; i < 16; ++i) {
+        const struct wc_city *mine = &WC_CITIES[i], *its = NULL;
+        for (int k = 16; k < WC_CITY_COUNT; ++k)
+            if (!strcmp(WC_CITIES[k].zone, mine->zone)) its = &WC_CITIES[k];
+        if (!its) continue; /* not every tzdata lists the same names */
+        ++pairs;
+        for (int64_t at = utc(2020, 1, 1, 0, 0); at < utc(2051, 1, 1, 0, 0); at += mine->dst ? 3600 : 86400)
+            for (int64_t when = at; when <= at + 3599; when += 3599) {
+                const char *name = wc_abbreviation(its, when);
+                bool same = wc_offset_minutes(mine, when) == wc_offset_minutes(its, when) && wc_is_dst(mine, when) == wc_is_dst(its, when) &&
+                            (name[0] == '+' || name[0] == '-' || !strcmp(wc_abbreviation(mine, when), name));
+                if (!same) fprintf(stderr, "%s differs from %s at %lld\n", mine->name, its->zone, (long long)when);
+                assert(same);
+            }
+    }
+    assert(pairs >= 14);
+}
+
 int main(void)
 {
+    check_rules();
     /* The catalogue includes the original 16 cities plus fixed-offset and
      * generated IANA entries; its size is intentionally extensible. */
     assert(WC_CITY_COUNT >= 16);
