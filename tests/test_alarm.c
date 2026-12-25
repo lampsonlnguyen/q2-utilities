@@ -10,6 +10,7 @@
 #include <poll.h>
 #include <signal.h>
 #include <stdbool.h>
+#include <stddef.h>
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
@@ -22,6 +23,8 @@
 
 #define MUSIC "/mnt/mmc/Music"
 #define SONG MUSIC "/one.mp3"
+#define TEN "\xe0\xb8\x81\xe0\xb8\x81\xe0\xb8\x81\xe0\xb8\x81\xe0\xb8\x81\xe0\xb8\x81\xe0\xb8\x81\xe0\xb8\x81\xe0\xb8\x81\xe0\xb8\x81" /* Thai letters */
+#define LONG "1 " TEN TEN TEN TEN TEN TEN TEN TEN TEN ".mp3" /* 276 bytes: a card has such names, this computer's folders do not */
 
 static char root[PATH_MAX];
 static const char *home;  /* the app's folder */
@@ -32,7 +35,8 @@ static const char *at(const char *path)
     static unsigned next;
     char *out = ring[next++ % 4];
     bool card = !strncmp(path, "/mnt/mmc", 8) || !strncmp(path, "/tmp/q2-", 8);
-    snprintf(out, sizeof ring[0], "%s%s", card ? root : "", path);
+    const char *name = strstr(path, "/" LONG); /* its stand-in on the scratch card */
+    snprintf(out, sizeof ring[0], "%s%.*s%s", card ? root : "", name ? (int)(name - path) : (int)strlen(path), path, name ? "/long.mp3" : "");
     return out;
 }
 static FILE *card_fopen(const char *path, const char *mode)
@@ -58,7 +62,12 @@ static struct dirent *card_readdir(DIR *d)
     (void)d;
     if (name_next == name_count) return NULL;
     int i = name_next++, last = name_count - 1;
-    return names[order == 0 ? i : order == 1 ? last - i : i % 2 ? last - i / 2 : i / 2];
+    struct dirent *e = names[order == 0 ? i : order == 1 ? last - i : i % 2 ? last - i / 2 : i / 2];
+    if (strcmp(e->d_name, "long.mp3")) return e;
+    static union { struct dirent entry; char room[sizeof(struct dirent) + sizeof LONG]; } big;
+    big.entry.d_type = e->d_type;
+    memcpy(big.room + offsetof(struct dirent, d_name), LONG, sizeof LONG);
+    return &big.entry;
 }
 static int card_closedir(DIR *d)
 {
@@ -571,6 +580,24 @@ static void check_names(void)
     }
 }
 
+/* A name in letters of three bytes each: whole in the editor, and one of more than 255 bytes can be chosen. */
+static void check_long_names(void)
+{
+    static const char some[] = "1 " TEN TEN TEN TEN ".mp3";
+    mkdir(at(MUSIC "/Thai"), 0755);
+    char path[PATH_SIZE];
+    snprintf(path, sizeof path, MUSIC "/Thai/%s", some);
+    put_file(path, "song");
+    assert(ringtone_load(&app, path) && !strcmp(app.clip_title, some));
+    put_file(MUSIC "/Thai/" LONG, "song");
+    for (order = 0; order < 3; ++order) {
+        const char *got = page("folder", MUSIC "/Thai", "");
+        assert(!strncmp(got, OK, strlen(OK)) && strstr(got, "screen\tringtone\t" LONG "\t\t" MUSIC "/Thai/" LONG "\t\n") && strstr(got, some));
+    }
+    assert(ringtone_load(&app, MUSIC "/Thai/" LONG) && !strcmp(app.clip_path, MUSIC "/Thai/" LONG));
+    assert(strlen(app.clip_title) == 255 && !strncmp(app.clip_title, LONG, 255)); /* far more than the line shows */
+}
+
 static int phone;
 static void connects(const char *request)
 {
@@ -638,6 +665,7 @@ static void card(const char *folder)
     check_menu();
     check_songs();
     check_names();
+    check_long_names();
     check_service();
     snprintf(command, sizeof command, "rm -rf '%s'", root);
     assert(!system(command));
