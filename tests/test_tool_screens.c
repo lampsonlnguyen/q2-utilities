@@ -327,7 +327,7 @@ static void check_map(void)
         for (int y = WC_MAP_Y; y < WC_MAP_INFO_Y; y += 11) {
             if (y >= WC_MAP_Y + WC_MAP_H && y < WC_MAP_STRIP_Y) continue;
             bool scale = y >= WC_MAP_STRIP_Y;
-            double lon = (x - WC_MAP_X) * 360 / WC_MAP_W - 180, lat = 84 - (y - WC_MAP_Y) * 142.0 / 170, best = 1e9;
+            double lon = (x - WC_MAP_X + .5) * 360 / WC_MAP_W - 180, lat = 84 - (y - WC_MAP_Y + .5) * 142.0 / 170, best = 1e9;
             tap(x, y);
             for (int i = 0; i < WC_CITY_COUNT; ++i) {
                 double dx = apart(WC_CITIES[i].lon, lon), dy = scale ? 0 : WC_CITIES[i].lat - lat;
@@ -336,6 +336,16 @@ static void check_map(void)
             double dx = apart(pinned()->lon, lon), dy = scale ? 0 : pinned()->lat - lat;
             assert(app.screen == WC_MAP && fabs(dx * dx + dy * dy - best) < 1e-6);
         }
+    /* A finger on a city's pin picks that city, or one whose pin is on the same place or the pixel beside it. */
+    for (int i = 0; i < WC_CITY_COUNT; ++i) {
+        int x = map_px(WC_CITIES[i].lon), y = map_py(WC_CITIES[i].lat);
+        if (y >= WC_MAP_Y + WC_MAP_H) continue; /* in Antarctica, south of the map */
+        tap(x, y);
+        if (abs(map_px(pinned()->lon) - x) > 1 || abs(map_py(pinned()->lat) - y) > 1) {
+            fprintf(stderr, "%s's pin picks %s\n", WC_CITIES[i].name, pinned()->name);
+            assert(!"another city");
+        }
+    }
     tap(28, 105);
     int pin = app.wc_map;
     touch('d', 188, 110); touch('u', 188, 210); /* let go in another part */

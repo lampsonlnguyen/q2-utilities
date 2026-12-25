@@ -1169,14 +1169,15 @@ static void confirm_input(struct app *app, const char *message, int64_t now)
  * strip below it picks by longitude alone, and a tap on the info panel
  * (or Centre) opens that city's detail view. Return goes back to the
  * list, focused on the pin's city. */
-static int map_lon(int x)
+/* The place in the middle of a pixel. Without fractions a finger on Vienna's pin picked Prague. */
+static double map_lon(int x)
 {
-    return (x - WC_MAP_X) * 360 / WC_MAP_W - 180;
+    return (x - WC_MAP_X + .5) * 360 / WC_MAP_W - 180;
 }
 
 static double map_lat(int y)
 {
-    return WC_MAP_LAT_TOP - (double)(y - WC_MAP_Y) * WC_MAP_LAT_SPAN / WC_MAP_H;
+    return WC_MAP_LAT_TOP - (y - WC_MAP_Y + .5) * WC_MAP_LAT_SPAN / WC_MAP_H;
 }
 
 static void world_clock_map_input(struct app *app, const char *message)
