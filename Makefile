@@ -72,6 +72,14 @@ $(CARD)/q2-utilities-weather: $(WEATHER_OBJECTS)
 		--image-base=0x400000 -z noexecstack --hash-style=sysv --build-id=none -s -o $@ $^ \
 		"$(SYSROOT)/lib/libc.so.6" "$(SYSROOT)/lib/libm.so.6" "$(SYSROOT)/lib/libpthread.so.0" "$(SYSROOT)/lib/libgcc_s.so.1" "$(SYSROOT)/lib/libcurl.so.4" "$(SYSROOT)/lib/ld-linux-mipsn8.so.1"
 
+.PHONY: check-weather-choice
+check: check-weather-choice
+check-weather-choice: build/host/test_weather_choice
+	./build/host/test_weather_choice
+build/host/test_weather_choice: tests/test_weather_choice.c src/weather_browse.c src/weather.c src/http.c src/art.c src/weather.h src/http.h src/art.h
+	mkdir -p $(@D)
+	$(CC) $(CFLAGS) -std=gnu11 -DHOST -DWEATHER_INTEGRATED -o $@ tests/test_weather_choice.c src/weather.c src/http.c src/art.c -lm -lpthread src/q2_lang.c
+
 .PHONY: check-weather-worker
 check: check-weather-worker
 check-weather-worker: build/host/test_weather_worker

@@ -374,6 +374,55 @@ static void check_far_city(void)
     }
 }
 
+/* Another city of the same name is another city, and until its weather comes it has none: not that of the one before. */
+static void check_same_name(void)
+{
+    static const char *const slots[] = { "0", "1" };
+    for (int slot = 0; slot < 2; ++slot) {
+        char arg[64], line[64];
+        fresh();
+        page("cities", slots[slot], "Paris");
+        snprintf(arg, sizeof arg, "%d 48.000000 0.000000", slot);
+        assert(shows(page("savecity", arg, NULL), slot ? "Paris is your Saved City" : "Paris is your Home City"));
+        assert(shows(page("location", slots[slot], NULL), "\t48" DEG " Rain\t") && shows(page("location", slots[slot], NULL), "\tToday\tOvercast"));
+        answers = -1;
+        snprintf(arg, sizeof arg, "%d 1.000000 0.000000", slot);
+        assert(shows(page("savecity", arg, NULL), slot ? "Paris is your Saved City" : "Paris is your Home City"));
+        const char *got = page("location", slots[slot], NULL);
+        assert(shows(got, "info\t\tParis\tCouldn't reach the weather service\t") && !strstr(got, "48" DEG) && !strstr(got, "Overcast"));
+        snprintf(line, sizeof line, "%d|1|Paris|1.000000|0.000000|0|", slot);
+        assert(strstr(text(HOME "/weather/state"), line));
+        answers = 0;
+        refresh();
+        assert(shows(page("location", slots[slot], NULL), "\t1" DEG " Rain\t"));
+        memset(&rt.app, 0, sizeof rt.app); /* and at the next start */
+        assert(!load_state() && !strcmp(rt.app.locations[slot].name, "Paris") && rt.app.locations[slot].latitude == 1);
+    }
+}
+
+/* A press while an update is on its way is carried out when that one is done. */
+static void find_me(void) { assert(rt.pending && shows(page("autohome", "", NULL), "Finding your location")); }
+static void remove_saved(void) { assert(rt.pending && shows(page("clear", "", NULL), "Saved City removed")); }
+static void check_press_meanwhile(void)
+{
+    fresh();
+    page("cities", "0", "Oslo");
+    assert(shows(page("savecity", "0 48.000000 0.000000", NULL), "Oslo is your Home City"));
+    looks = 0;
+    meanwhile = find_me;
+    refresh(); /* it had already decided to keep Oslo */
+    assert(!meanwhile && !rt.pending && looks == 1 && shows(page("menu", "", NULL), "\tBergen\tMy Location" DOT "60" DEG " Rain\t"));
+    assert(strstr(text(HOME "/weather/state"), "0|1|Bergen|60.000000|"));
+
+    page("cities", "1", "Paris");
+    assert(shows(page("savecity", "1 48.000000 0.000000", NULL), "Paris is your Saved City"));
+    wall += 60;
+    meanwhile = remove_saved;
+    refresh();
+    assert(!meanwhile && !rt.pending && !strstr(page("menu", "", NULL), "Paris") && strstr(text(HOME "/weather/state"), "\n1|0|"));
+    assert(rt.app.locations[0].updated_at == wall); /* Home's own update was not lost with it */
+}
+
 static void choose_paris(void)
 {
     assert(shows(page("savecity", "1 48.000000 0.000000", NULL), "Paris is your Saved City"));
@@ -666,6 +715,8 @@ int main(void)
     check_old_week();
     check_far_city();
     check_choice();
+    check_same_name();
+    check_press_meanwhile();
     check_import();
     check_worker();
     check_engine();
