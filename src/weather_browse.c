@@ -862,7 +862,7 @@ static void handle(char **args, int count, Reply *r) {
         if (good) rt.generation++;
         else rt.app.locations[1] = before;
         pthread_mutex_unlock(&state_mutex);
-        snprintf(r->message, sizeof r->message,
+        snprintf(r->message, sizeof r->message, "%s",
                  good ? q2l_text("Saved City removed") : q2l_text("Can't remove the Saved City"));
     } else if (!strcmp(op, "autohome")) {
         if (unlink(R(MANUAL_HOME_PATH)) && errno != ENOENT) {

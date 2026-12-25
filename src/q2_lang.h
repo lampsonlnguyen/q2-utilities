@@ -24,8 +24,10 @@ int q2l_on(void);
  * (lang/<code>.menu.q2l). q2l_text and q2l_format answer; q2l_on stays false. */
 int q2l_init_menu(const char *data_dir, const char *lang_dir);
 
-/* A text's translation, or the text itself: English, a text the file lacks, a game's name. */
-const char *q2l_text(const char *english) __attribute__((format_arg(1)));
+/* A text's translation, or the text itself: English, a text the file lacks, a game's name.
+ * Its conversions are not checked, so it is never a printf format: q2l_format() is for that. The compiler
+ * refuses it as one only where no arguments follow. */
+const char *q2l_text(const char *english);
 /* The same for a printf format. A line whose conversions aren't exactly the English's is never
  * used, whatever the file on the card says. */
 const char *q2l_format(const char *english) __attribute__((format_arg(1)));

@@ -308,6 +308,20 @@ int main(void) {
     page_location(&page, "1");
     assert(strstr(page.rows, "\t0\xc2\xb0 Thunderstorms\t"));
 
+    /* A translation is shown as it is, never read as a printf format: the language file is on the card too. */
+    static const char pack[] = "Q2L2\1\0\1\0" "\x1c\0\0\0\x2f\0\0\0" "\1\0\0\0\0\0\0\0\x1c\0\0\0" "Saved City removed\0" "50%% off";
+    static const struct { const char *name, *bytes; size_t size; } files[] = {
+        { "config.ini", "[Q2POD]\nLANG=xx\n", 16 }, { "q2-lang-xx.tsv", "#", 1 }, { "xx.menu.q2l", pack, sizeof pack } };
+    for (int i = 0; i < 3; ++i) {
+        snprintf(path, sizeof path, "%s/%s", root, files[i].name);
+        FILE *file = fopen(path, "wb");
+        assert(file && fwrite(files[i].bytes, 1, files[i].size, file) == files[i].size && !fclose(file));
+    }
+    assert(q2l_init_menu(root, root));
+    press("clear", "");
+    assert(!strcmp(said, "50%% off"));
+    assert(!q2l_init_menu("/nonexistent", root));
+
     snprintf(path, sizeof path, "rm -rf '%s'", root);
     assert(!system(path));
     puts("Weather city save checks passed");
