@@ -18,7 +18,7 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           fetch-depth: 2 # the pull request merged into main, and main itself
-      - run: sudo apt-get update && sudo apt-get install -y gcc make libcurl4-openssl-dev
+      - run: sudo apt-get update && sudo apt-get install -y gcc make libcurl4-openssl-dev python3-pil fonts-liberation
       - run: sudo mkdir -p /mnt/mmc/Empty && sudo touch /mnt/mmc/Song.mp3 # the app takes songs from nowhere else
       - name: Read and compare
         run: |
@@ -32,6 +32,8 @@ jobs:
           if reads "$main" "$RUNNER_TEMP/before" && reads . "$RUNNER_TEMP/after"; then
             diff -U0 "$RUNNER_TEMP/before" "$RUNNER_TEMP/after" | grep '^[-+][a-z]' > "$RUNNER_TEMP/rows" || true
             says="The menu and Weather: $(grep -c '^-' "$RUNNER_TEMP/rows" || true) rows gone, $(grep -c '^+' "$RUNNER_TEMP/rows" || true) new, of $(wc -l < "$RUNNER_TEMP/after") in all languages"
+            long=$(grep -c '^+.* px too long)$' "$RUNNER_TEMP/rows" || true)
+            [ "$long" = 0 ] || says="$says; $long of the new ones are too long and will scroll"
             { echo "## $says"; echo '```diff'; cat "$RUNNER_TEMP/rows"; echo '```'; } | tee -a "$GITHUB_STEP_SUMMARY"
             # The first changed line of src/, or of any other text: file=...,line=...,
             at=$({ git diff -U0 HEAD^1 HEAD src; git diff -U0 HEAD^1 HEAD; } | awk '
