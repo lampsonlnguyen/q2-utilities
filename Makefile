@@ -345,6 +345,15 @@ build/host/test_ringtone_save: tests/test_ringtone_save.c src/browse.c src/weath
 	mkdir -p $(@D)
 	$(CC) $(CFLAGS) -std=gnu11 -DHOST_TEST -Isrc -o $@ tests/test_ringtone_save.c src/weather_proxy.c src/q2_lang.c
 
+.PHONY: check-ringtone-part
+check: check-ringtone-part
+check-ringtone-part: build/host/test_ringtone_part
+	./build/host/test_ringtone_part
+RINGTONE_PART = src/weather_proxy.c src/app.c src/look.c src/worldclock.c src/extra_tools.c src/currency.c src/q2_lang.c
+build/host/test_ringtone_part: tests/test_ringtone_part.c src/browse.c $(RINGTONE_PART) src/weather_proxy.h src/browse.h src/app.h src/worldclock_data.inc
+	mkdir -p $(@D)
+	$(CC) $(CFLAGS) -std=gnu11 -Isrc -o $@ tests/test_ringtone_part.c $(RINGTONE_PART) -lm
+
 build/host/utilities-menu: tests/menu_main.c src/browse.c src/weather_proxy.c src/weather_proxy.h src/browse.h src/app.h
 	mkdir -p $(@D)
 	$(CC) $(CFLAGS) -std=gnu11 -DHOST_TEST -Isrc -o $@ tests/menu_main.c src/browse.c src/weather_proxy.c src/q2_lang.c
