@@ -123,6 +123,10 @@ static void check_age(void)
     r.fetched = r.published + 90000; /* a weekend: nothing newer was out */
     assert(!currency_stale(&r, r.fetched + 60) && currency_stale(&r, r.fetched + 3600));
     assert(currency_stale(&r, 1000)); /* the clock was set back */
+    r.published = r.fetched + 400 * 86400; /* a wrong date: asked again a day later, not in 400 */
+    assert(!currency_stale(&r, r.fetched + 3600) && !currency_stale(&r, r.fetched + 86400) && currency_stale(&r, r.fetched + 90000));
+    r.published = r.fetched + 3600; /* an hour ahead is no reason to wait an hour longer */
+    assert(currency_stale(&r, r.fetched + 90000));
 }
 static void check_files(void)
 {
