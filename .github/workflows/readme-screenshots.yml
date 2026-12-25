@@ -47,7 +47,7 @@ jobs:
            return 0;
           }
           EOF
-          cc -O2 -std=gnu11 -Isrc build/readme-capture.c src/app.c src/look.c src/worldclock.c src/extra_tools.c src/currency.c -lm -o build/readme-capture
+          cc -O2 -std=gnu11 -Isrc build/readme-capture.c src/q2_lang.c src/app.c src/look.c src/worldclock.c src/extra_tools.c src/currency.c -lm -o build/readme-capture
           ./build/readme-capture
           mkdir -p docs/screenshots
           python3 - <<'PY'
