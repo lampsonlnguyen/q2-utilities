@@ -257,7 +257,7 @@ def integration(menu_binary, helper_binary):
                 assert len(waiting) < 50
                 begin = time.monotonic()
                 assert firmware_ask(sock, "weather")[0] == "error"
-                assert time.monotonic() - begin < 10, time.monotonic() - begin
+                assert time.monotonic() - begin < 5, time.monotonic() - begin
             finally:
                 for one in waiting:
                     one.close()
