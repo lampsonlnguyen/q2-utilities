@@ -278,7 +278,7 @@ check: pairing-limit-check
 check: calendar-with-helper-check
 calendar-with-helper-check: build/host/calendar-player
 	python3 tests/test_calendar_with_helper.py build/host/calendar-player
-build/host/calendar-player: tests/calendar_player.c src/calendar_http.c src/calendar_cache.c src/calendar_pair.c src/calendar_sync.c
+build/host/calendar-player: tests/calendar_player.c src/calendar_http.c src/calendar_cache.c src/calendar_pair.c src/calendar_sync.c src/calendar_view.c src/app.h
 	mkdir -p $(@D)
 	$(CC) $(CFLAGS) -std=gnu11 -o $@ tests/calendar_player.c -lcurl -lpthread
 
