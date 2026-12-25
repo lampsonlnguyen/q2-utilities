@@ -526,6 +526,7 @@ static void check_rows(void)
 static void check_remove(void)
 {
     assert(!system("rm -rf build/host/remove && mkdir -p build/host/remove"));
+    app_theme("[IPOD]\nTHEME=2\n", "", NULL, 12); /* its pop-up's words are drawn whole */
     app_init(&app, "build/host/remove/tasks.tsv");
     for (; app.wc_count < 64; ++app.wc_count) app.wc_saved[app.wc_count] = WC_MAP_ORDER[app.wc_count];
     static const int rows[] = { 1, 0, 61 };
@@ -535,7 +536,7 @@ static void check_remove(void)
         does(CENTRE_PRESS);
         assert(app.screen == WC_DETAIL && app.wc_selected == city && shows("Remove Saved City"));
         tap(180, LOOK.list_end - 10);
-        assert(app.confirm == CONFIRM_CITY && !app.confirm_act);
+        assert(app.confirm == CONFIRM_CITY && !app.confirm_act && shows("Remove Saved City?") && shows("Cancel") && shows("Delete"));
         does(CENTRE_PRESS); /* Cancel */
         assert(app.screen == WC_DETAIL && !app.confirm && app.wc_count == 64 - i);
         does(CENTRE_PRESS); does(DOWN); does(CENTRE_PRESS);
@@ -553,6 +554,7 @@ static void check_remove(void)
     list_open(&app, WORLD_CLOCK, 5);
     does(CENTRE_PRESS); does(CENTRE_PRESS); does(DOWN); does(CENTRE_PRESS);
     assert(app.screen == WORLD_CLOCK && app.wc_count == 61 && app.focus == 5 && app.wc_save_failed && !memcmp(left, app.wc_saved, 61 * sizeof *left));
+    app_theme("", "", NULL, 12);
 }
 
 /* Cities and counters that could not be read, here links to themselves, are not shown as if there were none. */
