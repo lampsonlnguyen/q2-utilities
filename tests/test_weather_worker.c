@@ -79,6 +79,8 @@ const char *weather_http_error(void) { return ""; }
 
 /* The clock, the card and the threads. */
 static time_t clock_now(time_t *out) { return out ? *out = wall : wall; }
+static time_t set; /* the time of day at which the player was started */
+static int clock_up(clockid_t id, struct timespec *ts) { assert(id == CLOCK_BOOTTIME); *ts = (struct timespec){ .tv_sec = wall - set }; return 0; }
 static const char *stuck; /* nothing can be renamed onto this file */
 static const char *at(const char *path)
 {
@@ -138,6 +140,7 @@ static int worker_poll(struct pollfd *p, nfds_t n, int wait)
 
 #define main worker_main
 #define time clock_now
+#define clock_gettime clock_up
 #define fopen card_fopen
 #define unlink card_unlink
 #define rename card_rename
@@ -149,6 +152,7 @@ static int worker_poll(struct pollfd *p, nfds_t n, int wait)
 #include "../src/weather_browse.c"
 #undef main
 #undef time
+#undef clock_gettime
 #undef fopen
 #undef unlink
 #undef rename
@@ -254,6 +258,7 @@ static void fresh(void)
     stuck = NULL;
     logged[0] = 0;
     wall = 1797849000; /* 2026-12-21 10:30 */
+    set = wall - 40;
     wifi(1);
 }
 
@@ -473,6 +478,15 @@ static int offline(int at_turn)
     if (calls > retried) { retried = calls; assert(at_turn == 10 * (calls - 1)); } /* ten seconds apart */
     return 0;
 }
+static int clock_set_by; /* by the time service, a second after the worker started; a page is opened after that */
+static int sets_clock(int at_turn)
+{
+    if (at_turn == 1) { wall += clock_set_by; set += clock_set_by; }
+    if (at_turn == 3) close(client);
+    if (at_turn != 2) return offline(at_turn);
+    ++wall;
+    return 1;
+}
 static int asks(int at_turn)
 {
     char got[64];
@@ -495,6 +509,27 @@ static void check_worker(void)
     step = asks;
     assert(worker_main() == 0 && turn == 1 + 1 + 98 + 1 + 600 && calls == 1 && !there(at(SOCKET_PATH)));
     assert(strstr(text(HOME "/weather/state"), "0|1|Bergen|60.000000|5.000000|1|60|45|61|1797849000\n"));
+    /* Wi-Fi brings the right time as well: the tries and the ten minutes go on as if nothing had happened. */
+    static const int by[] = { -7 * 3600, 7 * 3600, -86400 * 400, 86400 * 400 };
+    for (unsigned i = 0; i < sizeof by / sizeof *by; ++i) {
+        fresh();
+        answers = -1;
+        step = sets_clock;
+        clock_set_by = by[i];
+        stops_at = -1;
+        retried = 0;
+        assert(worker_main() == 0 && turn == 3 + 600 && calls == 4);
+        /* Opened again after the clock was set: once a minute, as always. */
+        last_try = uptime();
+        wall += by[i];
+        set += by[i];
+        page("menu", "", NULL);
+        assert(calls == 4);
+        wall += 60;
+        page("menu", "", NULL);
+        page("menu", "", NULL);
+        assert(calls == 5);
+    }
     fresh();
     no_curl = 1;
     assert(worker_main() == 1 && strstr(logged, "curl_global_init failed") && !calls);
@@ -506,7 +541,7 @@ static void check_worker(void)
     /* Opened again: a new update once a minute if there is a reason, never otherwise. */
     fresh();
     refresh();
-    last_try = wall;
+    last_try = uptime();
     calls = 0;
     page("menu", "", NULL);
     wall += 900;
