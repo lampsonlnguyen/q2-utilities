@@ -358,6 +358,10 @@ def disconnect():
     device = credential()
     with lock:
         refresh = session_get(device)
+        # In the same step: a pairing that Google answers from here on finds itself cancelled, and revokes its token.
+        for code in list(pairs):
+            if pairs[code]["device"] == device:
+                del pairs[code]
     if refresh:
         # Forget the token only once Google has revoked it, so a failed revoke can be retried.
         try:
@@ -370,7 +374,4 @@ def disconnect():
             abort(502)
     with lock:
         session_pop(device)
-        for code in list(pairs):
-            if pairs[code]["device"] == device:
-                del pairs[code]
     return jsonify(status="disconnected")
