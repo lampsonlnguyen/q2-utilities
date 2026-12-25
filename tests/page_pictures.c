@@ -1,10 +1,12 @@
 /* SPDX-License-Identifier: GPL-3.0-only
- * Draws the tools' pages in every theme, dark and light, with the highlight on each place. For each picture it writes a line,
+ * Draws the tools' pages in every theme, dark and light, with the highlight on each place; in one theme also what a press there
+ * shows; and each page once in every language of lang/ in the current folder. For each picture it writes a line,
  * "page<TAB>theme<TAB>place", and then the pixels as they are in memory. tests/page_pictures.py compares two of these programs.
- * All that a page shows is set here, so that two runs draw the same. A new tool, or a new state of one, gets its place in
- * tools[] and set_page().
+ * All that a page shows is set here, so that two runs draw the same. SCREENS is app.h's list of them: one that is not in tools[]
+ * is drawn as it opens. For more of its states, give it a place in tools[] and set_page().
  */
 #define _GNU_SOURCE
+#include <glob.h>
 #include "app.c"
 
 static struct app app;
@@ -20,6 +22,10 @@ static const struct { enum screen screen; const char *name; int states; bool mor
     { BINARY, "Binary Calculator", 4 }, { CURRENCY, "Currency Converter", 6, true }, { RINGTONE, "Ringtone Editor", 6, true },
     { CONVERTER, "Unit Converter", 8, true },
 };
+
+static const enum screen screens[] = { SCREENS };
+#define TEXT(...) #__VA_ARGS__
+#define NAMES(...) TEXT(__VA_ARGS__)
 
 static int city(const char *name)
 {
@@ -96,35 +102,80 @@ static void set_page(enum screen screen, int state, bool more, int place)
     if (screen == EVENT_COUNTER && state == 3) app.confirm = CONFIRM_RESET;
 }
 
-static void draw_all(enum screen screen, const char *page, int state, bool more, const char *theme)
+static void draw(const char *page, const char *theme, int place)
 {
     static uint32_t pixels[WIDTH * HEIGHT];
+    app_draw(&app, pixels, HEIGHT, 1000, 1709208000, &today);
+    for (int i = 0; i < WIDTH * HEIGHT; ++i) pixels[i] &= 0xffffff; /* the rest is not seen */
+    printf("%s\t%s\t%d\n", page, theme, place + 1);
+    fwrite(pixels, 1, sizeof pixels, stdout);
+}
+
+enum how { EACH_PLACE, PRESSED_TOO, ONCE };
+
+static void draw_page(enum screen screen, const char *name, int state, bool more, const char *theme, enum how how)
+{
+    char page[100], pressed[120];
     struct layout layout;
+    snprintf(page, sizeof page, "%s %d%s", name, state + 1, more ? ", other values" : "");
+    snprintf(pressed, sizeof pressed, "%s, pressed", page);
     for (int place = 0, places = 1; place < places; ++place) {
         set_page(screen, state, more, place);
         make_layout(&app, &layout);
-        places = app.confirm ? 2 : list_screen(&app) ? list_rows(&app) : layout.count;
-        app_draw(&app, pixels, HEIGHT, 1000, 1709208000, &today);
-        for (int i = 0; i < WIDTH * HEIGHT; ++i) pixels[i] &= 0xffffff; /* the rest is not seen */
-        printf("%s\t%s\t%d\n", page, theme, place + 1);
-        fwrite(pixels, 1, sizeof pixels, stdout);
+        if (how != ONCE) places = app.confirm ? 2 : list_screen(&app) ? list_rows(&app) : layout.count;
+        draw(page, theme, place);
+        if (how != PRESSED_TOO) continue;
+        app_input(&app, "k u 218", 1000, &today);
+        draw(pressed, theme, place);
     }
+}
+
+static void draw_all(const char *theme, enum how how)
+{
+    for (unsigned i = 0; i < sizeof tools / sizeof *tools; ++i)
+        for (int state = 0; state < tools[i].states; ++state)
+            for (int more = 0; more <= tools[i].more; ++more) draw_page(tools[i].screen, tools[i].name, state, more, theme, how);
+    char names[] = NAMES(SCREENS), *next = names;
+    for (unsigned i = 0; i < sizeof screens / sizeof *screens; ++i) {
+        const char *name = strtok(next, ", ");
+        bool known = false;
+        next = NULL;
+        for (unsigned k = 0; k < sizeof tools / sizeof *tools; ++k) known |= tools[k].screen == screens[i];
+        if (!known) draw_page(screens[i], name, 0, false, theme, how);
+    }
+}
+
+static void put(const char *folder, const char *name, const char *text)
+{
+    char path[200];
+    snprintf(path, sizeof path, "%s/%s", folder, name);
+    FILE *file = fopen(path, "w");
+    if (!file || fputs(text, file) < 0 || fclose(file)) exit(1);
 }
 
 int main(void)
 {
     static const char *const themes[] = { "Minimal", "Classic", "Modern", "Classic Modern" };
+    char config[100], theme[60], folder[] = "/tmp/page-pictures-XXXXXX";
     for (int look = 0; look < 8; ++look) {
-        char config[100], theme[40], page[60];
         sprintf(config, "[IPOD]\nTHEME=%d\nLIGHT=%d\n[SYSSET]\nTIME24H=%d\n", look / 2, look % 2, look % 3 != 0);
         sprintf(theme, "%s %s", themes[look / 2], look % 2 ? "light" : "dark");
         app_theme(config, "", NULL, 12);
-        for (unsigned i = 0; i < sizeof tools / sizeof *tools; ++i)
-            for (int state = 0; state < tools[i].states; ++state)
-                for (int more = 0; more <= tools[i].more; ++more) {
-                    sprintf(page, "%s %d%s", tools[i].name, state + 1, more ? ", other values" : "");
-                    draw_all(tools[i].screen, page, state, more, theme);
-                }
+        draw_all(theme, look == 5 ? PRESSED_TOO : EACH_PLACE);
+    }
+    glob_t found = { 0 };
+    if (!mkdtemp(folder) || glob("lang/*.tsv", 0, NULL, &found)) return 1;
+    app_theme("[IPOD]\nTHEME=2\nLIGHT=1\n", "", NULL, 12);
+    for (size_t i = 0; i < found.gl_pathc; ++i) {
+        char file[60];
+        int size = (int)strlen(found.gl_pathv[i]) - 9; /* without lang/ and .tsv */
+        snprintf(config, sizeof config, "[Q2POD]\nLANG=%.*s\n", size, found.gl_pathv[i] + 5);
+        snprintf(file, sizeof file, "q2-lang-%.*s.tsv", size, found.gl_pathv[i] + 5);
+        put(folder, "config.ini", config);
+        put(folder, file, "#\n"); /* the firmware has it too */
+        if (!q2l_init(folder, "lang")) return 1;
+        snprintf(theme, sizeof theme, "Modern light in %.*s", size, found.gl_pathv[i] + 5);
+        draw_all(theme, ONCE);
     }
     return fflush(stdout) || ferror(stdout);
 }

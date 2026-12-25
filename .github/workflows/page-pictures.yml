@@ -5,7 +5,7 @@ name: Page pictures
 # with themes, and its artifact the pictures: main left, pull request right.
 on:
   pull_request:
-    paths: ['src/**', 'tests/page_pictures.*', '.github/workflows/page-pictures.yml']
+    paths: ['src/**', 'lang/**', 'tests/page_pictures.*', '.github/workflows/page-pictures.yml']
 
 permissions:
   contents: read
@@ -24,8 +24,9 @@ jobs:
           main=$RUNNER_TEMP/main
           git worktree add --detach "$main" HEAD^1
           draws() { # <the app's folder> <the folder of the program that draws it>
+            screens=$(tr -d '\n' < "$1/src/app.h" | sed 's/.*enum screen {\([^}]*\)}.*/\1/')
             make -C "$1" src/worldclock_data.inc &&
-            cc -O2 -std=gnu11 -I"$1/src" -o "$1/pictures" "$2/tests/page_pictures.c" "$1"/src/{look,worldclock,extra_tools,currency,q2_lang}.c -lm
+            cc -O2 -std=gnu11 -DSCREENS="$screens" -I"$1/src" -o "$1/pictures" "$2/tests/page_pictures.c" "$1"/src/{look,worldclock,extra_tools,currency,q2_lang}.c -lm
           }
           # The same program for both, or main's own when this one needs something that is new here.
           if draws . . && { draws "$main" . || draws "$main" "$main"; } &&
