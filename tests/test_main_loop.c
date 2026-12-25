@@ -1111,6 +1111,28 @@ static const char *no_server(int at, int wait)
     raise(SIGTERM);
     return INTERRUPTED;
 }
+/* Disconnect takes the events off the page that is open; a sign-in that Google refuses leaves them there. */
+static unsigned refused;
+static const char *disconnects(int at, int wait)
+{
+    (void)wait;
+    switch (at) {
+    case 0: assert(!strcmp(asked, "S") && shown->calendar_counts[21] == 1); outcome = CAL_SYNC_OK; return "w 0";
+    case 1: assert(shown->calendar_status == CAL_SYNC_OK); shown->calendar_day = 21; shown->screen = CAL_AGENDA; return "w 0";
+    case 2: assert(shown->calendar_agenda_count == 1 && strstr(shown->calendar_agenda[0], "Dentist")); shown->calendar_request = refused ? 3 : 5; return "w 0";
+    case 3: assert(!strcmp(asked, refused ? "SS" : "SD") && shown->calendar_status == CAL_SYNC_BUSY); return "w 0";
+    case 4: /* the worker removes the events' file only when the helper has forgotten this Q2 */
+        assert(shown->calendar_agenda_count == 1);
+        if (!refused) assert(!unlink(ROOT "/calendar.json"));
+        outcome = CAL_SYNC_AUTH;
+        return "w 0";
+    case 5: assert(shown->calendar_status == CAL_SYNC_AUTH); return "w 0";
+    }
+    assert(shown->calendar_agenda_count == refused && shown->calendar_counts[21] == refused && !strstr(shown->calendar_agenda[0], "Dentist") == !refused);
+    raise(SIGTERM);
+    return INTERRUPTED;
+}
+
 static void check_calendar(void)
 {
     put("calendar.json", "Q2CAL/1\n2026-12-21\t2026-12-21\t09:00-10:00\tDentist\n");
@@ -1119,6 +1141,10 @@ static void check_calendar(void)
     assert(run("calendar", use_calendar) == 0 && turn == 33 && stopped == 1);
     assert(run("calendar", pair_on_bad_wifi) == 0 && turn == 9);
     assert(run("calendar", sync_quickly) == 0 && turn == 5);
+    for (refused = 0; refused < 2; ++refused) {
+        put("calendar.json", "Q2CAL/1\n2026-12-21\t2026-12-21\t09:00-10:00\tDentist\n");
+        assert(run("calendar", disconnects) == 0 && turn == 7);
+    }
 }
 
 /* Rates are asked for once when there are none or they are old, and after that by the button. */

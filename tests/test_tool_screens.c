@@ -24,6 +24,7 @@ static __attribute__((format(printf, 3, 4))) int said(char *out, size_t size, co
 #define snprintf(...) said(__VA_ARGS__)
 #include "../src/app.c"
 #undef snprintf
+#include "../src/calendar_sync.h"
 
 #define DOWN "w -28" /* one row, or one more */
 #define UP "w 28"
@@ -516,6 +517,66 @@ static void check_calendar(void)
     assert(app.screen == CALENDAR);
 }
 
+/* The address as it is drawn. Calendar tries how many letters a line has room for; the last try is drawn, so it is said twice. */
+static int address_lines(char *out)
+{
+    static char copy[sizeof spoken];
+    char *rest = copy, *before = copy;
+    int lines = 0;
+    draw();
+    strcpy(copy, spoken);
+    out[0] = 0;
+    for (char *text; (text = strsep(&rest, "\n")); before = text)
+        if (*text && !strcmp(text, before) && strstr(app.calendar_url, text)) {
+            strcat(out, text);
+            assert(text_width(SMALL, text) <= WIDTH - 2 * 18);
+            ++lines;
+        }
+    return lines;
+}
+/* What Google Calendar's settings say while the Q2 is connected with a phone, and the agenda's further pages. */
+static void check_calendar_steps(void)
+{
+    static const struct { enum calendar_sync_result now; const char *says; } steps[] = {
+        { CAL_SYNC_IDLE, "Not Connected" }, { CAL_SYNC_BUSY, "Working" GLYPH_ELLIPSIS }, { CAL_SYNC_PENDING, "Authorize on Your Phone" },
+        { CAL_SYNC_CONNECTED, "Connected" }, { CAL_SYNC_OK, "Synced" }, { CAL_SYNC_AUTH, "Not Connected" }, { CAL_SYNC_ERROR, "Unavailable" } };
+    const int count = sizeof steps / sizeof *steps;
+    open_tool(CAL_SETTINGS);
+    assert(shows("Last Synced: Never"));
+    for (int i = 0; i < count; ++i) {
+        app.calendar_status = steps[i].now;
+        assert(shows(steps[i].says));
+        for (int k = 0; k < count; ++k) assert(k == 1 || !strcmp(steps[k].says, steps[i].says) || hides(steps[k].says)); /* "Working" is always got ready */
+    }
+
+    /* The address is typed on a phone, so every letter of it is there, however long the helper's name is. */
+    static const struct { const char *address; int lines; } typed[] = {
+        { "https://q2.example/authorize?code=AbCdEfGhIjKl", 1 },
+        { "https://q2-calendar-helper-123456789012.europe-west1.run.app/authorize?code=WmWm-_MwIl1i", 2 },
+        { "https://my-own-q2-calendar-helper-with-quite-a-long-name-123456789012.northamerica-northeast1.run.app/authorize?code=MWMWMWMWMWMW", 3 } };
+    app.calendar_status = CAL_SYNC_PENDING;
+    for (int i = 0; i < 3; ++i) {
+        char seen[sizeof app.calendar_url];
+        strcpy(app.calendar_url, typed[i].address);
+        int lines = address_lines(seen);
+        if (lines != typed[i].lines || strcmp(seen, typed[i].address)) fprintf(stderr, "%d lines: %s\n", lines, seen);
+        assert(lines == typed[i].lines && !strcmp(seen, typed[i].address));
+    }
+
+    /* 20 events: Centre alone goes to the last page and all the way back, as the wheel stays on the button just used. */
+    open_tool(CAL_AGENDA);
+    app.calendar_day = 21;
+    app.calendar_agenda_count = 20;
+    for (int i = 0; i < 6; ++i) strcpy(app.calendar_agenda[i], "Event");
+    static const int pages[] = { 1, 2, 3, 2, 1, 0, 1 };
+    for (unsigned i = 0; i < sizeof pages / sizeof *pages; ++i) {
+        does(CENTRE_PRESS);
+        assert(app.calendar_page == pages[i]);
+        assert(pages[i] ? shows("Previous") : hides("Previous"));
+        assert(pages[i] < 3 ? shows("Next") : hides("Next"));
+    }
+}
+
 /* The tools built of cards: Centre gives a card the wheel and takes it back, tabs change what is asked. */
 static void turn(int steps)
 {
@@ -890,6 +951,7 @@ int main(void)
     check_rows();
     check_unread();
     check_calendar();
+    check_calendar_steps();
     check_cards();
     check_more();
     check_edges();
