@@ -394,10 +394,10 @@ static void refresh(void) {
     }
 }
 
-/* Unlike the time of day, this does not jump when Wi-Fi comes on. */
+/* Unlike the time of day, this does not jump when Wi-Fi comes on. It counts Standby. */
 static time_t uptime(void) {
     struct timespec ts;
-    clock_gettime(CLOCK_MONOTONIC, &ts);
+    clock_gettime(CLOCK_BOOTTIME, &ts);
     return ts.tv_sec;
 }
 
@@ -812,7 +812,8 @@ static void save_city(Reply *r, const char *arg) {
 }
 
 /* The first page asked for again (it's reopened, or its 2 s refresh while updating): a new update
- * when the last one failed or is over 15 minutes old, at most once a minute. */
+ * when the last one failed or is over 15 minutes old, at most once a minute. One from ahead of the
+ * clock is old too: the clock was set back since, and its age is not known. */
 static time_t last_try;
 static void reopen_refresh(void) {
     time_t now = time(NULL);
@@ -821,11 +822,11 @@ static void reopen_refresh(void) {
                       ? rt.app.locations[0].updated_at
                       : rt.app.locations[1].updated_at;
     int stale = rt.error || (rt.app.locations[1].used && !rt.app.locations[1].valid) ||
-                now - newest > 15 * 60;
-    int go = !rt.pending && stale && now - last_try >= 60;
+                newest > now || now - newest > 15 * 60;
+    int go = !rt.pending && stale && uptime() - last_try >= 60;
     pthread_mutex_unlock(&state_mutex);
     if (go) {
-        last_try = now;
+        last_try = uptime();
         refresh();
     }
 }
@@ -971,16 +972,16 @@ int main(void) {
      * Wi-Fi's link, so the first update may find no network: a failed one is tried again a few
      * times, 10 s apart, while the page is open. */
     refresh();
-    time_t last = time(NULL), tried = last;
+    time_t last = uptime(), tried = last;
     last_try = last;
     int retries = 0;
-    while (!stopped && time(NULL) - last < 600) {
+    while (!stopped && uptime() - last < 600) {
         pthread_mutex_lock(&state_mutex);
-        int again = !rt.pending && rt.error && retries < 3 && time(NULL) - tried >= 10;
+        int again = !rt.pending && rt.error && retries < 3 && uptime() - tried >= 10;
         pthread_mutex_unlock(&state_mutex);
         if (again) {
             ++retries;
-            tried = last_try = time(NULL);
+            tried = last_try = uptime();
             refresh();
         }
         struct pollfd p = { fd, POLLIN, 0 };
@@ -988,7 +989,7 @@ int main(void) {
             int accepted = accept(fd, NULL, NULL);
             if (accepted >= 0) {
                 answer(accepted);
-                last = time(NULL);
+                last = uptime();
             }
         }
     }

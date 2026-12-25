@@ -20,7 +20,7 @@ static int launch(pthread_t *thread, const pthread_attr_t *attr, void *(*fn)(voi
 static int detach(pthread_t thread) { (void)thread; return 0; }
 static time_t ticks = 1000;
 static int fake_clock(clockid_t id, struct timespec *ts) {
-    assert(id == CLOCK_MONOTONIC); /* the time of day jumps when Wi-Fi comes on */
+    assert(id == CLOCK_BOOTTIME); /* the time of day jumps when Wi-Fi comes on */
     *ts = (struct timespec){ .tv_sec = ticks };
     return 0;
 }
