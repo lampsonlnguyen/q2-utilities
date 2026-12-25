@@ -45,7 +45,7 @@ int look_value(const char *config, const char *section, const char *key, int n, 
             continue;
         v += strspn(v, " \t");
         int value = 0, digits = 0;
-        for (; digits < 3 && *v >= '0' && *v <= '9'; ++digits)
+        for (; digits < (n > 1000 ? 4 : 3) && *v >= '0' && *v <= '9'; ++digits)
             value = value * 10 + *v++ - '0';
         v += strspn(v, " \t\r");
         return digits && (!*v || *v == '\n') && value < n ? value : def;
@@ -155,7 +155,16 @@ static void card_read(const char *p, int64_t *accent, int64_t *page)
     }
 }
 
-void look_read(Look *look, const char *config, const char *card, int hour)
+/* A time under [IPOD], the clock's digits (1930; 0 is midnight), as a minute of the day. */
+static int time_of(const char *config, const char *key, int def)
+{
+    int t = look_value(config, "IPOD", key, 2400, def);
+    if (t % 100 > 59)
+        t = def;
+    return t / 100 * 60 + t % 100;
+}
+
+void look_read(Look *look, const char *config, const char *card, int minute)
 {
     static const struct { const char *key; unsigned offered; int def; } accent_of[] = {
         {"MINIMAL_ACCENT", 0x5ff, GRAPHITE},             /* all but Classic Blue */
@@ -169,7 +178,10 @@ void look_read(Look *look, const char *config, const char *card, int hour)
     if (!(accent_of[theme].offered >> a & 1))
         a = accent_of[theme].def;
     int mode = look_value(config, "IPOD", "LIGHT", 3, 0);
-    bool light = mode == 1 || (mode == 2 && hour >= 7 && hour < 19);
+    /* Auto (patch/nightshift.c auto_within): over midnight when it ends before it starts, never when both are the same. */
+    int from = time_of(config, "LIGHTFROM", 700), until = time_of(config, "LIGHTUNTIL", 1900);
+    bool day = from < until ? minute >= from && minute < until : from > until && (minute >= from || minute < until);
+    bool light = mode == 1 || (mode == 2 && day);
 
     uint32_t tone = accents[a][0], red = accents[a][light ? 2 : 1], line = accents[a][3];
     uint32_t page = !light ? 0 : classic ? WHITE : 0xf4f4f4;

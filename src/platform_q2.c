@@ -148,12 +148,12 @@ static void metro_sound(struct app *app, enum sound *sound, bool wanted)
 }
 #endif
 
-static void load_config(struct app *app, int hour)
+static void load_config(struct app *app, int minute)
 {
     char config[16384], card[16385];
     read_text(LOOK_CONFIG, config, sizeof config);
     read_text(LOOK_CARD, card, sizeof card);
-    app_theme(config, card, getenv("Q2_POPUP"), hour);
+    app_theme(config, card, getenv("Q2_POPUP"), minute);
     app_wheel_config(app, config);
 }
 
@@ -362,7 +362,7 @@ int main(int argc, char **argv)
     int view_year=-1,view_month=-1,view_day=-1,view_page=-1,view_status=-99;
     int64_t next_sync=0;
     app.calendar_auto=true;
-    int theme_hour = -1;
+    int theme_minute = -1;
     error = "Q2 Pod input socket stopped responding";
     while (!stopping && !app.quit) {
         time_t date = time(NULL);
@@ -370,9 +370,9 @@ int main(int argc, char **argv)
         struct tm local;
         if (localtime_r(&date, &local))
             today = local;
-        if (theme_hour != today.tm_hour) {
-            theme_hour = today.tm_hour;
-            load_config(&app, theme_hour);
+        if (theme_minute != today.tm_hour * 60 + today.tm_min) {
+            theme_minute = today.tm_hour * 60 + today.tm_min;
+            load_config(&app, theme_minute);
         }
         int64_t now = monotonic_ms();
         if(app.screen==CALENDAR || app.screen==CAL_SETTINGS || app.screen==CAL_AGENDA) {

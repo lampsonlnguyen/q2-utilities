@@ -81,7 +81,7 @@ struct app {
 };
 
 void app_wheel_config(struct app *app, const char *config);
-void app_theme(const char *config, const char *card, const char *popup, int hour);
+void app_theme(const char *config, const char *card, const char *popup, int minute);
 /* The time as Q2 Pod writes it, in 12 or 24 hours. */
 void app_time(char *text, size_t size, int hour, int min);
 void app_init(struct app *app, const char *task_path);

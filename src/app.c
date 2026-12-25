@@ -34,9 +34,9 @@ static const char *named(const char *group, const char *english)
 static Look LOOK;
 static Popup POPUP;
 
-void app_theme(const char *config, const char *card, const char *popup, int hour)
+void app_theme(const char *config, const char *card, const char *popup, int minute)
 {
-    look_read(&LOOK, config, card, hour);
+    look_read(&LOOK, config, card, minute);
     look_popup(&POPUP, &LOOK, popup);
 }
 
