@@ -190,7 +190,7 @@ bool menu_screen(const char *uri, enum screen *out)
         { "timer", COUNTDOWN }, { "stopwatch", STOPWATCH }, { "calendar", CALENDAR }, { "metronome", METRONOME },
         { "ringtone", RINGTONE }, { "converter", CONVERTER }, { "pomodoro", POMODORO }, { "currency", CURRENCY },
         { "calculator", CALCULATOR }, { "todo", TODO }, { "engineering", ENGINEERING }, { "date", DATE_CALC }, { "binary", BINARY },
-        { "random", RANDOMIZER }, { "world-clock", WORLD_CLOCK } };
+        { "random", RANDOMIZER }, { "world-clock", WORLD_CLOCK }, { "counter", EVENT_COUNTER } };
     for (unsigned i = 0; i < sizeof known / sizeof *known; ++i)
         if (!strcmp(uri, known[i].uri)) { *out = known[i].screen; return true; }
     return false;
@@ -1427,6 +1427,54 @@ static void check_typed(void)
         assert(run("todo", find_list) == 0 && access(TASK, F_OK));
     }
 }
+/* The files in the app's folder, as versions 1.8 to 2.3 wrote them. */
+static const char *tick_task(int at, int wait)
+{
+    (void)wait;
+    switch (at) {
+    case 0:
+        assert(shown->task_count == 2 && !shown->load_failed && shown->tasks[0].done && !shown->tasks[1].done);
+        assert(!strcmp(shown->tasks[0].text, "Milk") && !strcmp(shown->tasks[1].text, "Call Kim"));
+        return "w -28";
+    case 1: return "k u 218";
+    case 2: assert(shown->screen == TASK_ACTIONS && shown->task_index == 1); return "k u 218"; /* Mark Done */
+    }
+    assert(shown->tasks[1].done && !shown->save_failed);
+    raise(SIGTERM);
+    return INTERRUPTED;
+}
+static const char *find_ticked(int at, int wait)
+{
+    (void)at; (void)wait;
+    assert(shown->task_count == 2 && shown->tasks[0].done && shown->tasks[1].done);
+    return "k u 170";
+}
+static const char *find_cities(int at, int wait)
+{
+    (void)at; (void)wait;
+    assert(shown->wc_count == 2 && !strcmp(WC_CITIES[shown->wc_saved[0]].name, "Tokyo") && !strcmp(WC_CITIES[shown->wc_saved[1]].name, "Phoenix"));
+    return "k u 170";
+}
+static const char *count_on(int at, int wait)
+{
+    (void)wait;
+    const EventCounterState *c = &shown->extra.counter;
+    if (!at) { assert(c->values[0] == 3 && !c->values[1] && !c->values[2] && c->values[3] == 12); return "k u 218"; }
+    assert(c->values[0] == 4 && !c->save_error);
+    return "k u 170";
+}
+/* After an update the tools open what the owner has, and go on writing to the same files. */
+static void check_saved_before(void)
+{
+    put("tasks.tsv", "1\tMilk\n0\tCall Kim\n");
+    put("tasks.tsv.clocks", "TYO\nZ05\n");
+    put("counters.tsv", "3\n0\n0\n12\n");
+    assert(run("todo", tick_task) == 0 && !strcmp(says(ROOT "/tasks.tsv"), "1\tMilk\n1\tCall Kim\n"));
+    assert(run("todo", find_ticked) == 0);
+    assert(run("world-clock", find_cities) == 0);
+    assert(run("counter", count_on) == 0 && !strcmp(says(ROOT "/counters.tsv"), "4\n0\n0\n12\n"));
+    assert(!strcmp(says(ROOT "/tasks.tsv.clocks"), "TYO\nZ05\n"));
+}
 int main(void)
 {
     assert(!system("rm -rf " ROOT " && mkdir -p " ROOT));
@@ -1449,6 +1497,7 @@ int main(void)
     check_values();
     check_set_time();
     check_map();
+    check_saved_before();
     puts("Main loop checks passed");
     return 0;
 }

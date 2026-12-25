@@ -380,6 +380,53 @@ static void worldclock(void)
     theme_is("", 12);
 }
 
+/* A saved city is its code in tasks.tsv.clocks, so a code is for good: these are version 1.8.0's, and four of tzdata's. */
+static void saved_cities(void)
+{
+    static const struct { const char *code, *name; } known[] = {
+        { "LAX", "Los Angeles" }, { "NYC", "New York" }, { "CHI", "Chicago" }, { "DEN", "Denver" }, { "HNL", "Honolulu" },
+        { "LON", "London" }, { "PAR", "Paris" }, { "BER", "Berlin" }, { "MOW", "Moscow" }, { "DXB", "Dubai" },
+        { "BOM", "Mumbai" }, { "SGN", "Ho Chi Minh City" }, { "SIN", "Singapore" }, { "TYO", "Tokyo" }, { "SYD", "Sydney" },
+        { "AKL", "Auckland" }, { "Z00", "Baker Island" }, { "Z01", "Pago Pago" }, { "Z02", "Marquesas" },
+        { "Z03", "Gambier Islands" }, { "Z04", "Pitcairn" }, { "Z05", "Phoenix" }, { "Z06", "Guatemala" },
+        { "Z07", "Bogota" }, { "Z08", "San Juan" }, { "Z09", "UTC-03:30" }, { "Z10", "Buenos Aires" },
+        { "Z11", "South Georgia" }, { "Z12", "Cape Verde" }, { "Z13", "Accra" }, { "Z14", "Lagos" },
+        { "Z15", "Johannesburg" }, { "Z16", "Nairobi" }, { "Z17", "Tehran" }, { "Z18", "Muscat" }, { "Z19", "Kabul" },
+        { "Z20", "Karachi" }, { "Z21", "Kathmandu" }, { "Z22", "Dhaka" }, { "Z23", "Yangon" }, { "Z24", "Eucla" },
+        { "Z25", "Darwin" }, { "Z26", "Brisbane" }, { "Z27", "UTC+10:30" }, { "Z28", "Noumea" }, { "Z29", "Tarawa" },
+        { "Z30", "UTC+12:45" }, { "Z31", "Apia" }, { "Z32", "Kiritimati" }, { "America/Argentina/Ushuaia", "Ushuaia" },
+        { "America/Port_of_Spain", "Port of Spain" }, { "America/North_Dakota/New_Salem", "New Salem" },
+        { "Asia/Ulaanbaatar", "Ulaanbaatar" } };
+    enum { KNOWN = sizeof known / sizeof *known };
+    char path[512];
+    snprintf(path, sizeof path, "%s.clocks", app.task_path);
+    FILE *file = fopen(path, "w");
+    assert(file);
+    for (int i = 0; i < KNOWN; ++i) fprintf(file, "%s\n", known[i].code);
+    assert(!fclose(file));
+    struct app view;
+    app_init(&view, app.task_path);
+    assert(view.wc_count == KNOWN && !view.wc_load_failed);
+    for (int i = 0; i < KNOWN; ++i) assert(!strcmp(WC_CITIES[view.wc_saved[i]].name, known[i].name));
+
+    /* Every city there is, a full list of 64 at a time: added on the map after 63 others, and all there at the next start. */
+    for (int first = 0; first < WC_MAP_COUNT; first += 64) {
+        int n = WC_MAP_COUNT - first < 64 ? WC_MAP_COUNT - first : 64;
+        assert(!unlink(path));
+        app_init(&view, app.task_path);
+        for (int i = 0; i < n - 1; ++i) view.wc_saved[view.wc_count++] = WC_MAP_ORDER[first + i];
+        view.screen = WC_MAP;
+        view.wc_map = first + n - 1;
+        app_input(&view, "k u 218", 0, &today);
+        assert(view.screen == WORLD_CLOCK && !view.wc_save_failed && view.focus == n - 1);
+        struct app next;
+        app_init(&next, app.task_path);
+        assert(next.wc_count == n && !memcmp(next.wc_saved, view.wc_saved, (size_t)n * sizeof *next.wc_saved));
+        assert(next.wc_saved[n - 1] == WC_MAP_ORDER[first + n - 1]);
+    }
+    assert(!unlink(path));
+}
+
 /* T9 keypad key k: 4x4 from (20, 92), 82x48 keys, 2 px / 3 px apart.
  * 0 ,  1 abc  2 def  3 Del / 4 ghi 5 jkl 6 mno 7 ABC /
  * 8 pqrs 9 tuv 10 wxyz 11 123 / 12 .?! 13 space 14 Done 15 Clear */
@@ -838,6 +885,7 @@ int main(void)
     agenda_reload(dir);
     agenda_spans(dir);
     worldclock();
+    saved_cities();
     tasks(path);
     text(path);
     prompt(path);
