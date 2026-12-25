@@ -114,7 +114,11 @@ void calendar_sync_stop(void)
      * does not notice while it looks up a name, 10 to 20 s when the name servers are silent, and Q2 Pod waits three seconds
      * for the tool: what has not ended half a second later ends with the process. */
     for(int i=0;calendar_sync_poll()==CAL_SYNC_BUSY && (finish || i<25);++i) {
-        if(i==20 && !finish) __atomic_store_n(&calendar_cancelled,1,__ATOMIC_RELEASE);
+        if(i==20) {
+            /* The owner's events go now, not when the helper has answered: by then Q2 Pod may have ended the tool. */
+            if(finish) calendar_cache_clear(cache_path);
+            else __atomic_store_n(&calendar_cancelled,1,__ATOMIC_RELEASE);
+        }
         nanosleep(&(struct timespec){.tv_nsec=100000000},NULL);
     }
 }
