@@ -470,6 +470,31 @@ static void press(int code)
         }
     assert(!"no such button");
 }
+
+/* Add Time Zone opens the map on the city the list was on: the only one of a list just opened, then one just added. */
+static void check_add_zone(void)
+{
+    for (int tapped = 0; tapped < 2; ++tapped) {
+        assert(!system("rm -rf build/host/zones && mkdir -p build/host/zones"));
+        app_init(&app, "build/host/zones/tasks.tsv");
+        app_open_tool(&app, WORLD_CLOCK);
+        does(CENTRE_PRESS);
+        while (strcmp(pinned()->name, "Tokyo")) does(DOWN);
+        does(CENTRE_PRESS);
+        app_init(&app, "build/host/zones/tasks.tsv"); /* closed, and opened again */
+        app_open_tool(&app, WORLD_CLOCK);
+        assert(app.wc_count == 1 && !app.focus);
+        if (tapped) press(1);
+        else { does(DOWN); does(CENTRE_PRESS); }
+        assert(app.screen == WC_MAP && !strcmp(pinned()->name, "Tokyo"));
+        while (strcmp(pinned()->name, "Auckland")) does(DOWN);
+        does(CENTRE_PRESS);
+        assert(app.wc_count == 2 && app.focus == 1);
+        if (tapped) press(2);
+        else { does(DOWN); does(CENTRE_PRESS); }
+        assert(app.screen == WC_MAP && !strcmp(pinned()->name, "Auckland"));
+    }
+}
 static void check_calendar(void)
 {
     open_tool(CAL_SETTINGS);
@@ -888,6 +913,7 @@ int main(void)
     check_map();
     check_times();
     check_rows();
+    check_add_zone();
     check_unread();
     check_calendar();
     check_cards();

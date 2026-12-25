@@ -1050,6 +1050,7 @@ static int wheel_steps(struct app *app, int travel, int64_t now)
     return (int)(travel_fine / app->wheel_units);
 }
 
+/* Before the highlight moves: Add Time Zone opens the map on the city it leaves. */
 static void wc_follow(struct app *app)
 {
     if (app->screen == WORLD_CLOCK && app->focus < app->wc_count)
@@ -1077,12 +1078,11 @@ static void wheel_move(struct app *app, int travel, int64_t now)
     int count = list_screen(app) ? list_rows(app) : layout.count;
     if (!count)
         return;
+    wc_follow(app);
     int next = app->focus - step;
     app->focus = next < 0 ? 0 : next >= count ? count - 1 : next;
-    if (list_screen(app)) {
+    if (list_screen(app))
         list_reveal(app);
-        wc_follow(app);
-    }
 }
 
 /* To-Do List and World Clock: a drag scrolls the rows, a tap opens one. */
@@ -1110,8 +1110,8 @@ static void list_input(struct app *app, const char *message, int64_t now)
             bool pressed = app->touch_button >= 0 && hit(&layout, a, b) == app->touch_button;
             app->touch_button = -1;
             if (pressed) {
-                app->focus = layout.items[hit(&layout, a, b)].code;
                 wc_follow(app);
+                app->focus = layout.items[hit(&layout, a, b)].code;
                 activate(app, app->focus, now, NULL);
             }
         }
