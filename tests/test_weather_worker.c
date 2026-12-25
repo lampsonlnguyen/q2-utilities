@@ -403,8 +403,18 @@ static void check_choice(void)
     looks = 0;
     refresh();
     assert(!looks && shows(page("menu", "", NULL), "\tOslo\tHome City" DOT "48" DEG " Rain\t") && shows(page("settings", "", NULL), "\tHome City\tOslo\t0\t"));
+    assert(!rename(HOME "/weather", HOME "/away")); /* nor while the card is out, and it is still Oslo when it is back */
+    refresh();
+    assert(!looks && !strcmp(rt.app.locations[0].name, "Oslo") && !rename(HOME "/away", HOME "/weather"));
+    refresh();
+    assert(!looks && strstr(text(HOME "/weather/state"), "0|1|Oslo|48.000000|"));
     assert(shows(page("autohome", "", NULL), "Finding your location") && looks == 1 && !strcmp(rt.app.locations[0].name, "Bergen"));
     assert(shows(page("settings", "", NULL), "\tHome City\tAutomatic, from your Wi-Fi\t0\t"));
+    assert(!rename(HOME "/weather", HOME "/away")); /* without the card the last place found stays */
+    refresh();
+    assert(looks == 1 && !strcmp(rt.app.locations[0].name, "Bergen") && !rename(HOME "/away", HOME "/weather"));
+    refresh();
+    assert(looks == 2);
 
     /* Without a thread it says that it failed, and can be asked again. */
     no_thread = 1;

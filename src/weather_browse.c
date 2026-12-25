@@ -246,8 +246,11 @@ static int save_state(void) {
     return 0;
 }
 
-/* Manual Home remains selected across refreshes and restarts. Where the card does not tell, the Home City stays too. */
-static int manual_home_enabled(void) { return !access(R(MANUAL_HOME_PATH), F_OK) || errno != ENOENT; }
+/* Manual Home remains selected across refreshes and restarts. Where the card does not tell, or is not there at all, the
+ * Home City stays too: nobody is asked where the owner is. */
+static int manual_home_enabled(void) {
+    return !access(R(MANUAL_HOME_PATH), F_OK) || errno != ENOENT || access(R(q2_app_path("weather")), F_OK);
+}
 
 static int enable_manual_home(void) {
     FILE *f = fopen(R(MANUAL_HOME_PATH), "wb");
