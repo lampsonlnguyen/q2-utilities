@@ -132,14 +132,22 @@ jobs:
           RELEASE_TAG: ${{ steps.version.outputs.tag }}
         run: |
           install -m 0644 dist/.utilities.zip "dist/q2-utilities-$RELEASE_TAG.zip"
+          # Q2 Pod's App Store offers the release marked Latest to every player, also in place of a newer one:
+          # that is the highest version, whichever is published last, and never a beta.
+          mark=--prerelease
+          if [[ "$RELEASE_TAG" =~ ^v[0-9]+\.[0-9]+\.[0-9]+$ ]]; then
+            released="$(gh release list --exclude-drafts --exclude-pre-releases --limit 100 --json tagName --jq '.[].tagName')"
+            mark=--latest
+            [[ "$(printf '%s\n' "$released" "$RELEASE_TAG" | sort -V | tail -n 1)" == "$RELEASE_TAG" ]] || mark=--latest=false
+          fi
           if gh release view "$RELEASE_TAG" >/dev/null 2>&1; then
             # Adds the ZIP to a release made by hand. Fails if there is one: a published file is never replaced.
             gh release upload "$RELEASE_TAG" "dist/q2-utilities-$RELEASE_TAG.zip"
           elif [[ -f "docs/releases/$RELEASE_TAG.md" ]]; then
             gh release create "$RELEASE_TAG" "dist/q2-utilities-$RELEASE_TAG.zip" \
-              --verify-tag --latest --title "Utilities $RELEASE_TAG" \
+              --verify-tag "$mark" --title "Utilities $RELEASE_TAG" \
               --notes-file "docs/releases/$RELEASE_TAG.md"
           else
             gh release create "$RELEASE_TAG" "dist/q2-utilities-$RELEASE_TAG.zip" \
-              --verify-tag --latest --generate-notes --title "Utilities $RELEASE_TAG"
+              --verify-tag "$mark" --generate-notes --title "Utilities $RELEASE_TAG"
           fi
