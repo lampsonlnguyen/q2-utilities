@@ -1347,6 +1347,11 @@ static void check_values(void)
         assert(f && fputs(damaged[i], f) >= 0 && !fclose(f));
         assert(run("ringtone", find_clip) == 0 && access(CLIP, F_OK));
     }
+    FILE *f = fopen(CLIP, "w"); /* the shortest part there is, at the song's end */
+    assert(f && fputs("55 5 /mnt/mmc/Music/A song.mp3\n", f) >= 0 && !fclose(f));
+    from = 55;
+    length = 5;
+    assert(run("ringtone", find_clip) == 0);
     unsetenv("Q2_CONTEXT");
 }
 /* The time set in Timer, for as long as nothing is started. */

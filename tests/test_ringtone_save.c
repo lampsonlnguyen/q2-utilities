@@ -20,7 +20,7 @@
 static char root[PATH_MAX];
 static const char *full;   /* writing a file with this in its name finds the card full */
 static const char *stuck;  /* nothing can be renamed onto a file with this name */
-static int encoder;        /* the encoder's exit status */
+static int encoder;        /* the encoder's exit status; -1: killed after it has written */
 static int slow_ms;        /* how long each run of it takes */
 static const char *mp3_encoder = "libmp3lame"; /* the one it was built with: the Q2's own has none */
 
@@ -115,12 +115,13 @@ static int fake_ffmpeg(const char *path, char *const args[])
         fprintf(stderr, "Unknown encoder '%s'\n", codec);
         _exit(1);
     }
-    if (!encoder) {
+    if (encoder <= 0) {
         FILE *file = fopen(at(out), "w");
         fprintf(file, "%s %s %s,", song, start, length);
         if (fflush(file) || ftruncate(fileno(file), 100000)) _exit(1); /* more than a second of sound */
         fclose(file);
     }
+    if (encoder < 0) raise(SIGKILL);
     _exit(encoder);
 }
 
@@ -329,6 +330,11 @@ int main(void)
     /* The song cannot be encoded: the same, but for the encoder's report. */
     encoder = 1;
     assert(!save(TWO, 40, 25) && !strcmp(app.clip_error, "Audio conversion failed"));
+    encoder = 0;
+    assert(!unlink(at("/mnt/mmc/.utilities/ringtone-error.txt")));
+    saved(ONE, 3, 10);
+    encoder = -1; /* nor is a part of it taken when the encoder is killed */
+    assert(!save(TWO, 40, 25) && *app.clip_error);
     encoder = 0;
     assert(!unlink(at("/mnt/mmc/.utilities/ringtone-error.txt")));
     saved(ONE, 3, 10);

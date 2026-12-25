@@ -2,6 +2,7 @@
  * Currency rates without a network: replies good and bad, the cache, and how amounts read. The rates are made up. */
 #include "currency.h"
 #include <assert.h>
+#include <errno.h>
 #include <math.h>
 #include <stdio.h>
 #include <stdlib.h>
@@ -11,6 +12,8 @@
 
 #define ROOT "build/host/currency"
 static char reply[65536];
+static int no_sync; /* the card refuses what was written */
+int fsync(int fd) { (void)fd; return no_sync ? errno = EIO, -1 : 0; }
 static double made_up(int i) { return i ? .5 + i * 3.25 : 1; }
 
 static const char *er_api(int count, const char *last)
@@ -148,6 +151,12 @@ static void check_files(void)
     assert(!currency_load(ROOT "/rates", &in));
     assert(!currency_pair_load(ROOT "/pair", &from, &to) && from == 7);
     assert(currency_pair_save(ROOT "/pair", 5, 0) && currency_pair_load(ROOT "/pair", &from, &to) && from == 5 && to == 0);
+    for (no_sync = 0; no_sync < 2; ++no_sync) { /* a full card, one that refuses: the pair before stays, and nothing half-written */
+        if (!no_sync) assert(!symlink("/dev/full", ROOT "/pair.new"));
+        assert(!currency_pair_save(ROOT "/pair", 1, 2) && access(ROOT "/pair.new", F_OK));
+        assert(currency_pair_load(ROOT "/pair", &from, &to) && from == 5 && to == 0);
+    }
+    no_sync = 0;
     FILE *f = fopen(ROOT "/pair", "w");
     fputs("USD XXX\n", f);
     fclose(f);

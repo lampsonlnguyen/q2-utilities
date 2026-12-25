@@ -168,6 +168,10 @@ int main(void)
     assert(calendar_request("https://helper.test", "/pair-native", NULL, 1, &body) == 200);
     assert(performed == 3 && freed == 2 && !sent);
 
+    /* An address that does not begin with https:// is not even asked. */
+    static const char *const wrong[] = { "http://helper.test", "HTTPS://helper.test", "helper.test", " https://helper.test", "" };
+    for (int i = 0; i < 5; ++i) assert(calendar_request(wrong[i], "/status", SECRET, 0, &body) == 0 && !body && performed == 3 && freed == 2);
+
     leaves = 1; /* given up, and nothing of the credential stays behind */
     assert(calendar_request("https://helper.test", "/status", SECRET, 0, &body) == 0 && !body);
     assert(performed == 4 && freed == 3);

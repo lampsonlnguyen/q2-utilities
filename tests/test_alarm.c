@@ -453,6 +453,9 @@ static void check_menu(void)
     assert(is(page("sound", "", ""), OK "info\t\tTimer Ringtone\tSaved\t\t\n" CHOOSE
         "action\tpreview\tPreview Ringtone\t\t\t\nlist\tclear\tClear Ringtone\t\t\t\n"));
     assert(!rename(at("/tmp/q2-aside"), at(SONG)));
+    put_file(in_app("alarm-song"), ""); /* nor is a song named that nobody knows */
+    assert(is(page("sound", "", ""), OK "info\t\tTimer Ringtone\tSaved\t\t\n" CHOOSE
+        "action\tpreview\tPreview Ringtone\t\t\t\nlist\tclear\tClear Ringtone\t\t\t\n"));
     assert(is(page("clear", "", ""), OK "info\t\tTimer Ringtone\tSaved\t\t\naction\tclearnow\tClear Ringtone\t\t\t\n") && there(in_app("alarm.mp3")));
     assert(is(page("clearnow", "", ""), "Q2SPOT/1\n7\tok\tCleared\t\n"));
     assert(!there(in_app("alarm.mp3")) && !there(in_app("alarm-song")) && !there(in_app("alarm-offset")) && there(SONG));

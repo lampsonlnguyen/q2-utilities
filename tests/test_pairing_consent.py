@@ -11,6 +11,7 @@ import sys
 import tempfile
 import unittest
 from html import unescape
+from html.parser import HTMLParser
 from pathlib import Path
 from unittest import mock
 from urllib.parse import parse_qs, urlparse
@@ -101,6 +102,12 @@ class PairingConsent(unittest.TestCase):
         self.assertIn("<strong>" + self.pairing["code"] + "</strong>", text)      # what the Q2's screen shows
         self.assertIn("close this page", text)
         self.assertNotIn(self.pairing["device"], text)
+        seen, reader = [], HTMLParser()
+        reader.handle_data = seen.append
+        reader.feed(text)
+        reader.close()
+        self.assertIn("Continue to Google", "".join(seen))
+        self.assertNotRegex("".join(seen), "[<>=]")                                # no tag is broken
 
     def test_every_accept_header_is_asked(self):
         for accept in (NAVIGATE, "*/*", "image/avif,image/webp,*/*;q=0.8", "application/json", "text/plain"):
