@@ -232,8 +232,8 @@ Cities not loaded	Cities not loaded	Nenačítané
 Weather shows what it last got	Weather shows what it last got	Posledná aktualizácia zlyhala
 Search again: the results changed	Search again: the results changed	Hľadanie zlyhalo
 Can't save that place	Can't save that place	Neuložené
-Can't remove the Saved City	Can't remove the Saved City	Neuložené
-Can't change the Home City	Can't change the Home City	Neuložené
+Can't remove the Saved City	Can't remove the Saved City	Uložené mesto sa nepodarilo odstrániť
+Can't change the Home City	Can't change the Home City	Domáce mesto sa nepodarilo zmeniť
 Could not save temperature units	Could not save temperature units	Neuložené
 Saved City removed	Saved City removed	Žiadne uložené mesto
 Finding your location	Finding your location	Hľadá sa…

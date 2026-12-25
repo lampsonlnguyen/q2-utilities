@@ -171,7 +171,8 @@ def drawn(code):
             if ord(one) > 126:
                 letters[one] = c
         lines.append((english, line))
-    for ch in PACK.get('extra', ''):   # signs the app puts between texts
+    # Signs the app puts between texts, and letters that older Romanian titles have for ș and ț.
+    for ch in PACK.get('extra', '') + ('ŞşŢţ' if code == 'ro' else ''):
         letters.setdefault(ch, ch)
     return lines, letters
 

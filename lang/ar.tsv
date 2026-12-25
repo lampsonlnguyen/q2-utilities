@@ -205,7 +205,7 @@ Preparing audio…	Preparing audio…	جارٍ تجهيز الصوت…
 Input	Input	الدخل
 City name:	City name:	اسم المدينة:
 Type a place to search for	Type a place to search for	ابحث عن مكان بالاسم
-Disconnect?	Disconnect?	اقطع الاتصال؟
+Disconnect?	Disconnect?	قطع الاتصال؟
 Total %d	Total %d	المجموع: %d
 Before:	Before:	السابق:
 Counter %c	Counter %c	عدّاد الأحداث %c
@@ -232,8 +232,8 @@ Cities not loaded	Cities not loaded	لم يُحمّل
 Weather shows what it last got	Weather shows what it last got	فشل آخر تحديث
 Search again: the results changed	Search again: the results changed	تعذّر البحث
 Can't save that place	Can't save that place	لم يُحفظ
-Can't remove the Saved City	Can't remove the Saved City	لم يُحفظ
-Can't change the Home City	Can't change the Home City	لم يُحفظ
+Can't remove the Saved City	Can't remove the Saved City	تعذّرت إزالة المدينة المحفوظة
+Can't change the Home City	Can't change the Home City	تعذّر تغيير مدينتك
 Could not save temperature units	Could not save temperature units	لم يُحفظ
 Saved City removed	Saved City removed	لا مدينة محفوظة
 Finding your location	Finding your location	يبحث…

@@ -232,8 +232,8 @@ Cities not loaded	Cities not loaded	読み込み失敗
 Weather shows what it last got	Weather shows what it last got	前回の更新に失敗しました
 Search again: the results changed	Search again: the results changed	検索できませんでした
 Can't save that place	Can't save that place	未保存
-Can't remove the Saved City	Can't remove the Saved City	未保存
-Can't change the Home City	Can't change the Home City	未保存
+Can't remove the Saved City	Can't remove the Saved City	保存した都市を削除できませんでした
+Can't change the Home City	Can't change the Home City	ホーム都市を変更できませんでした
 Could not save temperature units	Could not save temperature units	未保存
 Saved City removed	Saved City removed	保存した都市なし
 Finding your location	Finding your location	検索中…

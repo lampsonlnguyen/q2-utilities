@@ -205,7 +205,7 @@ Preparing audio…	Preparing audio…	Priprema zvuka…
 Input	Input	Ulaz
 City name:	City name:	Ime grada:
 Type a place to search for	Type a place to search for	Traži mjesto po imenu
-Disconnect?	Disconnect?	Prekini vezu?
+Disconnect?	Disconnect?	Prekinuti vezu?
 Total %d	Total %d	Ukupno: %d
 Before:	Before:	Ranije:
 Counter %c	Counter %c	Brojač događaja %c
@@ -232,8 +232,8 @@ Cities not loaded	Cities not loaded	Nije učitano
 Weather shows what it last got	Weather shows what it last got	Zadnje ažuriranje nije uspjelo
 Search again: the results changed	Search again: the results changed	Pretraga nije uspjela
 Can't save that place	Can't save that place	Nije sačuvano
-Can't remove the Saved City	Can't remove the Saved City	Nije sačuvano
-Can't change the Home City	Can't change the Home City	Nije sačuvano
+Can't remove the Saved City	Can't remove the Saved City	Uklanjanje sačuvanog grada nije uspjelo
+Can't change the Home City	Can't change the Home City	Promjena tvog grada nije uspjela
 Could not save temperature units	Could not save temperature units	Nije sačuvano
 Saved City removed	Saved City removed	Nema sačuvanog grada
 Finding your location	Finding your location	Tražim…

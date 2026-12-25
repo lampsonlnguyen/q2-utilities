@@ -205,7 +205,7 @@ Preparing audio…	Preparing audio…	Ses hazırlanıyor…
 Input	Input	Giriş
 City name:	City name:	Şehir adı:
 Type a place to search for	Type a place to search for	Ada göre yer ara
-Disconnect?	Disconnect?	Bağlantıyı Kes?
+Disconnect?	Disconnect?	Bağlantı kesilsin mi?
 Total %d	Total %d	Toplam: %d
 Before:	Before:	Önceki:
 Counter %c	Counter %c	Olay Sayacı %c
@@ -232,8 +232,8 @@ Cities not loaded	Cities not loaded	Yüklenmedi
 Weather shows what it last got	Weather shows what it last got	Son güncelleme başarısız
 Search again: the results changed	Search again: the results changed	Arama yapılamadı
 Can't save that place	Can't save that place	Kaydedilmedi
-Can't remove the Saved City	Can't remove the Saved City	Kaydedilmedi
-Can't change the Home City	Can't change the Home City	Kaydedilmedi
+Can't remove the Saved City	Can't remove the Saved City	Kayıtlı şehir kaldırılamadı
+Can't change the Home City	Can't change the Home City	Şehriniz değiştirilemedi
 Could not save temperature units	Could not save temperature units	Kaydedilmedi
 Saved City removed	Saved City removed	Kayıtlı Şehir Yok
 Finding your location	Finding your location	Aranıyor…
