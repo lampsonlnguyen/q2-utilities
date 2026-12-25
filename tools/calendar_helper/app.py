@@ -339,7 +339,8 @@ def events_native():
             continue
         summary = event.get("summary")
         title = " ".join(summary.split())[:120] if isinstance(summary, str) else ""
-        line = f"{first}\t{last}\t{label}\t{title or '(Untitled)'}\n".encode("utf-8")
+        # JSON can carry half of an emoji: a "?" for it, or its event would cost the owner all the others.
+        line = f"{first}\t{last}\t{label}\t{title or '(Untitled)'}\n".encode("utf-8", "replace")
         if len(body) + len(line) > NATIVE_LIMIT:
             abort(413)
         body.extend(line)
