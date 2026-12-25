@@ -114,7 +114,7 @@ class PlayerAndHelper(unittest.TestCase):
         self.start(CERT)
 
     def start(self, authorities):
-        self.player = subprocess.Popen([PLAYER, helper.BASE, self.cache], stdin=subprocess.PIPE, stdout=subprocess.PIPE, text=True,
+        self.player = subprocess.Popen([PLAYER, helper.BASE, self.cache], stdin=subprocess.PIPE, stdout=subprocess.PIPE, encoding="utf-8", errors="replace",
                                        env={**os.environ, "HELPER_CA": str(authorities), "no_proxy": "localhost"})
         self.addCleanup(self.player.communicate)
 
@@ -180,6 +180,19 @@ class PlayerAndHelper(unittest.TestCase):
         self.connect()
         self.assertEqual(self.press("Sync Now"), "Synced")
         self.assertEqual(self.google.signed_in, {"refresh-2"})
+
+    def test_a_title_of_any_length_is_on_its_day(self):
+        """Nothing keeps a title short, and a few hundred Japanese letters are more bytes than the page reads of a line."""
+        def at(hour, title):
+            return {"summary": title, "start": {"dateTime": f"2026-12-22T{hour:02}:00:00+07:00"}, "end": {"dateTime": f"2026-12-22T{hour:02}:30:00+07:00"}}
+        self.connect()
+        for title in ("\u4eac" * 1024, "\U0001f327" * 1024, "\u4f1a\u8b70 " * 300, "x" * 120, "short"):
+            with self.subTest(title=title[:5]), mock.patch.dict(globals(), EVENTS=[[at(8, "Before"), at(9, title), at(10, "After")]]):
+                self.assertEqual(self.press("Sync Now"), "Synced")
+                count, *events = self.press("2026-12-22").split(" / ")
+                self.assertEqual((count, len(events)), ("3", 3), events)
+                self.assertEqual((events[0], events[2]), ("08:00-08:30  Before", "10:00-10:30  After"))
+                self.assertTrue(events[1].startswith("09:00-09:30  " + title[:5]), events[1])
 
     def test_connect_again_replaces_an_unfinished_pairing(self):
         self.assertEqual(self.press("Connect"), "Authorize on Your Phone")
