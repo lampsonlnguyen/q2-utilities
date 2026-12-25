@@ -28,6 +28,7 @@
 #include "currency_fetch.h"
 #include "look.h"
 #include "metronome_audio.h"
+#include "q2_lang.h"
 #include "worldclock.h"
 
 #define ROOT "build/host/main-loop"
@@ -139,6 +140,9 @@ static FILE *settings_open(const char *path, const char *how)
     if (!strcmp(path, STOPWATCH_KEPT ".new")) ++stopwatch_writes;
     if (!strcmp(path, "/tmp/q2-utilities.timer")) path = ROOT "/timer"; /* when the pending alarm rings */
     if (!strcmp(path, "/tmp/q2-utilities.paused")) path = PAUSED;
+    /* By name, not by look.h's: these are where Q2 Pod has them. Only check_settings() writes any. */
+    if (!strcmp(path, "/mnt/data/config.ini")) path = ROOT "/config.ini";
+    if (!strcmp(path, "/mnt/data/q2pod-theme")) path = ROOT "/q2pod-theme";
     return fopen(path, how);
 }
 static int no_dumps(int option, unsigned long a, unsigned long b, unsigned long c, unsigned long d)
@@ -267,6 +271,13 @@ enum currency_fetch currency_fetch_poll(CurrencyRates *out)
 }
 void currency_fetch_stop(void) { ++fetch_stops; fetching = CURRENCY_FETCH_IDLE; }
 
+/* The language is the real one, from the same settings. */
+static int language(const char *data, const char *files)
+{
+    assert(!strcmp(data, "/mnt/data"));
+    return q2l_init(ROOT, files);
+}
+#define q2l_init language
 #define open screen_open
 #define ioctl screen_ioctl
 #define mmap screen_map
@@ -1308,6 +1319,96 @@ static void check_map(void)
     }
     remove(MAP);
 }
+/* The colour of the page where the To-Do List with one row has nothing. */
+static uint32_t page_colour(void) { return drawn[187 * line + HEIGHT - 1 - 300] & 0xffffff; }
+static const char *at_dusk(int at, int wait) /* Auto Light Mode: until 19:00 where the player is */
+{
+    (void)wait;
+    if (!at) { assert(page_colour() == 0xf4f4f4); wall += 60; return "w 0"; }
+    assert(page_colour() == 0x000000);
+    return "k u 170";
+}
+static const char *in_card_theme(int at, int wait) { (void)at; (void)wait; assert(page_colour() == 0x1e1226); return "k u 170"; }
+static int box, chosen; /* how much of the screen has the pop-up's colours */
+static const char *ask_to_delete(int at, int wait)
+{
+    (void)wait;
+    if (!at) {
+        shown->task_count = 1;
+        strcpy(shown->tasks[0].text, "Milk");
+        shown->screen = TASK_ACTIONS;
+        shown->confirm = CONFIRM_DELETE;
+        shown->confirm_act = true;
+        return "w 0";
+    }
+    box = chosen = 0;
+    for (int x = 0; x < WIDTH; ++x)
+        for (int y = 0; y < HEIGHT; ++y) {
+            box += (drawn[x * line + y] & 0xffffff) == 0x123456;
+            chosen += (drawn[x * line + y] & 0xffffff) == 0xc04a8a;
+        }
+    raise(SIGTERM);
+    return INTERRUPTED;
+}
+static int rows_down; /* by 14 units of the wheel, half of what a row takes by default */
+static const char *turn_wheel(int at, int wait)
+{
+    (void)wait;
+    if (!at) { shown->task_count = 2; return "w -14"; }
+    rows_down = shown->focus;
+    raise(SIGTERM);
+    return INTERRUPTED;
+}
+static const char *speak_german(int at, int wait)
+{
+    (void)wait;
+    if (!at) { assert(q2l_on() && !strcmp(q2l_text("Calendar"), "Kalender")); outcome = CAL_SYNC_OK; return "w 0"; }
+    assert(!strncmp(shown->calendar_last, "Synchronisiert: 12/21 ", 22));
+    return "k u 170";
+}
+static const char *speak_english(int at, int wait)
+{
+    (void)wait;
+    if (!at) { assert(!q2l_on()); outcome = CAL_SYNC_OK; return "w 0"; }
+    assert(!strncmp(shown->calendar_last, "Last Synced: 12/21 ", 19));
+    return "k u 170";
+}
+/* What Q2 Pod is set to reaches the tool that it starts: theme, light and dark, pop-up, wheel and language. */
+static void check_settings(void)
+{
+    time_t before = wall;
+    setenv("TZ", "EST5EDT,M3.2.0,M11.1.0", 1);
+    tzset();
+    wall = 1797897540; /* 2026-12-21 18:59 there, 23:59 UTC */
+    put("config.ini", "[IPOD]\nTHEME=0\nLIGHT=2\n");
+    assert(run("todo", at_dusk) == 0 && turn == 2);
+    setenv("TZ", "UTC", 1);
+    tzset();
+    wall = before;
+
+    put("q2pod-theme", "q2theme 1\naccent #c04a8a\ncolor bg #1e1226\nend\n");
+    assert(run("todo", in_card_theme) == 0);
+    assert(!remove(ROOT "/q2pod-theme"));
+
+    assert(run("todo", ask_to_delete) == 0 && !box && !chosen);
+    setenv("Q2_POPUP", "modern 123456 3a3a3a ffffff aaaaaa c04a8a ffffff", 1);
+    assert(run("todo", ask_to_delete) == 0 && box > 10000 && chosen > 3000);
+    unsetenv("Q2_POPUP");
+
+    assert(run("todo", turn_wheel) == 0 && rows_down == 0);
+    put("config.ini", "[Q2POD]\nWHEELSENSITIVITY=100\n");
+    assert(run("todo", turn_wheel) == 0 && rows_down == 1);
+
+    /* The language files are the app folder's own, wherever that is; and the firmware must have the language. */
+    put("config.ini", "[Q2POD]\nLANG=de\n");
+    put("calendar-server.txt", "https://helper.example\n");
+    assert(!symlink("../../../lang", ROOT "/lang"));
+    assert(run("calendar", speak_english) == 0 && turn == 2);
+    put("q2-lang-de.tsv", "");
+    assert(run("calendar", speak_german) == 0 && turn == 2);
+    assert(!remove(ROOT "/config.ini"));
+    assert(run("calendar", speak_english) == 0 && turn == 2);
+}
 static void close_and_open(const char *song, int seconds, int start, int size)
 {
     setenv("Q2_CONTEXT", "/mnt/mmc/Music/A song.mp3", 1);
@@ -1445,6 +1546,7 @@ int main(void)
     check_days();
     check_calendar();
     check_currency();
+    check_settings();
     check_typed();
     check_values();
     check_set_time();
