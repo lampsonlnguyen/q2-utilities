@@ -574,6 +574,24 @@ static void check_worker(void)
     rt.app.locations[1].updated_at = wall += 2000; /* the newer of the two counts */
     page("menu", "", NULL);
     assert(calls == 2 && shows(page("settings", "", NULL), "\tUpdate Now\tToday, 11:"));
+
+    /* The clock was set back after the last update, by a minute or by hours: one new update, then as always. */
+    static const int back[] = { 61, 7 * 3600 };
+    for (unsigned i = 0; i < sizeof back / sizeof *back; ++i) {
+        fresh();
+        refresh();
+        last_try = uptime();
+        calls = 0;
+        wall -= back[i];
+        set -= back[i];
+        page("menu", "", NULL);
+        assert(!calls);
+        wall += 60;
+        page("menu", "", NULL);
+        wall += 60;
+        page("menu", "", NULL);
+        assert(calls == 1);
+    }
 }
 
 /* The engine's own limits. */

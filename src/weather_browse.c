@@ -809,7 +809,8 @@ static void save_city(Reply *r, const char *arg) {
 }
 
 /* The first page asked for again (it's reopened, or its 2 s refresh while updating): a new update
- * when the last one failed or is over 15 minutes old, at most once a minute. */
+ * when the last one failed or is over 15 minutes old, at most once a minute. One from ahead of the
+ * clock is old too: the clock was set back since, and its age is not known. */
 static time_t last_try;
 static void reopen_refresh(void) {
     time_t now = time(NULL);
@@ -818,7 +819,7 @@ static void reopen_refresh(void) {
                       ? rt.app.locations[0].updated_at
                       : rt.app.locations[1].updated_at;
     int stale = rt.error || (rt.app.locations[1].used && !rt.app.locations[1].valid) ||
-                now - newest > 15 * 60;
+                newest > now || now - newest > 15 * 60;
     int go = !rt.pending && stale && uptime() - last_try >= 60;
     pthread_mutex_unlock(&state_mutex);
     if (go) {
