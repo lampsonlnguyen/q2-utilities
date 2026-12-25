@@ -222,6 +222,16 @@ static void check_cities(void)
     put(CLOCKS, "HNL\nNOWHERE\nHNL\nTYO\n", 20); /* an unknown one, and one twice */
     app_init(&app, TASKS);
     assert(app.wc_count == 2 && app.wc_saved[0] == WC_MAP_ORDER[city("HNL")] && app.wc_saved[1] == WC_MAP_ORDER[city("TYO")]);
+    app_open_tool(&app, WORLD_CLOCK);
+    does("k u 218"); /* the first city's page, and back to it */
+    assert(app.screen == WC_DETAIL && app.wc_selected == WC_MAP_ORDER[city("HNL")]);
+    does("k u 170");
+    assert(app.screen == WORLD_CLOCK && !app.focus); /* now over Tokyo to Add Time Zone: the map opens on Tokyo */
+    does("w -28");
+    does("w -28");
+    assert(app.focus == 2);
+    does("k u 218");
+    assert(app.screen == WC_MAP && app.wc_map == city("TYO"));
 }
 
 static void check_counters(void)
@@ -296,6 +306,8 @@ static void check_names(void)
         strcat(strcat(joined, i ? " " : ""), lines[i]);
     }
     assert(count > 1 && !strcmp(joined, words + 2)); /* no word is lost or broken */
+    count = wrap_lines("MMMMMMMMMMMMMMMM WWWWWWWWWWWWWWWW OOOOOOOOOOOOOOOO QQQQQQQQQQQQQQQQ GGGGGGGGGGGGGGGG DDDDDDDDDDDDDDDD HHHHHHHHHHHHHHHH", width, lines, TASK_LINES);
+    assert(count == 6 && strspn(lines[5], "D") == 16 && strstr(lines[5], GLYPH_ELLIPSIS)); /* one word a line: the sixth ends the sixth */
     assert(wrap_lines("", width, lines, TASK_LINES) == 1 && !*lines[0]);
     assert(wrap_lines("WW", 1, lines, TASK_LINES) == 2 && !strcmp(lines[0], "W")); /* narrower than a letter: still ends */
 }
