@@ -116,12 +116,12 @@ static void stopwatch_laps(void)
     run_laps(50000, (const int[]){1, 3, 6, 10, 15, 21}, 6);
     assert(app.lap_count == 6);
     lap_times(six);
-    int ink = 0;
+    int ink[LAPS_H / 30] = { 0 };
     uint32_t paper = at(2, 130);
     for (int x = 0; x < LAPS_W; ++x)
         for (int y = 0; y < LAPS_H; ++y)
-            if (y % 30 && four[x * LAPS_H + y] != paper) ++ink; /* not the row separators */
-    assert(ink > 200);
+            if (y % 30 && four[x * LAPS_H + y] != paper) ++ink[y / 30]; /* not the row separators */
+    for (int i = 0; i < LAPS_H / 30; ++i) assert(ink[i] > 50);
     assert(!memcmp(four, six, sizeof four));
     tap(64, 282, 90000); /* reset */
     back();
@@ -134,9 +134,11 @@ static void calendar(void)
     /* Today is a control at rest in its grid cell; the wheel's day is lit. */
     assert(at(222, 176) == 0x2c2c2e);
     assert(at(222, 80) == 0xd8d8d8);
+    assert(at(222, 152) == 0); /* the 22nd is not today */
     for (int i = 0; i < 10; ++i)
         tap(50, 252, 0);
     assert(app.year == 2023 && app.month == 3);
+    assert(at(318, 176) == 0); /* nor is 29 April 2023, a Saturday */
     tap(187, 252, 0);
     assert(app.year == 2024 && app.month == 1);
 
@@ -178,6 +180,14 @@ static void calendar_direct_launch(void)
         for (int x = 19; x < 355; ++x)
             for (int y = 213; y < 232; ++y)
                 assert(pixels[x * HEIGHT + HEIGHT - 1 - y] == paper);
+        /* A number in every cell from the 1st, under its weekday, to the month's last day, and in no other. */
+        static const int first[12] = { 4, 0, 0, 3, 5, 1, 3, 6, 2, 4, 0, 2 }, days[12] = { 31, 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31 };
+        for (int cell = 0; cell < 42; ++cell) {
+            int ink = 0;
+            for (int x = 19 + cell % 7 * 48; x < 67 + cell % 7 * 48; ++x)
+                for (int y = 68 + cell / 7 * 24; y < 92 + cell / 7 * 24; ++y) ink += pixels[x * HEIGHT + HEIGHT - 1 - y] != paper;
+            assert(!ink == (cell < first[month] || cell >= first[month] + days[month]));
+        }
     }
     /* December -> January -> December, using the actual touch buttons. */
     const struct tm december = { .tm_year = 126, .tm_mon = 11, .tm_mday = 31 };
@@ -403,6 +413,9 @@ static void t9(void)
     key(2, 3300);
     key(2, 3400);           /* d e f d: wraps round */
     assert(!strcmp(app.draft, "bad"));
+    key(3, 3500);           /* Del, and the same key at once: a new letter, not another for the one before */
+    key(2, 3600);
+    assert(!strcmp(app.draft, "bad"));
     key(7, 5000);           /* ABC */
     key(4, 5100);
     assert(!strcmp(app.draft, "badG"));
@@ -482,7 +495,7 @@ static void tasks(const char *path)
     tap_row(4, 0);
     tap_row(0, 0);
     assert(app.screen == TASK_ACTIONS);
-    tap(50, 190, 0);
+    tap(50, 170, 0);
     assert(app.tasks[0].done);
     tap_row(0, 0);
     tap(50, 238, 0);
@@ -534,12 +547,13 @@ static void prompt(const char *path)
     theme_is("[IPOD]\nTHEME=2\nACCENT=4\n", 12);
     app_draw(&app, pixels, HEIGHT, 0, UTC, &today);
     assert(at(187, 105) == 0x3a3a3a && at(187, 106) == 0x3a3a3a && at(187, 107) == 0x1c1c1c);
-    assert(at(58, 160) == 0x2a6ad8 && at(55, 160) == 0x1c1c1c);
+    assert(at(58, 160) == 0x2a6ad8 && at(55, 160) == 0x1c1c1c && at(316, 160) == 0x2a6ad8 && at(319, 160) == 0x1c1c1c);
     assert(count(0xffffff, 150, 144, 80, 30) > 20 && !count(0xffffff, 60, 144, 60, 30)); /* centred */
     theme_is("", 12);
     app_draw(&app, pixels, HEIGHT, 0, UTC, &today);
-    assert(at(187, 106) == 0x4a4a4a && at(187, 107) == 0);
+    assert(at(187, 106) == 0x4a4a4a && at(187, 107) == 0 && at(20, 280) == 0); /* black at half is black */
     assert(count(0xffffff, 123, 156, 6, 6) >= 12 && !count(0xffffff, 49, 144, 74, 30)); /* the dot */
+    assert(count(0xffffff, 59, 109, 257, 32) > 50 && count(0xffffff, 139, 143, 150, 32) > 20 && count(0x8c8c8c, 139, 175, 150, 32) > 20); /* the question, Cancel lit, Delete */
     app_init(&app, path);
 }
 
@@ -558,6 +572,12 @@ static void scrolling(const char *path)
         assert(app.focus == TASK_LIMIT - 1 && app.list_top == TASK_LIMIT - (t ? 8 : 5)); /* New Task */
         send("w 2800", 5000);
         assert(app.focus == 0 && app.list_top == 0);
+        send("t d 100 300", 5500); /* a finger takes the list as far as the wheel, and back */
+        send("t m 100 -2000", 5500);
+        assert(app.list_top == TASK_LIMIT - (t ? 8 : 5));
+        send("t m 100 300", 5500);
+        send("t u 100 300", 5500);
+        assert(app.list_top == 0);
         int row_h = t ? 32 : 48;
         send("t d 100 200", 6000);
         send("t m 100 195", 6000); /* too short to be a drag */
@@ -600,6 +620,24 @@ static void clock_drag(const char *path)
     for (int i = 0; i < 12; ++i)
         app.wc_saved[app.wc_count++] = i;
     app.screen = WORLD_CLOCK;
+    /* The chosen row, half below the screen now, is drawn there and not over the title. */
+    static uint32_t title[WIDTH][30];
+    for (int i = 0; i < 4; ++i)
+        send("w -28", 0);
+    assert(app.focus == 4 && app.list_top == 1);
+    app_draw(&app, pixels, HEIGHT, 0, UTC, &today);
+    for (int x = 0; x < WIDTH; ++x)
+        for (int y = 0; y < 30; ++y) title[x][y] = at(x, y);
+    send("t d 100 100", 0);
+    send("t m 100 164", 0);
+    assert(app.list_top == 0);
+    app_draw(&app, pixels, HEIGHT, 0, UTC, &today);
+    for (int x = 0; x < WIDTH; ++x)
+        for (int y = 0; y < 30; ++y) assert(title[x][y] == at(x, y));
+    assert(at(20, 300) == 0x424242);
+    send("t u 100 164", 0);
+    send("w 2800", 0);
+    assert(!app.focus && !app.list_top);
     send("t d 100 250", 0);
     send("t m 100 187", 0);
     assert(app.list_top == 0);
@@ -687,6 +725,11 @@ static void metronome_classic(void)
     assert(app.screen == METRONOME);
     assert(!app.extra.metro.running);
     app_draw(&app, pixels, HEIGHT, 5000, UTC, &today);
+    /* The body's sides slant from 31 px beside the middle at y=54 to 56 px at y=180: wood just inside, page just outside. */
+    assert(at(146, 120) == 0x87452d && at(228, 120) == 0x87452d && at(138, 120) == 0xffffff && at(236, 120) == 0xffffff);
+    assert(at(143, 120) == 0 && at(231, 120) == 0); /* and a line along each */
+    /* The page is bare beside the pyramid, which is 124 px wide at its base, and under the two rows of keys. */
+    assert(count(0xffffff, 260, 60, 110, 138) == 110 * 138 && count(0xffffff, 5, 60, 110, 138) == 110 * 138 && count(0xffffff, 0, 292, 375, 28) == 375 * 28);
     assert((pixels[187 * HEIGHT + HEIGHT - 1 - 100] & 0xffffff) == 0xb9bec4);
     assert(gold_near(187, 127, 10)); /* weight on the 120 BPM mark */
     uint32_t face = pixels[160 * HEIGHT + HEIGHT - 1 - 100];
@@ -699,6 +742,7 @@ static void metronome_classic(void)
      * Sample the silver shaft below the gold tip, not the tip itself. */
     app_draw(&app, pixels, HEIGHT, 6125, UTC, &today);
     assert((pixels[230 * HEIGHT + HEIGHT - 1 - 95] & 0xffffff) == 0xb9bec4);
+    assert(at(220, 132) == 0xe8b93a); /* the weight, 18 by 16 px, leans with the rod: its middle is 65 px up, 24 degrees over */
     assert(!gold_near(137, 80, 5));
     /* 375 ms in: left extreme. */
     app_draw(&app, pixels, HEIGHT, 6375, UTC, &today);
@@ -751,6 +795,13 @@ static void theme(void)
     /* Modern light: the chosen row is the Cobalt bar under its lighter line, the title bar dedede. */
     assert(at(20,42)==0x2a6ad8 && at(20,30)==0x447cdd && at(20,77)==0x2a6ad8 && at(20,78)==0xf4f4f4);
     assert(at(187,0)==0xdedede);
+    int edges=0;
+    for(int x=0;x<WIDTH;x++) for(int y=0;y<29;y++) { /* 161616 letters on a dedede bar: every mixture of two greys is a grey between them */
+        uint32_t p=at(x,y);
+        assert(p==(p&255)*0x010101u && (p&255)>=0x16 && (p&255)<=0xde);
+        edges+=p!=0xdedede && p!=0x161616;
+    }
+    assert(edges>20);
     theme_is("[IPOD]\nTHEME=1\nLIGHT=2\n",7);
     app_draw(&app,pixels,HEIGHT,0,UTC,&today);
     assert(pixels[0]==0xffffffff);
@@ -762,6 +813,13 @@ static void theme(void)
     assert(pixels[0]==0xff000000);
     /* Minimal: a pill 6 px in from each side. */
     assert(at(2,54)==0 && at(20,54)==0x424242 && at(8,32)==0);
+    assert(at(372,54)==0 && at(354,54)==0x424242 && at(366,32)==0);
+    assert(at(327,98)==0xffffff && at(327,106)==0xffffff && at(319,98)==0 && at(319,106)==0); /* the next row's '>' */
+    int left=0, right=0; /* the title's letters stand in the middle of the bar, none too far apart */
+    for(int x=0;x<WIDTH;x++) if(count(0,x,0,1,29)<29) { left=left?left:x; right=x; }
+    assert(left && abs(left+right-(WIDTH-1))<=3);
+    /* The next row's word is in the middle third of it. */
+    assert(count(0,38,78,60,16)==60*16 && count(0,38,94,60,16)<60*16 && count(0,38,110,60,16)==60*16);
     /* The card theme reaches the screens. */
     app_theme("", "q2theme 1\naccent #c04a8a\ncolor bg #1e1226\nend\n", NULL, 12);
     app_draw(&app,pixels,HEIGHT,0,UTC,&today);

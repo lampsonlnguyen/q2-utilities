@@ -817,6 +817,7 @@ static void check_currency(void)
     tap_at(57, 230); tap_at(144, 230); /* 1 2 */
     tap_at(318, 230); /* 000 */
     assert(!strcmp(keys->entry, "12000") && shows("12,000") && shows("300,000,000") && shows("1 USD = 25,000 VND"));
+    assert(shows("12,000\nUSD " GLYPH_DOT " US Dollar") && shows("300,000,000\nVND " GLYPH_DOT " Vietnamese Dong")); /* each number over its own currency */
     tap_at(318, 267); /* Swap */
     assert(!strcmp(currency_code(keys->from), "VND") && !keys->to && shows("0.48") && shows("1 VND = 0.00004 USD"));
     tap_at(318, 193); /* AC */
@@ -839,6 +840,376 @@ static void check_currency(void)
     app_theme("", "", NULL, 12);
     does(RETURN_PRESS);
     assert(app.screen == HOME);
+}
+
+static uint32_t shade(int x, int y) { return pixels[x * HEIGHT + HEIGHT - 1 - y] & 0xffffff; }
+/* How much of a part of the screen is not bare page. */
+static int drawn(int x, int y, int w, int h)
+{
+    int n = 0;
+    for (int i = x; i < x + w; ++i)
+        for (int j = y; j < y + h; ++j) n += shade(i, j) != LOOK.page;
+    return n;
+}
+
+/* A rounded box is its own mirror image both ways, with nothing outside it; a capital I is one upright bar in every face. */
+static void check_shapes(void)
+{
+    static const struct { int w, h, r; } boxes[] = { { 163, 36, 18 }, { 117, 117, 58 } };
+    for (int i = 0; i < 2; ++i) {
+        const int w = boxes[i].w, h = boxes[i].h;
+        memset(pixels, 0, sizeof pixels);
+        round_fill(pixels, HEIGHT, 150, 100, w, h, boxes[i].r, 0xffffff);
+        for (int x = 0; x < WIDTH; ++x)
+            for (int y = 0; y < HEIGHT; ++y)
+                if (x < 150 || x >= 150 + w || y < 100 || y >= 100 + h) assert(!shade(x, y));
+                else assert(shade(x, y) == shade(299 + w - x, y) && shade(x, y) == shade(x, 199 + h - y));
+        assert(!shade(150, 100) && shade(150 + w / 2, 100) == 0xffffff);
+    }
+    static const char *const looks[] = { "[IPOD]\nTHEME=1\n", "[IPOD]\nTHEME=2\n", "" };
+    for (int i = 0; i < 3; ++i) {
+        app_theme(looks[i], "", NULL, 12);
+        for (enum role role = BODY; role <= BIG; ++role) {
+            int left = 0, right = 0, rows = 0;
+            memset(pixels, 0, sizeof pixels);
+            draw_text(pixels, HEIGHT, role, 100, 100, "I", 0xffffff);
+            for (int y = 95; y < 140; ++y) {
+                int from = 0, to = 0;
+                for (int x = 90; x < 130; ++x)
+                    if (shade(x, y)) { from = from ? from : x; to = x; }
+                if (!to) continue;
+                if (!rows++) { left = from; right = to; }
+                assert(from == left && to == right);
+            }
+            assert(rows >= 8);
+        }
+    }
+}
+
+/* What the tools show beside their numbers: the lit card, arrows only while the wheel turns it, dots, hands and laps. */
+static void check_marks(void)
+{
+    open_tool(HOME);
+    app_open_tool(&app, POMODORO);
+    draw();
+    assert(shade(150, 266) == LOOK.lit && shade(20, 134) == LOOK.rest); /* Start, not the focus card */
+    turn(-2);
+    draw();
+    assert(shade(301, 134) == LOOK.lit && shade(150, 266) == LOOK.rest); /* the break's card, x 295 to 360 */
+    for (int edit = 0; edit < 2; ++edit) {
+        for (int x = 322; x <= 334; x += 12) /* an arrow's feet, both sides of the card's middle, over and under it */
+            assert(shade(x, 96) == (edit ? LOOK.lit : LOOK.page) && shade(x, 171) == (edit ? LOOK.lit : LOOK.page));
+        does(CENTRE_PRESS);
+        draw();
+    }
+    static const struct { int rest, done, dots; } rows[] = { { 0, 0, 0 }, { 0, 3, 3 }, { 1, 4, 4 }, { 0, 4, 0 }, { 0, 5, 1 }, { 1, 5, 1 } };
+    for (unsigned i = 0; i < sizeof rows / sizeof *rows; ++i) { /* four dots: the break after the fourth focus shows them all, then a new row */
+        int lit = 0;
+        app.extra.pomo.phase = rows[i].rest;
+        app.extra.pomo.sessions = rows[i].done;
+        draw();
+        for (int k = 0; k < 4; ++k) lit += shade(157 + k * 20, 178) == LOOK.lit;
+        assert(lit == rows[i].dots && shade(237, 178) == LOOK.page);
+    }
+
+    app_open_tool(&app, CONVERTER);
+    app.extra.converter.kind = 0;
+    app.focus = 0; /* the category; its arrows are beside it */
+    draw();
+    assert(!drawn(60, 40, 8, 15) && !drawn(307, 40, 8, 15));
+    does(CENTRE_PRESS);
+    draw();
+    assert(shade(61, 47) == LOOK.lit && shade(66, 41) == LOOK.lit && shade(66, 53) == LOOK.lit && shade(308, 41) == LOOK.lit && shade(308, 53) == LOOK.lit);
+
+    app_open_tool(&app, RANDOMIZER);
+    tap_at(290, 50);
+    tap_at(187, 265);
+    assert(shows(app.extra.random.heads_count ? "Heads 1" DOT "Tails 0" : "Heads 0" DOT "Tails 1") && shows(app.extra.random.heads_count ? "Heads" : "Tails"));
+    assert(shade(38, 51) == LOOK.rest && shade(144, 51) == LOOK.rest && shade(250, 51) != LOOK.rest); /* only the open tab has the lighter pill */
+    tap_at(187, 50);
+    const int face = app.extra.random.face[0], dice = app.extra.random.dice;
+    int rolls = 0;
+    do tap_at(144, 265); while (app.extra.random.face[0] == face && ++rolls < 100);
+    assert(rolls < 100 && app.extra.random.dice == dice); /* Roll rolls, and as many dice as before */
+
+    app_open_tool(&app, ENGINEERING);
+    for (int mode = ENG_OHM; mode <= ENG_DIVIDER; ++mode) { /* the battery's wires are whole, up to the gap between its plates */
+        app.extra.engineering.mode = mode;
+        draw();
+        for (int y = 84; y < 191; ++y) assert(y == 137 ? shade(52, y) == LOOK.page : (y > 134 && y < 140) || shade(52, y) != LOOK.page);
+        for (int x = 52; x < 141; ++x) assert(shade(x, 84) != LOOK.page && shade(x, 190) != LOOK.page);
+        for (int y = 85; y < 190; ++y) assert(drawn(mode == ENG_OHM ? 142 : 132, y, 17, 1)); /* the branch with the resistors */
+        for (int x = 140; mode == ENG_DIVIDER && x < 199; ++x) assert(shade(x, 137) != LOOK.page); /* from between them to Output */
+    }
+    app.extra.engineering.mode = ENG_BATTERY;
+    assert(shows("Runs About\n15 hours") && shows("Ideal, without losses"));
+
+    static const int hand[4][2] = { { 187, 79 }, { 247, 139 }, { 187, 199 }, { 127, 139 } }; /* up, right, down and left of the middle */
+    open_tool(STOPWATCH);
+    app.stopwatch_mode = 1;
+    for (int quarter = 0; quarter < 4; ++quarter) {
+        app.elapsed = quarter * 15000;
+        draw();
+        for (int k = 0; k < 4; ++k) assert((shade(hand[k][0], hand[k][1]) == LOOK.lit) == (k == quarter));
+    }
+    assert(shows("60") && shows("10") && shows("20") && shows("30") && shows("40") && shows("50"));
+    for (int face = 0; face < 3; ++face) { /* a dot for each face between the two buttons, its own lit */
+        int dots = 0;
+        app.stopwatch_mode = face;
+        draw();
+        for (int x = 120; x < 250; ++x)
+            if (shade(x, 296) != LOOK.page && shade(x - 1, 296) == LOOK.page) assert((shade(x + 3, 296) == LOOK.ink) == (dots++ == face));
+        assert(dots == 3);
+    }
+    app.elapsed = (45 * 60 + 15) * 1000; /* the seconds a quarter round, the minutes three */
+    app.stopwatch_mode = 1;
+    draw();
+    assert(shade(237, 139) == LOOK.lit && shade(157, 139) == LOOK.quiet && shows("50\n45:15.00")); /* the dial's last number, then the time */
+    app.stopwatch_mode = 2;
+    draw();
+    assert(shade(308, 78) == LOOK.lit && shade(175, 78) == LOOK.lit && shade(78, 66) == LOOK.lit);
+    open_tool(STOPWATCH);
+    tap(311, 282);
+    now += 2000;
+    tap(64, 282);
+    now += 3000;
+    tap(64, 282);
+    assert(shows("Lap 2\n00:03.00") && shows("Lap 1\n00:02.00")); /* the newest first */
+
+    open_tool(COUNTDOWN); /* both buttons, the one under the wheel lit */
+    app.extra.countdown.remaining_ms = app.extra.countdown.preset_ms = 3600000;
+    assert(shows("00\n00\n01\n01\nHours\n02\n02") && shows("59\n59\n00\n00\nMinutes\n01\n01") && shows("59\n59\n00\n00\nSeconds\n01\n01")); /* one less, the number, its unit, one more */
+    for (int i = 0; i < 3; ++i) { /* the number under the wheel is lit, over its digits */
+        for (int k = 0; k < 3; ++k) assert(shade(70 + k * 117, 80) == (k == i ? LOOK.lit : LOOK.rest));
+        for (int edit = 0; edit < 2; ++edit) { /* those above and below it are plainer until the wheel turns them */
+            draw();
+            for (int k = 0; k < 3; ++k) {
+                int ink = 0;
+                for (int x = 14 + k * 117; x < 128 + k * 117; ++x)
+                    for (int y = 49; y < 73; ++y) ink += shade(x, y) == LOOK.ink;
+                assert(!ink == !(edit && k == i));
+            }
+            does(CENTRE_PRESS);
+        }
+        does(DOWN);
+        draw();
+    }
+    tap(280, 240);
+    assert(shows("01:00:00"));
+    for (int i = 0; i < 6; ++i) does(UP);
+    draw();
+    assert(shade(30, 245) == LOOK.lit && shade(215, 245) == LOOK.rest);
+    now += 1800000; /* half the hour is left, and half of the bar */
+    draw();
+    assert(shade(100, 193) == LOOK.lit && shade(250, 193) == LOOK.rest);
+
+    open_tool(RINGTONE);
+    clip_at(20, 10, 120); /* 345 dots are 120 seconds: the handles stand at 72 and 101 */
+    draw();
+    assert(shade(72, 143) == LOOK.ink && shade(101, 143) == LOOK.ink);
+    touch('d', 72, 140); touch('m', 50, 140); touch('u', 50, 140);
+    draw();
+    assert(shade(49, 143) == LOOK.ink && shade(72, 143) != LOOK.ink);
+    static const int pill[] = { 140, 26, 250 }; /* the length, the start and the end; then the buttons */
+    for (int i = 0; i < 8; ++i) {
+        app.clip_focus = i / 2;
+        app.clip_edit = i & 1;
+        draw();
+        for (int k = 0; k < 3; ++k) assert(shade(pill[k], 219) == (k != i / 2 ? LOOK.page : i & 1 ? LOOK.lit : LOOK.rest));
+    }
+}
+
+/* Fixed places on the screen, each with what stands there: a key that has moved is found, too. */
+static void check_places(void)
+{
+    static const struct { int x, value; } logic[] = { { 100, 3 }, { 274, 6 }, { 158, 7 }, { 332, 3 }, { 42, 1 }, { 216, 0xfffe } }; /* OR 1, <<, XOR 1, >>, AND 1, NOT */
+    open_tool(BINARY);
+    app.extra.binary.value = 2;
+    for (int i = 0; i < 6; ++i) {
+        tap(logic[i].x, 116);
+        if (i % 2 == 0) { tap(190, 200); tap(335, 265); } /* 1 = */
+        assert((int)app.extra.binary.value == logic[i].value);
+    }
+
+    /* Only the buttons that a page has can be hit, each to its last pixel. */
+    struct layout one = { .count = 1 };
+    one.items[0] = (struct button){ .x = 0, .y = 0, .w = 10, .h = 10 };
+    one.items[1] = (struct button){ .x = 100, .y = 100, .w = 50, .h = 50 };
+    assert(hit(&one, 9, 9) == 0 && hit(&one, 10, 9) == -1 && hit(&one, 9, 10) == -1 && hit(&one, 120, 120) == -1);
+
+    open_tool(CAL_SETTINGS);
+    tap(187, 62);
+    assert(app.calendar_request == 1);
+    tap(187, 126);
+    assert(app.calendar_request == 3);
+    tap(187, 182);
+    assert(app.confirm == CONFIRM_DISCONNECT);
+
+    /* A tap on another card takes the wheel there, a second one gives it back. */
+    const RandomState *r = &app.extra.random;
+    open_tool(HOME);
+    app_open_tool(&app, RANDOMIZER);
+    assert(shows("1\nFrom") && shows("100\nTo"));
+    tap(320, 140);
+    turn(1);
+    tap(47, 138);
+    assert(app.tool_edit);
+    turn(1);
+    assert(r->lo == 2 && r->hi == 101);
+    tap(47, 138);
+    assert(!app.tool_edit);
+    turn(1);
+    assert(r->lo == 2 && r->hi == 101);
+    tap(290, 50);
+    assert(r->kind == RANDOM_COIN);
+    tap(80, 50); /* back to a number */
+    assert(r->kind == RANDOM_NUMBER && shows("Generate") && hides("Flip"));
+}
+
+/* The words and keys that belong to a page, and no others. */
+static void check_words(void)
+{
+    static const char *const keypad[3][16] = {
+        { ",", "abc", "def", "Del", "ghi", "jkl", "mno", "ABC", "pqrs", "tuv", "wxyz", "123", ".?!", "space", "Done", "Clear" },
+        { ",", "ABC", "DEF", "Del", "GHI", "JKL", "MNO", "abc", "PQRS", "TUV", "WXYZ", "123", ".?!", "space", "Done", "Clear" },
+        { "1", "2", "3", "Del", "4", "5", "6", NULL, "7", "8", "9", "abc", "0", "space", "Done", "Clear" } };
+    for (int i = 0; i < 3; ++i) {
+        struct layout keys;
+        open_tool(EDIT_TASK);
+        if (i) press(i == 1 ? T9_CASE : T9_DIGITS);
+        make_layout(&app, &keys);
+        assert(keys.count == 16);
+        for (int k = 0; k < 16; ++k) assert(!keypad[i][k] || !strcmp(keys.items[k].label, keypad[i][k]));
+    }
+
+    open_tool(WC_MAP); /* put together, then drawn */
+    pin("Honolulu");
+    assert(shows("Thu 29 Feb" DOT "2h behind Los Angeles\nThu 29 Feb" DOT "2h behind Los Angeles"));
+
+    static const int bases[] = { 2, 10, 16 };
+    open_tool(BINARY);
+    for (int b = 0; b < 3; ++b)
+        for (int d = 0; d < 16; ++d) {
+            const char key[2] = { "0123456789ABCDEF"[d], 0 };
+            app.extra.binary.base = bases[b];
+            assert(d < bases[b] ? shows(key) : hides(key));
+        }
+
+    static const struct { int year, month, days; } months[] = { { 2026, 11, 31 }, { 2026, 1, 28 }, { 2028, 1, 29 } };
+    open_tool(CALENDAR);
+    for (int i = 0; i < 3; ++i) {
+        app.year = months[i].year;
+        app.month = months[i].month;
+        for (int day = 0; day < 33; ++day) {
+            char text[4];
+            sprintf(text, "%d", day);
+            assert(day && day <= months[i].days ? shows(text) : hides(text));
+        }
+    }
+
+    static const struct { enum screen screen; int confirm; const char *asks; } questions[] = {
+        { TASK_ACTIONS, CONFIRM_DELETE, "Delete Task?" }, { CAL_SETTINGS, CONFIRM_DISCONNECT, "Disconnect?" }, { EVENT_COUNTER, CONFIRM_RESET, "Reset Counter?" } };
+    app_theme("[IPOD]\nTHEME=2\n", "", NULL, 12); /* Minimal's title is drawn letter by letter */
+    for (int i = 0; i < 3; ++i) {
+        open_tool(questions[i].screen);
+        assert(hides(questions[i].asks));
+        app.confirm = questions[i].confirm;
+        for (int k = 0; k < 3; ++k) assert(k == i ? shows(questions[k].asks) : hides(questions[k].asks));
+    }
+    app_theme("", "", NULL, 12);
+    for (int i = 0; i < 3; ++i) { /* there it stands in the middle of its box, which is in the middle of the screen */
+        int left = 0, right = 0;
+        open_tool(questions[i].screen);
+        app.confirm = questions[i].confirm;
+        draw();
+        for (int x = POP_X + 2; x < POP_X + POP_W - 2; ++x)
+            for (int y = pop_y() + 4; y < pop_y() + 4 + POP_ROW; ++y)
+                if (shade(x, y) == POPUP.title) { left = left ? left : x; right = x; }
+        assert(left && abs(left + right - (WIDTH - 1)) <= 6);
+    }
+
+    /* A task's name is the owner's; what stands around it is in the player's language, in the next picture too. */
+    assert(!system("mkdir -p build/host/german && printf '[Q2POD]\\nLANG=de\\n' > build/host/german/config.ini && echo '#' > build/host/german/q2-lang-de.tsv"));
+    static uint32_t english[WIDTH * HEIGHT];
+    open_tool(EDIT_TASK);
+    strcpy(app.draft, "Milk");
+    draw();
+    memcpy(english, pixels, sizeof english);
+    assert(q2l_init("build/host/german", "lang"));
+    draw();
+    draw();
+    int title = 0, done = 0;
+    for (int i = 0; i < WIDTH * HEIGHT; ++i) {
+        const int x = i / HEIGHT, y = HEIGHT - 1 - i % HEIGHT;
+        title += y < LOOK.bar_h && pixels[i] != english[i];
+        done += x >= 188 && x < 270 && y >= 245 && y < 293 && pixels[i] != english[i];
+    }
+    assert(title && done);
+    q2l_init("build/host/no-such-folder", "lang");
+
+    /* Six events are six lines between the title and the button for the next page. */
+    open_tool(CAL_AGENDA);
+    app.calendar_agenda_count = 7;
+    for (int i = 0; i < 6; ++i) sprintf(app.calendar_agenda[i], "Event %d", i + 1);
+    draw();
+    int lines = 0;
+    for (int y = LOOK.bar_h, was = 0; y < 274; ++y) {
+        const int ink = drawn(0, y, WIDTH, 1);
+        lines += ink && !was;
+        was = ink;
+    }
+    assert(lines == 6);
+
+    /* A name that fits on one line of the task's page stays on it: it ends at x=310, the row of actions begins at y=70. */
+    open_tool(TASK_ACTIONS);
+    app.task_count = 1;
+    strcpy(app.tasks[0].text, "Buy milk, eggs and bread for Sunday");
+    draw();
+    assert(drawn(265, 38, 45, 24) > 20);
+    assert(!drawn(318, 118, 20, 48)); /* its actions lead to no other page: no '>' at their end */
+    /* However long it grows, the editor keeps its end in view, and the task's page all of it. */
+    static const char name[] = "Buy bread and milk for the trip tomorrow, call the school about the outing, then book a table for six at the new place near the old station";
+    for (int n = 1; n <= TASK_LENGTH && n < (int)sizeof name; ++n) {
+        sprintf(app.draft, "%.*s", n, name);
+        strcpy(app.tasks[0].text, app.draft);
+        for (int page = 0; page < 2; ++page) {
+            app.screen = page ? TASK_ACTIONS : EDIT_TASK;
+            draw();
+            assert(!strstr(spoken, GLYPH_ELLIPSIS "\n"));
+        }
+    }
+}
+
+/* A new task's name: the caret stands after the text, or a line under the letter that can still change. */
+static int caret(void)
+{
+    for (int x = 20, y; x < 355; ++x) {
+        for (y = 40; y < 58 && shade(x, y) == LOOK.lit; ++y) {}
+        if (y == 58) return x;
+    }
+    return 0;
+}
+static void check_caret(void)
+{
+    static const int keys[] = { T9_ABC, T9_DEF, T9_GHI, T9_JKL, T9_MNO, T9_COMMA };
+    open_tool(EDIT_TASK);
+    now += T9_REPEAT_MS;
+    draw();
+    int was = caret();
+    assert(was > 20 && was < 30);
+    for (int i = 0; i < 6; ++i) {
+        press(keys[i]);
+        draw();
+        assert(!caret() && shade(i ? was : 30, 60) == LOOK.lit); /* the line begins where the caret was */
+        now += T9_REPEAT_MS + 1;
+        draw();
+        assert(caret() > was);
+        was = caret();
+    }
+    /* A digit just typed is no letter to change: 5, then the letters of the same key. */
+    static const int typed[] = { T9_CLEAR, T9_DIGITS, T9_JKL, T9_DIGITS, T9_JKL, T9_JKL };
+    for (int i = 0; i < 6; ++i) press(typed[i]);
+    assert(!strcmp(app.draft, "5k"));
 }
 
 /* Any order of touches, keys and wheel turns, on every screen: the values stay in their limits. */
@@ -874,7 +1245,17 @@ static void check_anything(void)
             assert(x->binary.value <= 0xffff && x->counter.selected >= 0 && x->counter.selected < 4 && app.focus >= 0);
             assert(app.currency.keys.from >= 0 && app.currency.keys.from < currency_count() && app.currency.keys.to >= 0 && app.currency.keys.to < currency_count());
             assert(strlen(app.currency.keys.entry) < sizeof app.currency.keys.entry);
-            if (i % 64 == 0) draw();
+            assert(app.list_top >= 0 && (!list_screen(&app) || app.list_top < list_rows(&app)));
+            if (i % 64) continue;
+            draw();
+            /* Every button is on the screen, and none on another. */
+            struct layout l;
+            make_layout(&app, &l);
+            for (int k = 0; !list_screen(&app) && k < l.count; ++k) {
+                const struct button *b = &l.items[k];
+                assert(b->x >= 0 && b->y >= 0 && b->x + b->w <= WIDTH && b->y + b->h <= HEIGHT);
+                for (const struct button *c = l.items; c < b; ++c) assert(c->x + c->w <= b->x || b->x + b->w <= c->x || c->y + c->h <= b->y || b->y + b->h <= c->y);
+            }
         }
     }
 }
@@ -894,6 +1275,11 @@ int main(void)
     check_more();
     check_edges();
     check_currency();
+    check_shapes();
+    check_marks();
+    check_places();
+    check_words();
+    check_caret();
     check_anything();
     puts("Tool screen checks passed");
     return 0;

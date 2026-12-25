@@ -159,6 +159,11 @@ static void card_theme(void)
         read("", "q2theme 1\naccent #ffff00\nend\n", 0);
         assert(look.row != 0xffff00 && look.row_ink == 0xffffff);
     }
+    /* Greys turn over in Light Mode, black to f4 and white to 16; a colour, with more than 16 between its parts, stays. */
+    read("[IPOD]\nLIGHT=1\n", "q2theme 1\naccent #404850\nend\n", 12);
+    assert(look.row == 0xbdb6af && look.row_ink == 0x161616 && look.lit == 0x383838);
+    read("[IPOD]\nLIGHT=1\n", "q2theme 1\naccent #404851\nend\n", 12);
+    assert(look.row == 0x404851 && look.row_ink == 0xffffff);
     read("[IPOD]\nTHEME=1\nLIGHT=1\n", aubergine, 12);
     assert(look.page == 0xffffff && look.row == 0x007dde);
     read("[IPOD]\nTHEME=3\n", aubergine, 12);
