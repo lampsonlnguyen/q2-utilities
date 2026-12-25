@@ -439,8 +439,10 @@ UK Tons	UK Tons	t (UK)
 %dh	%dh	%dชม.
 %dh %02dm	%dh %02dm	%dชม. %02dนาที
 %.3g min	%.3g min	%.3g นาที
+%.3g hour	%.3g hour	%.3g ชม.
 %.3g hours	%.3g hours	%.3g ชม.
 %.3g days	%.3g days	%.3g วัน
+%.3g year	%.3g year	%.3g ปี
 %.3g years	%.3g years	%.3g ปี
 +1 Day	+1 Day	+1 วัน
 -1 Day	-1 Day	-1 วัน
