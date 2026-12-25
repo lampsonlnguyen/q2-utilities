@@ -252,8 +252,28 @@ def check():
     return bad
 
 
+def lengths():
+    """In three places the app writes numbers behind a text, in buffers with room for 127 bytes of it. Compiled, a text can
+    have more bytes than in its table."""
+    bad = 0
+    for name in sorted(f for f in os.listdir(LANG) if f.endswith('.q2l')):
+        data = open(os.path.join(LANG, name), 'rb').read()
+        try:
+            at = struct.unpack_from(f'<{2 * struct.unpack_from("<H", data, 4)[0]}I', data, 8)
+            sizes = [data.index(b'\0', start) - start for start in at]
+        except (ValueError, struct.error):   # damaged: nothing to measure
+            continue
+        for i in range(0, len(at), 2):
+            size = max(sizes[i:i + 2])
+            if size > 127:
+                bad = 1
+                english = data[at[i]:at[i] + min(sizes[i], 200)].decode(errors='replace')
+                print(f'{name[:-4]}: {english!r}: {size} bytes compiled, 127 at most')
+    return bad
+
+
 if __name__ == '__main__':
     if sys.argv[1:2] == ['build']:
         for name in sys.argv[2:] or codes() + ['ascii']:
             build(name)
-    sys.exit(check())
+    sys.exit(check() | lengths())
