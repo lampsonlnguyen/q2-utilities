@@ -24,8 +24,8 @@ LANG = Path(__file__).resolve().parent.parent / "lang"
 PAGES = (("menu",), ("sound",), ("clear",), ("weather",), ("wx-location", "0"), ("wx-location", "1"), ("wx-settings",), ("wx-cities", "1"))
 # Places are called what the weather services call them, though World Clock has words of its own for some.
 PLACES = {"Westminster", "Ho Chi Minh City"}
-# Names, and one hint, that have no translation.
-SAME = {"Pomodoro", "Open-Meteo · MET Norway, CC BY 4.0", "Open-Meteo · OpenStreetMap, ODbL", "Details in .utilities/weather/weather.log"}
+# Names that have no translation.
+SAME = {"Pomodoro", "Open-Meteo · MET Norway, CC BY 4.0", "Open-Meteo · OpenStreetMap, ODbL"}
 
 
 def table(code):
@@ -94,6 +94,8 @@ class MenuLanguage(unittest.TestCase):
                 return words["H %s  L %s · Humidity %d%%"] % (m[1], m[2], int(m[3]))
             if m := re.fullmatch("(?:(.+) · )?([0-9]+° )(.+)", text):
                 return (words[m[1]] + " · " if m[1] else "") + m[2] + words[m[3]]
+            if text.endswith("weather/weather.log"):  # where the card has Weather's log
+                return text
             if m := re.fullmatch("(.+day) ([0-9]+)", text):
                 return f"{words['day:' + m[1]]} {m[2]}"
             return words.get(text, text if text in PLACES | SAME or not re.search("[a-z]", text) else "no German for " + text)
