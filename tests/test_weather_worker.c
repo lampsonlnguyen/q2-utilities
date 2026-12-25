@@ -355,6 +355,42 @@ static void check_old_week(void)
     assert(shows(got, "\tMonday 21\tOvercast" DOT "10" DEG) && !strstr(got, "\tTomorrow\tOvercast" DOT "11" DEG));
 }
 
+/* The time of the last update and whose Today it was go by the player's own clock, summer time included. */
+static void zone(const char *name) { setenv("TZ", name, 1); tzset(); }
+static int says_all(const char *a, const char *b, const char *c)
+{
+    const char *got = page("location", "1", NULL);
+    return shows(got, a) && shows(got, b) && (!c || shows(got, c)) && !c == !strstr(got, "\tTomorrow\t");
+}
+static void check_local_time(void)
+{
+    zone("EST5EDT,M3.2.0,M11.1.0"); /* New York, five hours behind */
+    fresh();
+    assert(weather_set_location(&rt.app, 1, "New York", 45, -74) == WEATHER_OK);
+    wall += 13 * 3600; /* 18:30 on the 21st there */
+    refresh();
+    assert(says_all("\tUpdated\tToday, 18:30\t", "\tToday\t", "\tTomorrow\t"));
+    answers = -1;
+    wall += 3600; /* 19:30: tomorrow in UTC */
+    refresh();
+    assert(says_all("\tUpdated\tToday, 18:30\t", "\tToday\t", "\tTomorrow\t"));
+    wall += 5 * 3600; /* after midnight */
+    refresh();
+    assert(says_all("\tUpdated\tDec 21, 18:30\t", "\tMonday 21\t", NULL));
+    assert(shows(page("settings", "", NULL), "\tUpdate Now\tDec 21, 18:30\t"));
+
+    zone("NZST-12NZDT,M9.5.0,M4.1.0/3"); /* Auckland in summer, thirteen hours ahead */
+    fresh();
+    assert(weather_set_location(&rt.app, 1, "Auckland", 45, 174) == WEATHER_OK);
+    refresh();
+    assert(says_all("\tUpdated\tToday, 23:30\t", "\tToday\t", "\tTomorrow\t"));
+    answers = -1;
+    wall += 3600; /* half past midnight there, the same day in UTC */
+    refresh();
+    assert(says_all("\tUpdated\tDec 21, 23:30\t", "\tMonday 21\t", NULL));
+    zone("UTC");
+}
+
 /* Without a link a far city's names go when its own day is over, not at the player's midnight. */
 static void check_far_city(void)
 {
@@ -776,6 +812,7 @@ int main(void)
     assert(!strcmp(q2_app_dir(), HOME));
     check_pages();
     check_old_week();
+    check_local_time();
     check_far_city();
     check_choice();
     check_same_name();
