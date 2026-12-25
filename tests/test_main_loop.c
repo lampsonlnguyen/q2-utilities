@@ -131,7 +131,7 @@ static int new_socket(int domain, int type, int protocol)
 {
     return no_bind == 2 ? -1 : socket(domain, type, protocol);
 }
-/* The player's settings, read when the app starts and at every full hour (a theme may follow the hour). */
+/* The player's settings, read when the app starts and at every full minute (Auto Light Mode follows the clock). */
 #define STOPWATCH_KEPT "/tmp/q2-utilities.stopwatch"
 static int settings_read, stopwatch_writes;
 static FILE *settings_open(const char *path, const char *how)
@@ -399,10 +399,10 @@ static const char *few_turns(int at, int wait)
     raise(SIGTERM);
     return INTERRUPTED;
 }
-static const char *until_noon(int at, int wait)
+static const char *minutes_pass(int at, int wait)
 {
     (void)wait;
-    static const time_t clocks[] = { 1797850799, 1797850800, 1797854400, 1797854401 }; /* 10:59:59, 11:00, 12:00 */
+    static const time_t clocks[] = { 1797849059, 1797849060, 1797852660, 1797852661 }; /* 10:30:59, 10:31, 11:31 */
     wall = clocks[at];
     if (at < 3) return "a message that is far longer than any the app knows, and longer than it keeps, so the rest of it is lost";
     wall = 1797849000;
@@ -431,7 +431,7 @@ static void check_pages(void)
     assert(run(NULL, few_turns) == 0 && !pans && !mode.yoffset);
     healthy();
     assert(run(NULL, leave) == 0 && turn == 1 && settings_read == 1);
-    assert(run(NULL, until_noon) == 0 && turn == 4 && settings_read == 3);
+    assert(run(NULL, minutes_pass) == 0 && turn == 4 && settings_read == 3);
     char *menu[] = { "q2-utilities", "--menu", NULL };
     assert(app_main(2, menu) == 7 && served == 1);
 }

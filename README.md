@@ -144,7 +144,7 @@ The store derives the app ID `utilities` from this repository name. The ZIP must
 
 ## Appearance
 
-Utilities follows Q2 Pod’s saved theme (Minimal, Modern, Classic or Classic Modern), its accent, Light Mode and Rounded Corners, and under Minimal and Modern the card theme, as the firmware reads them: `/mnt/data/config.ini` and `/mnt/data/q2pod-theme`, read when it opens, so reopen Utilities after changing your theme. Auto Light Mode uses the device’s local clock (light from 07:00 to 19:00) and updates while the app is open. Missing settings default to Minimal, Graphite, and dark mode.
+Utilities follows Q2 Pod’s saved theme (Minimal, Modern, Classic or Classic Modern), its accent, Light Mode and Rounded Corners, and under Minimal and Modern the card theme, as the firmware reads them: `/mnt/data/config.ini` and `/mnt/data/q2pod-theme`, read when it opens, so reopen Utilities after changing your theme. Auto Light Mode uses the device’s local clock (light in the hours set in Q2 Pod, 07:00 to 19:00 unless changed) and updates while the app is open. Missing settings default to Minimal, Graphite, and dark mode.
 
 Every screen is flat: the theme’s page and title bar with the title centred, its rows at its heights with its own chosen row, buttons and keys grey at rest and lit under the wheel. Clocks follow the Q2’s time format. Deleting a task and disconnecting Google Calendar ask first in Q2 Pod’s pop-up (`Q2_POPUP`). There is no on-screen back label: the wheel's Return key goes back. To-Do List and World Clock scroll with the wheel or a drag. Full-screen tool layouts are drawn directly; packaged launcher images are retained for firmware compatibility.
 

@@ -10,7 +10,7 @@ static Look look;
 static void read(const char *config, const char *card, int hour)
 {
     memset(&look, 0xaa, sizeof look);
-    look_read(&look, config, card, hour);
+    look_read(&look, config, card, hour * 60);
 }
 
 /* The theme's accent as the firmware stores it: the index of its ACCENTS row */
@@ -125,6 +125,26 @@ static void light_auto(void)
         read("[IPOD]\nLIGHT=2\n", "", hour);
         assert(look.light == (hour >= 7 && hour <= 18));
     }
+    /* The owner's own hours, as Q2 Pod reads them: the light minutes of the day, from the first until before the last. */
+    static const struct { const char *set; int from, until; } own[] = {
+        {"LIGHTFROM=930\nLIGHTUNTIL=1745\n", 570, 1065}, {"LIGHTFROM=0\nLIGHTUNTIL=30\n", 0, 30},
+        {"LIGHTFROM=2200\r\nLIGHTUNTIL=0615\r\n", 1320, 375}, {"LIGHTFROM=1200\nLIGHTUNTIL=1200\n", 0, 0},
+        {"LIGHTFROM=600\n", 360, 1140}, {"LIGHTUNTIL=2359\n", 420, 1439}, /* one alone: the other is as it was */
+        {"LIGHTFROM=960\nLIGHTUNTIL=2400\n", 420, 1140}, {"LIGHTFROM=6:30\nLIGHTUNTIL=20000\n", 420, 1140}, {"LIGHTFROM=\nLIGHTUNTIL=-1\n", 420, 1140},
+        {"[Q2POD]\nLIGHTFROM=1000\nLIGHTUNTIL=1100\n", 420, 1140},
+    };
+    for (unsigned i = 0; i < sizeof own / sizeof *own; ++i)
+        for (int minute = 0; minute < 24 * 60; ++minute) {
+            char config[96];
+            int from = own[i].from, until = own[i].until;
+            snprintf(config, sizeof config, "[IPOD]\nLIGHT=2\n%s", own[i].set);
+            look_read(&look, config, "", minute);
+            assert(look.light == (from <= until ? minute >= from && minute < until : minute >= from || minute < until));
+        }
+    read("[IPOD]\nLIGHT=1\nLIGHTFROM=930\nLIGHTUNTIL=1000\n", "", 0); /* they are Auto's only */
+    assert(look.light);
+    read("[IPOD]\nLIGHT=0\nLIGHTFROM=0\nLIGHTUNTIL=2359\n", "", 12);
+    assert(!look.light);
 }
 
 static void card_theme(void)

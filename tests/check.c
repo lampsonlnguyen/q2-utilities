@@ -42,7 +42,7 @@ static uint32_t at(int x, int y)
 
 static void theme_is(const char *config, int hour)
 {
-    app_theme(config, "", NULL, hour);
+    app_theme(config, "", NULL, hour * 60);
 }
 
 static void back(void)

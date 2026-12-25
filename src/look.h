@@ -31,10 +31,11 @@ typedef struct {
     uint32_t box, frame, title, text, pick, pick_text;
 } Popup;
 
-/* key's value under [section] in config.ini's text: a whole number of at most three digits below n,
- * else def. */
+/* key's value under [section] in config.ini's text: a whole number below n, of at most three digits
+ * (four when n is over 1000), else def. */
 int look_value(const char *config, const char *section, const char *key, int n, int def);
-/* The look from config.ini's text, the card theme's copy (either may be empty) and the local hour. */
-void look_read(Look *look, const char *config, const char *card, int hour);
+/* The look from config.ini's text, the card theme's copy (either may be empty) and the local
+ * minute of the day. */
+void look_read(Look *look, const char *config, const char *card, int minute);
 void look_popup(Popup *popup, const Look *look, const char *value);
 #endif
