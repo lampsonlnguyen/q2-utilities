@@ -784,7 +784,8 @@ static void check_stopwatch(void)
         "1 5000 0 1000 2 500 499 0 0", "1 5000 0 1000 5 500 499 1 1" };
     struct app kept = { .elapsed = 77 };
     for (size_t i = 0; i < sizeof broken / sizeof *broken; ++i) assert(!stopwatch_read(&kept, broken[i], 9000) && kept.elapsed == 77 && !kept.running);
-    /* With five laps the oldest split has dropped off the list. */
+    /* Four laps are all on the list, so they add up to the last mark. With five the oldest split has dropped off it. */
+    assert(!stopwatch_read(&kept, "0 5000 1000 1000 4 500 200 200 99\n", 9000) && stopwatch_read(&kept, "0 5000 1000 1000 4 500 200 200 100\n", 9000) && kept.elapsed == 1000);
     assert(stopwatch_read(&kept, "1 9000 9000 9000 5 8000 1 2 3\n", 9000) && kept.running && kept.elapsed == 9000 && kept.lap_count == 5 && kept.laps[3] == 3);
 }
 /* How long it sleeps, and that a tool opened from Q2 Pod's menu closes back to it. */

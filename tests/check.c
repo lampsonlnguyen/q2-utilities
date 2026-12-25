@@ -255,6 +255,7 @@ static void agenda_reload(const char *dir)
 static void agenda_spans(const char *dir)
 {
     static const struct { int year, month; const char *days; } marks[] = { /* each day of the month, X for a marked one */
+        { 2026, 9, ".............................XX" },
         { 2026, 10, "........................XX...." },
         { 2026, 11, "....................X........XX" },
         { 2027, 0, "XX............................X" },
@@ -263,7 +264,7 @@ static void agenda_spans(const char *dir)
         { 2027, 3, ".............................." },
     };
     static const struct { int year, month, day; const char *line; } pages[] = {
-        { 2026, 10, 26, "All day  Fair" }, { 2026, 11, 21, "09:00-10:00  Dentist" }, { 2026, 11, 29, NULL }, { 2026, 11, 31, "All day  Skiing" },
+        { 2026, 9, 31, "All day  Harvest" }, { 2026, 10, 26, "All day  Fair" }, { 2026, 11, 21, "09:00-10:00  Dentist" }, { 2026, 11, 29, NULL }, { 2026, 11, 31, "All day  Skiing" },
         { 2027, 0, 1, "All day  Skiing" }, { 2027, 0, 3, NULL }, { 2027, 1, 14, "All day  Course" }, { 2027, 2, 30, "All day  Course" },
     };
     char path[160];
@@ -271,6 +272,7 @@ static void agenda_spans(const char *dir)
     FILE *file = fopen(path, "w");
     assert(file);
     fputs("Q2CAL/1\n"
+          "2026-10-30\t2026-10-31\tAll day\tHarvest\n"
           "2026-11-25\t2026-11-26\tAll day\tFair\n"
           "2026-12-21\t2026-12-21\t09:00-10:00\tDentist\n"
           "2026-12-30\t2027-01-02\tAll day\tSkiing\n"
