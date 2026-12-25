@@ -98,7 +98,13 @@ class StartStop(unittest.TestCase):
         self.wait(lambda: not self.pid.exists())
 
     def files(self):
-        return {path.name: path.read_text(errors="replace") if path.is_file() else "" for path in self.tmp.iterdir()}
+        found = {}
+        for path in self.tmp.iterdir():
+            try:
+                found[path.name] = path.read_text(errors="replace") if path.is_file() else ""
+            except FileNotFoundError:
+                pass  # the service has just removed it
+        return found
 
     def test_all_has_ended_when_the_pid_file_goes(self):
         for name, text in KEPT.items():
