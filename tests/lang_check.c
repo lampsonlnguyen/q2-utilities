@@ -145,8 +145,16 @@ int main(int argc, char **argv) {
         if (q2l_init(data, data)) CHECK(q2l_format(texts[i]) == texts[i]);
         break;
     }
-    static const char *const left[] = {"config.ini", "q2-lang-xx.tsv", "ascii.q2l", "xx.q2l"};
-    for (unsigned i = 0; i < 4; ++i) snprintf(path, sizeof path, "%s/%s", data, left[i]), unlink(path);
+    /* A text longer than the app has room for: the file is refused, and everything is in English. */
+    for (unsigned length = 126; length <= 129; ++length) {
+        unsigned char pack[200] = "Q2L2\1\0\1\0\x1c\0\0\0\x1e\0\0\0\1\0\0\0\0\0\0\0\x1c\0\0\0A";
+        memset(pack + 30, 'x', length);
+        file("xx.menu.q2l", pack, 30 + length + 1);
+        CHECK(q2l_init_menu(data, data) == (length < 128));
+        CHECK(strlen(q2l_text("A")) == (length < 128 ? length : 1));
+    }
+    static const char *const left[] = {"config.ini", "q2-lang-xx.tsv", "ascii.q2l", "xx.q2l", "xx.menu.q2l"};
+    for (unsigned i = 0; i < 5; ++i) snprintf(path, sizeof path, "%s/%s", data, left[i]), unlink(path);
     rmdir(data);
     free(good), free(letters), free(bad);
     q2l_init("/nonexistent", lang);

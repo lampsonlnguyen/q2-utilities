@@ -4,8 +4,9 @@ Utilities shows the language Q2 Pod is set to (System settings → Language), in
 setting of its own, and it carries its own translations. A text or a language it lacks is in English.
 
 - `<code>.tsv`: the translations, in Q2 Pod's own format: `# <name>`, then `key<TAB>English<TAB>translation`.
-  A line's `%` conversions must be the English's; `%2$s` puts them in another order. A key such as `clip:Start` is an
-  English word with more than one meaning: only what follows the colon is shown.
+  A line's `%` conversions must be the English's; `%2$s` puts them in another order. A compiled text has 127 bytes
+  at most (joined Arabic letters have three each): a file with a longer one is not used. A key such as `clip:Start` is
+  an English word with more than one meaning: only what follows the colon is shown.
 - `pack.json`: the font and the sizes to draw.
 - `<code>.q2l`, `ascii.q2l`: compiled with the letters they need, for the tools' own pages.
 - `<code>.menu.q2l`: the texts alone, for the pages Q2 Pod draws. Only the `.q2l` files go on the card.

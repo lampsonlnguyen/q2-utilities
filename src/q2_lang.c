@@ -7,7 +7,8 @@
 #include <string.h>
 #include <unistd.h>
 
-enum { FILE_MAX = 768 * 1024, HEAD = 8, TEXT = 8, SIZE = 12, GLYPH = 12, SPEC_MAX = 8 };
+enum { FILE_MAX = 768 * 1024, HEAD = 8, TEXT = 8, SIZE = 12, GLYPH = 12, SPEC_MAX = 8,
+       TEXT_MAX = 128 /* bytes with its end: the app adds numbers to a text in buffers from 160 */ };
 
 typedef struct {
     unsigned char *d;
@@ -34,7 +35,7 @@ static int sound(Pack *p) {
     if (!p->sizes || HEAD + p->texts * TEXT + p->sizes * SIZE > p->n) return 0;
     for (unsigned i = 0; i < p->texts * 2; ++i) {
         unsigned at = u32(p, HEAD + i * 4);
-        if (at >= p->n || !memchr(p->d + at, 0, p->n - at)) return 0;
+        if (at >= p->n || !memchr(p->d + at, 0, p->n - at < TEXT_MAX ? p->n - at : TEXT_MAX)) return 0;
     }
     for (unsigned i = 1; i < p->texts; ++i)
         if (strcmp(text_at(p, i - 1, 0), text_at(p, i, 0)) >= 0) return 0;
