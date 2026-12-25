@@ -2,11 +2,13 @@
 """`tools/langpack.py check` refuses a compiled language file with other texts than its table's.
 
 The .q2l files are binary: a review shows only that they changed. Each case changes a copy."""
+import runpy
 import shutil
 import struct
 import subprocess
 import sys
 import tempfile
+import tracemalloc
 import unittest
 from pathlib import Path
 
@@ -75,11 +77,21 @@ class Check(unittest.TestCase):
     def test_damaged_and_missing_files_are_refused(self):
         path = self.dir / "lang/de.q2l"
         whole = path.read_bytes()
-        for damaged in (whole[:4] + b"\xff\xff" + whole[6:], whole[:100] + whole[-8:], whole[-8:], b"", None):
+        for damaged in (whole[:4] + b"\xff\xff" + whole[6:], whole[:100] + whole[-8:], whole[-8:], b"", None,
+                        whole[:-8] + bytes(1 << 20) + whole[-8:]):   # longer than any the app takes
             path.unlink() if damaged is None else path.write_bytes(damaged)
             code, out = self.check()
             self.assertEqual(code, 1)
             self.assertIn("de: run tools/langpack.py build", out)
+
+    def test_texts_inside_each_other_are_not_copied(self):
+        """500 pairs that all lie in the same 100,000 bytes: a copy of each would take 100 MB."""
+        data = struct.pack("<4sHBB", b"Q2L2", 500, 1, 0) + struct.pack("<I", 4008) * 1000 + b"y" * 100_000 + b"\0"
+        faithful = runpy.run_path(str(ROOT / "tools/langpack.py"))["faithful"]
+        tracemalloc.start()
+        self.addCleanup(tracemalloc.stop)
+        self.assertFalse(faithful("de", data))
+        self.assertLess(tracemalloc.get_traced_memory()[1], 5_000_000)
 
 
 if __name__ == "__main__":

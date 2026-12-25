@@ -198,7 +198,10 @@ def menu(code):
 def texts(data):
     """The (English, translation) pairs of a compiled file."""
     at = struct.unpack_from(f'<{2 * struct.unpack_from("<H", data, 4)[0]}I', data, 8)
-    found = [data[start:data.index(b'\0', start)].decode() for start in at]
+    ends = [data.index(b'\0', start) for start in at]
+    if sum(ends) - sum(at) > len(data):   # texts inside each other: a copy of each could take all the memory there is
+        raise ValueError
+    found = [data[start:end].decode() for start, end in zip(at, ends)]
     return list(zip(found[::2], found[1::2]))
 
 
@@ -237,7 +240,7 @@ def check():
     compiled = codes() + ['ascii'] + [c + '.menu' for c in codes()]
     for code in compiled:
         path = os.path.join(LANG, code + '.q2l')
-        data = open(path, 'rb').read() if os.path.exists(path) else b''
+        data = open(path, 'rb').read(1 << 20) if os.path.exists(path) else b''   # the app takes 768 KB at most
         if data[-8:] != stamp(code.removesuffix('.menu')) or not faithful(code, data):
             bad = 1
             print(f'{code}: run tools/langpack.py build')
