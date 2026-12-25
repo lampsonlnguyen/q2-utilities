@@ -944,6 +944,25 @@ static void check_edges(void)
     assert(!app.confirm && app.task_count == 1);
 }
 
+/* Antarctica is south of the map: no dot of it lies on the scale below, and its pin stands on the map's edge. */
+static void check_antarctica(void)
+{
+    const int bottom = WC_MAP_Y + WC_MAP_H;
+    int south = 0;
+    open_tool(WC_MAP);
+    for (app.wc_map = 0; app.wc_map < WC_MAP_COUNT; ++app.wc_map) {
+        if (map_py(pinned()->lat) < bottom) continue;
+        ++south;
+        draw();
+        assert((pixels[(map_px(pinned()->lon) + 4) * HEIGHT + HEIGHT - bottom] & 0xffffff) == LOOK.lit);
+        for (int x = 0; x < WIDTH; ++x)
+            for (int y = bottom; y < WC_MAP_INFO_Y; ++y) {
+                uint32_t colour = pixels[x * HEIGHT + HEIGHT - 1 - y] & 0xffffff;
+                assert(colour != LOOK.ink && (colour != LOOK.lit || y < WC_MAP_STRIP_Y + 6));
+            }
+    }
+    assert(south);
+}
 /* Currency Converter: the rates it was given, and a button that asks for new ones. */
 static void check_currency(void)
 {
@@ -1063,6 +1082,7 @@ int main(void)
     check_engineering();
     check_more();
     check_edges();
+    check_antarctica();
     check_currency();
     check_anything();
     puts("Tool screen checks passed");
