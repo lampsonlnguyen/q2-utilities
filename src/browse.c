@@ -351,7 +351,7 @@ bool ringtone_load(struct app *app,const char *context)
         snprintf(song,sizeof song,"%s",context);
     } else if(!selected_song(song,sizeof song)) return false;
     snprintf(app->clip_path,sizeof app->clip_path,"%s",song);
-    snprintf(app->clip_title,sizeof app->clip_title,"%.79s",base(song));
+    snprintf(app->clip_title,sizeof app->clip_title,"%.255s",base(song));
     int duration=song_length(song);
     if(duration<5||duration>86400) return false;
     app->clip_duration=duration;
@@ -519,7 +519,7 @@ static void sound_menu(FILE *out,const char *id)
  * lexicographic cursor rather than loading the entire music collection. */
 static void folder(FILE *out,const char *id,const char *path,const char *cursor)
 {
-    struct entry { char name[256]; bool dir; } entries[48];
+    struct entry { char name[PATH_SIZE]; bool dir; } entries[48]; /* 255 letters can be 765 bytes: dirent's own size is no limit */
     unsigned n=0; bool more=false;
     if(!valid_path(path,true)) { header(out,id,"",""); row(out,"info","",q2l_text("Folder unavailable"),"",""); return; }
     DIR *d=opendir(path);

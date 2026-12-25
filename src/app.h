@@ -75,7 +75,7 @@ struct app {
     bool clip_wave_ready;
     char clip_path[512];
     unsigned char clip_wave[320];
-    char clip_title[80];
+    char clip_title[256];
     char clip_error[96];
     ExtraTools extra;
 };
