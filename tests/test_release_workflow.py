@@ -33,7 +33,8 @@ if repo["down"] and args[:2] == ["release", "view"]:  # GitHub does not answer, 
     repo["down"] -= 1
     end(1, err="HTTP 502")
 if args[:2] == ["release", "view"]:
-    end(0 if args[2] in releases else 1)
+    known = args[2] in releases  # a draft too, as gh does
+    end(0 if known else 1, str(releases[args[2]].get("draft", False)).lower() + "\n" if known and "--jq" in args else "")
 if args[0] == "api" and "--method" not in args:
     found = re.fullmatch(r"repos/o/r/(git/ref|commits)/tags/(.+)", args[1])
     commit = tags.get(found[2])
@@ -143,7 +144,7 @@ class ReleaseJob(unittest.TestCase):
         before = json.dumps([self.repo["tags"], self.repo["releases"]])
         self.assertTrue(self.run_job(), self.log)
         self.assertEqual(json.dumps([self.repo["tags"], self.repo["releases"]]), before)
-        self.assertEqual(self.repo["calls"], ["release view v2.0.0"])
+        self.assertEqual(self.repo["calls"], ["release view v2.0.0 --json isDraft --jq .isDraft"])
 
     def test_ordinary_push_while_github_fails_replaces_nothing(self):
         # One failed answer looks like "there is no such release".
@@ -161,6 +162,19 @@ class ReleaseJob(unittest.TestCase):
 
     def test_interrupted_release_is_finished_by_a_rerun(self):
         self.repo.update(tags={"v2.0.0": HERE}, releases={})
+        self.assertTrue(self.run_job(), self.log)
+        self.assertEqual(self.file(), "this build")
+
+    def test_a_draft_is_not_taken_for_a_release(self):
+        # The run before was stopped between making the release and publishing it, or somebody is still writing it.
+        for content in ("half", None):
+            with self.subTest(content=content):
+                draft = dict(self.release(content), draft=True)
+                self.repo.update(tags={"v2.0.0": HERE}, releases={"v2.0.0": draft}, calls=[])
+                self.assertFalse(self.run_job())
+                self.assertIn("::error::Release v2.0.0 is a draft", self.log)
+                self.assertEqual(self.repo["releases"], {"v2.0.0": draft})  # it may hold the maintainer's notes
+        self.repo.update(releases={}, calls=[])  # deleted, and run again
         self.assertTrue(self.run_job(), self.log)
         self.assertEqual(self.file(), "this build")
 
