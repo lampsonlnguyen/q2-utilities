@@ -47,7 +47,7 @@ typedef struct {
     int search_pending;
     time_t search_failed; /* uptime of the last lookup that failed */
     int generation, rerun;
-    int unread; /* the cities on the card could not be read, so they are not written over */
+    int unread; /* the cities on the card could not be read or understood, so they are not written over */
     int art; /* the firmware draws row covers */
 } Runtime;
 
@@ -221,7 +221,9 @@ static int load_state(void) {
     fclose(f);
     if (rt.unread) return -1;
     buf[n] = 0;
-    return weather_read(&rt.app, buf);
+    int bad = weather_read(&rt.app, buf);
+    rt.unread = bad && n; /* damaged: whoever repairs the file has the cities back */
+    return bad;
 }
 
 /* 1 when the card has the state, 0 when it still has the one before. */
