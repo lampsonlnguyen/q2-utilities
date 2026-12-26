@@ -12,6 +12,7 @@ import signal
 import subprocess
 import sys
 import tempfile
+import threading
 import time
 import unittest
 from pathlib import Path
@@ -117,6 +118,20 @@ class StartStop(unittest.TestCase):
             # Its programs leave the RAM. What the tools keep does not: the Q2 was not restarted.
             self.wait(lambda: len(self.files()) <= len(KEPT))
             self.assertEqual(self.files(), KEPT)
+
+    def test_a_page_that_waits_for_weather_does_not_hold_up_the_end(self):
+        """Q2 Pod waits three seconds for the pid file to go, then a computer gets the card."""
+        _, weather = self.open()
+        os.kill(weather, signal.SIGSTOP)  # busy, as with a slow card
+        answers = []
+        page = threading.Thread(target=lambda: answers.append(self.ask("weather")))
+        page.start()
+        time.sleep(.3)  # until it waits
+        begun = time.monotonic()
+        self.stop()
+        self.assertLess(time.monotonic() - begun, 2.5)
+        page.join()
+        self.assertEqual((answers[0][0], alive(weather)), ("error", False))
 
     def test_a_killed_service_can_be_opened_again(self):
         service, weather = self.open()
