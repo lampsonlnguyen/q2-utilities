@@ -3,7 +3,9 @@
 
 Needs Flask and requests, skips without them, and never contacts Google."""
 import importlib.util
+import ipaddress
 import os
+import re
 import sys
 import tempfile
 import unittest
@@ -63,6 +65,17 @@ class PairingLimit(unittest.TestCase):
             helper.pairs[expired["code"]]["expires"] = 0
             new = self.pair()
         self.assertEqual(list(helper.pairs), [kept["code"], new["code"]])
+
+    def test_the_proxy_counts_an_ipv6_network_as_one_caller(self):
+        """The pattern in docs/google-calendar.md, on an address's bytes as nginx has them. IPv4 stays as it is."""
+        text = (ROOT / "docs/google-calendar.md").read_text(encoding="utf-8")
+        self.assertIn("\nlimit_req_zone $q2_caller ", text)
+        self.assertIn("\n    default $binary_remote_addr;\n", text)
+        pattern = re.search(r'\n    "~(.+)" \$q2_network;\n', text)[1].replace("(?<q2", "(?P<q2").encode()
+        for address, network in (("192.0.2.1", None), ("::ffff:192.0.2.1", None), ("2001:db8::1:2:3:4", "2001:db8::"),
+                                 ("2001:db8:a0a:a:ffff::1", "2001:db8:a0a:a::")): # 0a is a line feed
+            found = re.search(pattern, ipaddress.ip_address(address).packed)
+            self.assertEqual(found and found["q2_network"], network and ipaddress.ip_address(network).packed[:8], address)
 
 
 if __name__ == "__main__":
