@@ -188,6 +188,21 @@ class PairingConsent(unittest.TestCase):
         self.assertEqual(phone.get("/callback", state=second, code="google-code").status_code, 200)
         self.assertEqual(self.status(), "connected")
 
+    def test_the_page_after_google_loaded_again_asks_google_once(self):
+        """Google takes a code that comes twice for a stolen one, and may end the permission it gave for it."""
+        phone, again = Browser(), []
+        state = self.state(self.agree(phone, self.ask(phone)))
+
+        def google(*args, **kwargs):
+            if not again:
+                again.append(None)     # should Google be asked for the second one, it ends here
+                again.append(phone.get("/callback", state=state, code="google-code").status_code)
+            return Granted()
+
+        self.google.side_effect = google
+        self.assertEqual(phone.get("/callback", state=state, code="google-code").status_code, 200)
+        self.assertEqual((again[1], self.google.call_count, self.status()), (400, 1, "connected"))
+
     def test_one_browser_pairs_two_players(self):
         phone, first = Browser(), self.pairing
         one = self.state(self.agree(phone, self.ask(phone)))
