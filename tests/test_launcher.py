@@ -169,5 +169,13 @@ class Launcher(unittest.TestCase):
         self.assertTrue(self.launch())
 
 
+class Manifest(unittest.TestCase):
+    def test_the_app_does_not_ask_for_root(self):
+        """It reads what the network and song files bring. Q2 Pod starts it as user 1000, unless one of these says otherwise."""
+        keys = {line.split("=", 1)[0].strip() for line in (ROOT / "q2app").read_text(encoding="utf-8").splitlines()}
+        self.assertIn("row", keys)
+        self.assertFalse(keys & {"root", "takeover", "secrets", "typing"})
+
+
 if __name__ == "__main__":
     unittest.main()
