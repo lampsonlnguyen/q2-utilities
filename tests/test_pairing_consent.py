@@ -213,6 +213,19 @@ class PairingConsent(unittest.TestCase):
             self.assertEqual(phone.get("/callback", state=state, code="google-code").status_code, 200)
             self.assertEqual(self.status(), "connected")
 
+    def test_an_address_in_a_log_does_not_answer_for_its_browser(self):
+        """A proxy writes down the addresses it is asked for."""
+        page = self.ask(Browser())
+        cookie = re.match("__Host-q2-browser=([^;]+)", page.headers["Set-Cookie"])[1]
+        self.assertNotIn(cookie, page.text)
+        logged = parse_qs(urlparse(unescape(re.search(r'href="([^"]+)"', page.text)[1])).query)["confirm"][0]
+        for value in (cookie, logged):
+            with self.subTest(logged=value == logged):
+                reply = helper.app.test_client(use_cookies=False).get("/authorize", base_url=BASE, query_string={
+                    "code": self.pairing["code"], "confirm": value}, headers={"Cookie": "__Host-q2-browser=" + value})
+                self.assertEqual(reply.status_code, 200)     # asked, not sent to Google
+        self.assertNotIn("state", helper.pairs[self.pairing["code"]])
+
     def test_a_forged_cookie_is_not_echoed(self):
         for value in ('"><script>alert(1)</script>', "short", "x" * 44, "\u00e9" * 43):
             with self.subTest(value=value):
