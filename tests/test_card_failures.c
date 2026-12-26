@@ -6,6 +6,8 @@
 #include <assert.h>
 #include <dirent.h>
 #include <errno.h>
+#include <fcntl.h>
+#include <stdarg.h>
 #include <stdbool.h>
 #include <stdio.h>
 #include <stdlib.h>
@@ -19,15 +21,29 @@
 #define CLOCKS TASKS ".clocks"
 #define COUNTERS ROOT "/counters.tsv"
 
-enum { NOTHING, NO_TEMP, NO_WRITE, NO_SYNC, NO_CLOSE, NO_RENAME, FAILURES };
+enum { NOTHING, NO_TEMP, NO_STREAM, NO_WRITE, NO_SYNC, NO_CLOSE, NO_RENAME, FAILURES };
 static int fails;
 static bool power_cut; /* while the new file is written */
-static FILE *card_open(const char *path, const char *mode)
+static int card_open(const char *path, int flags, ...)
 {
-    if (*mode == 'w' && fails == NO_TEMP) return errno = EROFS, NULL;
-    FILE *f = fopen(path, mode);
-    if (*mode == 'w' && fails == NO_WRITE) assert(dup2(fileno(fopen("/dev/full", "w")), fileno(f)) == fileno(f));
-    return f;
+    if (!(flags & O_CREAT)) return open(path, flags);
+    if (fails == NO_TEMP) return errno = EROFS, -1;
+    assert(flags & O_EXCL);
+    va_list args;
+    va_start(args, flags);
+    int mode = va_arg(args, int);
+    va_end(args);
+    return open(path, flags, mode);
+}
+static FILE *card_stream(int fd, const char *mode)
+{
+    if (fails == NO_STREAM) return NULL;
+    if (fails == NO_WRITE) {
+        int full = open("/dev/full", O_WRONLY);
+        assert(full >= 0 && dup2(full, fd) == fd);
+        close(full);
+    }
+    return fdopen(fd, mode);
 }
 static char written[4096]; /* what was written out to the card and renamed, in turn */
 static int card_sync(int fd)
@@ -47,12 +63,14 @@ static int card_rename(const char *from, const char *to)
     return rename(from, to);
 }
 
-#define fopen card_open
+#define open card_open
+#define fdopen card_stream
 #define fsync card_sync
 #define fclose card_close
 #define rename card_rename
 #include "../src/app.c"
-#undef fopen
+#undef open
+#undef fdopen
 #undef fclose
 
 static struct app app;
@@ -312,6 +330,24 @@ static void check_power_cuts(void)
     assert(!app.save_failed && !app.wc_save_failed && holds(TASKS, left, strlen(left), 2) && holds(CLOCKS, "TYO\n", 4, 2));
 }
 
+static void check_private_lists(void)
+{
+    fresh(NULL);
+    put(ROOT "/kept", "keep\n", 5);
+    assert(!symlink("kept", TASKS ".tmp"));
+    assert(!link(ROOT "/kept", CLOCKS ".tmp"));
+    mode_t previous = umask(0);
+    new_task("First");
+    add_city("TYO");
+    umask(previous);
+    assert(!app.save_failed && !app.wc_save_failed);
+    assert(holds(ROOT "/kept", "keep\n", 5, 3));
+    assert(holds(TASKS, "0\tFirst\n", 8, 3) && holds(CLOCKS, "TYO\n", 4, 3));
+    struct stat st;
+    assert(!lstat(TASKS, &st) && S_ISREG(st.st_mode) && (st.st_mode & 0777) == 0600);
+    assert(!lstat(CLOCKS, &st) && S_ISREG(st.st_mode) && (st.st_mode & 0777) == 0600);
+}
+
 static void check_counters(void)
 {
     fresh(NULL);
@@ -398,6 +434,7 @@ int main(void)
     check_cities();
     check_many_cities();
     check_power_cuts();
+    check_private_lists();
     check_counters();
     check_unread();
     check_damaged_counters();

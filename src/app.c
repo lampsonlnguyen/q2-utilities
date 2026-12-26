@@ -7,6 +7,7 @@
 #include "worldclock.h"
 
 #include <errno.h>
+#include <fcntl.h>
 #include <float.h>
 #include <limits.h>
 #include <math.h>
@@ -239,13 +240,28 @@ static void wc_load(struct app *app)
     fclose(file);
 }
 
+/* Reuse the name after an interrupted save, but never write through an old link.
+ * Create a private file just as mkstemp did, even with a permissive umask. */
+static FILE *open_list_temp(const char *path)
+{
+    if (unlink(path) && errno != ENOENT) return NULL;
+    int fd = open(path, O_WRONLY | O_CREAT | O_EXCL | O_CLOEXEC, 0600);
+    if (fd < 0) return NULL;
+    FILE *file = fdopen(fd, "w");
+    if (!file) {
+        close(fd);
+        unlink(path);
+    }
+    return file;
+}
+
 static bool wc_save(struct app *app)
 {
     if (app->wc_load_failed) return false;
     char path[512], temp[520];
     if (snprintf(path, sizeof path, "%s.clocks", app->task_path) >= (int)sizeof path) return false;
     snprintf(temp, sizeof temp, "%s.tmp", path);
-    FILE *file = fopen(temp, "w");
+    FILE *file = open_list_temp(temp);
     if (!file) return false;
     int fd = fileno(file);
     bool ok = true;
@@ -335,8 +351,7 @@ static bool save_tasks(const struct app *app)
     int length = snprintf(temp, sizeof temp, "%s.tmp", app->task_path);
     if (length < 0 || (size_t)length >= sizeof temp)
         return false;
-    /* Always the same name: what a power cut leaves, deleted tasks too, goes with the next save. */
-    FILE *file = fopen(temp, "w");
+    FILE *file = open_list_temp(temp);
     if (!file)
         return false;
     int fd = fileno(file);
