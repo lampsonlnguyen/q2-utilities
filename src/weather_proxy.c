@@ -156,7 +156,6 @@ void weather_browse_reply(int client, const char *request)
         if (!send_bytes(fd, request, strlen(request)) && !shutdown(fd, SHUT_WR)) {
             while (used < sizeof response - 1) {
                 ssize_t n = read(fd, response + used, sizeof response - 1 - used);
-                if (n < 0 && errno == EINTR) continue;
                 if (n == 0) {
                     close(fd);
                     if (used > 9 && !memcmp(response, "Q2SPOT/1\n", 9)) {
@@ -167,7 +166,7 @@ void weather_browse_reply(int client, const char *request)
                     fd = -1;
                     break;
                 }
-                if (n < 0) break;
+                if (n < 0) break; /* EINTR too: this service is asked to end, and Q2 Pod waits three seconds for that */
                 used += (size_t)n;
             }
         }
