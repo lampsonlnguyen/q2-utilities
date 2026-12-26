@@ -133,6 +133,15 @@ class ReleaseJob(unittest.TestCase):
         self.assertIn("          RELEASE_TAG: ${{ steps.version.outputs.tag }}\n", WORKFLOW)
         self.assertNotIn("${{", script("Publish validated install ZIP"))
 
+    def test_the_zip_is_the_one_that_the_build_job_checked(self):
+        """By its ID: whatever else is uploaded under the same name has another one."""
+        build, release = (WORKFLOW.split(f"\n  {name}:\n", 1)[1] for name in ("build", "release"))
+        self.assertIn("    outputs:\n      artifact: ${{ steps.upload.outputs.artifact-id }}\n    steps:\n", build)
+        self.assertRegex(build, r"- uses: actions/upload-artifact@[0-9a-f]{40} # v\S+\n        id: upload\n")
+        download = release.split("      - uses: actions/download-artifact@", 1)[1].split("\n      - ", 1)[0]
+        self.assertIn("          artifact-ids: ${{ needs.build.outputs.artifact }}\n", download)
+        self.assertNotRegex(download, r"(?m)^          (name|pattern|digest-mismatch):")
+
     def test_release_waits_for_the_build_and_the_sanitizers(self):
         self.assertIn("    needs: [build, sanitizers]\n", WORKFLOW.split("\n  release:\n", 1)[1])
         self.assertRegex(WORKFLOW, r'make check CFLAGS="[^"]*-fsanitize=address,undefined -fno-sanitize-recover=all"')
