@@ -108,7 +108,7 @@ static int fake_ffmpeg(const char *path, char *const args[])
     if (running >= 0) assert(write(running, "", 1) == 1);
     nanosleep(&(struct timespec){ .tv_sec = slow_ms / 1000, .tv_nsec = slow_ms % 1000 * 1000000L }, NULL);
     const char *song = "", *start = "", *length = "", *codec = "", *out = "";
-    long most = 50000000;
+    long most = 0;
     for (int i = 0; args[i]; ++i) {
         if (!strcmp(args[i], "-i")) song = args[i + 1];
         if (!strcmp(args[i], "-ss")) start = args[i + 1];
@@ -117,7 +117,9 @@ static int fake_ffmpeg(const char *path, char *const args[])
         if (!strcmp(args[i], "-c:a")) codec = args[i + 1];
         out = args[i];
     }
-    assert(most > 30 * 88200 + 1000); /* the longest clip, as a WAV with its header, is never cut */
+    /* A sound clip is never cut, not even its header or last frame; a damaged one gets no second more. */
+    long sound = atoi(length) * (strcmp(codec, "pcm_s16le") ? 12000L : 88200L);
+    assert(most > sound + 1000 && most < sound + 12000);
     if (strcmp(codec, "pcm_s16le") && strcmp(codec, mp3_encoder)) {
         fprintf(stderr, "Unknown encoder '%s'\n", codec);
         _exit(1);
@@ -335,12 +337,12 @@ int main(void)
     assert(save(ONE, 3, 10) && !app.clip_error[0]);
     saved(ONE, 3, 10);
 
-    /* A song with damaged times does not fill the card: a ringtone, MP3 or WAV, has 3 MB at most. */
+    /* A song with damaged times: the ringtone, MP3 or WAV, still ends after the chosen 10 seconds. */
     endless = true;
     for (int i = 0; i < 2; ++i) {
         struct stat clip;
         mp3_encoder = i ? "" : "libmp3lame";
-        assert(save(ONE, 3, 10) && !stat(at(i ? OLD_CLIP : CLIP), &clip) && clip.st_size <= 3000000);
+        assert(save(ONE, 3, 10) && !stat(at(i ? OLD_CLIP : CLIP), &clip) && clip.st_size < 11 * (i ? 88200 : 12000));
     }
     endless = false;
     mp3_encoder = "libmp3lame";
