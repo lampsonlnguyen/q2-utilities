@@ -12,7 +12,7 @@
 
 #define CACHE "build/host/fetched-currency.txt"
 #define LOG "build/host/fetched-currency-error.txt"
-static enum { ANSWERS, REFUSES, NONSENSE, FLOODS, HANGS } first, second;
+static enum { ANSWERS, REFUSES, NONSENSE, FLOODS, HANGS, NO_DATE } first, second;
 static int asked, handles, started;
 static struct { char url[128], trusted[64], agent[128]; long peer, host, version, follow, timeout; void *to;
                 size_t (*write)(char *, size_t, size_t, void *); int (*progress)(void *, curl_off_t, curl_off_t, curl_off_t, curl_off_t); long quiet; } q;
@@ -69,9 +69,12 @@ CURLcode curl_easy_perform(CURL *c)
     case HANGS: while (!q.progress(NULL, 0, 0, 0, 0)) usleep(1000);
         pthread_mutex_lock(&names); pthread_mutex_unlock(&names); /* libcurl waits for the lookup, given up or not */
         status = 0; return CURLE_ABORTED_BY_CALLBACK;
-    case ANSWERS: break;
+    case ANSWERS: case NO_DATE: break;
     }
-    if (source) put("["); else put("{\"result\":\"success\",\"time_last_update_unix\":1797897751,\"base_code\":\"USD\",\"rates\":{\"USD\":1");
+    if (source) put("["); else {
+        sprintf(part, "{\"result\":\"success\",\"time_last_update_unix\":%s,\"base_code\":\"USD\",\"rates\":{\"USD\":1", first == NO_DATE ? "nan" : "1797897751");
+        put(part);
+    }
     for (int i = 1; i < 60; ++i) {
         if (source) sprintf(part, "%s{\"date\":\"2026-12-22\",\"base\":\"USD\",\"quote\":\"%s\",\"rate\":%d}", i > 1 ? "," : "", currency_code(i), i + 1);
         else sprintf(part, ",\"%s\":%d", currency_code(i), i + 1);
@@ -118,6 +121,8 @@ int main(void)
         for (int j = 0; j < 3; ++j)
             assert(fetch(fails[i], fails[j]) == CURRENCY_FETCH_FAILED && asked == 2 && !got.fetched && access(CACHE, F_OK) && !access(LOG, F_OK));
     }
+    /* Rates with a date that is none are not saved: they would not load again, and the second service has good ones. */
+    assert(fetch(NO_DATE, ANSWERS) == CURRENCY_FETCH_DONE && asked == 2 && got.source == 1 && currency_load(CACHE, &kept) && kept.source == 1 && !unlink(CACHE));
     /* Leaving does not wait for a server that says nothing, nor ask the other one. */
     first = HANGS;
     asked = 0;
