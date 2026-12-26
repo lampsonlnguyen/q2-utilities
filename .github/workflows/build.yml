@@ -134,6 +134,12 @@ jobs:
         run: |
           if [[ "$GITHUB_REF" == refs/tags/v* ]]; then
             tag="${GITHUB_REF#refs/tags/}"
+            # Moved while this run built it: the new commit has a run of its own, and a published file is never replaced.
+            commit="$(gh api "repos/$GH_REPO/commits/refs/tags/$tag" --jq .sha)"
+            if [[ "$commit" != "$GITHUB_SHA" ]]; then
+              echo "::error::Tag $tag is on commit $commit by now, not on this one. That commit's own run publishes it."
+              exit 1
+            fi
             echo "tag=$tag" >> "$GITHUB_OUTPUT"
             echo 'publish=true' >> "$GITHUB_OUTPUT"
             exit 0

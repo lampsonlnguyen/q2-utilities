@@ -37,8 +37,10 @@ if args[:2] == ["release", "view"]:
     known = args[2] in releases  # a draft too, as gh does
     end(0 if known else 1, str(releases[args[2]].get("draft", False)).lower() + "\n" if known and "--jq" in args else "")
 if args[0] == "api" and "--method" not in args:
-    found = re.fullmatch(r"repos/o/r/(git/ref|commits)/tags/(.+)", args[1])
+    found = re.fullmatch(r"repos/o/r/(git/ref|commits|commits/refs)/tags/(.+)", args[1])
     commit = tags.get(found[2])
+    if found[1] == "commits" and found[2] in repo.get("annotated", []):  # GitHub does not find these so
+        commit = None
     if not commit:
         end(1, '{"message":"No commit found"}', "gh: No commit found (HTTP 422)")  # on stdout, as gh does
     end(0, (commit if "--jq" in args else json.dumps({"object": {"sha": commit}})) + "\n")
@@ -220,6 +222,26 @@ class ReleaseJob(unittest.TestCase):
         self.repo["tags"]["v2.1.0-beta.1"] = HERE
         self.assertTrue(self.run_job("refs/tags/v2.1.0-beta.1"), self.log)
         self.assertEqual(self.file("v2.1.0-beta.1"), "this build")
+
+    def test_a_tag_that_was_moved_during_the_build_is_left_to_its_new_commit(self):
+        self.repo["tags"]["v2.1.0"] = ELSEWHERE
+        self.assertFalse(self.run_job("refs/tags/v2.1.0"))
+        self.assertIn(f"::error::Tag v2.1.0 is on commit {ELSEWHERE} by now", self.log)
+        self.assertEqual(list(self.repo["releases"]), ["v2.0.0"])
+        self.repo["tags"]["v2.1.0"] = HERE  # the run of the new commit
+        self.assertTrue(self.run_job("refs/tags/v2.1.0"), self.log)
+        self.assertEqual(self.file("v2.1.0"), "this build")
+
+    def test_a_tag_with_a_message_of_its_own_is_published(self):
+        tag = "v2.1.0-beta.1"  # git tag -a, as v1.4.0-beta.1
+        self.repo["tags"][tag] = HERE
+        self.repo["annotated"] = [tag]
+        self.assertTrue(self.run_job("refs/tags/" + tag), self.log)
+        self.assertEqual(self.file(tag), "this build")
+
+    def test_a_tag_that_was_deleted_during_the_build_publishes_nothing(self):
+        self.assertFalse(self.run_job("refs/tags/v2.1.0"))
+        self.assertEqual(list(self.repo["releases"]), ["v2.0.0"])
 
     def test_release_written_by_hand_gets_its_file(self):
         self.repo.update(tags={"v2.0.0": HERE}, releases={"v2.0.0": self.release(None)})
