@@ -41,6 +41,7 @@ static char *card_realpath(const char *path, char *out)
 static int fake_ffmpeg(const char *path, char *const args[])
 {
     (void)path;
+    assert(!strcmp(args[1], "-max_pixels") && !strcmp(args[2], "1") && !strcmp(args[3], "-nostdin")); /* before the song: it is for what is read */
     const char *song = "", *start = NULL, *length = "", *out = "";
     int rate = 0;
     for (int i = 1; args[i]; ++i) {
