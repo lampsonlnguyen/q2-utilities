@@ -6,11 +6,13 @@ them, and never contacts Google."""
 import hashlib
 import importlib.util
 import os
+import re
 import sqlite3
 import sys
 import tempfile
 import unittest
 from contextlib import closing
+from html import unescape
 from pathlib import Path
 from unittest import mock
 from urllib.parse import parse_qs, urlparse
@@ -133,12 +135,14 @@ class TokenEncryption(unittest.TestCase):
     def test_pairing_and_syncing(self):
         client = self.helper.app.test_client()
         pairing = client.post("/pair").get_json()
-        state = parse_qs(urlparse(client.get("/authorize", query_string={"code": pairing["code"]}).location).query)["state"][0]
+        page = client.get("/authorize", base_url=self.helper.BASE, query_string={"code": pairing["code"]}).text
+        google = client.get(unescape(re.search(r'href="([^"]+)"', page)[1])).location
+        state = parse_qs(urlparse(google).query)["state"][0]
         answer = mock.Mock(ok=True, status_code=200)
         answer.json.return_value = {"refresh_token": TOKEN, "access_token": "access", "items": []}
         with mock.patch.object(self.helper.requests, "post", return_value=answer) as post, \
                 mock.patch.object(self.helper.requests, "get", return_value=answer):
-            self.assertEqual(client.get("/callback", query_string={"state": state, "code": "code"}).status_code, 200)
+            self.assertEqual(client.get("/callback", base_url=self.helper.BASE, query_string={"state": state, "code": "code"}).status_code, 200)
             self.assertNotOnDisk(TOKEN)
             bearer = {"Authorization": "Bearer " + pairing["device"]}
             self.assertEqual(client.get("/status", headers=bearer).get_json(), {"status": "connected"})

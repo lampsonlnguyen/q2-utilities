@@ -35,6 +35,8 @@ venv/bin/pip install -r requirements.txt gunicorn
 venv/bin/gunicorn --workers 1 --threads 8 --bind 127.0.0.1:5000 app:app
 ```
 
+The proxy has to pass on the whole address with its query string, the cookies in both directions, and the `Authorization` header. Without the cookies nobody can finish a sign-in.
+
 **Run one process, and one copy of the helper.** It keeps the sign-ins that are under way in memory, and a second process does not know them. With more than one, a Q2 that has just shown its link can go back to **Not Connected**, the link can fail, and **Disconnect** during a sign-in can leave the helper with a Google token that is still valid. Use more threads instead.
 
 Restarting the helper ends the sign-ins under way. Connected Q2s stay connected.

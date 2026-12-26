@@ -128,26 +128,29 @@ class PlayerAndHelper(unittest.TestCase):
         shown, _, self.address = self.player.stdout.readline().rstrip("\n").partition("|")
         return shown
 
-    def browse(self, address, cookies):
+    def browse(self, address, cookies, accept="text/html"):
         """One page in the phone's browser."""
         url = urlsplit(address)
         phone = http.client.HTTPSConnection(url.hostname, url.port, context=ssl.create_default_context(cafile=CERT), timeout=10)
-        phone.request("GET", f"{url.path}?{url.query}", headers={"Accept": "text/html", "Cookie": "; ".join(cookies)})
+        phone.request("GET", f"{url.path}?{url.query}", headers={**({"Accept": accept} if accept else {}), "Cookie": "; ".join(cookies)})
         answer = phone.getresponse()
         body = answer.read().decode()
         cookies += [cookie.split(";")[0] for cookie in answer.headers.get_all("Set-Cookie") or []]
         phone.close()
         return answer.status, answer.headers.get("Location"), body
 
-    def sign_in(self):
-        """The person opens the address the Q2 shows, agrees, and signs in at Google."""
+    def agree(self, accept="text/html"):
+        """The person opens the address the Q2 shows, agrees, and signs in at Google: where Google sends their browser, and its cookies."""
         cookies = []
-        status, google, page = self.browse(self.address, cookies)
-        if status == 200:
-            status, google, _ = self.browse(re.search(r'href="([^"]+)"', page)[1].replace("&amp;", "&"), cookies)
+        status, _, page = self.browse(self.address, cookies, accept)
+        self.assertEqual(status, 200)
+        status, google, _ = self.browse(re.search(r'href="([^"]+)"', page)[1].replace("&amp;", "&"), cookies, accept)
         self.assertEqual(status, 302)
         asked = parse_qs(urlsplit(google).query)
-        self.assertEqual(self.browse(f"{asked['redirect_uri'][0]}?state={asked['state'][0]}&code=one-time", cookies)[0], 200)
+        return f"{asked['redirect_uri'][0]}?state={asked['state'][0]}&code=one-time", cookies
+
+    def sign_in(self):
+        self.assertEqual(self.browse(*self.agree())[0], 200)
 
     def connect(self):
         self.assertEqual(self.press("Connect"), "Authorize on Your Phone")
@@ -184,6 +187,15 @@ class PlayerAndHelper(unittest.TestCase):
         self.connect()
         self.assertEqual(self.press("Sync Now"), "Synced")
         self.assertEqual(self.google.signed_in, {"refresh-2"})
+
+    def test_a_proxy_that_drops_accept_changes_nothing(self):
+        """The person is asked all the same, and only their browser can finish."""
+        self.assertEqual(self.press("Connect"), "Authorize on Your Phone")
+        back, cookies = self.agree(accept=None)
+        self.assertEqual(self.browse(back, [], accept=None)[0], 400)
+        self.assertEqual(self.press("Status"), "Authorize on Your Phone")
+        self.assertEqual(self.browse(back, cookies, accept=None)[0], 200)
+        self.assertEqual(self.press("Status"), "Connected")
 
     def test_a_title_of_any_length_is_on_its_day(self):
         """Nothing keeps a title short, and a few hundred Japanese letters are more bytes than the page reads of a line."""
