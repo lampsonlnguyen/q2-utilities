@@ -156,7 +156,7 @@ Utilities shows the language Q2 Pod is set to (System settings → Language), in
 
 ## Automatic builds and releases
 
-GitHub Actions tests and builds each push to `main` and every pull request. Download the **q2-utilities-card-app** artifact from a successful run, or start a build with **Actions → q2-utilities → Run workflow**.
+GitHub Actions tests and builds each push to `main` and every pull request. To try what is not released yet, download the **q2-utilities-card-app** artifact from a successful [run on `main`](https://github.com/lampsonlnguyen/q2-utilities/actions/workflows/build.yml?query=branch%3Amain). A pull request's run has one under the same name, with changes that nobody may have looked at yet. Or start a build with **Actions → q2-utilities → Run workflow**.
 
 A new semantic version in `VERSION` on `main` triggers a release after host tests, MIPS compilation and ZIP validation pass. Pushing a version tag also builds and publishes a release, with the notes in `docs/releases/<tag>.md` if there are any; a tag with a suffix, such as `v2.4.0-beta.1`, becomes a pre-release, which Q2 Pod's App Store does not offer. A release published on GitHub's page gets its ZIP only when the build is over: until then, if it is marked Latest, the App Store can neither install nor update the app. The published asset is `q2-utilities-v<version>.zip`. Releases are stable by default.
 
