@@ -41,6 +41,7 @@ typedef struct {
     int pending;
     int error;
     int units_f;
+    int card_out; /* when the language and the unit were read */
     char search[80];
     WeatherGeoResult search_matches[WEATHER_GEO_MAX];
     int search_count;
@@ -467,6 +468,14 @@ static int load_units(void) {
     return unit;
 }
 
+/* What only the menu thread uses, and reads once. While the card is out for a moment, as after Standby, or the Weather
+ * app's unit is still to be copied: again with each page. */
+static void load_once(void) {
+    rt.card_out = access(R(q2_app_path("weather/.migrated")), F_OK) != 0;
+    q2l_init_menu(getenv("Q2_LANG_DATA") ? getenv("Q2_LANG_DATA") : "/mnt/data", q2_app_path("lang"));
+    rt.units_f = load_units();
+}
+
 static int save_units(int unit) {
     FILE *f = fopen(R(UNITS_TEMP), "wb");
     if (!f) return 0;
@@ -835,6 +844,7 @@ static void handle(char **args, int count, Reply *r) {
     const char *op = count > 1 ? args[1] : "";
     const char *arg = count > 2 ? args[2] : "";
     snprintf(r->status, sizeof r->status, "ok");
+    if (rt.card_out && strcmp(op, "units")) load_once(); /* that press changes the unit that a page has shown */
     rt.art = has_cap("art");
 #ifdef WEATHER_INTEGRATED
     /* Nested card artwork is disabled pending physical firmware validation. */
@@ -948,11 +958,10 @@ int main(void) {
     signal(SIGINT, stop_server);
     signal(SIGTERM, stop_server);
     signal(SIGPIPE, SIG_IGN);
-    q2l_init_menu(getenv("Q2_LANG_DATA") ? getenv("Q2_LANG_DATA") : "/mnt/data", q2_app_path("lang"));
     weather_init(&rt.app);
     load_state();
     if (rt.unread) rt.error = WEATHER_CARD;
-    rt.units_f = load_units();
+    load_once(); /* after load_state(), which copies the Weather app's unit */
     weather_art_init();
     if (curl_global_init(3L) != 0) {
         weather_log("Service", "curl_global_init failed");
