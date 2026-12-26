@@ -248,6 +248,23 @@ static void calculator_closed(void)
     }
 }
 
+/* The owner's words as they are drawn in English: no longer than there is room for, and never read past their end. */
+static void owners_words(void)
+{
+    static const struct { const char *text; size_t size; const char *drawn; } words[] = {
+        { "José", 5, "Jose" }, { "José", 4, "Jos" }, { "Straße", 6, "Stra" }, { "Straße", 7, "Strass" }, { "a\xf0\0\x9f\x8e\x89", 9, "a?" }, { "", 1, "" } };
+    for (unsigned i = 0; i < sizeof words / sizeof *words; ++i) {
+        char drawn[16];
+        memset(drawn, 'x', sizeof drawn);
+        readable(drawn, words[i].size, words[i].text);
+        assert(!strcmp(drawn, words[i].drawn) && drawn[words[i].size] == 'x');
+    }
+    char own[3][TASK_LENGTH + 4], plain[3][TASK_LENGTH + 4];
+    int count = wrap_lines("Déjà vu à la crème brûlée, où l’été à Zürich naît dans une forêt", 200, own, 3);
+    assert(count == 3 && wrap_lines("Deja vu a la creme brulee, ou l'ete a Zurich nait dans une foret", 200, plain, 3) == count);
+    for (int i = 0; i < count; ++i) assert(!strcmp(own[i], plain[i]));
+}
+
 int main(void)
 {
     calendar_math();
@@ -255,6 +272,7 @@ int main(void)
     stopwatch_readout();
     calculator_logic();
     calculator_closed();
+    owners_words();
     puts("App logic checks passed");
     return 0;
 }

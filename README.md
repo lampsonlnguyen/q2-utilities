@@ -152,7 +152,7 @@ Every screen is flat: the theme’s page and title bar with the title centred, i
 
 ## Languages
 
-Utilities shows the language Q2 Pod is set to (System settings → Language), in 33 languages besides English: menus, tools, units, currencies, dates and weather. Its translations are its own, in `lang/`, so it needs nothing else on the card. City names from a weather search, and most cities on the World Clock map, stay as the service gives them. [lang/README.md](lang/README.md) says how to correct a translation.
+Utilities shows the language Q2 Pod is set to (System settings → Language), in 33 languages besides English: menus, tools, units, currencies, dates and weather. Its translations are its own, in `lang/`, so it needs nothing else on the card. City names from a weather search, and most cities on the World Clock map, stay as the service gives them. Event titles, tasks and song names are drawn with the letters of English and of the texts in that language: any other letter loses its accent, or shows as "?". [lang/README.md](lang/README.md) says how to correct a translation.
 
 ## Automatic builds and releases
 

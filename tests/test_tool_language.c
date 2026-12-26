@@ -27,9 +27,11 @@ static void ink_at(void *context, int x, int y, unsigned alpha)
     if (y > h->bottom) h->bottom = y;
     real_put(context, x, y, alpha);
 }
+static void put_ink(void *context, int x, int y, unsigned alpha); /* app.c draws on the screen with it, and else only looks at a letter */
 static int hear(const char *text, int size, int slot, int x, int y, int right, q2l_put put, void *context)
 {
     struct heard *h = &heard[heard_count];
+    if (put != put_ink) return q2l_draw(text, size, slot, x, y, right, put, context);
     assert(heard_count < 95 && strlen(text) < sizeof h->text);
     *h = (struct heard){ .size = size, .x = x, .left = 9999, .right = -1, .top = 9999, .bottom = -1 };
     strcpy(h->text, text);
@@ -417,6 +419,85 @@ static void check_long_title(void)
     assert(n > 40 && !strcmp(line->text, longest));
 }
 
+/* The owner's words with a letter that is not in the language's file, nor in the app's own face, are drawn with the nearest one. */
+static void check_letters(void)
+{
+    static const struct { const char *code, *own, *drawn; } words[] = {
+        { "de", "Käse für Österreich’s Straße 🎉", "Käse für Osterreich's Straße ?" }, { "ja", "歯医者 カレンダー", "??? カレンダー" },
+        { "vi", "Họp với Nguyễn – José", "Họp với Nguyen - José" }, { "pl", "Łódź i ŻÓŁĆ", "Łódź i ZOŁĆ" } };
+    app_init(&app, "build/host/no-such-folder/tasks.tsv");
+    app.task_count = 1;
+    for (unsigned i = 0; i < sizeof words / sizeof *words; ++i) {
+        speak(words[i].code);
+        strcpy(app.tasks[0].text, words[i].own);
+        strcpy(app.clip_title, words[i].own);
+        strcpy(app.calendar_agenda[0], words[i].own);
+        app.calendar_agenda_count = 1;
+        static const enum screen screens[] = { TODO, TASK_ACTIONS, RINGTONE, CAL_AGENDA };
+        for (int k = 0; k < 4; ++k) {
+            app.screen = screens[k];
+            assert(shows(words[i].drawn));
+        }
+        assert(!strcmp(app.tasks[0].text, words[i].own)); /* it is only drawn like that */
+    }
+
+    /* Without the language they are the same picture as in plain letters, also where only one of them is left that was not. */
+    static const struct { const char *own, *plain; } titles[] = { { "Beyoncé – Déjà Vu", "Beyonce - Deja Vu" }, { "Ölwechsel", "Olwechsel" } };
+    for (int k = 0; k < 2; ++k) {
+        static const enum screen screens[] = { TODO, TASK_ACTIONS, RINGTONE };
+        speak(k ? "de" : "");
+        for (int i = 0; i < 3; ++i) {
+            app.screen = screens[i];
+            strcpy(app.tasks[0].text, titles[k].plain);
+            strcpy(app.clip_title, titles[k].plain);
+            draw();
+            memcpy(in_english, pixels, sizeof pixels);
+            strcpy(app.tasks[0].text, titles[k].own);
+            strcpy(app.clip_title, titles[k].own);
+            assert(as_in_english(0, HEIGHT));
+        }
+    }
+}
+
+/* A task's lines end after whole letters and fit, in the language's letters and in the app's own. */
+static void check_task_lines(void)
+{
+    static const char *const tasks[] = {
+        "Zadzwonić do dentysty w sprawie wizyty, kupić ser i chleb, a potem Mama Marek Maja Tomek Magda Wanda",
+        "ażółćżółćżółćżółćżółćżółćżółćżółćżółćżółćżółćżółćżółćżółćżółć", "żmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmm" };
+    char lines[TASK_LINES][TASK_LENGTH + 4], joined[TASK_LENGTH * 2], wide[TASK_LENGTH + 1];
+    speak("pl");
+    app_init(&app, "build/host/no-such-folder/tasks.tsv");
+    app.task_count = 1;
+    app.screen = TASK_ACTIONS;
+    for (unsigned at = 0; at < 3 * sizeof tasks / sizeof *tasks; ++at) {
+        unsigned i = at % 3;
+        app_theme(at < 3 ? "[IPOD]\nTHEME=0\n" : at < 6 ? "[IPOD]\nTHEME=1\n" : "[IPOD]\nTHEME=2\n", "", NULL, 12);
+        int width = WIDTH - 2 * LOOK.text_x, count = wrap_lines(tasks[i], width, lines, TASK_LINES);
+        joined[0] = 0;
+        for (int k = 0; k < count; ++k) {
+            assert(q2l_width(lines[k], 17) <= width);
+            strcat(strcat(joined, k && !i ? " " : ""), lines[k]);
+        }
+        assert(count > 1 && count < TASK_LINES && !strcmp(joined, tasks[i]));
+        strcpy(app.tasks[0].text, tasks[i]);
+        struct layout rows;
+        make_layout(&app, &rows);
+        assert(rows.items[0].y == LOOK.bar_h + 8 + TASK_LINE_H * count + 8); /* right below them */
+        for (int k = 0; k < count; ++k) assert(shows(lines[k]));
+        for (int k = 0; k < heard_count; ++k) assert(heard[k].size == 17 || !strstr(tasks[i], heard[k].text)); /* not smaller to make room */
+    }
+    app_theme("", "", NULL, 12);
+    int width = WIDTH - 2 * LOOK.text_x;
+    memset(wide, 'W', TASK_LENGTH);
+    wide[TASK_LENGTH] = 0;
+    memcpy(wide, "ż", 2);
+    for (int i = 1; i < 6; ++i) memcpy(wide + 20 * i + 21, "ż", 2);
+    int count = wrap_lines(wide, width, lines, TASK_LINES);
+    assert(count == TASK_LINES && strstr(lines[count - 1], "…") && q2l_width(lines[count - 1], q2l_fit(lines[count - 1], 17, width)) <= width);
+    assert(wrap_lines("żż", 1, lines, TASK_LINES) == 2 && !strcmp(lines[0], "ż")); /* narrower than a letter: still ends */
+}
+
 int main(void)
 {
     mkdir("build/host", 0755);
@@ -426,6 +507,8 @@ int main(void)
     check_dates();
     check_own_words();
     check_long_title();
+    check_letters();
+    check_task_lines();
     check_places();
     puts("The tools in Q2 Pod's languages: words, dates, places and the owner's own text passed");
 }
