@@ -112,7 +112,7 @@ class PairingConsent(unittest.TestCase):
         self.assertNotRegex("".join(seen), "[<>=]")                                # no tag is broken
 
     def test_every_accept_header_is_asked(self):
-        for accept in (NAVIGATE, "*/*", "image/avif,image/webp,*/*;q=0.8", "application/json", "text/plain"):
+        for accept in (NAVIGATE, "*/*", "image/avif,image/webp,*/*;q=0.8", "application/json", "text/plain", None):
             with self.subTest(accept=accept):
                 self.ask(Browser(accept))
 
@@ -140,6 +140,12 @@ class PairingConsent(unittest.TestCase):
                 self.begin_own(victim)
                 self.assertEqual(victim.get("/callback", state=state, code="victims-code").status_code, 400)
                 self.assertEqual((self.google.call_count, self.status()), (0, "pending"))
+
+    def test_another_browser_cannot_finish_behind_a_proxy_that_drops_accept(self):
+        sender = Browser()
+        state = self.state(self.agree(sender, self.ask(sender)))
+        self.assertEqual(Browser(accept=None).get("/callback", state=state, code="victims-code").status_code, 400)
+        self.assertEqual((self.google.call_count, self.status()), (0, "pending"))
 
     def begin_own(self, browser):
         """The victim is in the middle of pairing a Q2 of their own: that yes must not count for this one."""

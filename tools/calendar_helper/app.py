@@ -147,8 +147,7 @@ def authorize():
         p = pairs.get(code, {})
         if p.get("browser") == browser and "google" in p and p["expires"] > time.time():
             return redirect(p["google"])    # a double click, or the link opened again
-    # Every browser sends Accept, so no person skips the question, here or in /callback.
-    if "Accept" in request.headers and not secrets.compare_digest(request.args.get("confirm", "").encode(), browser.encode()):
+    if not secrets.compare_digest(request.args.get("confirm", "").encode(), browser.encode()):
         return ask_first(code, browser)
     with lock:
         p = pairs.get(code)
@@ -184,7 +183,7 @@ def callback():
     state = request.args.get("state", "")
     with lock:
         p = next((p for p in pairs.values() if p.get("state") == state), {})
-        if p and "Accept" in request.headers and p["browser"] != request.cookies.get(COOKIE):
+        if p and p["browser"] != request.cookies.get(COOKIE):
             abort(400, description="Finish in the browser that opened the link from your Q2.")
         p.pop("google", None)  # Google has answered: the link is used up
     auth = request.args.get("code", "")

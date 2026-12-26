@@ -8,17 +8,19 @@ import datetime as dt
 import importlib.util
 import io
 import os
+import re
 import sqlite3
 import sys
 import tempfile
 import threading
 import unittest
+from html import unescape
 from pathlib import Path
 from unittest import mock
 from urllib.parse import parse_qs, urlparse
 
 try:
-    import flask  # noqa: F401
+    import flask.testing
     import requests
 except ImportError as error:
     print(f"SKIPPED test_calendar_helper: {error}")
@@ -35,6 +37,18 @@ os.environ.update(
 spec = importlib.util.spec_from_file_location("calendar_helper_app", ROOT / "tools/calendar_helper/app.py")
 helper = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(helper)
+
+
+class Person(flask.testing.FlaskClient):
+    """A browser on the helper's own address, as its cookie needs, whose owner agrees when the helper asks."""
+
+    def open(self, *args, **kwargs):
+        reply = super().open(*args, **{"base_url": helper.BASE, **kwargs})
+        agree = re.search(r'href="([^"]+&amp;confirm=[^"]+)"', reply.text) if reply.mimetype == "text/html" else None
+        return super().open(unescape(agree[1])) if agree else reply
+
+
+helper.app.test_client_class = Person
 
 
 class Reply:
