@@ -6,10 +6,14 @@
 #include <assert.h>
 #include <dirent.h>
 #include <errno.h>
+#include <fcntl.h>
+#include <stdarg.h>
+#include <stdbool.h>
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
 #include <sys/stat.h>
+#include <sys/wait.h>
 #include <unistd.h>
 
 #define ROOT "build/host/card-failures"
@@ -19,16 +23,32 @@
 
 enum { NOTHING, NO_TEMP, NO_STREAM, NO_WRITE, NO_SYNC, NO_CLOSE, NO_RENAME, FAILURES };
 static int fails;
-static int card_temp(char *name) { return fails == NO_TEMP ? (errno = EROFS, -1) : mkstemp(name); }
+static bool power_cut; /* while the new file is written */
+static int card_open(const char *path, int flags, ...)
+{
+    if (!(flags & O_CREAT)) return open(path, flags);
+    if (fails == NO_TEMP) return errno = EROFS, -1;
+    assert(flags & O_EXCL);
+    va_list args;
+    va_start(args, flags);
+    int mode = va_arg(args, int);
+    va_end(args);
+    return open(path, flags, mode);
+}
 static FILE *card_stream(int fd, const char *mode)
 {
     if (fails == NO_STREAM) return NULL;
-    if (fails == NO_WRITE) assert(dup2(fileno(fopen("/dev/full", "w")), fd) == fd);
+    if (fails == NO_WRITE) {
+        int full = open("/dev/full", O_WRONLY);
+        assert(full >= 0 && dup2(full, fd) == fd);
+        close(full);
+    }
     return fdopen(fd, mode);
 }
 static char written[4096]; /* what was written out to the card and renamed, in turn */
 static int card_sync(int fd)
 {
+    if (power_cut) _exit(0);
     char link[32], path[256] = "";
     snprintf(link, sizeof link, "/proc/self/fd/%d", fd);
     assert(readlink(link, path, sizeof path - 1) > 0);
@@ -43,12 +63,13 @@ static int card_rename(const char *from, const char *to)
     return rename(from, to);
 }
 
-#define mkstemp card_temp
+#define open card_open
 #define fdopen card_stream
 #define fsync card_sync
 #define fclose card_close
 #define rename card_rename
 #include "../src/app.c"
+#undef open
 #undef fdopen
 #undef fclose
 
@@ -162,7 +183,7 @@ static void check_tasks(void)
 
     char deep[600];
     memset(deep, 'x', sizeof deep);
-    deep[506] = 0; /* no room for a temporary file's name */
+    deep[508] = 0; /* no room for a temporary file's name */
     app_init(&app, deep);
     app.load_failed = false;
     new_task("Lost");
@@ -319,6 +340,47 @@ static void check_many_cities(void)
     }
 }
 
+/* The power goes while the tasks or the cities are saved, again and again: the lists stay, and what is left beside them does
+ * not add up, as tasks deleted later could still be read in it. The next save takes it away. */
+static void check_power_cuts(void)
+{
+    const char *left = "1\tCall Kim\n0\tWater the plants\n";
+    fresh(THREE);
+    for (int i = 0; i < 6; ++i) {
+        int status;
+        pid_t child = fork();
+        if (!child) {
+            power_cut = true;
+            if (i % 2) add_city("TYO");
+            else act_on(0, 1);
+            _exit(1);
+        }
+        assert(child > 0 && waitpid(child, &status, 0) == child && !status);
+        assert(holds(TASKS, THREE, strlen(THREE), i ? 3 : 2) && access(CLOCKS, F_OK));
+    }
+    act_on(0, 1);
+    add_city("TYO");
+    assert(!app.save_failed && !app.wc_save_failed && holds(TASKS, left, strlen(left), 2) && holds(CLOCKS, "TYO\n", 4, 2));
+}
+
+static void check_private_lists(void)
+{
+    fresh(NULL);
+    put(ROOT "/kept", "keep\n", 5);
+    assert(!symlink("kept", TASKS ".tmp"));
+    assert(!link(ROOT "/kept", CLOCKS ".tmp"));
+    mode_t previous = umask(0);
+    new_task("First");
+    add_city("TYO");
+    umask(previous);
+    assert(!app.save_failed && !app.wc_save_failed);
+    assert(holds(ROOT "/kept", "keep\n", 5, 3));
+    assert(holds(TASKS, "0\tFirst\n", 8, 3) && holds(CLOCKS, "TYO\n", 4, 3));
+    struct stat st;
+    assert(!lstat(TASKS, &st) && S_ISREG(st.st_mode) && (st.st_mode & 0777) == 0600);
+    assert(!lstat(CLOCKS, &st) && S_ISREG(st.st_mode) && (st.st_mode & 0777) == 0600);
+}
+
 static void check_counters(void)
 {
     fresh(NULL);
@@ -405,6 +467,8 @@ int main(void)
     check_cities();
     check_unknown_cities();
     check_many_cities();
+    check_power_cuts();
+    check_private_lists();
     check_counters();
     check_unread();
     check_damaged_counters();
