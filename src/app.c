@@ -234,7 +234,7 @@ static void wc_load(struct app *app)
             if (!duplicate) app->wc_saved[app->wc_count++] = i;
         }
     }
-    app->wc_load_failed = ferror(file);
+    app->wc_load_failed = (app->wc_count == 64 && fscanf(file, "%127s", code) == 1) || ferror(file);
     fclose(file);
 }
 
@@ -310,7 +310,7 @@ void app_init(struct app *app, const char *task_path)
     while (app->task_count < TASK_LIMIT && fgets(line, sizeof line, file)) {
         size_t length = strcspn(line, "\r\n");
         if (length < 3 || length > TASK_LENGTH + 2 || !strchr("01", line[0]) ||
-            line[1] != '\t' || line[length] == '\0') {
+            line[1] != '\t' || strcmp(line + length + strspn(line + length, "\r"), "\n")) {
             app->load_failed = true;
             break;
         }

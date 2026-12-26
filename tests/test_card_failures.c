@@ -152,7 +152,8 @@ static void check_damage(void)
     letters[143] = '\n'; /* 141 letters, one more than a task holds */
     static const struct { const char *text; size_t size; } odd[] = {
         { "0\tgood\nbroken\n1\tlater\n", 22 }, { "0\tgood\n2\tother\n", 15 }, { "0\tgood\n0 space\n", 15 }, { "0\tgood\n0\t\n", 10 },
-        { "0\tgood\n0\tno end", 15 }, { "0\tgood\n\n0\tlater\n", 16 }, { "0\tgo\0od\n", 9 } };
+        { "0\tgood\n0\tno end", 15 }, { "0\tgood\n\n0\tlater\n", 16 }, { "0\tgo\0od\n", 9 },
+        { "0\tgood\rbad\n0\tlater\n", 19 }, { "0\tBread\r1\tCall Kim\r", 19 } }; /* only a line feed ends a line */
     for (unsigned i = 0; i < sizeof odd / sizeof *odd + 2; ++i) {
         const char *text = i < sizeof odd / sizeof *odd ? odd[i].text : i % 2 ? many : letters;
         size_t size = i < sizeof odd / sizeof *odd ? odd[i].size : i % 2 ? strlen(many) : 144;
@@ -169,6 +170,11 @@ static void check_damage(void)
         }
         if (count < TASK_LIMIT) new_task("New");
         assert(app.task_count == count && holds(TASKS, text, size, 1));
+    }
+    /* Saved on a computer, it is whole all the same. */
+    for (int i = 0; i < 2; ++i) {
+        fresh(i ? "0\tBread\r\n1\tCall Kim\r\n0\tWater the plants\r\n" : "0\tBread\r\r\n1\tCall Kim\r\r\n0\tWater the plants\r\r\n");
+        assert(!app.load_failed && three());
     }
     /* 32 tasks of 140 letters are a whole list. */
     static char full[TASK_LIMIT * 143 + 1];
@@ -234,6 +240,24 @@ static void check_cities(void)
     assert(app.screen == WC_MAP && app.wc_map == city("TYO"));
 }
 
+/* 64 cities are a whole list. Of a longer one the rest is not lost when a city is removed. */
+static void check_many_cities(void)
+{
+    static char codes[65 * 64];
+    for (int count = 64; count <= 65; ++count) {
+        *codes = 0;
+        for (int i = 0; i < count; ++i) strcat(strcat(codes, WC_CITIES[i].code), "\n");
+        fresh(NULL);
+        put(CLOCKS, codes, strlen(codes));
+        app_init(&app, TASKS);
+        assert(app.wc_count == 64);
+        app.wc_selected = app.wc_saved[0];
+        wc_remove(&app);
+        const char *left = count == 64 ? strchr(codes, '\n') + 1 : codes;
+        assert(app.wc_save_failed == (count == 65) && holds(CLOCKS, left, strlen(left), 1));
+    }
+}
+
 static void check_counters(void)
 {
     fresh(NULL);
@@ -271,7 +295,7 @@ static void check_unread(void)
 /* Nor are counters of which a part is damaged: the owner can still put them right on a computer. */
 static void check_damaged_counters(void)
 {
-    static const char *const damaged[] = { "120\n45\n9\n", "120\n45\n9\n7x\n", "120\n45\n9\n10000000\n", "120\n45\n9\n-7\n", "120\n45\n9\n7\n8\n", "A\n" };
+    static const char *const damaged[] = { "120\n45\n9\n", "120\n45\n9\n7x\n", "120\n45\n9\n10000000\n", "120\n45\n9\n-7\n", "120\n45\n9\n7\n8\n", "A\n", "10000000\n", "-7\n" };
     for (unsigned i = 0; i < sizeof damaged / sizeof *damaged; ++i) {
         size_t size = strlen(damaged[i]);
         fresh(NULL);
@@ -318,6 +342,7 @@ int main(void)
     check_tasks();
     check_damage();
     check_cities();
+    check_many_cities();
     check_counters();
     check_unread();
     check_damaged_counters();
