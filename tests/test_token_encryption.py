@@ -86,6 +86,22 @@ class TokenEncryption(unittest.TestCase):
         self.assertIsNone(self.helper.session_get(key))
         self.assertIsNone(self.helper.session_get("another credential"))
 
+    def test_a_damaged_token_means_connecting_again(self):
+        """Not an error at every request, which would keep this Q2 from syncing, connecting and disconnecting for good."""
+        nonce = b"n" * 16
+        no_text = "v1." + (nonce + self.helper.scramble("credential", nonce, b"\xff\xfe")).hex()
+        for stored in ("v1.", "v1.0", "v1.not hex", no_text):
+            with self.subTest(stored=stored), mock.patch.object(self.helper.requests, "post") as google:
+                self.helper.session_put("another", TOKEN)
+                self.save_unencrypted("credential", stored)
+                client, bearer = self.helper.app.test_client(), {"Authorization": "Bearer credential"}
+                self.assertEqual(client.get("/status", headers=bearer).status_code, 401)
+                self.assertEqual(client.get("/events-native", headers=bearer).status_code, 401)
+                self.assertEqual(client.post("/disconnect", headers=bearer).status_code, 200)
+                google.assert_not_called()
+                self.assertEqual(list(self.rows()), [self.helper.device_key("another")])
+                self.assertEqual(self.helper.session_get("another"), TOKEN)
+
     def test_equal_tokens_do_not_look_equal(self):
         stored = set()
         for device in ("one", "two", "two"):
