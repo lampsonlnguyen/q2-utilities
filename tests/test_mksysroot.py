@@ -11,14 +11,15 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 LIBRARIES = "libc.so.6 libgcc_s.so.1 ld-linux-mipsn8.so.1 libpthread.so.0 libasound.so.2 libm.so.6 libcurl.so.4"
 TOOLS = {
-    "sha256sum": "", "curl": "", "ar": "", "unzip": "", "gcc": "echo multiarch",
+    # Takes every file for the right one but $BAD.
+    "sha256sum": '[ "$1" = --check ] && read -r sum file && [ ${#sum} = 64 ] && [ "${file##*/}" != "$BAD" ]', "curl": "", "ar": "", "unzip": "", "gcc": "echo multiarch",
     "tar": 'while [ $# != 0 ] && [ "$1" != -C ]; do shift; done; [ $# = 0 ] && exit\n'
            'mkdir -p "$2/usr/include/mipsel-linux-gnu/gnu" && touch "$2/usr/include/time.h" "$2/usr/include/mipsel-linux-gnu/gnu/stubs-o32_hard.h"',
     "unsquashfs": f'while [ "$1" != -d ]; do shift; done\nmkdir -p "$2/lib" && cd "$2/lib" && touch {LIBRARIES}'}
 
 
 class Sysroot(unittest.TestCase):
-    def make(self, *headers):
+    def make(self, *headers, bad=""):
         folder = tempfile.TemporaryDirectory(prefix="q2-sysroot-")
         self.addCleanup(folder.cleanup)
         scratch = Path(folder.name)
@@ -34,7 +35,7 @@ class Sysroot(unittest.TestCase):
         script, found = re.subn(r'(?<=[ "])/usr/include\b', str(scratch / "include"), (ROOT / "tools/mksysroot.sh").read_text(encoding="utf-8"))
         self.assertGreaterEqual(found, 4)
         done = subprocess.run(["bash", "-c", script, "mksysroot.sh", "firmware.zip", str(scratch / "sysroot")], cwd=scratch, text=True,
-                              env={**os.environ, "PATH": f"{scratch / 'bin'}{os.pathsep}{os.environ['PATH']}"}, capture_output=True)
+                              env={**os.environ, "PATH": f"{scratch / 'bin'}{os.pathsep}{os.environ['PATH']}", "BAD": bad}, capture_output=True)
         return scratch / "sysroot", done
 
     def test_it_is_complete(self):
@@ -52,6 +53,15 @@ class Sysroot(unittest.TestCase):
                 _, done = self.make(*headers)
                 self.assertEqual((done.returncode, done.stderr), (1, f"Install {package} before creating the sysroot.\n"))
                 self.assertNotIn("ready", done.stdout)
+
+    def test_a_download_with_another_checksum_is_not_used(self):
+        """Nothing else says that the firmware and Debian's files, which go into the program, are the right ones."""
+        for bad in ("firmware.zip", "libc6-dev_2.28-10+deb10u1_mipsel.deb", "linux-libc-dev_4.19.249-2_mipsel.deb"):
+            with self.subTest(bad=bad):
+                sysroot, done = self.make("alsa/asoundlib.h", "curl/curl.h", bad=bad)
+                self.assertNotEqual(done.returncode, 0)
+                self.assertNotIn("ready", done.stdout)
+                self.assertFalse(sysroot.exists())
 
     def test_the_readme_names_what_ci_installs(self):
         readme = re.search(r"^sudo apt install (.*)", (ROOT / "README.md").read_text(encoding="utf-8"), re.M)[1].split()
