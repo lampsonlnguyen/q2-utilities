@@ -601,8 +601,9 @@ static void reply(int fd)
     if (!strcmp(op,"weather") || !strncmp(op,"wx-",3) || !strcmp(op,"search")) {
         weather_browse_reply(fd, request); return;
     }
-    FILE *out = fdopen(dup(fd), "w");
-    if (!out) return;
+    int copy = dup(fd);
+    FILE *out = fdopen(copy, "w");
+    if (!out) { close(copy); return; } /* one that stays open keeps Q2 Pod waiting for the rest of the reply */
     if (!strcmp(op, "menu")) {
         fprintf(out, "Q2SPOT/1\n%s\tok\t\t\n", id);
         for (unsigned i = 0; i < sizeof tools / sizeof tools[0]; ++i) {
@@ -687,6 +688,8 @@ int menu_serve(void)
         int client = accept(fd, NULL, NULL);
         if (client < 0) {
             if (errno == EINTR) continue;
+            /* None left for now. Not the end of the service: the timer's alarm needs it. */
+            if (errno == EMFILE || errno == ENFILE || errno == ENOMEM || errno == ENOBUFS) { poll(NULL, 0, 200); continue; }
             break;
         }
         reply(client);

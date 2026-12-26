@@ -166,6 +166,8 @@ static int short_wait(int fd, int level, int name, const void *value, socklen_t 
     assert(((const struct timeval *)value)->tv_sec == 2);
     return setsockopt(fd, level, name, &(struct timeval){ .tv_usec = 20000 }, size);
 }
+static bool no_memory;
+static FILE *menu_fdopen(int fd, const char *mode) { return no_memory ? errno = ENOMEM, NULL : fdopen(fd, mode); }
 static int (*step)(int turn);
 static int turn, ticks, weather_stopped;
 static int menu_poll(struct pollfd *p, nfds_t n, int wait)
@@ -193,6 +195,7 @@ void weather_browse_stop(void) { ++weather_stopped; }
 #define clock_gettime clock_now
 #define bind menu_bind
 #define accept menu_accept
+#define fdopen menu_fdopen
 #define setsockopt short_wait
 #define poll menu_poll
 #define HOST_TEST
@@ -639,6 +642,18 @@ static void connects(const char *request)
     assert(!connect(phone, (struct sockaddr *)&a, sizeof a));
     if (request) assert(write(phone, request, strlen(request)) == (ssize_t)strlen(request) && !shutdown(phone, SHUT_WR));
 }
+static int runs_short(int at_turn)
+{
+    char got[256];
+    switch (at_turn) {
+    case 0: accept_error = EMFILE; return 1;
+    case 1: accept_error = ENOMEM; now_ms += 5000; return 1;
+    case 2: assert(rings("alarm.mp3")); connects("Q2SPOT/1\n7\ttimer\t\t\n"); return 1;
+    case 3: got[read(phone, got, sizeof got - 1)] = 0; assert(!strncmp(got, OK, strlen(OK))); close(phone); raise(SIGTERM); return 0;
+    }
+    assert(0);
+    return 0;
+}
 static int serve(int at_turn)
 {
     char got[256];
@@ -676,11 +691,21 @@ static void check_service(void)
     alarm_deadline(now_ms + 5000);
     step = serve;
     assert(menu_serve() == 0 && turn == 8 && weather_stopped == 1 && !there("/tmp/q2-utilities.browse.sock"));
+    /* While no file or memory is left it cannot answer. The alarm rings all the same, and later it answers again. */
+    stopped = turn = 0;
+    step = runs_short;
+    alarm_deadline(now_ms + 5000);
+    assert(menu_serve() == 0 && turn == 4 && weather_stopped == 2);
+    no_memory = true;
+    alarm(5);
+    assert(is(page("menu", "", ""), "")); /* the end of an empty reply, not a wait for one */
+    alarm(0);
+    no_memory = false;
     stopped = 0;
     turn = 0;
     step = breaks;
     alarm_deadline(now_ms + 5000);
-    assert(menu_serve() == 0 && turn == 1 && weather_stopped == 2 && !there("/tmp/q2-utilities.browse.sock"));
+    assert(menu_serve() == 0 && turn == 1 && weather_stopped == 3 && !there("/tmp/q2-utilities.browse.sock"));
     /* A Timer that runs outlives the service, for the next one to ring. */
     alarm_poll();
     assert(silent() && there("/tmp/q2-utilities.state"));
