@@ -1,6 +1,6 @@
 /* SPDX-License-Identifier: GPL-3.0-only */
 /* Calendar must say which certificates to trust: the player's libcurl has no list of its own, so without one
- * every helper is refused. Runs the real request code with a stand-in for curl. */
+ * every helper is refused. Nor may it follow a helper that sends it elsewhere. Runs the real request code with a stand-in for curl. */
 #include <assert.h>
 #include <curl/curl.h>
 #include <stdio.h>
@@ -10,7 +10,7 @@
 #include "../src/calendar_http.c"
 
 static char trusted[64];
-static long peer, host;
+static long peer, host, follow;
 
 CURL *curl_easy_init(void) { return (CURL *)trusted; }
 void curl_easy_cleanup(CURL *c) { (void)c; }
@@ -34,6 +34,8 @@ CURLcode curl_easy_setopt(CURL *c, CURLoption option, ...)
         peer = va_arg(args, long);
     else if (option == CURLOPT_SSL_VERIFYHOST)
         host = va_arg(args, long);
+    else if (option == CURLOPT_FOLLOWLOCATION)
+        follow = va_arg(args, long);
     va_end(args);
     return CURLE_OK;
 }
@@ -63,10 +65,12 @@ int main(void)
         char *body;
         trusted[0] = 0;
         peer = host = 0;
+        follow = 0; /* as curl does unless told */
         assert(calendar_request("https://helper.test", asks[i].endpoint, asks[i].token, asks[i].post, &body) == 200);
         free(body);
         assert(!strcmp(trusted, "/etc/scrobble-ca.pem")); /* the firmware's list, which Weather names too */
         assert(peer == 1 && host == 2);
+        assert(!follow); /* libcurl before 7.83, as the player's, sends the credential along, to http:// too (CVE-2022-27776) */
     }
     puts("Calendar certificate checks passed");
     return 0;
