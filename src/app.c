@@ -1,5 +1,6 @@
 /* SPDX-License-Identifier: GPL-3.0-only */
 #include "app.h"
+#include "card_settle.h"
 #include "q2_lang.h"
 #include "font.h"
 #include "look.h"
@@ -253,7 +254,10 @@ static bool wc_save(struct app *app)
         if (fprintf(file, "%s\n", WC_CITIES[app->wc_saved[i]].code) < 0) ok = false;
     if (fflush(file) || fsync(fd)) ok = false;
     if (fclose(file)) ok = false;
-    if (ok && rename(temp, path) == 0) return true;
+    if (ok && rename(temp, path) == 0) {
+        card_settle(path);
+        return true;
+    }
     unlink(temp);
     return false;
 }
@@ -347,8 +351,10 @@ static bool save_tasks(const struct app *app)
     ok = ok && fflush(file) == 0 && fsync(fd) == 0;
     if (fclose(file) != 0)
         ok = false;
-    if (ok && rename(temp, app->task_path) == 0)
+    if (ok && rename(temp, app->task_path) == 0) {
+        card_settle(app->task_path);
         return true;
+    }
     unlink(temp);
     return false;
 }
