@@ -136,7 +136,7 @@ jobs:
           if draft="$(gh release view "$tag" --json isDraft --jq .isDraft 2>/dev/null)"; then
             # gh makes a draft, adds the ZIP, then publishes it: one that was stopped in between leaves a draft.
             if [[ "$draft" == true ]]; then
-              echo "::error::Release $tag is a draft, which nobody gets. Publish it, or delete it and run this again."
+              echo "::error::Release $tag is a draft, which nobody gets. If its ZIP is there and whole, publish it. If not, delete it and run this again."
               exit 1
             fi
             echo "Release $tag already exists; no new release needed."

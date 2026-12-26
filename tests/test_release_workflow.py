@@ -183,7 +183,9 @@ class ReleaseJob(unittest.TestCase):
                 draft = dict(self.release(content), draft=True)
                 self.repo.update(tags={"v2.0.0": HERE}, releases={"v2.0.0": draft}, calls=[])
                 self.assertFalse(self.run_job())
-                self.assertIn("::error::Release v2.0.0 is a draft", self.log)
+                # Published without its ZIP, it would pass for a finished release in every later run.
+                self.assertIn("::error::Release v2.0.0 is a draft, which nobody gets. If its ZIP is there and whole, publish it. "
+                              "If not, delete it and run this again.\n", self.log)
                 self.assertEqual(self.repo["releases"], {"v2.0.0": draft})  # it may hold the maintainer's notes
         self.repo.update(releases={}, calls=[])  # deleted, and run again
         self.assertTrue(self.run_job(), self.log)
