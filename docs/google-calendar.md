@@ -49,7 +49,13 @@ Put the address in a file named `calendar-server.txt` in the app's folder on the
 https://calendar.example.org
 ```
 
-It has to begin with `https://` in small letters, with no space before or after the address. Save it as plain text in UTF-8, not UTF-16 or "UTF-8 with BOM". Calendar reads it each time it is opened. If the file is missing or the address is wrong, **Connect Google Calendar** shows no link. It says **Unavailable**, and with a wrong address **Not Connected** again a few seconds later.
+It has to begin with `https://` in small letters, with no space before it. Save it as plain text in UTF-8, not UTF-16. Calendar reads it each time it is opened. If the file is missing or the address is wrong, **Connect Google Calendar** shows no link. It says **Unavailable**, and with a wrong address **Not Connected** again a few seconds later.
+
+**Before you change the address to another helper, choose Disconnect.** The Q2 does not note which helper its credential is from. As soon as Calendar is opened, the Q2 sends the credential to the address in the file. **Connect** or **Disconnect** then deletes it from the Q2, and the first helper is left with a Google token that is still valid.
+
+- If you have changed the address already, put the old one back and choose **Disconnect**.
+- If you have used **Connect** or **Disconnect** with the new address, that no longer helps: remove the app's access in your Google Account.
+- If it is the same helper with the same database, and only its address is new, there is nothing to do.
 
 ## The helper's certificate
 
