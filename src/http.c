@@ -4,6 +4,7 @@
 
 #include <ctype.h>
 #include <math.h>
+#include <pthread.h>
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
@@ -45,7 +46,10 @@ static size_t receive(char *data, size_t size, size_t count, void *user) {
     return n;
 }
 
-int http_get(const char *url, char *body, size_t capacity) {
+/* A city search and an update each have a thread, but the TLS library in Q2 Pod's libcurl is built without its locks. */
+static pthread_mutex_t one_at_a_time = PTHREAD_MUTEX_INITIALIZER;
+
+static int request(const char *url, char *body, size_t capacity) {
     if (!url || !body || capacity < 2) return -1;
     Reply r = { body, 0, capacity };
     body[0] = 0;
@@ -93,6 +97,13 @@ int http_get(const char *url, char *body, size_t capacity) {
     }
     curl_easy_cleanup(curl);
     return ok ? 0 : -1;
+}
+
+int http_get(const char *url, char *body, size_t capacity) {
+    pthread_mutex_lock(&one_at_a_time);
+    int result = request(url, body, capacity);
+    pthread_mutex_unlock(&one_at_a_time);
+    return result;
 }
 
 /* Small JSON accessor for well-defined API responses. Strings with escaped
