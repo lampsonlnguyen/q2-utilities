@@ -177,7 +177,10 @@ static int ffmpeg(char *const args[], char *log, size_t size)
         close(pipefd[0]);
         dup2(pipefd[1],STDERR_FILENO);
         close(pipefd[1]);
-        execv("/usr/bin/ffmpeg",args);
+        /* No pictures: FFmpeg decodes a cover only to learn its size, and a very large one takes more memory than the Q2 has. */
+        char *sound[48]={args[0],"-max_pixels","1"};
+        for(int i=1;args[i] && i<45;++i) sound[i+2]=args[i];
+        execv("/usr/bin/ffmpeg",sound);
         _exit(127);
     }
     close(pipefd[1]);
