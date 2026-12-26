@@ -83,8 +83,9 @@ static time_t today(time_t *out) { return out ? *out = wall : wall; }
 #define INTERRUPTED "interrupted"
 #define BROKEN "broken"
 static const char *(*step)(int turn, int wait);
-static const char *message;
-static int turn, unlinked;
+static const char *message, *behind[41]; /* and those that wait behind it, up to a NULL */
+static int turn, unlinked, given;
+static bool emptied;
 static struct app *shown;
 static int input_bind(int fd, const struct sockaddr *address, socklen_t size)
 {
@@ -111,6 +112,11 @@ static int input_poll(struct pollfd *p, nfds_t n, int wait)
 {
     assert(n == 1 && p->events == POLLIN && wait > 0);
     assert(drawn == screen + mode.yoffset * line); /* what was drawn last is what is on the screen */
+    emptied = false;
+    p->revents = POLLIN;
+    if (behind[given]) { message = behind[given++]; return 1; }
+    memset(behind, 0, sizeof behind);
+    given = 0;
     message = step(turn++, wait);
     p->revents = 0;
     if (!message) { now_ms += wait; return 0; }
@@ -122,9 +128,12 @@ static int input_poll(struct pollfd *p, nfds_t n, int wait)
 static ssize_t input_recv(int fd, void *out, size_t size, int flags)
 {
     (void)fd;
-    assert(flags == MSG_DONTWAIT);
+    assert(flags == MSG_DONTWAIT && !emptied);
+    if (!message && behind[given]) message = behind[given++];
+    if (!message) { emptied = true; errno = EAGAIN; return -1; }
     if (strlen(message) < size) size = strlen(message);
     memcpy(out, message, size); /* no terminator, as from the socket */
+    message = NULL;
     return (ssize_t)size;
 }
 static int new_socket(int domain, int type, int protocol)
@@ -1655,6 +1664,110 @@ static void check_saved_before(void)
     assert(run("counter", count_on) == 0 && !strcmp(says(ROOT "/counters.tsv"), "4\n0\n0\n12\n"));
     assert(!strcmp(says(ROOT "/tasks.tsv.clocks"), "TYO\nZ05\n"));
 }
+/* Several messages are there at once: each one counts, and one page shows what came of them. */
+static int messages, single; /* how many the wheel sends; each in a turn of its own */
+static struct app left_by[2];
+static const char *spin(int at, int wait)
+{
+    static int before;
+    (void)wait;
+    if (!at) before = pans;
+    if (at < (single ? messages : 1)) {
+        for (int i = 1; !single && i < messages; ++i) behind[i - 1] = "w -28";
+        return "w -28";
+    }
+    assert(pans == before + (single ? messages : (messages + 31) / 32)); /* a steady stream does not hold up the pages */
+    left_by[single] = *shown;
+    return "k u 170";
+}
+static const char *next_day(int at, int wait) /* the 21st has 7 events: the press on Next is for them */
+{
+    (void)wait;
+    if (at == 1) assert(lists(21, 1, 7, "Event 7"));
+    if (at) return "k u 170";
+    shown->year = 2027; shown->month = 1;
+    behind[0] = "t u 66 163"; behind[1] = "k u 218";
+    return "t d 19 140";
+}
+static const char *two_requests(int at, int wait)
+{
+    (void)wait;
+    switch (at) {
+    case 0: outcome = CAL_SYNC_OK; return "w 0";
+    case 1: /* Disconnect, confirmed; and Connect right after it */
+        assert(!strcmp(asked, "S"));
+        shown->screen = CAL_SETTINGS; shown->confirm = CONFIRM_DISCONNECT; shown->confirm_act = 1; shown->focus = 0;
+        behind[0] = "k u 218";
+        return "k u 218";
+    case 2: assert(!strcmp(asked, "SD") && shown->calendar_request == 1); outcome = CAL_SYNC_AUTH; return "w 0";
+    case 3: assert(!strcmp(asked, "SDP") && !shown->calendar_request); return "k u 170";
+    }
+    return "k u 170";
+}
+static const char *leave_and_press(int at, int wait) /* what comes after Return is for the page that Q2 Pod shows next */
+{
+    (void)wait;
+    assert(!at);
+    shown->clip_focus = 4;
+    behind[0] = "k u 218";
+    return "k u 170";
+}
+static const char *close_and_press(int at, int wait) /* Q2 Pod closes the editor during a Save that fails */
+{
+    (void)wait;
+    assert(!at);
+    shown->clip_focus = 4;
+    raise(SIGTERM);
+    behind[0] = "k u 218";
+    return "k u 218";
+}
+static const char *volume_and_wheel(int at, int wait)
+{
+    static int before, focus;
+    (void)wait;
+    if (!at) { assert(!strcmp(says(SOUND), "game")); write_there(SOUND, "plughw:0,0\n"); return INTERRUPTED; }
+    if (at == 1) { assert(metro_starts == 1); before = pans; focus = shown->focus; behind[0] = "w -1000"; return "v 35"; }
+    assert(!strcmp(says(SOUND), "game") && pans == before + 1 && shown->focus != focus);
+    return "k u 170";
+}
+static const char *start_and_pause(int at, int wait)
+{
+    (void)wait;
+    if (at) { assert(alarms == 2 && !alarm_due && shown->timer_started && !shown->extra.countdown.running); return "k u 170"; }
+    shown->focus = 4;
+    behind[0] = "k u 218";
+    return "k u 218";
+}
+static void check_waiting_input(void)
+{
+    static const int counts[] = { 10, 32, 33, 40 };
+    for (unsigned i = 0; i < sizeof counts / sizeof *counts; ++i) {
+        messages = counts[i];
+        for (single = 0; single < 2; ++single) {
+            remove("/tmp/q2-utilities.converter");
+            assert(run("converter", spin) == 0);
+        }
+        assert(left_by[0].focus == left_by[1].focus && left_by[0].wheel == left_by[1].wheel);
+    }
+    assert(left_by[0].focus > 0);
+    remove("/tmp/q2-utilities.converter");
+
+    char events[512] = "Q2CAL/1\n";
+    for (int i = 1; i <= 7; ++i) sprintf(events + strlen(events), "2027-02-21\t2027-02-21\tAll day\tEvent %d\n", i);
+    put("calendar.json", events);
+    assert(run("calendar", next_day) == 0 && turn == 3);
+    put("calendar-server.txt", "https://helper.example\n");
+    assert(run("calendar", two_requests) == 0);
+
+    apply_ok = 0;
+    remove(CLIP);
+    assert(run("ringtone", leave_and_press) == 0 && !applies);
+    assert(run("ringtone", close_and_press) == 0 && applies == 1);
+    remove(CLIP);
+    assert(run_with(3, "metronome", volume_and_wheel) == 0);
+    remove("/tmp/q2-utilities.metronome");
+    assert(run("timer", start_and_pause) == 0);
+}
 int main(void)
 {
     assert(!system("rm -rf " ROOT " && mkdir -p " ROOT));
@@ -1680,6 +1793,7 @@ int main(void)
     check_set_time();
     check_map();
     check_saved_before();
+    check_waiting_input();
     puts("Main loop checks passed");
     return 0;
 }

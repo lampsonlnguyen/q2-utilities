@@ -477,7 +477,9 @@ int main(int argc, char **argv)
             break;
         if (events > 0 && !(poll_input.revents & POLLIN))
             break;
-        if (events > 0 && (poll_input.revents & POLLIN)) {
+        /* All that waits, then one page: showing one takes a frame, and what does not fit into the socket is lost. */
+        enum screen page = app.screen;
+        for (int left = events > 0 ? 32 : 0; left; --left) {
             char msg[64];
             ssize_t n = recv(sock, msg, sizeof msg - 1, MSG_DONTWAIT);
 #ifdef METRO_AUDIO
@@ -518,6 +520,9 @@ int main(int argc, char **argv)
                 if (uri && app.screen == HOME)
                     app.quit = true;
             }
+            /* Another page may need its events first, and a second Calendar request would replace this one. */
+            if (n <= 0 || stopping || app.quit || app.screen != page || app.calendar_request)
+                break;
         }
     }
     /* Before the workers: Q2 Pod gives a tool three seconds to close, and they may need most of them. */
