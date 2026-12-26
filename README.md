@@ -119,7 +119,7 @@ On Ubuntu or WSL, install the build tools and create a sysroot from the
 original Shanling **Q2 Firmware V1.36 ZIP**.
 
 ```sh
-sudo apt install clang lld make binutils curl unzip squashfs-tools zip python3 python3-pil libcurl4-openssl-dev
+sudo apt install clang lld make gcc binutils curl unzip squashfs-tools zip python3 python3-pil libasound2-dev libcurl4-openssl-dev
 bash tools/mksysroot.sh "Q2 Firmware V1.36.zip" "$HOME/.cache/q2/sysroot"
 make
 ```

@@ -232,6 +232,11 @@ build/host/test_card_failures: tests/test_card_failures.c src/app.c src/look.c s
 
 .PHONY: all check clean check-sysroot
 
+.PHONY: check-mksysroot
+check: check-mksysroot
+check-mksysroot:
+	python3 tests/test_mksysroot.py
+
 .PHONY: check-release
 check: check-release
 check-release:
