@@ -126,6 +126,10 @@ static void damage(const char *mode, long at, const char *text) {
     assert(file && !fseek(file, at, SEEK_SET));
     assert(fputs(text, file) >= 0 && !fclose(file));
 }
+static void read_state(char text[2048]) {
+    FILE *file = fopen(R(STATE_PATH), "r");
+    assert(file && fread(text, 1, 2047, file) > 0 && !fclose(file));
+}
 static void refuse(const char *path, int on) { /* a folder in the way of a file to be written */
     assert(on ? !mkdir(R(path), 0755) : !rmdir(R(path)));
 }
@@ -291,6 +295,42 @@ int main(void) {
         card = now;
     }
     card = READABLE;
+    /* Nor are cities in a damaged file written over: whoever repairs it has them back at the next refresh. An empty file has none. */
+    static const struct { long at; const char *with; } damages[] = { { 0, "Q2W3" }, { 5, "x" } };
+    for (int i = 0; i < 2; ++i) {
+        char whole[2048] = "", broken[2048] = "", now[2048] = "";
+        read_state(whole);
+        damage("r+", damages[i].at, damages[i].with);
+        read_state(broken);
+        weather_init(&rt.app);
+        assert(load_state() == -1);
+        news = 27;
+        writes = 0;
+        rt.pending = 1;
+        refresh_worker(NULL);
+        assert(rt.error == WEATHER_CARD && !writes);
+        Reply page = { 0 };
+        page_menu(&page);
+        assert(strstr(page.rows, "\tHome City\tNot Loaded\t") && strstr(page.rows, "\tSaved City\tNot Loaded\t"));
+        press("savecity", "1 -23.547500 -46.636110");
+        assert(!strcmp(said, "Can't save that place") && !writes && !updates);
+        press("clear", "");
+        assert(!strcmp(said, "Can't remove the Saved City") && !writes);
+        read_state(now);
+        assert(!strcmp(now, broken));
+        damage("w", 0, whole);
+        assert(refreshed(28 + i) == 1);
+        for (int k = 0; k < 2; ++k) assert(!strcmp(rt.app.locations[k].name, rt.search_matches[k].name) && !strcmp(kept(k), rt.search_matches[k].name));
+    }
+    {
+        char whole[2048] = "";
+        read_state(whole);
+        damage("w", 0, "");
+        weather_init(&rt.app);
+        assert(load_state() == -1 && !rt.unread && refreshed(0) == 1);
+        damage("w", 0, whole);
+        relaunch();
+    }
     /* Nor does what is left of the standalone app take the place of anything newer that cannot be looked for. */
     snprintf(path, sizeof path, "mkdir '%s/mnt/mmc/.weather'", root);
     assert(!system(path));

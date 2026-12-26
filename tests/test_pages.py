@@ -200,6 +200,43 @@ def firmware_ask(sock, *args):
     return status, message, rows
 
 
+def damaged(menu_binary, helper_binary):
+    """One broken line in the file with the cities: Weather leaves it alone, and has both cities once it is repaired."""
+    with tempfile.TemporaryDirectory(prefix="q2-util-") as root:
+        state = Path(root) / "mnt/mmc/.utilities/weather/state"
+        state.parent.mkdir(parents=True)
+        (Path(root) / "tmp").mkdir()
+        (Path(root) / "build").mkdir()
+        broken = STATE.replace("1|1|Ho Chi Minh City|10.82", "1|1|Ho Chi Minh City|x.82")
+        state.write_text(broken)
+        state.with_name("manual-home").write_text("1")
+        sock = f"{root}/tmp/q2-utilities.browse.sock"
+        env = dict(os.environ, WEATHER_ROOT=root, WEATHER_HELPER=os.path.abspath(helper_binary), WEATHER_NO_NET="1", TZ="UTC")
+        app = subprocess.Popen([os.path.abspath(menu_binary)], env=env, cwd=root)
+
+        def cities(wanted):
+            for _ in range(100):
+                rows = os.path.exists(sock) and firmware_ask(sock, "wx-settings")[2]
+                shown = [row[3] for row in rows or [] if row[2] in ("Home City", "Saved City")]
+                if shown == wanted:
+                    return
+                time.sleep(0.05)
+            raise AssertionError(shown)
+        try:
+            cities(["Not Loaded"] * 2)
+            for _ in range(2):
+                assert firmware_ask(sock, "wx-refresh")[0] == "ok"
+                time.sleep(0.3)  # it fails at once with no network
+                cities(["Not Loaded"] * 2)
+                assert state.read_text() == broken
+            state.write_text(STATE)
+            assert firmware_ask(sock, "wx-refresh")[0] == "ok"
+            cities(["Westminster", "Ho Chi Minh City"])
+        finally:
+            app.terminate()
+            assert app.wait(timeout=5) == 0, app.returncode
+
+
 def integration(menu_binary, helper_binary):
     # Exercise the actual Utilities menu, the actual proxy, and production
     # namespaced weather operations, not just the legacy host page server.
@@ -322,3 +359,4 @@ if __name__ == "__main__":
     main(sys.argv[1])
     if len(sys.argv) == 4:
         integration(sys.argv[2], sys.argv[3])
+        damaged(sys.argv[2], sys.argv[3])
