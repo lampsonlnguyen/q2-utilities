@@ -35,9 +35,11 @@ mkdir -p "$sysroot/usr/include" "$sysroot/lib"
 cp -R "$scratch/usr/include/." "$sysroot/usr/include/"
 # ALSA development headers are architecture-independent apart from glibc headers.
 # CI installs libasound2-dev from Ubuntu's signed package archive.
-if [[ -d /usr/include/alsa ]]; then
-    cp -R /usr/include/alsa "$sysroot/usr/include/"
+if [[ ! -d /usr/include/alsa ]]; then
+    echo "Install libasound2-dev before creating the sysroot." >&2
+    exit 1
 fi
+cp -R /usr/include/alsa "$sysroot/usr/include/"
 curl_headers="/usr/include/curl"
 if [[ ! -d "$curl_headers" ]]; then
     curl_headers="/usr/include/$(gcc -print-multiarch)/curl"
