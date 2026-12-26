@@ -42,7 +42,7 @@ void app_theme(const char *config, const char *card, const char *popup, int minu
 }
 
 enum { RETURN_KEY = 170, CENTRE_KEY = 218, WHEEL_FINE = 16,
-       WHEEL_DEFAULT = 28 * WHEEL_FINE, WHEEL_IDLE_MS = 1000, TOUCH_SLOP = 12,
+       WHEEL_DEFAULT = 28 * WHEEL_FINE, WHEEL_IDLE_MS = 1000, TOUCH_SLOP = 12, DOUBLE_TAP_MS = 400,
        /* Tiny world map (WC_MAP): equirectangular, lon -180..180 across,
         * lat 84..-58 down, so 1 degree is about 1 pixel each way. */
        WC_MAP_X = 6, WC_MAP_Y = 30, WC_MAP_W = 363, WC_MAP_H = 170,
@@ -948,9 +948,10 @@ static void edit_task(struct app *app, int key, int64_t now)
     app->t9_at = now;
 }
 
-static void ask(struct app *app, int about)
+static void ask(struct app *app, int about, int64_t now)
 {
     app->confirm = about;
+    app->confirm_at = now;
     app->confirm_act = false; /* Cancel first */
     app->touch_button = -1;
 }
@@ -993,7 +994,7 @@ static void activate(struct app *app, int code, int64_t now, const struct tm *to
         break;
     case CAL_SETTINGS:
         if(code==4) app->calendar_auto=!app->calendar_auto;
-        else if(code==5) ask(app,CONFIRM_DISCONNECT);
+        else if(code==5) ask(app,CONFIRM_DISCONNECT,now);
         else app->calendar_request=code;
         break;
     case CALENDAR:
@@ -1024,7 +1025,7 @@ static void activate(struct app *app, int code, int64_t now, const struct tm *to
         app->wc_selected = app->wc_saved[code];
         screen(app, WC_DETAIL);
         break;
-    case WC_DETAIL: ask(app, CONFIRM_CITY); break;
+    case WC_DETAIL: ask(app, CONFIRM_CITY, now); break;
     case WC_MAP:
         break;
     case TODO:
@@ -1041,7 +1042,7 @@ static void activate(struct app *app, int code, int64_t now, const struct tm *to
         break;
     case TASK_ACTIONS:
         if (code)
-            ask(app, CONFIRM_DELETE);
+            ask(app, CONFIRM_DELETE, now);
         else
             task_action(app, code);
         break;
@@ -1165,8 +1166,8 @@ static void confirm_input(struct app *app, const char *message, int64_t now)
     if (sscanf(message, "t %c %d %d", &phase, &a, &b) == 3) {
         int y = b - pop_y() - pop_top();
         int row = a < POP_X || a >= POP_X + POP_W || y < 0 || y >= POP_ROWS * POP_ROW ? -1 : y / POP_ROW;
-        if (phase == 'd')
-            app->touch_button = row;
+        if (phase == 'd') /* not the second half of a double tap: nobody has read the question yet */
+            app->touch_button = now - app->confirm_at < DOUBLE_TAP_MS ? -1 : row;
         if (phase != 'u' || row < 0 || row != app->touch_button)
             return;
         app->confirm_act = row;
@@ -1432,7 +1433,7 @@ static void tool_action(struct app *app,const struct button *item,int64_t now,co
         return;
     }
     if(app->screen==EVENT_COUNTER && item->code==2) {
-        if(app->extra.counter.values[app->extra.counter.selected]) ask(app,CONFIRM_RESET);
+        if(app->extra.counter.values[app->extra.counter.selected]) ask(app,CONFIRM_RESET,now);
         return;
     }
     extra_action(&app->extra,tool_kind(app),item->code,now,today);

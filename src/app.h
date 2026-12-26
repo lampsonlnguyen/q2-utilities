@@ -30,6 +30,7 @@ struct app {
     int list_top; /* To-Do List, World Clock: the first row shown */
     int confirm; /* what the pop-up asks, confirm_act on the act rather than Cancel */
     bool confirm_act;
+    int64_t confirm_at; /* when it was asked */
     struct {
         ConverterState keys; /* its kind is not used */
         CurrencyRates rates;

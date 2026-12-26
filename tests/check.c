@@ -576,7 +576,7 @@ static void tasks(const char *path)
     assert(app.tasks[0].done);
     tap_row(0, 0);
     tap(50, 238, 0);
-    tap(187, 190, 0); /* the pop-up's Delete: y=175..206 */
+    tap(187, 190, 400); /* the pop-up's Delete: y=175..206, once it can have been read */
     app_init(&app, path);
     assert(app.task_count == 0);
 }
