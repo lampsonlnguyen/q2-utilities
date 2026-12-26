@@ -522,6 +522,13 @@ static void check_rows(void)
     }
 }
 
+/* The title says this too, wherever the list is and whatever its rows say. */
+static bool titled(const char *title, const char *state)
+{
+    char both[128];
+    sprintf(both, "%s" DOT "%s\n%s" DOT "%s", title, state, title, state); /* put together, then drawn */
+    return shows(both) && hides(state);
+}
 /* A city can be taken off the list, after a question, and one that cannot be taken off the card stays. */
 static void check_remove(void)
 {
@@ -554,6 +561,9 @@ static void check_remove(void)
     list_open(&app, WORLD_CLOCK, 5);
     does(CENTRE_PRESS); does(CENTRE_PRESS); does(DOWN); does(CENTRE_PRESS);
     assert(app.screen == WORLD_CLOCK && app.wc_count == 61 && app.focus == 5 && app.wc_save_failed && !memcmp(left, app.wc_saved, 61 * sizeof *left));
+    assert(titled("World Clock", "Not Saved"));
+    does(DOWN); does(CENTRE_PRESS); does(RETURN_PRESS); /* only another city looked at */
+    assert(app.screen == WORLD_CLOCK && app.focus == 6 && shows("World Clock"));
     app_theme("", "", NULL, 12);
 }
 
@@ -574,23 +584,32 @@ static void check_unread(void)
     assert(!system("mkdir -p build/host/unread && cd build/host/unread && ln -sfn tasks.tsv.clocks tasks.tsv.clocks && ln -sfn counters.tsv counters.tsv"));
     app_init(&app, "build/host/unread/tasks.tsv");
     app.screen = WORLD_CLOCK;
-    assert(shows("Not Loaded"));
+    assert(titled("World Clock", "Not Loaded"));
     typed_read(&app, (char[]){ "TYO\n" });
     assert(app.screen == WORLD_CLOCK); /* where it says so, not on the map that was left */
     does(CENTRE_PRESS); does(CENTRE_PRESS); /* the map, and its city */
-    assert(shows("Not Saved") && hides("Not Loaded"));
+    assert(titled("World Clock", "Not Saved"));
     app_open_tool(&app, EVENT_COUNTER);
     assert(shows("Not Loaded"));
     does(CENTRE_PRESS);
     assert(app.extra.counter.values[0] == 1 && shows("Not Saved") && hides("Not Loaded"));
 
     open_tool(TODO);
-    assert(shows("New Task") && hides("Not Loaded"));
+    assert(shows("New Task") && shows("To-Do List"));
     assert(!system("ln -sfn tasks.tsv build/host/unread/tasks.tsv"));
     app_init(&app, "build/host/unread/tasks.tsv");
     app.screen = TODO;
-    strcpy(app.tasks[app.task_count++].text, "Task 0"); /* or a part that could be */
-    assert(only("Not Loaded", "New Task"));
+    for (int i = 0; i < TASK_LIMIT; ++i) sprintf(app.tasks[i].text, "Task %d", i);
+    for (int count = 0; count <= TASK_LIMIT; count += TASK_LIMIT / 2) /* none could be read, or a part */
+        for (int row = 0; row <= count; row += TASK_LIMIT / 2) {
+            app.task_count = count;
+            list_open(&app, TODO, row);
+            assert(titled("To-Do List", "Not Loaded"));
+        }
+    does(CENTRE_PRESS);
+    assert(app.screen == TASK_ACTIONS && shows("Task")); /* a title of its own */
+    does(CENTRE_PRESS); /* Mark Complete */
+    assert(app.screen == TODO && only("Not Saved", "Task 31") && titled("To-Do List", "Not Loaded"));
 }
 
 /* A change to a task that the card refuses: its own row says so, as New Task can be far below or, with 32 tasks, not there. */
@@ -641,10 +660,13 @@ static void check_full(void)
         app.wc_map = picks[i];
         does(CENTRE_PRESS);
         assert(app.screen == WORLD_CLOCK && app.wc_count == 64 && app.focus == picks[i]);
-        assert(app.wc_save_failed == (i == 2) && (i < 2 || shows("Not Saved")));
+        assert(app.wc_save_failed == (i == 2) && (i < 2 || titled("World Clock", "Not Saved")));
     }
     does(CENTRE_PRESS);
     assert(app.screen == WC_MAP && app.wc_map == 64);
+    app.wc_map = 5;
+    does(CENTRE_PRESS);
+    assert(app.screen == WORLD_CLOCK && app.focus == 5 && shows("World Clock")); /* that one is on the list */
     app_init(&app, "build/host/full/tasks.tsv");
     assert(app.wc_count == 64 && app.wc_saved[63] == WC_MAP_ORDER[63]);
 }

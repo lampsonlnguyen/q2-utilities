@@ -275,6 +275,23 @@ static void check_places(void)
                 assert(!"the text has its place");
             }
         }
+        /* The longest titles are not cut: one text of the language, or put together and then drawn in the app's own face. */
+        for (int look = 0; look < 6; ++look) {
+            enum screen list = look % 2 ? TODO : WORLD_CLOCK;
+            const char *name = q2l_text(titles[list]), *notice = q2l_text("Not Loaded");
+            char theme[32], one[128], two[258];
+            snprintf(theme, sizeof theme, "[IPOD]\nTHEME=%d\n", look / 2);
+            app_theme(theme, "", NULL, 12);
+            app = (struct app){ .screen = list, .load_failed = true, .wc_load_failed = true };
+            snprintf(one, sizeof one, "%s · %s", name, notice);
+            snprintf(two, sizeof two, "%s" DOT "%s\n%s" DOT "%s", name, notice, name, notice);
+            draw();
+            bool whole = line_said(two);
+            for (int k = 0; k < heard_count; ++k) whole |= !strcmp(heard[k].text, one);
+            if (!whole) fprintf(stderr, "%s, look %d: %s\n", e->d_name, look / 2, one);
+            assert(whole);
+        }
+        app_theme("", "", NULL, 12);
     }
     closedir(folder);
     assert(languages > 1);
