@@ -268,7 +268,9 @@ class BuildJob(unittest.TestCase):
 
     def test_the_helper_is_tested_before_and_stops_the_build(self):
         self.assertRegex(self.jobs["calendar-helper"], r'pip" install -r tools/calendar_helper/requirements\.txt')
-        self.assertIn("tests/test_calendar_helper.py", self.jobs["calendar-helper"])
+        # The second one: cookies and headers, which come from Flask and Werkzeug, decide whose calendar a Q2 gets.
+        for test in ("test_calendar_helper", "test_pairing_consent"):
+            self.assertIn(f'/helper/bin/python" tests/{test}.py\n', self.jobs["calendar-helper"])
         self.assertIn("    needs: calendar-helper\n", self.jobs["build"])
 
 

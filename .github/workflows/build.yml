@@ -29,6 +29,7 @@ jobs:
           # The test skips, and passes, without these: fail here instead.
           "$RUNNER_TEMP/helper/bin/python" -c 'import flask, requests'
           "$RUNNER_TEMP/helper/bin/python" tests/test_calendar_helper.py
+          "$RUNNER_TEMP/helper/bin/python" tests/test_pairing_consent.py
 
   build:
     needs: calendar-helper
