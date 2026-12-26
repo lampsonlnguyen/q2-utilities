@@ -1764,6 +1764,81 @@ static const struct { unsigned char size, slot_cap; } PHRASE[] = {
 };
 static bool verbatim; /* what is drawn now is the owner's own words */
 
+/* The next character of UTF-8, with its bytes in letter; 0xfffd for half of one. */
+static unsigned next_letter(const char **text, char letter[5])
+{
+    const unsigned char *p = (const unsigned char *)*text;
+    unsigned code = *p++;
+    int more = code < 0xc0 ? 0 : code < 0xe0 ? 1 : code < 0xf0 ? 2 : 3;
+    if (more)
+        code &= 0x3fu >> more;
+    else if (code >= 0x80)
+        code = 0xfffd;
+    for (; more && (*p & 0xc0) == 0x80; --more)
+        code = code << 6 | (*p++ & 0x3fu);
+    size_t n = (size_t)((const char *)p - *text);
+    memcpy(letter, *text, n);
+    letter[n] = 0;
+    *text += n;
+    return more ? 0xfffd : code;
+}
+
+static void add_ink(void *context, int x, int y, unsigned alpha)
+{
+    unsigned *sum = context;
+    *sum = *sum * 31 + (unsigned)(x * WIDTH + y) * 16 + alpha;
+}
+/* Whether the language's file has this letter: q2l_draw() does not say so, but gives the picture of "?" without it, and
+ * none of either in English. */
+static bool has_letter(const char *letter)
+{
+    unsigned ink = 0, none = 0;
+    int size = PHRASE[BODY].size;
+    q2l_draw(letter, size, size, 0, 0, WIDTH, add_ink, &ink);
+    q2l_draw("?", size, size, 0, 0, WIDTH, add_ink, &none);
+    return ink != none;
+}
+
+/* The owner's own words in letters that there are pictures of. English has only ASCII, and a language's file no more than its
+ * own texts need. Any other letter is drawn without its accent, and one that has no such form as a single "?". */
+static void readable(char *out, size_t size, const char *text)
+{
+    static const struct { unsigned short first, last; const char *with; } plain[] = {
+        {0xa0, 0xa1, " !"}, {0xb5, 0xb5, GLYPH_MICRO}, {0xb7, 0xb7, GLYPH_DOT},
+        {0xc0, 0x17f, "AAAAAA?CEEEEIIIIDNOOOOO" GLYPH_TIMES "OUUUUY??aaaaaa?ceeeeiiiidnooooo" GLYPH_DIVIDE "ouuuuy?y"
+                      "AaAaAaCcCcCcCcDdDdEeEeEeEeEeGgGgGgGgHhHhIiIiIiIiIi??JjKkkLlLlLlLlLlNnNnNnnNnOoOoOo??RrRrRrSsSsSsSsTtTtTtUuUuUuUuUuUuWwYyYZzZzZzs"},
+        {0x1a0, 0x1a1, "Oo"}, {0x1af, 0x1b0, "Uu"}, {0x218, 0x21b, "SsTt"},
+        {0x1ea0, 0x1ef9, "AaAaAaAaAaAaAaAaAaAaAaAaEeEeEeEeEeEeEeEeIiIiOoOoOoOoOoOoOoOoOoOoOoOoUuUuUuUuUuUuUuYyYyYyYy"},
+        {0x2010, 0x2015, "------"}, {0x2018, 0x201f, "''''\"\"\"\""}, {0x2022, 0x2022, GLYPH_DOT}, {0x2026, 0x2026, GLYPH_ELLIPSIS},
+        {0x202f, 0x202f, " "}, {0x2212, 0x2212, GLYPH_MINUS}, {0x3000, 0x3000, " "}};
+    static const struct { unsigned short code; const char *with; } pairs[] = {
+        {0xc6, "AE"}, {0xde, "Th"}, {0xdf, "ss"}, {0xe6, "ae"}, {0xfe, "th"}, {0x132, "IJ"}, {0x133, "ij"}, {0x152, "OE"}, {0x153, "oe"}};
+    size_t n = 0;
+    while (*text) {
+        char letter[5];
+        const char *as = letter;
+        unsigned code = next_letter(&text, letter);
+        if ((letter[0] & 0x80) && !has_letter(letter)) {
+            strcpy(letter, "?");
+            for (unsigned i = 0; i < sizeof plain / sizeof *plain; ++i)
+                if (code >= plain[i].first && code <= plain[i].last)
+                    letter[0] = plain[i].with[code - plain[i].first];
+            for (unsigned i = 0; i < sizeof pairs / sizeof *pairs; ++i)
+                if (code == pairs[i].code)
+                    as = pairs[i].with;
+            /* an accent of its own, or what joins two emoji or picks their form, belongs to the letter before it */
+            if ((code >= 0x300 && code < 0x370) || (code >= 0x200b && code < 0x2010) || (code >= 0xfe00 && code < 0xfe10))
+                as = "";
+        }
+        size_t w = strlen(as);
+        if (n + w >= size)
+            break;
+        memcpy(out + n, as, w);
+        n += w;
+    }
+    out[n] = 0;
+}
+
 /* text as q2_lang.h draws it, its signs as Unicode, or false when the app's own face does. */
 static bool translated(char *out, size_t size, const char *text)
 {
@@ -1868,24 +1943,34 @@ static void fit_text(char *out, size_t size, enum role role, const char *text, i
 static int wrap_lines(const char *text, int width, char lines[][TASK_LENGTH + 4], int max_lines)
 {
     const Face *f = face(BODY);
+    char own[TASK_LENGTH + 4];
+    bool foreign = false; /* label() draws a line with such a letter from the language's file, and one without in the app's face */
     int count = 0;
+    readable(own, sizeof own, text);
+    text = own;
+    for (const char *c = own; *c; ++c)
+        foreign = foreign || (*c & 0x80);
     while (count < max_lines) {
         while (*text == ' ')
             ++text;
         size_t n = 0, cut = 0;
         int used = 0;
         while (text[n]) {
-            int w = f->advance[glyph(f, text[n])];
-            if (used + w > width)
+            char letter[5];
+            const char *next = text + n;
+            next_letter(&next, letter);
+            int w = f->advance[glyph(f, letter[0])], theirs = foreign ? q2l_width(letter, PHRASE[BODY].size) : 0;
+            if (theirs > w)
+                w = theirs;
+            if (n && used + w > width)
                 break;
             used += w;
-            if (text[++n - 1] == ' ')
+            n = (size_t)(next - text);
+            if (text[n - 1] == ' ')
                 cut = n - 1;
         }
         if (text[n] && text[n] != ' ' && cut)
             n = cut;
-        if (!n && text[0])
-            n = 1;
         snprintf(lines[count++], TASK_LENGTH + 4, "%.*s", (int)n, text);
         text += n;
         while (*text == ' ')
@@ -1894,9 +1979,13 @@ static int wrap_lines(const char *text, int width, char lines[][TASK_LENGTH + 4]
             return count;
     }
     /* More text than lines: mark the cut on the last line. */
-    char last[TASK_LENGTH + 8];
+    char last[2 * TASK_LENGTH + 8];
     snprintf(last, sizeof last, "%s%s", lines[count - 1], text);
-    fit_text(lines[count - 1], TASK_LENGTH + 4, BODY, last, width, false);
+    if (foreign) {
+        phrase_fit(last, sizeof last, BODY, width);
+        snprintf(lines[count - 1], TASK_LENGTH + 4, "%.*s", TASK_LENGTH + 3, last);
+    } else
+        fit_text(lines[count - 1], TASK_LENGTH + 4, BODY, last, width, false);
     return count;
 }
 
@@ -1912,7 +2001,11 @@ static int q2l_cap(int size) { return size >= 28 ? 20 : size * 3 / 4; }
 static void label(uint32_t *pixels, unsigned stride, enum role role, enum align align,
                   int x, int y, int w, int h, const char *text, uint32_t color)
 {
-    char phrase[PHRASE_SIZE];
+    char phrase[PHRASE_SIZE], own[PHRASE_SIZE];
+    if (verbatim) {
+        readable(own, sizeof own, text);
+        text = own;
+    }
     if (role != DIGITS && translated(phrase, sizeof phrase, text)) {
         int size = phrase_fit(phrase, sizeof phrase, role, w), room = w - q2l_width(phrase, size);
         struct ink ink = {pixels, stride, color};

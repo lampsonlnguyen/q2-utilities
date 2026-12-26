@@ -261,6 +261,34 @@ static void agenda_reload(const char *dir)
     assert(!view.calendar_page && !view.focus && !view.calendar_agenda_count);
 }
 
+/* Titles with letters that the English faces lack are drawn with the nearest ones, and any other letter as one question mark. */
+static void agenda_letters(const char *dir)
+{
+    static const struct { const char *title, *drawn; } titles[] = {
+        { "Lunch with Jos\u00e9", "Lunch with Jose" }, { "Mom\u2019s birthday", "Mom's birthday" }, { "Jose\u0301", "Jose" },
+        { "9\u201310 \u201cStra\u00dfe\u201d", "9-10 \"Strasse\"" }, { "\u0141\u00f3d\u017a, \u00c6r\u00f8", "Lodz, AEro" },
+        { "Họp với Nguyễn ở Đà Nẵng", "Hop voi Nguyen o Da Nang" }, { "Zażółć gęślą jaźń", "Zazolc gesla jazn" },
+        { "Příliš žluťoučký kůň", "Prilis zlutoucky kun" }, { "Árvíztűrő tükörfúrógép", "Arvizturo tukorfurogep" },
+        { "Þórður æfir ¡Íñigo!", "Thordur aefir !Inigo!" }, { "Iğdır'ın ŞİŞ kebabı", "Igdir'in SIS kebabi" }, { "Ştiinţă, ţară, știință", "Stiinta, tara, stiinta" },
+        { "5\u00a0× 3 ÷ 2 − 1 · 4 µm • b…", "5 \035 3 \034 2 \036 1 \037 4 \031m \037 b\033" },
+        { "Party \U0001f389!", "Party ?!" }, { "\u2764\ufe0f \U0001f468\u200d\U0001f469", "? ??" }, { "\u6b6f\u533b\u8005", "???" },
+        { "Œuf, cœur, þ, Ĳĳ, Mỹ lưu ý", "OEuf, coeur, th, IJij, My luu y" }, { "a\u0300\u036f\u200b\u200f\ufe00\ufe0fb", "ab" }, { "\u0370\u2010\u2015\ufe10\u0e01", "?--??" },
+        { "Half \xc3", "Half ?" }, { "\xa1 \xff \xe5\x80!", "? ? ?!" }, { "Plain ~ 'text'", "Plain ~ 'text'" } };
+    static uint32_t plain[WIDTH * HEIGHT];
+    char path[160];
+    snprintf(path, sizeof path, "%s/agenda", dir);
+    for (unsigned i = 0; i < sizeof titles / sizeof *titles; ++i)
+        for (int k = 0; k < 2; ++k) {
+            FILE *file = fopen(path, "w");
+            assert(file && fprintf(file, "Q2CAL/1\n2024-02-10\t2024-02-10\tAll day\t%s\n", k ? titles[i].title : titles[i].drawn) > 0 && !fclose(file));
+            struct app view = { .screen = CAL_AGENDA, .year = 2024, .month = 1, .calendar_day = 10 };
+            calendar_load_view(&view, path);
+            app_draw(&view, k ? pixels : plain, HEIGHT, 0, UTC, &today);
+            if (k && memcmp(pixels, plain, sizeof plain)) { fprintf(stderr, "%s is not drawn as %s\n", titles[i].title, titles[i].drawn); assert(!"the title"); }
+        }
+    assert(unlink(path) == 0);
+}
+
 /* Events over several days, over a month's end and over New Year: the days they mark, and the pages they are on. */
 static void agenda_spans(const char *dir)
 {
@@ -943,6 +971,7 @@ int main(void)
     calendar();
     calendar_direct_launch();
     agenda_reload(dir);
+    agenda_letters(dir);
     agenda_spans(dir);
     worldclock();
     saved_cities();
