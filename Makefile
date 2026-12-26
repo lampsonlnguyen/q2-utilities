@@ -225,7 +225,7 @@ build/host/test_menu_tools: tests/test_menu_tools.c src/browse.c src/app.c src/l
 check: check-card-failures
 check-card-failures: build/host/test_card_failures
 	./build/host/test_card_failures
-build/q2/app.o build/host/test_card_failures: src/card_settle.h
+build/q2/app.o build/q2/extra_tools.o build/host/test_card_failures build/host/test_extra_tools: src/card_settle.h
 build/host/test_card_failures: tests/test_card_failures.c src/app.c src/look.c src/worldclock.c src/extra_tools.c src/currency.c src/app.h src/look.h src/worldclock.h src/extra_tools.h src/currency.h src/converter_units.h src/font.h src/worldclock_data.inc
 	mkdir -p $(@D)
 	$(CC) $(CPPFLAGS) $(CFLAGS) -std=gnu11 -Isrc -o $@ tests/test_card_failures.c src/look.c src/worldclock.c src/extra_tools.c src/currency.c -lm src/q2_lang.c
