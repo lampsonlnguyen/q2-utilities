@@ -26,9 +26,22 @@ static FILE *card_stream(int fd, const char *mode)
     if (fails == NO_WRITE) assert(dup2(fileno(fopen("/dev/full", "w")), fd) == fd);
     return fdopen(fd, mode);
 }
-static int card_sync(int fd) { return fails == NO_SYNC ? (errno = EIO, -1) : fails == NO_WRITE ? 0 : fsync(fd); }
+static char written[4096]; /* what was written out to the card and renamed, in turn */
+static int card_sync(int fd)
+{
+    char link[32], path[256] = "";
+    snprintf(link, sizeof link, "/proc/self/fd/%d", fd);
+    assert(readlink(link, path, sizeof path - 1) > 0);
+    strcat(written, strrchr(path, '/'));
+    return fails == NO_SYNC ? (errno = EIO, -1) : fails == NO_WRITE ? 0 : fsync(fd);
+}
 static int card_close(FILE *f) { int r = fclose(f); return fails == NO_CLOSE ? EOF : r; }
-static int card_rename(const char *from, const char *to) { return fails == NO_RENAME ? (errno = EIO, -1) : rename(from, to); }
+static int card_rename(const char *from, const char *to)
+{
+    if (fails == NO_RENAME) return errno = EIO, -1;
+    strcat(written, " renamed");
+    return rename(from, to);
+}
 
 #define mkstemp card_temp
 #define fdopen card_stream
@@ -63,8 +76,21 @@ static bool holds(const char *path, const char *text, size_t size, int count)
     if (n != size || memcmp(now, text, n) || files != count) fprintf(stderr, "failure %d: %d files, %.*s\n", fails, files, (int)n, now);
     return n == size && !memcmp(now, text, n) && files == count;
 }
+/* Renaming the new file is not the end: without it and its folder written out once more, FAT has the old list for half a
+ * minute, or none, and a power cut brings that back. */
+static bool settled(const char *file)
+{
+    char end[64];
+    snprintf(end, sizeof end, " renamed/%s/card-failures", file);
+    size_t all = strlen(written), last = strlen(end);
+    bool ok = all > last && !strcmp(written + all - last, end);
+    if (!ok) fprintf(stderr, "written: %s\n", written);
+    *written = 0;
+    return ok;
+}
 static void fresh(const char *tasks)
 {
+    *written = 0;
     assert(!system("rm -rf " ROOT " && mkdir -p " ROOT));
     fails = NOTHING;
     if (tasks) put(TASKS, tasks, strlen(tasks));
@@ -117,9 +143,11 @@ static void check_tasks(void)
         assert(app.save_failed && three() && app.screen == EDIT_TASK && !strcmp(app.draft, "  Feed the cat ") && holds(TASKS, THREE, strlen(THREE), 1));
         fails = NOTHING;
         does("k u 218");
-        assert(!app.save_failed && app.screen == TODO && app.focus == 3 && holds(TASKS, THREE "0\tFeed the cat\n", strlen(THREE) + 15, 1));
+        assert(!app.save_failed && settled("tasks.tsv") && app.screen == TODO && app.focus == 3 && holds(TASKS, THREE "0\tFeed the cat\n", strlen(THREE) + 15, 1));
         act_on(1, 0);
+        assert(settled("tasks.tsv"));
         act_on(0, 1);
+        assert(settled("tasks.tsv"));
         const char *left = "0\tCall Kim\n0\tWater the plants\n0\tFeed the cat\n";
         assert(!app.save_failed && holds(TASKS, left, strlen(left), 1));
         app_init(&app, TASKS);
@@ -211,7 +239,7 @@ static void check_cities(void)
     for (int failure = 1; failure < FAILURES; ++failure) {
         fresh(NULL);
         add_city("TYO");
-        assert(!app.wc_save_failed && app.wc_count == 1 && holds(CLOCKS, "TYO\n", 4, 1));
+        assert(!app.wc_save_failed && settled("tasks.tsv.clocks") && app.wc_count == 1 && holds(CLOCKS, "TYO\n", 4, 1));
         fails = failure;
         add_city("HNL");
         assert(app.wc_save_failed && holds(CLOCKS, "TYO\n", 4, 1));

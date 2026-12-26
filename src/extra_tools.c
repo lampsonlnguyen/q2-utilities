@@ -1,5 +1,6 @@
 /* SPDX-License-Identifier: GPL-3.0-only */
 #include "extra_tools.h"
+#include "card_settle.h"
 #include "converter_units.h"
 #include <errno.h>
 #include <stdio.h>
@@ -36,9 +37,13 @@ static bool counter_save(EventCounterState *s) {
     for(int i=0;i<4;i++)
         if(fprintf(f,"%d\n",s->values[i])<0) ok=false;
     if(fflush(f)!=0)ok=false;
+    /* Keep the last good counts until the new file is on the card. */
     if(ok && fsync(fileno(f))!=0)ok=false;
     if(fclose(f)!=0)ok=false;
-    if(ok && rename(temp,s->path)==0) return true;
+    if(ok && rename(temp,s->path)==0) {
+        card_settle(s->path);
+        return true;
+    }
     unlink(temp);
     return false;
 }
@@ -549,7 +554,8 @@ void extra_action(ExtraTools *s,ToolKind kind,int code,int64_t now,const struct 
         if(code==1 && e->values[e->selected]>0)e->values[e->selected]--;
         if(code==2)e->values[e->selected]=0;
         if(code>=10 && code<14)e->selected=code-10;
-        if(code>=0 && code<=2)e->save_error=!counter_save(e);
+        /* Retry a transient write failure without counting the press twice. */
+        if(code>=0 && code<=2)e->save_error=!counter_save(e) && !counter_save(e);
         break;
     }
     default:break;
