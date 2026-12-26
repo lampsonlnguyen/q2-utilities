@@ -121,7 +121,8 @@ class HelperTest(unittest.TestCase):
         query = parse_qs(urlparse(redirect.headers["Location"]).query)
         self.assertTrue(redirect.headers["Location"].startswith("https://accounts.google.com/"))
         self.assertEqual(query["code_challenge_method"], ["S256"])
-        self.assertEqual(query["scope"], [helper.SCOPES])
+        # Reading events is all that anybody agrees to: every other permission would be kept with the token.
+        self.assertEqual(query["scope"], ["https://www.googleapis.com/auth/calendar.events.readonly"])
         state = query["state"][0]
         with mock.patch.object(helper.requests, "post", return_value=Reply(200, {"refresh_token": "r"})) as post:
             done = self.client.get("/callback", query_string={"state": state, "code": "google-code"})
@@ -567,10 +568,12 @@ class HelperTest(unittest.TestCase):
         self.assertEqual(self.client.get("/status", headers=bearer(device)).status_code, 401)
 
     def test_no_request_to_google_follows_a_redirect(self):
-        """These requests carry the client secret, codes and tokens. requests' own redirect code runs; only the wire is replaced."""
+        """These requests carry the client secret, codes and tokens. requests' own redirect code runs; only the wire is replaced.
+        Google's certificate is checked and the time limited for each of them."""
         def send(adapter, request, **kwargs):
             url = urlparse(request.url)
             asked.append(url.hostname)
+            limits.append((kwargs["timeout"], bool(kwargs["verify"])))
             reply = requests.Response()
             reply.status_code, reply.url, reply.request = 200, request.url, request
             reply.raw = io.BytesIO(b'{"access_token": "at", "refresh_token": "another", "items": []}')
@@ -593,10 +596,12 @@ class HelperTest(unittest.TestCase):
             for moved, ask in (("/token", sign_in), ("/token", events), ("/calendar/v3/calendars/primary/events", events),
                                ("/revoke", disconnect)):
                 with self.subTest(status=status, moved=moved, ask=ask.__name__):
-                    device, asked = self.connect(), []
+                    device, asked, limits = self.connect(), [], []
                     with mock.patch.object(requests.adapters.HTTPAdapter, "send", send):
                         reply = ask(device)
                     self.assertTrue(asked)
+                    # requests waits for ever unless told, and the helper has only a few threads.
+                    self.assertEqual(set(limits), {(15, True)})
                     self.assertNotIn("elsewhere.test", asked)
                     self.assertEqual(reply.status_code, 502)
                     self.assertEqual(helper.session_get(device), "refresh-token")
