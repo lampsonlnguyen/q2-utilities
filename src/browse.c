@@ -281,11 +281,12 @@ static bool make_clip(const char *song,int start,int length,const char *dest,boo
     unsigned mode;
     uint64_t size;
     char log[2048];
+    /* -t goes by the song's own times, which can be damaged; -fs ends the clip in any case. 30 s of WAV are 2.6 MB. */
     do {
         if(snprintf(temp,sizeof temp,"%s.tmp.%s",dest,i<2?"mp3":"wav")>=(int)sizeof temp) return false;
         char *args[]={"ffmpeg","-nostdin","-v","error","-y","-ss",offset,"-i",(char *)song,
                       "-t",duration,"-map","0:a:0","-vn","-ac","1","-ar","44100",
-                      "-c:a",encoders[i],"-b:a","96k","-map_metadata","-1",temp,NULL};
+                      "-c:a",encoders[i],"-b:a","96k","-map_metadata","-1","-fs","3000000",temp,NULL};
         result=ffmpeg(args,log,sizeof log);
     } while(result!=0 && strstr(log,"Unknown encoder") && ++i<3);
     if(mp3) *mp3=i<2;
