@@ -284,6 +284,7 @@ int main(int argc, char **argv)
     sigemptyset(&action.sa_mask);
     sigaction(SIGTERM, &action, NULL);
     sigaction(SIGINT, &action, NULL);
+    signal(SIGPIPE, SIG_IGN); /* with NOSIGNAL libcurl leaves it to us: a closed connection is an error, not the end */
 
     int fb = open("/dev/fb0", O_RDWR | O_CLOEXEC);
     if (fb < 0)

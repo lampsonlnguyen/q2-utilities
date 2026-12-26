@@ -1162,9 +1162,11 @@ static const char *sync_quickly(int at, int wait)
     raise(SIGTERM);
     return INTERRUPTED;
 }
+/* A connection that the other side has closed raises SIGPIPE at the next write, which would end the tool. */
 static const char *no_server(int at, int wait)
 {
     (void)wait;
+    raise(SIGPIPE);
     if (at == 0) { assert(!asked[0] && shown->calendar_status == CAL_SYNC_IDLE); shown->calendar_request = 1; return "w 0"; }
     assert(!asked[0] && shown->calendar_status == CAL_SYNC_ERROR);
     raise(SIGTERM);
@@ -1195,6 +1197,7 @@ static const char *disconnects(int at, int wait)
 static void check_calendar(void)
 {
     put("calendar.json", "Q2CAL/1\n2026-12-21\t2026-12-21\t09:00-10:00\tDentist\n");
+    signal(SIGPIPE, SIG_DFL); /* as Q2 Pod starts it, whatever started this test */
     assert(run("calendar", no_server) == 0 && stopped == 1);
     put("calendar-server.txt", "https://helper.example\r\n");
     assert(run("calendar", use_calendar) == 0 && turn == 33 && stopped == 1);
