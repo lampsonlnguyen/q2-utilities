@@ -77,7 +77,12 @@ Backups of the database from that time hold readable tokens too: delete them. If
 
 ```nginx
 # in the http block
-limit_req_zone $binary_remote_addr zone=q2_pair:1m rate=6r/m;
+map $binary_remote_addr $q2_caller {
+    # IPv6: the first half of the address. One caller has all the addresses that share it.
+    "~(?s)^(?!\x00{8})(?<q2_network>.{8}).{8}$" $q2_network;
+    default $binary_remote_addr;
+}
+limit_req_zone $q2_caller zone=q2_pair:1m rate=6r/m;
 
 # in the server block
 location ~ ^/pair(-native)?$ {
