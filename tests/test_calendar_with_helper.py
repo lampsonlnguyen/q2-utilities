@@ -226,6 +226,19 @@ class PlayerAndHelper(unittest.TestCase):
                 self.assertEqual(self.press("Sync Now"), "Synced")
                 self.assertEqual(self.press("Disconnect"), "Not Connected")
 
+    def test_a_disconnect_that_nobody_stayed_for_is_finished_later(self):
+        for button, shown in (("Sync Now", "Not Connected"), ("Connect", "Authorize on Your Phone")):
+            with self.subTest(button=button):
+                self.connect()
+                self.assertEqual(self.press("Sync Now"), "Synced")
+                self.cache.write_text("Q2CAL/0\n")  # what is left when the page is closed before the helper answers
+                self.google.online = False
+                self.assertEqual(self.press("Sync Now"), "Unavailable")
+                self.assertEqual((self.press("2026-12-22"), len(self.google.signed_in)), ("0", 1))
+                self.google.online = True
+                self.assertEqual(self.press(button), shown)
+                self.assertEqual((self.google.signed_in, self.cache.exists()), (set(), False))
+
     def test_a_helper_with_another_certificate_is_refused(self):
         self.start(OTHER)
         for button in ("Connect", "Sync Now"):

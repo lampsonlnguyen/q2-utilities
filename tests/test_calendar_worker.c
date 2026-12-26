@@ -339,11 +339,43 @@ static void check_start(void)
         calendar_sync_stop();
         _exit(0);
     }
-    assert(waitpid(tool, &status, 0) == tool && WIFSIGNALED(status) && WTERMSIG(status) == SIGALRM && holds_only(NULL));
+    assert(waitpid(tool, &status, 0) == tool && WIFSIGNALED(status) && WTERMSIG(status) == SIGALRM && holds_only(LEAVING));
+    /* The Q2 is still connected then. The next opening finishes it, however often that takes, before it asks for anything else. */
+    disconnect_code = 502;
+    assert(does(CAL_OP_SYNC, "/disconnect ") == CAL_SYNC_ERROR && !strcmp(vault, DEVICE) && holds_only(LEAVING));
+    assert(does(CAL_OP_PAIR, "/disconnect ") == CAL_SYNC_ERROR && !strcmp(vault, DEVICE) && holds_only(LEAVING));
+    disconnect_code = 200;
+    assert(does(CAL_OP_SYNC, "/disconnect ") == CAL_SYNC_AUTH && !*vault && holds_only(NULL));
+    given(DEVICE);
+    saved(LEAVING);
+    assert(does(CAL_OP_PAIR, "/disconnect /pair-native ") == CAL_SYNC_PENDING && holds_only(NULL));
+    /* The helper had finished it, or another opening did. */
+    given("");
+    saved(LEAVING);
+    assert(does(CAL_OP_SYNC, "") == CAL_SYNC_AUTH && holds_only(NULL));
+    /* One that fails once the page is left is said nowhere, so it is not over either. */
+    given(DEVICE);
+    disconnect_code = 502;
+    hangs_ms = 300;
+    assert(calendar_operation_start(CAL_OP_DISCONNECT, BASE, CACHE));
+    calendar_sync_stop();
+    hangs_ms = 0;
+    assert(!strcmp(vault, DEVICE) && holds_only(LEAVING));
+    /* A card without room for the mark: the events go all the same. */
+    given(DEVICE);
+    disconnect_code = 502;
+    hangs_ms = 300;
+    card_full = 1;
+    assert(calendar_operation_start(CAL_OP_DISCONNECT, BASE, CACHE));
+    calendar_sync_stop();
+    hangs_ms = card_full = 0;
+    assert(holds_only(NULL));
     /* On an open page a Disconnect that fails keeps them, as the Q2 is still connected. */
     given(DEVICE);
     disconnect_code = 502;
     assert(does(CAL_OP_DISCONNECT, "/disconnect ") == CAL_SYNC_ERROR && holds_only(OLD));
+    calendar_sync_stop(); /* the page said so before it was left */
+    assert(holds_only(OLD));
 }
 
 /* Disconnect does not wait for what is under way, and leaving the app at once does not lose it. */

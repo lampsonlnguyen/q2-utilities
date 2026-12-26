@@ -18,9 +18,26 @@ static char pairing_url[512];
 static enum calendar_sync_result result;
 static char base_url[512], credential[128], cache_path[480];
 
+/* In place of the events after a Disconnect that the owner did not stay for: whether it was done is not known. */
+#define LEAVING "Q2CAL/0\n"
+static void leave(void)
+{
+    calendar_cache_clear(cache_path); /* first: a full card may have no room for the mark */
+    calendar_cache_write(cache_path,LEAVING);
+}
+static int leaving(void)
+{
+    char *saved=calendar_cache_read(cache_path);
+    int yes=saved && !strcmp(saved,LEAVING);
+    free(saved);
+    return yes;
+}
+
 static enum calendar_sync_result perform(enum calendar_operation op)
 {
     enum calendar_sync_result next=CAL_SYNC_ERROR;
+    /* It comes before anything else that would use the pairing, or the events would be back at the next opening. */
+    if((op==CAL_OP_SYNC || op==CAL_OP_PAIR) && leaving() && perform(CAL_OP_DISCONNECT)!=CAL_SYNC_AUTH) return next;
     if(op==CAL_OP_PAIR) {
         if(calendar_pair_begin(base_url,pairing_url,sizeof pairing_url)==1) next=CAL_SYNC_PENDING;
     } else if(op==CAL_OP_STATUS) {
@@ -111,18 +128,20 @@ int calendar_operation_start(enum calendar_operation op,const char *base, const 
 
 void calendar_sync_stop(void)
 {
-    int finish=operation==CAL_OP_DISCONNECT; /* the owner asked for this one, and may not come back */
+    /* The owner asked for this one, and may not come back. One that failed on the open page is over: that was said there. */
+    int finish=operation==CAL_OP_DISCONNECT && calendar_sync_poll()==CAL_SYNC_BUSY;
     /* Two seconds for what is nearly done: a quick look brings the new list too. Then a network that hangs is given up. curl
      * does not notice while it looks up a name, 10 to 20 s when the name servers are silent, and Q2 Pod waits three seconds
      * for the tool: what has not ended half a second later ends with the process. */
     for(int i=0;calendar_sync_poll()==CAL_SYNC_BUSY && (finish || i<25);++i) {
         if(i==20) {
             /* The owner's events go now, not when the helper has answered: by then Q2 Pod may have ended the tool. */
-            if(finish) calendar_cache_clear(cache_path);
+            if(finish) leave();
             else __atomic_store_n(&calendar_cancelled,1,__ATOMIC_RELEASE);
         }
         nanosleep(&(struct timespec){.tv_nsec=100000000},NULL);
     }
+    if(finish && calendar_sync_poll()==CAL_SYNC_ERROR) leave();
 }
 
 int calendar_sync_start(const char *base,const char *cache)
