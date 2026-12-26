@@ -488,8 +488,7 @@ int main(int argc, char **argv)
                     write_text(SOUND_FILE, "game");
                     sound = ASKED;
                 }
-                continue;
-            }
+            } else /* Both kinds of message must reach the shutdown check below. */
 #endif
             if (n > 0) {
                 touched = now;

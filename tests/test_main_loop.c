@@ -353,6 +353,9 @@ static int run_with(int argc, const char *uri, const char *(*user)(int, int))
 {
     if (uri) setenv("Q2_URI", uri, 1); else unsetenv("Q2_URI");
     step = user;
+    /* Each launch gets a new socket, including when the last one closed with input waiting. */
+    memset(behind, 0, sizeof behind);
+    given = 0;
     turn = pans = unlinked = alarms = loads = applies = metro_starts = metro_stops = stopped = private = settings_read = ended = 0;
     asked[0] = 0;
     outcome = CAL_SYNC_IDLE;
@@ -1721,6 +1724,15 @@ static const char *close_and_press(int at, int wait) /* Q2 Pod closes the editor
     behind[0] = "k u 218";
     return "k u 218";
 }
+static const char *close_with_volume(int at, int wait)
+{
+    (void)wait;
+    assert(!at);
+    shown->clip_focus = 4;
+    behind[0] = "k u 218"; /* Save must stay in the socket after shutdown. */
+    raise(SIGTERM);
+    return "v 35";
+}
 static const char *volume_and_wheel(int at, int wait)
 {
     static int before, focus;
@@ -1763,6 +1775,7 @@ static void check_waiting_input(void)
     remove(CLIP);
     assert(run("ringtone", leave_and_press) == 0 && !applies);
     assert(run("ringtone", close_and_press) == 0 && applies == 1);
+    assert(run("ringtone", close_with_volume) == 0 && !applies && !given && turn == 1);
     remove(CLIP);
     assert(run_with(3, "metronome", volume_and_wheel) == 0);
     remove("/tmp/q2-utilities.metronome");
