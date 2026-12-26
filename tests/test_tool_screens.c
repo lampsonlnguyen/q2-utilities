@@ -1127,6 +1127,30 @@ static void check_edges(void)
     assert(!app.confirm && app.task_count == 1);
 }
 
+/* The second half of a double tap on Delete Task or Disconnect falls on the pop-up's Delete, before anybody has read what it asks. */
+static void check_double_tap(void)
+{
+    static const int waits[] = { 0, 150, 399, 400, 2000 };
+    assert(!system("mkdir -p build/host/double-tap"));
+    for (int i = 0; i < 10; ++i) {
+        bool task = i % 2, answers = waits[i / 2] >= 400;
+        app_init(&app, "build/host/double-tap/tasks.tsv");
+        app.task_count = 1;
+        strcpy(app.tasks[0].text, "Ask the neighbours to water the plants on the balcony"); /* two lines */
+        app.screen = task ? TASK_ACTIONS : CAL_SETTINGS;
+        const int y = pop_y() + pop_top() + POP_ROW + 5;
+        tap(100, y);
+        assert(app.confirm == (task ? CONFIRM_DELETE : CONFIRM_DISCONNECT) && app.task_count == 1 && !app.calendar_request);
+        now += waits[i / 2];
+        tap(100, y);
+        assert(!app.confirm == answers && app.task_count == !(task && answers) && app.calendar_request == (!task && answers ? 5 : 0));
+        if (answers) continue;
+        now += 400;
+        tap(100, y);
+        assert(!app.confirm && app.task_count == !task && app.calendar_request == (task ? 0 : 5));
+    }
+}
+
 /* Antarctica is south of the map: no dot of it lies on the scale below, and its pin stands on the map's edge. */
 static void check_antarctica(void)
 {
@@ -1651,6 +1675,7 @@ int main(void)
     check_more();
     check_battery();
     check_edges();
+    check_double_tap();
     check_antarctica();
     check_currency();
     check_shapes();
