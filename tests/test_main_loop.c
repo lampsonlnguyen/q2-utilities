@@ -164,6 +164,18 @@ static void draw(struct app *app, uint32_t *pixels, unsigned stride, int64_t at,
     app_draw(app, pixels, stride, at, utc, day);
 }
 
+/* Whether the page on the screen says that there never was a sync. */
+static bool says_never(void)
+{
+    static uint32_t page[WIDTH * (HEIGHT + 8)];
+    struct app never = *shown;
+    strcpy(never.calendar_last, "Last Synced: Never");
+    app_draw(&never, page, line, now_ms, wall, &marked);
+    for (int x = 0; x < WIDTH; ++x)
+        if (memcmp(page + (unsigned)x * line, drawn + (unsigned)x * line, HEIGHT * sizeof *page)) return false;
+    return true;
+}
+
 /* What a file in /tmp says, "" without one; and what Q2 Pod or the menu service writes there. */
 #define SOUND "/tmp/q2-utilities.audio"
 #define SONG "/tmp/q2-utilities.play"
@@ -1194,12 +1206,32 @@ static const char *disconnects(int at, int wait)
     return INTERRUPTED;
 }
 
+/* Opened again without Wi-Fi: the saved events are there, so there was a sync. After Disconnect there is none to speak of. */
+static bool events_saved;
+static const char *open_without_wifi(int at, int wait)
+{
+    (void)wait;
+    switch (at) {
+    case 0: assert(shown->calendar_counts[21] == events_saved); outcome = CAL_SYNC_ERROR; shown->screen = CAL_SETTINGS; return "w 0";
+    case 1: return "w 0";
+    }
+    assert(shown->calendar_status == CAL_SYNC_ERROR && !shown->calendar_last[0] && says_never() == !events_saved);
+    raise(SIGTERM);
+    return INTERRUPTED;
+}
+
 static void check_calendar(void)
 {
     put("calendar.json", "Q2CAL/1\n2026-12-21\t2026-12-21\t09:00-10:00\tDentist\n");
     signal(SIGPIPE, SIG_DFL); /* as Q2 Pod starts it, whatever started this test */
     assert(run("calendar", no_server) == 0 && stopped == 1);
     put("calendar-server.txt", "https://helper.example\r\n");
+    for (int i = 0; i < 2; ++i) {
+        events_saved = !i;
+        if (i) assert(!unlink(ROOT "/calendar.json"));
+        assert(run("calendar", open_without_wifi) == 0 && turn == 3);
+    }
+    put("calendar.json", "Q2CAL/1\n2026-12-21\t2026-12-21\t09:00-10:00\tDentist\n");
     assert(run("calendar", use_calendar) == 0 && turn == 33 && stopped == 1);
     assert(run("calendar", pair_on_bad_wifi) == 0 && turn == 9);
     assert(run("calendar", sync_quickly) == 0 && turn == 5);

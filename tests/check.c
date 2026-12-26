@@ -955,6 +955,29 @@ static void ringtone_controls(void)
     app_draw(&editor,pixels,HEIGHT,105,UTC,&today);
 }
 
+/* Saved events came with a sync. A tool that was opened again does not know when, and must not say that there was none. */
+static void agenda_without_a_time(const char *dir)
+{
+    static uint32_t never[WIDTH * HEIGHT];
+    static const char *const saved[] = { NULL, "Q2CAL/1\n2024-02-10\t2024-02-10\tAll day\tDentist\n", "Q2CAL/1\n", "damaged\n", "" };
+    char path[160];
+    snprintf(path, sizeof path, "%s/agenda", dir);
+    struct app view = { .screen = CAL_SETTINGS, .year = 2024, .month = 1 };
+    for (int i = 0; i < 5; ++i) {
+        if (saved[i]) {
+            FILE *file = fopen(path, "w");
+            assert(file && fputs(saved[i], file) >= 0 && !fclose(file));
+        }
+        calendar_load_view(&view, path);
+        app_draw(&view, pixels, HEIGHT, 0, UTC, &today);
+        strcpy(view.calendar_last, "Last Synced: Never");
+        app_draw(&view, never, HEIGHT, 0, UTC, &today);
+        view.calendar_last[0] = 0;
+        assert(!memcmp(pixels, never, sizeof never) == (i == 0 || i >= 3));
+    }
+    assert(unlink(path) == 0);
+}
+
 int main(void)
 {
     char dir[] = "/tmp/q2-utilities-test.XXXXXX";
@@ -985,6 +1008,7 @@ int main(void)
     metronome_classic();
     calculator();
     ringtone_controls();
+    agenda_without_a_time(dir);
     assert(unlink(path) == 0);
     char counter_path[160];
     snprintf(counter_path,sizeof counter_path,"%s/counters.tsv",dir);

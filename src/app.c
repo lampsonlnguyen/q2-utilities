@@ -3322,7 +3322,8 @@ void app_draw(struct app *app, uint32_t *pixels, unsigned stride, int64_t now, t
         for(int i=0;i<layout.count;i++)
             draw_row(pixels,stride,&layout.items[i],i==app->focus,
                      i==0?state<0?"Unavailable":status[state<6&&status[state][0]?state:0]:
-                     i==1?app->calendar_last[0]?app->calendar_last:"Last Synced: Never":NULL,"",false);
+                     /* When these events came is only known until the tool closes. */
+                     i==1?app->calendar_last[0]?app->calendar_last:app->calendar_saved?NULL:"Last Synced: Never":NULL,"",false);
         int y=layout.items[2].y+layout.items[2].h+10;
         const char *url=app->calendar_url;
         for(int i=0;i<3 && *url;++i) {

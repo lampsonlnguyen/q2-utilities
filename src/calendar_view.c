@@ -11,7 +11,8 @@ void calendar_load_view(struct app *app,const char *path)
     app->calendar_agenda_count=0;
     FILE *file=fopen(path,"r");
     char line[1024];
-    if(!file || !fgets(line,sizeof line,file) || strcmp(line,"Q2CAL/1\n")) {
+    app->calendar_saved=file && fgets(line,sizeof line,file) && !strcmp(line,"Q2CAL/1\n");
+    if(!app->calendar_saved) {
         if(file) fclose(file);
         app->calendar_page=0;
         if(app->screen==CAL_AGENDA) app->focus=0;
