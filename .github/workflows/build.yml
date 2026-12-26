@@ -26,9 +26,11 @@ jobs:
         run: |
           python3 -m venv "$RUNNER_TEMP/helper"
           "$RUNNER_TEMP/helper/bin/pip" install -r tools/calendar_helper/requirements.txt
-          # The test skips, and passes, without these: fail here instead.
+          # The tests skip, and pass, without these: fail here instead.
           "$RUNNER_TEMP/helper/bin/python" -c 'import flask, requests'
-          "$RUNNER_TEMP/helper/bin/python" tests/test_calendar_helper.py
+          for test in tests/test_calendar_helper.py tests/test_pairing_*.py tests/test_token_*.py; do
+            "$RUNNER_TEMP/helper/bin/python" "$test"
+          done
 
   build:
     needs: calendar-helper
