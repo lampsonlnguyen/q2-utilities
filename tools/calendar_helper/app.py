@@ -112,7 +112,17 @@ def pair_native():
 
 COOKIE = "__Host-q2-browser"
 LINK_ENDED = ("This link is mistyped, used or expired. If your Q2 is not connected yet, compare the link with its screen, "
-              "or choose Connect Google Calendar there for a new one.")
+              "or choose Connect Google Calendar on its Google Calendar page for a new one.")
+NOT_CONNECTED = ("Your Q2 is not connected yet: the sign-in at Google was cancelled or failed. If its screen still shows the link, "
+                 "open it again. If not, choose Connect Google Calendar on its Google Calendar page.")
+
+@app.errorhandler(400)
+@app.errorhandler(502)
+def say_what_to_do(error):
+    """A sign-in that brings nothing ends in /callback, in many ways that need no text of their own."""
+    if request.path == "/callback" and error.description == type(error).description:
+        error.description = NOT_CONNECTED
+    return error
 
 def browser_id():
     value = request.cookies.get(COOKIE, "")
@@ -132,7 +142,7 @@ def ask_first(code, browser):
     response = app.response_class(f"""<!doctype html><html lang="en"><meta charset="utf-8">
 <meta name="viewport" content="width=device-width"><title>Connect a Q2 to your calendar</title>
 <h1>Connect a Q2 to your calendar?</h1>
-<p>Continue only if you are pairing your own Q2 now and the address on its screen ends in <strong>{code}</strong></p>
+<p>Continue only if you are pairing your own Q2 now and the address on its screen ends in <strong translate="no">{code}</strong></p>
 <p>If someone sent you this link, close this page. Continuing would let their Q2 read your calendar.</p>
 <p><a href="{BASE}/authorize?code={code}&amp;confirm={browser}">Continue to Google</a></p></html>""")
     response.headers["Content-Security-Policy"] = "default-src 'none'; base-uri 'none'; frame-ancestors 'none'"
@@ -233,7 +243,7 @@ def callback():
             if not isinstance(value, str) or not value.strip():
                 abort(502)
             revoke_late_grant(value)
-            abort(400, description="Pairing expired or was disconnected. Start a new pairing to connect.")
+            abort(400, description="Pairing expired or was disconnected. To connect, choose Connect Google Calendar on your Q2's Google Calendar page.")
     finally:
         with lock:
             pair.pop("state", None)  # allow a fresh attempt after cancellation or failure
