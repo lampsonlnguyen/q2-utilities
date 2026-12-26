@@ -9,6 +9,7 @@ import tempfile
 import unittest
 from pathlib import Path
 from unittest import mock
+from urllib.parse import parse_qs, urlparse
 
 try:
     import flask  # noqa: F401
@@ -38,6 +39,29 @@ class PairingLimit(unittest.TestCase):
 
     def waiting(self, pairing):
         return self.client.get("/status", headers={"Authorization": "Bearer " + pairing["device"]}).status_code == 200
+
+    def sign_in(self, pairing, **answer):
+        """Opens the pairing's link and comes back from Google with this answer."""
+        begun = self.client.get("/authorize", query_string={"code": pairing["code"]})
+        if begun.status_code != 302:
+            return begun.status_code
+        state = parse_qs(urlparse(begun.location).query)["state"][0]
+        return self.client.get("/callback", query_string=dict(answer, state=state)).status_code
+
+    def test_google_is_asked_a_few_times_for_one_pairing(self):
+        refuses, accepts = mock.Mock(status_code=400), mock.Mock(status_code=200)
+        accepts.json.return_value = {"refresh_token": "token"}
+        pairing, other = self.pair(), self.pair()
+        with mock.patch.object(helper.requests, "post", return_value=refuses) as google:
+            self.assertEqual([self.sign_in(pairing, code="x") for _ in range(20)], [502] * 5 + [400] * 15)
+            self.assertEqual(google.call_count, 5)
+            self.assertEqual([self.waiting(pairing), self.waiting(other)], [False, True])     # its Q2 can start a new one
+            # A person who fails and cancels, more often than anybody would, still gets there.
+            for _ in range(4):
+                self.assertEqual([self.sign_in(other, code="x"), self.sign_in(other, error="access_denied")], [502, 400])
+            google.return_value = accepts
+            self.assertEqual(self.sign_in(other, code="right"), 200)
+        self.assertEqual(helper.session_get(other["device"]), "token")
 
     def test_a_flood_does_not_refuse_the_next_player(self):
         for _ in range(500):
