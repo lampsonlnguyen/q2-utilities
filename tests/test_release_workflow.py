@@ -63,6 +63,11 @@ if args[:2] == ["release", "upload"]:
         end(1, err="asset under the same name already exists: [%%s]" %% name)
     files[name] = open(args[3]).read()
     end(0)
+if args[:2] == ["release", "edit"] and args[3:] == ["--prerelease"]:
+    if repo.get("no_edit"):
+        end(1, err="HTTP 502")
+    releases[args[2]]["mark"] = args[3]
+    end(0)
 if args[:4] == ["release", "list", "--exclude-drafts", "--exclude-pre-releases"] and option("--jq") == ".[].tagName":
     if repo.get("no_list"):
         end(1, err="HTTP 502")
@@ -206,6 +211,25 @@ class ReleaseJob(unittest.TestCase):
         self.assertTrue(self.run_job("refs/tags/v2.0.0"), self.log)
         self.assertEqual(self.file(), "this build")
 
+    def test_beta_made_by_hand_is_marked_before_it_gets_its_file(self):
+        tag = "v2.1.0-beta.1"
+        self.repo["tags"][tag] = HERE
+        self.repo["releases"][tag] = {**self.release(None, tag), "mark": "--latest"}  # the box was not ticked
+        self.repo["no_edit"] = True
+        self.assertFalse(self.run_job("refs/tags/" + tag))
+        self.assertIsNone(self.file(tag))
+        self.repo["no_edit"] = False
+        self.assertTrue(self.run_job("refs/tags/" + tag), self.log)
+        self.assertEqual((self.file(tag), self.repo["releases"][tag]["mark"]), ("this build", "--prerelease"))
+
+    def test_finished_version_made_by_hand_keeps_its_mark(self):
+        # An older one that somebody marks Latest is a step back on purpose.
+        self.repo["tags"]["v1.9.1"] = HERE
+        self.repo["releases"]["v1.9.1"] = {**self.release(None, "v1.9.1"), "mark": "--latest"}
+        self.assertTrue(self.run_job("refs/tags/v1.9.1"), self.log)
+        self.assertEqual((self.file("v1.9.1"), self.repo["releases"]["v1.9.1"]["mark"]), ("this build", "--latest"))
+        self.assertFalse([call for call in self.repo["calls"] if call.startswith("release edit")])
+
     def test_pushed_tag_does_not_replace_a_published_file(self):
         self.repo["tags"]["v2.0.0"] = HERE  # the tag was moved, or its run was started again
         self.assertFalse(self.run_job("refs/tags/v2.0.0"))
@@ -220,6 +244,8 @@ class ReleaseJob(unittest.TestCase):
                 (["v2.0.10", "v2.0.9"], "v2.0.11", "--latest"),
                 ([], "v1.0.0", "--latest"),  # a copy of the repository without any release
                 (["1.2.0", "0.1"], "v1.0.0", "--latest"),  # the first ones had no v
+                (["v2.0.0", "v2.1.0-beta.1"], "v2.1.0", "--latest"),  # a beta that nobody marked as one
+                (["v2.1.0", "v2.2.0-beta.1"], "v2.0.9", "--latest=false"),
                 (["v2.0.0"], "v1.9.1", "--latest=false"),  # a fix for an older line, or a late run
                 (["v2.0.10"], "v2.0.9", "--latest=false"),
                 (["v2.0.0"], "v2.1.0-beta.1", "--prerelease"),
