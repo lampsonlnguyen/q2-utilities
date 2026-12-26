@@ -89,14 +89,21 @@ static const char *status_body, *events_body, *pair_body;
 static char asked[128];
 static pthread_mutex_t gate = PTHREAD_MUTEX_INITIALIZER;
 int calendar_cancelled; /* calendar_http.c's */
-static int hangs_ms; /* how long the network hangs, unless the app gives up */
+static int hangs_ms, others_ms; /* how long the network hangs, unless the app gives up; all but /disconnect hang this much longer */
+static long long now_ms(void)
+{
+    struct timespec t;
+    clock_gettime(CLOCK_MONOTONIC, &t);
+    return t.tv_sec * 1000LL + t.tv_nsec / 1000000;
+}
 int calendar_request(const char *base, const char *endpoint, const char *token, int post, char **body)
 {
     int pair = !strcmp(endpoint, "/pair-native");
     pthread_mutex_lock(&gate);
     pthread_mutex_unlock(&gate);
     *body = NULL;
-    for (int ms = 0; ms < hangs_ms; ms += 10) {
+    /* By the clock, not by counting naps: on a busy computer each of them takes longer. */
+    for (long long end = now_ms() + hangs_ms + (strcmp(endpoint, "/disconnect") ? others_ms : 0); now_ms() < end;) {
         if (__atomic_load_n(&calendar_cancelled, __ATOMIC_ACQUIRE)) return 0;
         nanosleep(&(struct timespec){ .tv_nsec = 10000000 }, NULL);
     }
@@ -407,20 +414,20 @@ static void check_disconnect(void)
 {
     static const enum calendar_operation under_way[] = { CAL_OP_SYNC, CAL_OP_PAIR, CAL_OP_STATUS, CAL_OP_DISCONNECT };
     for (unsigned i = 0; i < 4; ++i) {
-        struct timespec from, to;
         given(DEVICE);
         asked[0] = 0;
-        hangs_ms = 1000; /* each of them */
-        clock_gettime(CLOCK_MONOTONIC, &from);
+        hangs_ms = 1000;
+        others_ms = 9000; /* never done before Disconnect is pressed */
         assert(calendar_operation_start(under_way[i], BASE, CACHE));
         nanosleep(&(struct timespec){ .tv_nsec = 100000000 }, NULL);
+        const long long pressed = now_ms();
         assert(calendar_operation_start(CAL_OP_DISCONNECT, BASE, CACHE) && calendar_sync_poll() == CAL_SYNC_BUSY);
         assert(calendar_operation_start(CAL_OP_DISCONNECT, BASE, CACHE)); /* pressed again: the first one goes on */
         calendar_sync_stop();
-        clock_gettime(CLOCK_MONOTONIC, &to);
-        hangs_ms = 0;
+        const long long took = now_ms() - pressed;
+        hangs_ms = others_ms = 0;
         assert(!strcmp(asked, "/disconnect ") && !*vault && holds_only(NULL) && ended() == CAL_SYNC_AUTH);
-        assert((to.tv_sec - from.tv_sec) * 1000 + (to.tv_nsec - from.tv_nsec) / 1000000 < 1900);
+        assert(took < 1900);
     }
     /* A list or a new link that comes nevertheless goes with the rest. */
     for (int pair = 0; pair < 2; ++pair) {
