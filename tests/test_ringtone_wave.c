@@ -43,6 +43,7 @@ static int test_exec(const char *path, char *const args[])
     for (int i = 1; args[i]; ++i) {
         if (!strcmp(args[i], "-fs")) limit = atoll(args[i + 1]);
         if (!strcmp(args[i], "-ar")) rate = atoll(args[i + 1]);
+        if (!strcmp(args[i], "-i") && (i < 3 || strcmp(args[i - 2], "-format_whitelist"))) _exit(1); /* any file, not only a song */
         out = args[i];
     }
     if (!rate) { /* only asked about the song */

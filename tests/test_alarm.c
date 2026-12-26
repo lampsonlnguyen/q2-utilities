@@ -100,17 +100,32 @@ static const char *says = "  Duration: 00:03:20.05, start: 0.0\n";
 static const char *mp3_encoder = "libmp3lame";
 static int ends, hangs, chatty;
 static long sound = 100000; /* the size of what it makes: a second of WAV is 88200 bytes, of MP3 12000 */
+static bool listed(const char *list, const char *name)
+{
+    size_t n = strlen(name);
+    for (const char *p = list; (p = strstr(p, name)); p += n)
+        if ((p == list || p[-1] == ',') && (!p[n] || p[n] == ',')) return true;
+    return false;
+}
 static int fake_ffmpeg(const char *path, char *const args[])
 {
+    /* FFmpeg's names for what the endings of audio_file() hold; and some it must not take a song for: the first three open other files. */
+    static const char *const music[] = { "mp3", "flac", "wav", "aac", "mov", "ogg", "ape", "asf", "aiff", "dsf", "iff" },
+                      *const others[] = { "concat", "hls", "sdp", "avi", "mpeg", "image2", "srt" };
     const char *out = "", *codec = "";
     bool raw = false, probe = true;
+    int input = 0;
     assert(!strcmp(path, "/usr/bin/ffmpeg"));
     for (int i = 0; args[i]; ++i) {
         if (!strcmp(args[i], "-c:a")) codec = args[i + 1];
         if (!strcmp(args[i], "s16le")) raw = true;
         if (!strcmp(args[i], "-y")) probe = false;
+        if (!strcmp(args[i], "-i")) input = i;
         out = args[i];
     }
+    assert(input > 2 && !strcmp(args[input - 2], "-format_whitelist"));
+    for (unsigned i = 0; i < sizeof music / sizeof *music; ++i) assert(listed(args[input - 1], music[i]));
+    for (unsigned i = 0; i < sizeof others / sizeof *others; ++i) assert(!listed(args[input - 1], others[i]));
     while (hangs) pause();
     if (probe || ends) fputs(says, stderr);
     for (int i = 0; i < chatty; ++i) fputs("  lyrics          : la la la la la la la la la la la la la la la la\n", stderr);

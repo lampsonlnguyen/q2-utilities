@@ -223,11 +223,15 @@ static int ffmpeg(char *const args[], char *log, size_t size)
     close(pipefd[0]);
     return exited&&WIFEXITED(status)?WEXITSTATUS(status):-1;
 }
+/* The formats of audio_file() and those that songs with such names are often really in. FFmpeg goes by the contents and
+ * knows some 300: playlists, which open other files, and video among them. */
+#define SONG_FORMATS "aac,ac3,aiff,ape,asf,au,caf,dsf,flac,iff,matroska,mov,mp3,mpegts,ogg,tta,w64,wav,wv"
+#define SONG_INPUT "-format_whitelist",SONG_FORMATS,"-i"
 static int song_length(const char *path)
 {
     /* FFmpeg prints most songs' tags first and indents every line; Q2 Pod reads up to 64 KB of lyrics. */
     static char log[131072];
-    char *args[]={"ffmpeg","-nostdin","-hide_banner","-i",(char *)path,NULL};
+    char *args[]={"ffmpeg","-nostdin","-hide_banner",SONG_INPUT,(char *)path,NULL};
     /* Probing without an output file normally exits nonzero. A launch failure
      * or timeout, however, leaves no reliable duration. */
     if(ffmpeg(args,log,sizeof log)<0) return 0;
@@ -283,7 +287,7 @@ static bool make_clip(const char *song,int start,int length,const char *dest,boo
     char log[2048];
     do {
         if(snprintf(temp,sizeof temp,"%s.tmp.%s",dest,i<2?"mp3":"wav")>=(int)sizeof temp) return false;
-        char *args[]={"ffmpeg","-nostdin","-v","error","-y","-ss",offset,"-i",(char *)song,
+        char *args[]={"ffmpeg","-nostdin","-v","error","-y","-ss",offset,SONG_INPUT,(char *)song,
                       "-t",duration,"-map","0:a:0","-vn","-ac","1","-ar","44100",
                       "-c:a",encoders[i],"-b:a","96k","-map_metadata","-1",temp,NULL};
         result=ffmpeg(args,log,sizeof log);
@@ -367,7 +371,7 @@ bool ringtone_load(struct app *app,const char *context)
      * /tmp is RAM: -fs stops at 16 MB, after 2 h 13 min; later bars stay empty. */
     /* One name for all: what an editor that was killed left there is written over, and removed. */
     char raw[]="/tmp/q2-utilities-wave.raw";
-    char *args[]={"ffmpeg","-nostdin","-v","error","-y","-i",song,
+    char *args[]={"ffmpeg","-nostdin","-v","error","-y",SONG_INPUT,song,
         "-map","0:a:0","-vn","-ac","1","-ar","1000","-fs","16000000","-f","s16le",raw,NULL};
     if(ffmpeg(args,NULL,0)!=0) { unlink(raw); app->clip_status=-1; return true; }
     FILE *f=fopen(raw,"rb");
