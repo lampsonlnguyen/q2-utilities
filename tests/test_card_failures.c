@@ -268,6 +268,39 @@ static void check_cities(void)
     assert(app.screen == WC_MAP && app.wc_map == city("TYO"));
 }
 
+/* A city that only an older or a newer version has is not shown. It stays in the file for that one, whatever is added or removed here. */
+static void check_unknown_cities(void)
+{
+    static const char before[] = "HNL\nEurope/Old_Name\nTYO\nAsia/New_Name\n", added[] = "HNL\nTYO\nLON\nEurope/Old_Name\nAsia/New_Name\n",
+                      after[] = "TYO\nLON\nEurope/Old_Name\nAsia/New_Name\n";
+    fresh(NULL);
+    put(CLOCKS, before, sizeof before - 1);
+    app_init(&app, TASKS);
+    assert(app.wc_count == 2 && !app.wc_load_failed);
+    add_city("LON");
+    assert(!app.wc_save_failed && app.wc_count == 3 && holds(CLOCKS, added, sizeof added - 1, 1));
+    app_init(&app, TASKS);
+    app.wc_selected = app.wc_saved[0];
+    wc_remove(&app);
+    assert(!app.wc_save_failed && app.wc_count == 2 && holds(CLOCKS, after, sizeof after - 1, 1));
+
+    /* Behind a whole list of 64 too. More of them than there is room for: the file stays as it is. */
+    static char codes[65 * 64 + 1024];
+    for (int many = 0; many < 2; ++many) {
+        *codes = 0;
+        for (int i = 0; i < 64; ++i) strcat(strcat(codes, WC_CITIES[i].code), "\n");
+        for (int i = 0; i < (many ? 32 : 31); ++i) strcat(codes, "Europe/Old_Name\n");
+        fresh(NULL);
+        put(CLOCKS, codes, strlen(codes));
+        app_init(&app, TASKS);
+        assert(app.wc_count == 64 && app.wc_load_failed == many);
+        app.wc_selected = app.wc_saved[0];
+        wc_remove(&app);
+        const char *left = many ? codes : strchr(codes, '\n') + 1;
+        assert(app.wc_save_failed == many && holds(CLOCKS, left, strlen(left), 1));
+    }
+}
+
 /* 64 cities are a whole list. Of a longer one the rest is not lost when a city is removed. */
 static void check_many_cities(void)
 {
@@ -370,6 +403,7 @@ int main(void)
     check_tasks();
     check_damage();
     check_cities();
+    check_unknown_cities();
     check_many_cities();
     check_counters();
     check_unread();
