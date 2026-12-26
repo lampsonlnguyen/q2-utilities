@@ -5,7 +5,8 @@
  * See https://github.com/DiamondBond/q2-pod/blob/main/docs/apps.md#app-directory
  *
  * q2_app_dir()           this app's folder: Q2_APP_DIR when it holds our program (another app
- *                        that starts us passes its own), else the program's folder, else the root's.
+ *                        that starts us passes its own) or is not there now, else the program's
+ *                        folder, else the root's.
  * q2_app_path("state")   "<app dir>/state", from a ring of 16 buffers, so a few can be used in
  *                        one call (rename(q2_app_path("x.new"), q2_app_path("x"))).
  * q2_other_app_dir(id)   another app's folder by the firmware's rule: .q2/apps/<id> when its
@@ -47,7 +48,8 @@ static __attribute__((unused)) const char *q2_app_dir(void) {
     static char dir[448];
     if (*dir) return dir;
     const char *env = getenv("Q2_APP_DIR");
-    if (env && *env && strlen(env) < sizeof dir && q2_holds_(env, Q2_APP_ID)) {
+    /* One that is not there cannot be judged: the card is out for a moment, and this answer is kept. */
+    if (env && *env && strlen(env) < sizeof dir && (access(env, F_OK) || q2_holds_(env, Q2_APP_ID))) {
         snprintf(dir, sizeof dir, "%s", env);
     } else {
 #if !defined(Q2_APP_DIR_NO_EXE) && (defined(__USE_XOPEN_EXTENDED) || defined(__USE_XOPEN2K) || !defined(__GLIBC__))

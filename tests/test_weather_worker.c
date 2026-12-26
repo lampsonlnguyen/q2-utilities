@@ -818,6 +818,10 @@ int main(void)
     *(char *)q2_app_dir() = 0;
     setenv("Q2_APP_DIR", HOME "//", 1);
     assert(!strcmp(q2_app_dir(), HOME));
+    /* Started while the card is out: the answer is kept, so it has to be right once the card is back. */
+    *(char *)q2_app_dir() = 0;
+    assert(!rename(HOME, HOME "-out") && !strcmp(q2_app_dir(), HOME) && load_state() == -1 && rt.unread);
+    assert(!rename(HOME "-out", HOME) && load_state() == -1 && !rt.unread); /* there, and without cities yet */
     check_pages();
     check_old_week();
     check_local_time();
