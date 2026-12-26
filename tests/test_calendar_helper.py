@@ -306,6 +306,33 @@ class HelperTest(unittest.TestCase):
                 self.assertEqual(reply.status_code, 502)
                 self.assertIn(b"Google Account", reply.data)
 
+    def test_a_grant_that_cannot_be_saved_is_revoked(self):
+        # As with a full disk: SQLite refuses, and nobody could use or end what is not in the database.
+        for result, says in ((Reply(), b""), (Reply(503), b"Google Account"), (requests.Timeout("late-refresh"), b"Google Account")):
+            with self.subTest(result=result):
+                data = self.client.post("/pair").get_json()
+                location = self.client.get("/authorize", query_string={"code": data["code"]}).location
+                state = parse_qs(urlparse(location).query)["state"][0]
+                revoked = []
+
+                def provider(url, **kwargs):
+                    if url.endswith("/token"):
+                        return Reply(body={"refresh_token": "late-refresh"})
+                    revoked.append((url, kwargs["data"], helper.lock.locked()))
+                    if isinstance(result, Exception):
+                        raise result
+                    return result
+
+                with mock.patch.object(helper.requests, "post", side_effect=provider), \
+                        mock.patch.object(helper, "DB", os.path.join(TMP.name, "no-such-folder", "db")), self.assertLogs(helper.app.logger) as log:
+                    reply = self.client.get("/callback", query_string={"state": state, "code": "code"})
+                self.assertEqual((reply.status_code, revoked), (502, [("https://oauth2.googleapis.com/revoke", {"token": "late-refresh"}, False)]))
+                self.assertIn(says, reply.data)
+                self.assertNotIn("late-refresh", reply.text + "".join(log.output))
+                self.assertIsNone(helper.session_get(data["device"]))
+                # The link still works, for when there is room again.
+                self.assertEqual(self.client.get("/authorize", query_string={"code": data["code"]}).status_code, 302)
+
     def test_unknown_pairing_code_and_state_are_rejected(self):
         self.assertEqual(self.client.get("/authorize", query_string={"code": "nope"}).status_code, 400)
         self.assertEqual(self.client.get("/callback", query_string={"state": "nope", "code": "x"}).status_code, 400)
