@@ -3,6 +3,7 @@
 
 Starts the script itself, with the card and /tmp in a scratch folder and small scripts in place of the two programs."""
 import os
+import shutil
 import signal
 import subprocess
 import tempfile
@@ -10,7 +11,8 @@ import time
 import unittest
 from pathlib import Path
 
-RUN = (Path(__file__).resolve().parent.parent / "run").read_text(encoding="utf-8")
+ROOT = Path(__file__).resolve().parent.parent
+RUN = (ROOT / "run").read_text(encoding="utf-8")
 PROGRAM = '#!/bin/sh\necho "${Q2_IMPORT_FAILED:-}" > "$STARTED.new"\nmv "$STARTED.new" "$STARTED"\nexec sleep 60\n'
 CUT_CP = '#!/bin/sh\ncase $1 in */alarm.mp3) echo half > "$2"; exit 1;; esac\nPATH=${PATH#*:}\nexec cp "$@"\n'
 # All that 2.1.8 kept for its owner
@@ -40,11 +42,11 @@ class Launcher(unittest.TestCase):
         put(self.old, {**SAVED, "run": "old launcher", "q2-utilities": "old program", "q2-utilities-app": "older program"})
         self.install(".utilities")
 
-    def install(self, folder):
+    def install(self, folder, script=RUN):
         self.app = self.card / folder
-        self.assertTrue("/tmp" in RUN and "/mnt/mmc" in RUN)
+        self.assertTrue("/tmp" in script and "/mnt/mmc" in script)
         # /tmp first: the scratch folder is usually in it.
-        run = RUN.replace("/tmp", str(self.tmp)).replace("/mnt/mmc", str(self.card))
+        run = script.replace("/tmp", str(self.tmp)).replace("/mnt/mmc", str(self.card))
         self.shipped = {"run": run, "q2-utilities": PROGRAM, "q2-utilities-weather": PROGRAM}
         put(self.app, self.shipped)
 
@@ -116,6 +118,20 @@ class Launcher(unittest.TestCase):
         (self.card / "backup").rename(self.old)
         self.assertTrue(self.launch())
         self.check(SAVED)
+
+    def test_a_checkout_on_windows_can_be_started(self):
+        """Git for Windows gives text CRLF at the end of its lines, which the player's shell takes for a part of the words."""
+        clone, shipped = self.dir / "clone", ("run", "q2app")
+        clone.mkdir()
+        for name in (".gitattributes", *shipped):
+            shutil.copy(ROOT / name, clone)
+        for words in (["init", "-q"], ["config", "core.autocrlf", "true"], ["add", "."],
+                      ["checkout-index", "-f", "--prefix=out/", *shipped]):
+            subprocess.run(["git", *words], cwd=clone, check=True, capture_output=True)
+        for name in shipped:
+            self.assertNotIn(b"\r", (clone / "out" / name).read_bytes(), name)
+        self.install(".utilities", (clone / "out/run").read_bytes().decode())
+        self.assertTrue(self.launch())
 
 
 if __name__ == "__main__":
