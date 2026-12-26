@@ -230,6 +230,27 @@ int main(void) {
     response = ambiguous;
     assert(weather_geocode_many("Westminster", cities) == 3);
     assert(strstr(requested_url, "count=8"));
+
+    /* An Open-Meteo object is copied into 32768 bytes with its terminator: one of 32767 is read and one of 32768 is
+     * refused. So is one without its end, although all that is asked for is in it. */
+    for (size_t size = 32767; size <= 32768; ++size) {
+        char reply[32800] = "{\"results\":[{\"name\":\"Long Town\",\"latitude\":10,\"longitude\":20,";
+        memset(reply + strlen(reply), ' ', sizeof reply - strlen(reply));
+        strcpy(reply + 12 + size - 1, "}]}"); /* the object starts after 12 bytes */
+        assert(weather_geocode_parse(reply, cities) == (size == 32767 ? 1 : -1));
+    }
+    assert(weather_geocode_parse("{\"results\":[{\"name\":\"Cut Town\",\"latitude\":10,\"longitude\":20,", cities) == -1);
+
+    /* A question is encoded into 256 bytes with its terminator, and a comma takes three of them. */
+    static const struct { int letters; const char *last; int found; } questions[] = {
+        { 252, ",", 3 }, { 253, ",", -1 }, { 255, "", 3 }, { 255, "a", -1 }, { 255, " ", -1 }
+    };
+    for (size_t i = 0; i < sizeof questions / sizeof questions[0]; ++i) {
+        char question[300];
+        memset(question, 'a', sizeof question);
+        strcpy(question + questions[i].letters, questions[i].last);
+        assert(weather_geocode_many(question, cities) == questions[i].found);
+    }
     assert(weather_geocode_parse("{\"results\":[]}", cities) == 0);
     assert(weather_geocode_parse("{\"results\":[{\"name\":\"Fake\","
                                  "\"latitude\":900,\"longitude\":0}]}",
