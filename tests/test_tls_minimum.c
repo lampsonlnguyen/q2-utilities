@@ -1,6 +1,7 @@
 /* SPDX-License-Identifier: MIT */
 /* Weather and Calendar ask for TLS 1.2 or newer: the player's older libcurl accepts TLS 1.0 unless told.
- * Weather also names the certificates to trust, as test_calendar_certificates.c checks for Calendar.
+ * Weather also names the certificates to trust, as test_calendar_certificates.c checks for Calendar, and the time a
+ * request may take.
  * Runs both real request functions, built as for the player (no HOST), with a stand-in for curl, whose options
  * are numbers here as in http.c. */
 #include <assert.h>
@@ -13,11 +14,11 @@
 
 int http_get(const char *url, char *body, size_t capacity);
 
-enum { SSLVERSION = 32, VERIFYPEER = 64, VERIFYHOST = 81, WRITEDATA = 10001, CAINFO = 10065, WRITEFUNCTION = 20011,
+enum { TIMEOUT = 13, SSLVERSION = 32, VERIFYPEER = 64, CONNECTTIMEOUT = 78, VERIFYHOST = 81, WRITEDATA = 10001, CAINFO = 10065, WRITEFUNCTION = 20011,
        TLS_1_2 = 6 };
 
 static char trusted[64];
-static long minimum, peer, host;
+static long minimum, peer, host, whole, connecting;
 static size_t (*writer)(char *, size_t, size_t, void *);
 static void *writer_data;
 
@@ -41,6 +42,10 @@ int curl_easy_setopt(void *c, int option, ...)
         peer = va_arg(args, long);
     else if (option == VERIFYHOST)
         host = va_arg(args, long);
+    else if (option == TIMEOUT)
+        whole = va_arg(args, long);
+    else if (option == CONNECTTIMEOUT)
+        connecting = va_arg(args, long);
     else if (option == CAINFO)
         snprintf(trusted, sizeof trusted, "%s", va_arg(args, const char *));
     else if (option == WRITEFUNCTION)
@@ -74,6 +79,8 @@ int main(void)
     /* The player's libcurl has no list of its own: without the firmware's, every request fails. */
     assert(!strcmp(trusted, "/etc/scrobble-ca.pem"));
     assert(peer == 1 && host == 2);
+    /* curl has no limit of its own, and every other request of Weather waits until this one ends. */
+    assert(whole > 0 && whole <= 30 && connecting > 0 && connecting <= whole);
     minimum = 0;
     assert(calendar_request("https://helper.test", "/pair-native", NULL, 1, &body) == 200);
     free(body);
