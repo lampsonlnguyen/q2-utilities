@@ -23,8 +23,10 @@ static int news;          /* what the next refresh finds: a temperature, or 0 fo
 static int named(const char *path, const char *name) {
     return name && !strcmp(strrchr(path, '/') + 1, name);
 }
+static char written[1024]; /* what was written out to the card and renamed, in turn */
 static int card_rename(const char *from, const char *to) {
     if (named(to, stuck)) return errno = EIO, -1;
+    strcat(written, " renamed");
     return rename(from, to);
 }
 static int card_unlink(const char *path) {
@@ -36,6 +38,14 @@ static FILE *card_fopen(const char *path, const char *mode) {
     if (card && *mode == 'r' && named(path, "state")) return card == CLOSED ? (errno = EIO, NULL) : fopen("/", mode);
     writes += *mode == 'w' && named(path, "state.tmp");
     return fopen(path, mode);
+}
+static int refused; /* this many files from now, the card does not take one: 1 is the next */
+static int card_sync(int fd) {
+    char link[32], path[256] = "";
+    snprintf(link, sizeof link, "/proc/self/fd/%d", fd);
+    assert(readlink(link, path, sizeof path - 1) > 0);
+    strcat(written, strrchr(path, '/'));
+    return refused && !--refused ? (errno = EIO, -1) : fsync(fd);
 }
 static int card_access(const char *path, int mode) {
     if (named(path, hidden)) return errno = EIO, -1;
@@ -55,6 +65,7 @@ static int detach(pthread_t thread) { return (void)thread, 0; }
 #define rename card_rename
 #define access card_access
 #define unlink card_unlink
+#define fsync card_sync
 #define pthread_create launch
 #define pthread_detach detach
 #define main weather_main
@@ -64,6 +75,7 @@ static int detach(pthread_t thread) { return (void)thread, 0; }
 #undef rename
 #undef access
 #undef unlink
+#undef fsync
 
 static int look_up(WeatherApp *app, const WeatherBackend *services, int detect) {
     (void)services, (void)detect;
@@ -78,6 +90,7 @@ static void press(const char *op, const char *arg) {
     char *args[] = { "1", (char *)op, (char *)arg };
     Reply reply = { 0 };
     updates = rt.pending = 0;
+    *written = 0;
     handle(args, 3, &reply);
     snprintf(said, sizeof said, "%s", reply.message);
 }
@@ -102,6 +115,7 @@ static void relaunch(void) {
 static int refreshed(int temperature) {
     news = temperature;
     writes = 0;
+    *written = 0;
     rt.pending = 1;
     refresh_worker(NULL);
     assert(!rt.pending && rt.error == (temperature ? WEATHER_OK : WEATHER_FETCH));
@@ -160,12 +174,15 @@ int main(void) {
         assert(!strcmp(said, "Can't remove the Saved City"));
         unchanged(1, "Lima", 0);
     }
-    /* The Home City is a mark and a place: neither is kept without the other. */
-    for (int i = 0; i < 3; ++i) {
+    /* The Home City is a mark and a place: neither is kept without the other, nor before both are on the card. After a
+     * power cut a place without its mark would be replaced by one that is looked up. */
+    for (int i = 0; i < 5; ++i) {
         if (i == 0) refuse(MANUAL_HOME_PATH, 1);
         if (i == 1) refuse(STATE_TEMP, 1);
         if (i == 2) stuck = "state";
+        if (i > 2) refused = i - 2;
         press("savecity", "0 59.910000 10.750000");
+        assert(!refused); /* both were written out */
         if (i == 0) refuse(MANUAL_HOME_PATH, 0);
         if (i == 1) refuse(STATE_TEMP, 0);
         stuck = NULL;
@@ -174,12 +191,15 @@ int main(void) {
         assert(!manual_home_enabled()); /* still found by itself */
     }
 
-    /* The same presses once the card takes them. */
+    /* The same presses once the card takes them. Renaming is not the end: without the file and its folder written out once
+     * more, FAT has the old city for half a minute, which after a power cut would be the one chosen by hand. */
     press("savecity", "1 59.910000 10.750000");
     assert(!strcmp(said, "Oslo is your Saved City") && !strcmp(kept(1), "Oslo"));
+    assert(!strcmp(written, "/state.tmp renamed/state/weather"));
     assert(!strcmp(rt.app.locations[1].name, "Oslo") && rt.generation == 1 && updates == 1);
     press("savecity", "0 59.910000 10.750000");
     assert(!strcmp(said, "Oslo is your Home City") && !strcmp(kept(0), "Oslo"));
+    assert(!strcmp(written, "/manual-home/state.tmp renamed/state/weather"));
     assert(manual_home_enabled() && rt.generation == 2 && updates == 1);
 
     /* Changing a Home City chosen by hand, refused: it stays chosen by hand. */

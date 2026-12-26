@@ -358,6 +358,7 @@ build/host/test_calendar_certificates: tests/test_calendar_certificates.c src/ca
 	$(CC) $(CFLAGS) -std=gnu11 -o $@ tests/test_calendar_certificates.c
 
 build/q2/weather_browse.o build/q2/weather.o build/q2/http.o build/q2/art.o: src/weather.h src/http.h src/art.h
+build/q2/weather_browse.o build/host/test_weather_save: src/card_settle.h
 
 .PHONY: check-tls-minimum
 check: check-tls-minimum

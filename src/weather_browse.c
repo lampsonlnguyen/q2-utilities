@@ -1,5 +1,6 @@
 /* SPDX-License-Identifier: MIT */
 #include "art.h"
+#include "card_settle.h"
 #include "http.h"
 #include "weather.h"
 #include "q2_lang.h"
@@ -241,7 +242,10 @@ static int save_state(void) {
     if (!f) return 0;
     int ok = fwrite(buf, 1, (size_t)n, f) == (size_t)n && !fflush(f) && !fsync(fileno(f));
     if (fclose(f)) ok = 0;
-    if (ok && !rename(R(STATE_TEMP), R(STATE_PATH))) return 1;
+    if (ok && !rename(R(STATE_TEMP), R(STATE_PATH))) {
+        card_settle(R(STATE_PATH));
+        return 1;
+    }
     unlink(R(STATE_TEMP));
     return 0;
 }
@@ -255,7 +259,7 @@ static int manual_home_enabled(void) {
 static int enable_manual_home(void) {
     FILE *f = fopen(R(MANUAL_HOME_PATH), "wb");
     if (!f) return -1;
-    int ok = fputc('1', f) != EOF;
+    int ok = fputc('1', f) != EOF && !fflush(f) && !fsync(fileno(f));
     if (fclose(f)) ok = 0;
     return ok ? 0 : -1;
 }
