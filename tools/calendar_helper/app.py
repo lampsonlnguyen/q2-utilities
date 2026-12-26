@@ -148,7 +148,7 @@ def ask_first(code, browser):
 <h1>Connect a Q2 to your calendar?</h1>
 <p>Continue only if you are pairing your own Q2 now and the address on its screen ends in <strong translate="no">{code}</strong></p>
 <p>If someone sent you this link, close this page. Continuing would let their Q2 read your calendar.</p>
-<p><a href="{BASE}/authorize?code={code}&amp;confirm={browser}">Continue to Google</a></p></html>""")
+<p><a href="{BASE}/authorize?code={code}&amp;confirm={device_key(browser)}">Continue to Google</a></p></html>""")
     response.headers["Content-Security-Policy"] = "default-src 'none'; base-uri 'none'; frame-ancestors 'none'"
     response.headers["X-Frame-Options"] = "DENY"
     return remember(response, browser)
@@ -163,7 +163,7 @@ def authorize():
         p = pairs.get(code, {})
         if p.get("browser") == browser and "google" in p and p["expires"] > time.time():
             return redirect(p["google"])    # a double click, or the link opened again
-    if not secrets.compare_digest(request.args.get("confirm", "").encode(), browser.encode()):
+    if not secrets.compare_digest(request.args.get("confirm", "").encode(), device_key(browser).encode()):
         return ask_first(code, browser)
     with lock:
         p = pairs.get(code)
