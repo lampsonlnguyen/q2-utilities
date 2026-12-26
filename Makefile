@@ -103,6 +103,15 @@ build/host/lang_check: tests/lang_check.c src/q2_lang.c src/q2_lang.h
 	mkdir -p $(@D)
 	cc -std=c11 -D_GNU_SOURCE -O1 -g -Wall -Wextra -Werror -fsanitize=address,undefined -Isrc tests/lang_check.c src/q2_lang.c -o $@
 
+.PHONY: check-damaged-input
+check: check-damaged-input
+check-damaged-input: build/host/test_damaged_input
+	./build/host/test_damaged_input
+DAMAGED_INPUT = src/currency.c src/calendar_view.c src/extra_tools.c src/q2_lang.c
+build/host/test_damaged_input: tests/test_damaged_input.c src/http.c $(DAMAGED_INPUT) src/app.h src/http.h src/weather.h src/currency.h src/extra_tools.h src/q2_lang.h
+	mkdir -p $(@D)
+	$(CC) $(CFLAGS) -std=gnu11 -g -fsanitize=address,undefined -fno-sanitize-recover=undefined -Isrc -o $@ tests/test_damaged_input.c $(DAMAGED_INPUT) -lm
+
 $(CARD)/q2app: q2app
 	mkdir -p $(@D)
 	cp $< $@
