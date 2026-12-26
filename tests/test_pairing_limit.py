@@ -7,6 +7,7 @@ import os
 import sys
 import tempfile
 import unittest
+from html import unescape
 from pathlib import Path
 from unittest import mock
 from urllib.parse import parse_qs, urlparse
@@ -42,11 +43,13 @@ class PairingLimit(unittest.TestCase):
 
     def sign_in(self, pairing, **answer):
         """Opens the pairing's link and comes back from Google with this answer."""
-        begun = self.client.get("/authorize", query_string={"code": pairing["code"]})
+        begun = self.client.get(pairing["url"])
+        if begun.status_code == 200:  # asked first whether it is their Q2
+            begun = self.client.get(unescape(begun.text.split('href="')[1].split('"')[0]))
         if begun.status_code != 302:
             return begun.status_code
         state = parse_qs(urlparse(begun.location).query)["state"][0]
-        return self.client.get("/callback", query_string=dict(answer, state=state)).status_code
+        return self.client.get("/callback", base_url=helper.BASE, query_string=dict(answer, state=state)).status_code
 
     def test_google_is_asked_a_few_times_for_one_pairing(self):
         refuses, accepts = mock.Mock(status_code=400), mock.Mock(status_code=200)
