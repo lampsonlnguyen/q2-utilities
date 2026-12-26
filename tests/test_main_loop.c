@@ -145,10 +145,12 @@ static FILE *settings_open(const char *path, const char *how)
     if (!strcmp(path, "/mnt/data/q2pod-theme")) path = ROOT "/q2pod-theme";
     return fopen(path, how);
 }
+static int no_new_rights;
 static int no_dumps(int option, unsigned long a, unsigned long b, unsigned long c, unsigned long d)
 {
-    (void)b; (void)c; (void)d;
+    if (option == PR_SET_NO_NEW_PRIVS) assert(!b && !c && !d); /* or the kernel refuses it */
     if (option == PR_SET_DUMPABLE && !a) ++private;
+    if (option == PR_SET_NO_NEW_PRIVS && a == 1) ++no_new_rights;
     return 0;
 }
 static struct tm marked; /* what the page takes for today */
@@ -213,7 +215,7 @@ bool menu_screen(const char *uri, enum screen *out)
 }
 static volatile sig_atomic_t told; /* the signal that a ringtone being saved knows of */
 void browse_stop(int sig) { told = sig; }
-int menu_serve(void) { ++served; return 7; }
+int menu_serve(void) { assert(no_new_rights == 1); ++served; return 7; }
 void alarm_deadline(int64_t due) { ++alarms; alarm_due = due; }
 static int song_seconds = 60;
 static bool ringtone_there = true;
@@ -445,6 +447,8 @@ static void check_pages(void)
     assert(run(NULL, leave) == 0 && turn == 1 && settings_read == 1);
     assert(run(NULL, minutes_pass) == 0 && turn == 4 && settings_read == 3);
     char *menu[] = { "q2-utilities", "--menu", NULL };
+    assert(no_new_rights); /* the tools' own */
+    no_new_rights = 0;
     assert(app_main(2, menu) == 7 && served == 1);
 }
 
