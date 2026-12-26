@@ -299,23 +299,22 @@ class HelperTest(unittest.TestCase):
 
     def test_refresh_grant_rejection_is_distinct_from_temporary_failure(self):
         device = self.connect()
-        for path in ("/events", "/events-native"):
-            for failure, expected in (
-                (Reply(400, {"error": "invalid_grant"}), 401),
-                (Reply(400, {"error": "invalid_client"}), 502),
-                (Reply(503, {"error": "invalid_grant"}), 502),
-                (requests.Timeout(), 502),
-                (Reply(200, []), 502),
-                (Reply(200, {"access_token": " "}), 502),
-                (Reply(200, {"access_token": 1}), 502),
-            ):
-                with self.subTest(path=path, failure=failure), \
-                     mock.patch.object(helper.requests, "post", side_effect=[failure]), \
-                     mock.patch.object(helper.requests, "get") as fetch:
-                    reply = self.client.get(path, headers=bearer(device))
-                    self.assertEqual(reply.status_code, expected)
-                    fetch.assert_not_called()
-                    self.assertEqual(helper.session_get(device), "refresh-token")
+        for failure, expected in (
+            (Reply(400, {"error": "invalid_grant"}), 401),
+            (Reply(400, {"error": "invalid_client"}), 502),
+            (Reply(503, {"error": "invalid_grant"}), 502),
+            (requests.Timeout(), 502),
+            (Reply(200, []), 502),
+            (Reply(200, {"access_token": " "}), 502),
+            (Reply(200, {"access_token": 1}), 502),
+        ):
+            with self.subTest(failure=failure), \
+                 mock.patch.object(helper.requests, "post", side_effect=[failure]), \
+                 mock.patch.object(helper.requests, "get") as fetch:
+                reply = self.client.get("/events-native", headers=bearer(device))
+                self.assertEqual(reply.status_code, expected)
+                fetch.assert_not_called()
+                self.assertEqual(helper.session_get(device), "refresh-token")
 
         with mock.patch.object(helper.requests, "post", return_value=Reply(200, {"access_token": "new"})), \
              mock.patch.object(helper.requests, "get", return_value=Reply(200, {"items": []})) as fetch:
@@ -335,14 +334,24 @@ class HelperTest(unittest.TestCase):
         self.assertEqual(helper.session_get(new), "replacement")
 
     def test_every_device_route_needs_a_known_bearer_key(self):
-        for method, path in (("get", "/status"), ("get", "/events"), ("get", "/events-native"), ("post", "/disconnect")):
+        for method, path in (("get", "/status"), ("get", "/events-native"), ("post", "/disconnect")):
             with self.subTest(path=path):
                 call = getattr(self.client, method)
                 self.assertEqual(call(path).status_code, 401)
                 self.assertEqual(call(path, headers={"Authorization": "Basic x"}).status_code, 401)
-        for method, path in (("get", "/status"), ("get", "/events"), ("get", "/events-native")):
+        for method, path in (("get", "/status"), ("get", "/events-native")):
             with self.subTest(path=path):
                 self.assertEqual(getattr(self.client, method)(path, headers=bearer("unknown-device")).status_code, 401)
+
+    def test_a_calendar_leaves_by_one_route_only(self):
+        """The one with a size limit. A new route belongs in this list only with a limit of its own."""
+        self.assertEqual({rule.rule for rule in helper.app.url_map.iter_rules() if rule.endpoint != "static"},
+                         {"/pair", "/pair-native", "/authorize", "/callback", "/status", "/events-native", "/disconnect"})
+        device = self.connect()
+        with mock.patch.object(helper.requests, "post") as post, mock.patch.object(helper.requests, "get") as get:
+            self.assertEqual(self.client.get("/events", headers=bearer(device)).status_code, 404)
+        post.assert_not_called()
+        get.assert_not_called()
 
     def test_disconnecting_an_unknown_device_is_a_no_op(self):
         with mock.patch.object(helper.requests, "post") as post:
@@ -382,9 +391,6 @@ class HelperTest(unittest.TestCase):
                 self.assertEqual(reply.status_code, 200)
                 self.assertEqual([row.split(b"\t")[-1] for row in reply.data.splitlines()],
                                  [b"Q2CAL/1", b"A", b"(Untitled)", b"B"])
-            with mock.patch.object(helper.requests, "get", side_effect=[first, second]):
-                reply = self.client.get("/events", headers=bearer(device))
-                self.assertEqual(reply.get_json()["events"], items + second.json()["items"])
             for failure in (requests.Timeout(), Reply(body={"items": {}}), Reply(503),
                             Reply(403, {"error": {"errors": [{"reason": "rateLimitExceeded"}]}}),
                             Reply(body={"nextPageToken": []})):
