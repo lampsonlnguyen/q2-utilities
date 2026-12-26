@@ -168,8 +168,24 @@ int main(int argc, char **argv) {
         CHECK(q2l_init_menu(data, data) == (length < 128));
         CHECK(strlen(q2l_text("A")) == (length < 128 ? length : 1));
     }
-    static const char *const left[] = {"config.ini", "q2-lang-xx.tsv", "ascii.q2l", "xx.q2l", "xx.menu.q2l"};
-    for (unsigned i = 0; i < 5; ++i) snprintf(path, sizeof path, "%s/%s", data, left[i]), unlink(path);
+    /* Refused too: texts out of order or one of them twice, as the search would miss some; no size to draw them in; and more than 768 KB. */
+    static const struct { unsigned char first, second, sizes; long bytes; int taken; } packs[] = {
+        {36, 38, 1, 40, 1}, {38, 36, 1, 40, 0}, {36, 36, 1, 40, 0}, {36, 38, 0, 40, 0}, {36, 38, 1, 768 * 1024, 1}, {36, 38, 1, 768 * 1024 + 1, 0}};
+    for (unsigned i = 0; i < sizeof packs / sizeof *packs; ++i) {
+        unsigned char pack[40] = "Q2L2\2\0\1\0\x24\0\0\0\x24\0\0\0\x26\0\0\0\x26\0\0\0\1\0\0\0\0\0\0\0\x24\0\0\0A\0B";
+        pack[6] = packs[i].sizes, pack[8] = packs[i].first, pack[16] = packs[i].second;   /* where the two English texts are */
+        file("xx.menu.q2l", pack, sizeof pack);
+        snprintf(path, sizeof path, "%s/xx.menu.q2l", data);
+        CHECK(!truncate(path, packs[i].bytes));   /* longer: with zeros */
+        CHECK(q2l_init_menu(data, data) == packs[i].taken);
+    }
+    /* A language's name has only letters and '_': with anything else it is none, though there are files for it. */
+    file("q2-lang-x.y.tsv", "#", 1);
+    file("x.y.menu.q2l", good, n);
+    config("[Q2POD]\nLANG=x.y\n");
+    CHECK(!q2l_init_menu(data, data));
+    static const char *const left[] = {"config.ini", "q2-lang-xx.tsv", "ascii.q2l", "xx.q2l", "xx.menu.q2l", "q2-lang-x.y.tsv", "x.y.menu.q2l"};
+    for (unsigned i = 0; i < 7; ++i) snprintf(path, sizeof path, "%s/%s", data, left[i]), unlink(path);
     rmdir(data);
     free(good), free(letters), free(bad);
     q2l_init("/nonexistent", lang);

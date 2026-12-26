@@ -115,6 +115,9 @@ static void check_replies(void)
     bad(fr, frankfurter(40, ""));
     bad(fr, frankfurter(40, ",{\"date\""));
     bad(fr, frankfurter(40, ",{\"date\":\"soon\",\"base\":\"USD\",\"quote\":\"ZWG\",\"rate\":2}]"));
+    static const char *const dates[] = { "1999-12-31", "2026-00-21", "2026-13-21", "2026-12-00", "2026-12-32" };
+    for (unsigned i = 0; i < sizeof dates / sizeof *dates; ++i) bad(fr, but(frankfurter(40, "]"), "2026-12-21", dates[i]));
+    good(fr, but(frankfurter(40, "]"), "2026-12-21", "2000-01-31"), 40);
     bad(fr, but(frankfurter(40, "]"), "\"USD\"", "\"EUR\""));
     bad(fr, "[]");
     bad(fr, er_api(40, "}}"));
