@@ -114,21 +114,28 @@ class Launcher(unittest.TestCase):
         """Each file is on the card before it gets its name, and all names are before the mark that ends the import."""
         log = self.dir / "log"
         put(self.dir / "bin", {
-            "sync": f'#!/bin/sh\n[ -e "{self.app}/.imported" ] && echo too late >> "{log}"\necho sync "$@" >> "{log}"\nexit $FAIL\n',
+            "sync": f'#!/bin/sh\n[ -e "{self.app}/.imported" ] && echo too late >> "{log}"\necho sync "$@" >> "{log}"\n',
             "mv": f'#!/bin/sh\necho mv "$@" >> "{log}"\nPATH=${{PATH#*:}}\nexec mv "$@"\n'})
         for tool in ("sync", "mv"):
             (self.dir / "bin" / tool).chmod(0o755)
         temp, path = self.app / "import.tmp", f"{self.dir / 'bin'}{os.pathsep}{os.environ['PATH']}"
         steps = [step for name in SAVED for step in (f"sync {temp}", f"mv {temp} {self.app / name}")]
-        for fails in "01":  # a sync that fails, or that is not there, takes nothing from the import
-            with self.subTest(fails=fails):
-                self.assertTrue(self.launch(PATH=path, FAIL=fails))
-                done = [line for line in log.read_text().splitlines() if "started" not in line]
-                self.assertEqual(done, [*steps, f"sync {self.app / 'weather'} {self.app}"])
-                self.check({**SAVED, **self.shipped, ".imported": "\n"})
-            for name in (*SAVED, ".imported"):
-                (self.app / name).unlink()
-            log.unlink()
+        self.assertTrue(self.launch(PATH=path))
+        done = [line for line in log.read_text().splitlines() if "started" not in line]
+        self.assertEqual(done, [*steps, f"sync {self.app / 'weather'} {self.app}"])
+        self.check({**SAVED, **self.shipped, ".imported": "\n"})
+
+    def test_a_failed_sync_leaves_the_import_open_for_retry(self):
+        put(self.dir / "bin", {"sync": '#!/bin/sh\n[ "$1" != "$FAIL_AT" ]\n'})
+        (self.dir / "bin/sync").chmod(0o755)
+        path = f"{self.dir / 'bin'}{os.pathsep}{os.environ['PATH']}"
+        self.assertFalse(self.launch(PATH=path, FAIL_AT=str(self.app / "import.tmp")))
+        self.assertEqual(files(self.app), self.shipped)  # no partial copy, final name or mark
+        self.assertFalse(self.launch(PATH=path, FAIL_AT=str(self.app / "weather")))
+        self.assertEqual(files(self.app), {**self.shipped, **SAVED})  # names present, no mark
+        (self.app / "tasks.tsv").write_text("newer tasks\n")
+        self.assertTrue(self.launch())
+        self.check({**SAVED, "tasks.tsv": "newer tasks\n", ".imported": "\n"})
 
     def test_a_file_that_cannot_get_its_name_is_made_good(self):
         put(self.dir / "bin", {"mv": '#!/bin/sh\ncase $1 in */import.tmp) exit 1;; esac\nPATH=${PATH#*:}\nexec mv "$@"\n'})
