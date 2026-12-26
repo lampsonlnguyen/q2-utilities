@@ -141,6 +141,10 @@ class ReleaseJob(unittest.TestCase):
         download = release.split("      - uses: actions/download-artifact@", 1)[1].split("\n      - ", 1)[0]
         self.assertIn("          artifact-ids: ${{ needs.build.outputs.artifact }}\n", download)
         self.assertNotRegex(download, r"(?m)^          (name|pattern|digest-mismatch):")
+        # And the build job tries it, on every pull request.
+        tried = build.split("\n  sanitizers:\n", 1)[0].split("        id: upload\n", 1)[1]
+        self.assertIn("          artifact-ids: ${{ steps.upload.outputs.artifact-id }}\n          path: downloaded\n"
+                      "      - run: cmp dist/.utilities.zip downloaded/.utilities.zip\n", tried)
 
     def test_release_waits_for_the_build_and_the_sanitizers(self):
         self.assertIn("    needs: [build, sanitizers]\n", WORKFLOW.split("\n  release:\n", 1)[1])
