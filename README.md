@@ -140,6 +140,8 @@ The store derives the app ID `utilities` from this repository name. The ZIP must
 
 `make check` runs the host checks with a C compiler. It exercises the on-screen touch targets, wheel and Centre navigation, lap and pause timing, a leap-day calendar, to-do persistence, calculator error recovery, and World Clock navigation plus its DST transitions (US/EU spring-forward and fall-back, Sydney/Auckland reversed seasons, leap-day rollover, half-hour Mumbai) and the world map picker (longitude order, nearest-city taps including across the date line, Centre adding the city to the list, its detail view, Return back to the list).
 
+`make fuzz` damages forecasts, city lists, exchange rates, calendars, saved settings and language files for a minute, in search of input that the app mishandles; `make fuzz FUZZ_SECONDS=600` goes on for longer. It needs `clang` and its sanitizers (`libclang-rt-18-dev` on Ubuntu 24.04).
+
 ## Credits
 
 [Buddy](https://github.com/DiamondBond/q2-fidget) and [Groovebox](https://github.com/DiamondBond/q2-groovebox) by Diamond Bond are the reference implementations for the Q2 Pod manifest, framebuffer, and input socket. The Q2 startup code is adapted from the Rockbox startup file distributed by Groovebox (GPL-2.0-or-later). The faces in `src/font.h` are made by `tools/font.py` from Liberation Sans ([SIL Open Font License 1.1](tools/LiberationSans-OFL.txt)) and TeX Gyre Heros Bold ([GUST Font License](tools/GUST-FONT-LICENSE.txt)), the faces [Q2 Pod](https://github.com/DiamondBond/q2-pod/tree/main/assets/fonts) ships. The look in `src/look.c` — the ACCENTS tones from `patch/offsets.inc`, the card theme's rules from `patch/card_theme.c` and the flat palette from `patch/flat.c` — is ported from Q2 Pod.
