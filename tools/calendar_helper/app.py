@@ -261,6 +261,7 @@ def calendar_events():
         refresh = session_get(device)
     if not refresh:
         abort(401)
+    give_up = time.monotonic() + 30     # as long as the Q2 waits: later answers reach nobody
     try:
         res = requests.post("https://oauth2.googleapis.com/token", data=dict(
             client_id=CLIENT, client_secret=SECRET, refresh_token=refresh,
@@ -281,6 +282,8 @@ def calendar_events():
     now = dt.datetime.now(dt.timezone.utc)
     params = dict(timeMin=(now-dt.timedelta(days=31)).isoformat(), timeMax=(now+dt.timedelta(days=90)).isoformat(), singleEvents="true", orderBy="startTime", maxResults=250, fields="nextPageToken,items(id,summary,start,end,status)")
     for _ in range(20):
+        if time.monotonic() >= give_up:
+            abort(504)
         try:
             res = requests.get("https://www.googleapis.com/calendar/v3/calendars/primary/events",
                                headers=headers, params=params, timeout=15, allow_redirects=False)

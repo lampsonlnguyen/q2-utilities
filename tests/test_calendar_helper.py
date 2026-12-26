@@ -395,6 +395,23 @@ class HelperTest(unittest.TestCase):
             with mock.patch.object(helper.requests, "get", return_value=first):  # there is always one more page
                 self.assertEqual(self.client.get("/events-native", headers=bearer(device)).status_code, 413)
 
+    def test_a_sync_ends_when_the_q2_no_longer_waits(self):
+        """Each answer comes in time, all of them together do not: the thread is free again for the other Q2s."""
+        self.assertIn("CURLOPT_TIMEOUT,30L", (ROOT / "src/calendar_http.c").read_text())
+        device, now = self.connect(), [1000.0]
+
+        def slow(*args, **kwargs):
+            now[0] += 14
+            return Reply(body={"access_token": "at", "items": [], "nextPageToken": "more"})
+
+        with mock.patch.object(helper, "time", mock.Mock(time=helper.time.time, monotonic=lambda: now[0])), \
+             mock.patch.object(helper.requests, "post", side_effect=slow), \
+             mock.patch.object(helper.requests, "get", side_effect=slow) as get:
+            reply = self.client.get("/events-native", headers=bearer(device))
+        self.assertEqual((reply.status_code, get.call_count), (504, 2))
+        self.assertNotIn(b"Q2CAL/1", reply.data)
+        self.assertEqual(helper.session_get(device), "refresh-token")
+
     def test_half_a_character_in_a_title_does_not_stop_the_other_events(self):
         device = self.connect()
         titles = ["A", "cut \ud83d", "\U0001f389 Tiệc sinh nhật 誕生日", "\udc00", "B"]
