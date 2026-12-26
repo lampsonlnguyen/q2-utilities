@@ -889,7 +889,7 @@ static void save_draft(struct app *app)
     memcpy(task->text, start, (size_t)(app->draft + length - start));
     app->save_failed = !save_tasks(app);
     if (app->save_failed)
-        --app->task_count;
+        app->task_index = --app->task_count; /* New Task, where the list says so */
     else {
         list_open(app, TODO, app->task_count - 1);
     }
@@ -1021,10 +1021,10 @@ static void activate(struct app *app, int code, int64_t now, const struct tm *to
     case WC_MAP:
         break;
     case TODO:
+        app->save_failed = false; /* it was about the row opened before */
         if (code == app->task_count) {
             app->draft[0] = '\0';
             t9_reset(app);
-            app->save_failed = false;
             screen(app, EDIT_TASK);
             app->focus = T9_ABC; /* the wheel starts on abc, as Q2's T9 */
         } else {
@@ -3128,9 +3128,10 @@ void app_draw(struct app *app, uint32_t *pixels, unsigned stride, int64_t now, t
         for (int i = 0; i < layout.count; ++i) {
             const struct button *item = &layout.items[i];
             bool task = item->code < app->task_count;
+            const char *state = app->save_failed && item->code == app->task_index ? "Not Saved" :
+                                task ? app->tasks[item->code].done ? "Done" : "" : app->load_failed ? "Not Loaded" : "";
             verbatim = task;
-            draw_row(pixels, stride, item, item->code == app->focus, NULL,
-                     task ? app->tasks[item->code].done ? T("Done") : "" : app->save_failed ? "Not Saved" : "", true);
+            draw_row(pixels, stride, item, item->code == app->focus, NULL, task && *state ? T(state) : state, true);
             verbatim = false;
         }
         return;

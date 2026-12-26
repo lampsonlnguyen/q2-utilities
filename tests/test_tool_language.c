@@ -141,7 +141,7 @@ static bool page(int i)
 {
     static const enum screen screens[] = {
         STOPWATCH, STOPWATCH, STOPWATCH, CALENDAR, CAL_AGENDA, CAL_SETTINGS, CAL_SETTINGS, CAL_SETTINGS, CAL_SETTINGS,
-        CAL_SETTINGS, CAL_SETTINGS, CAL_SETTINGS, TODO, TODO, EDIT_TASK, EDIT_TASK, TASK_ACTIONS, TASK_ACTIONS, CALCULATOR,
+        CAL_SETTINGS, CAL_SETTINGS, CAL_SETTINGS, TODO, TODO, TODO, EDIT_TASK, EDIT_TASK, TASK_ACTIONS, TASK_ACTIONS, CALCULATOR,
         WORLD_CLOCK, WORLD_CLOCK, WORLD_CLOCK, WC_DETAIL, WC_DETAIL, WC_MAP, POMODORO, POMODORO, POMODORO, METRONOME, METRONOME,
         COUNTDOWN, COUNTDOWN, COUNTDOWN, COUNTDOWN, RANDOMIZER, RANDOMIZER, RANDOMIZER, DATE_CALC, DATE_CALC, DATE_CALC,
         ENGINEERING, ENGINEERING, ENGINEERING, ENGINEERING, ENGINEERING, EVENT_COUNTER, EVENT_COUNTER, EVENT_COUNTER,
@@ -174,6 +174,8 @@ static bool page(int i)
         app.task_count = 1;
         app.tasks[0] = (struct task){ .done = true, .text = "7" };
         app.save_failed = app.screen == TODO && state;
+        app.load_failed = state == 1;
+        app.task_index = state == 2; /* the task, then New Task */
         if (app.screen == EDIT_TASK && state) strcpy(app.draft, "7");
         if (app.screen == TASK_ACTIONS && state) app.confirm = CONFIRM_DELETE;
         break;
