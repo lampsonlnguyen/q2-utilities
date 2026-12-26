@@ -89,15 +89,15 @@ void extra_init(ExtraTools *s, const char *task_path) {
     }
     FILE *f=s->counter.path[0]?fopen(s->counter.path,"rb"):NULL;
     if(f) {
-        int v[4], count=0;
-        for(;count<4 && fscanf(f,"%d",&v[count])==1;count++)
+        int v[4], count=0, got=0;
+        for(;count<4 && (got=fscanf(f,"%d",&v[count]))==1;count++)
             if(v[count]<0||v[count]>COUNTER_LIMIT)break;
         int extra;
         do {extra=fgetc(f);} while(extra==' ' || extra=='\t' || extra=='\r' || extra=='\n');
         s->counter.load_failed=ferror(f)!=0;
         fclose(f);
         if(count==4 && extra==EOF)memcpy(s->counter.values,v,sizeof v);
-        else if(count || extra!=EOF)s->counter.load_failed=true; /* not empty, so there is something the next press must not write over */
+        else if(count || got==1 || extra!=EOF)s->counter.load_failed=true; /* not empty, so there is something the next press must not write over */
     } else if(s->counter.path[0]) s->counter.load_failed=errno!=ENOENT;
 }
 void extra_enter(ExtraTools *s, ToolKind kind, int64_t now) {
