@@ -8,6 +8,7 @@ import os
 import re
 import sys
 import tempfile
+import time
 import unittest
 from html import unescape
 from pathlib import Path
@@ -52,6 +53,17 @@ class PairingLimit(unittest.TestCase):
             return begun.status_code
         state = parse_qs(urlparse(begun.location).query)["state"][0]
         return self.client.get("/callback", base_url=helper.BASE, query_string=dict(answer, state=state)).status_code
+
+    def test_a_code_cannot_be_guessed_and_lasts_ten_minutes(self):
+        """Whoever opens the link gives their calendar to the Q2 that shows it, and nothing limits how many codes are tried."""
+        made = [self.pair() for _ in range(100)]
+        for pairing in made:
+            self.assertRegex(pairing["code"], r"\A[\w-]{12,}\Z")     # 72 bits
+            self.assertRegex(pairing["device"], r"\A[\w-]{43}\Z")    # 256 bits, as the Q2 expects
+            self.assertTrue(0 < helper.pairs[pairing["code"]]["expires"] - time.time() <= 600)
+        self.assertEqual(len({pairing[key] for pairing in made for key in ("code", "device")}), 200)
+        for key in ("code", "device"):
+            self.assertGreater(min(len({pairing[key][at] for pairing in made}) for at in range(12)), 20)  # no part is always the same
 
     def test_google_is_asked_a_few_times_for_one_pairing(self):
         refuses, accepts = mock.Mock(status_code=400), mock.Mock(status_code=200)
