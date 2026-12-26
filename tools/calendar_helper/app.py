@@ -254,7 +254,7 @@ def status():
     abort(401)
 
 def calendar_events():
-    """Fetch one page at a time for both the JSON and Q2 consumers."""
+    """Fetch one page at a time."""
     import datetime as dt
     device = credential()
     with lock:
@@ -299,10 +299,6 @@ def calendar_events():
             return
         params["pageToken"] = token
     abort(413)
-
-@app.get("/events")
-def events():
-    return jsonify(events=list(calendar_events()))
 
 NATIVE_LIMIT = 1024 * 1024
 
