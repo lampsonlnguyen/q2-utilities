@@ -6,6 +6,8 @@ Google limited-input OAuth does not support Calendar scopes. Use a browser-based
 
 If the helper rejects an expired or revoked refresh grant, the Q2 shows **Not Connected**. With the helper online, choose **Connect Google Calendar** to authorize again: it removes the old pairing first. If it shows **Unavailable**, try it again. For a temporary sync error, try **Sync Now** again.
 
+The same happens if the token in the helper's database is damaged. Nobody can read such a token, so the helper cannot have Google revoke it: remove the app's access in your Google Account before you connect again.
+
 References: https://developers.google.com/identity/protocols/oauth2/web-server and https://developers.google.com/identity/protocols/oauth2/limited-input-device
 
 ## Running the helper

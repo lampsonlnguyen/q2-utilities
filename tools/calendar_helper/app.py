@@ -59,8 +59,11 @@ def seal(db, device):
 def unseal(device, stored):
     if not stored.startswith("v1."):
         return stored       # saved before tokens were encrypted
-    data = bytes.fromhex(stored[3:])
-    return scramble(device, data[:16], data[16:]).decode()
+    try:
+        data = bytes.fromhex(stored[3:])
+        return scramble(device, data[:16], data[16:]).decode()
+    except ValueError:
+        return None         # damaged: this Q2 has to connect again
 
 def session_get(device):
     with database() as db:
