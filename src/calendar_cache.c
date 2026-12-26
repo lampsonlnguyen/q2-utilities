@@ -1,5 +1,6 @@
 /* SPDX-License-Identifier: GPL-3.0-only */
 #include "calendar_cache.h"
+#include "card_settle.h"
 #include <glob.h>
 #include <stdio.h>
 #include <stdlib.h>
@@ -51,7 +52,7 @@ int calendar_cache_write(const char *path, const char *body)
     int ok=fwrite(body,1,len,f)==len;
     if(fflush(f) || fsync(fd)) ok=0;
     if(fclose(f)) ok=0;
-    if(ok && rename(tmp,path)==0) return 1;
+    if(ok && rename(tmp,path)==0) { card_settle(path); return 1; }
     unlink(tmp);
     return 0;
 }
@@ -59,7 +60,9 @@ int calendar_cache_write(const char *path, const char *body)
 int calendar_cache_clear(const char *path)
 {
     int ok=unlink(path)==0 || access(path,F_OK)!=0;
-    return remove_leftovers(path) && ok;
+    ok=remove_leftovers(path) && ok;
+    card_settle(path); /* until then, a power cut brings the events back */
+    return ok;
 }
 
 char *calendar_cache_read(const char *path)

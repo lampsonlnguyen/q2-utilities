@@ -1,5 +1,6 @@
 /* SPDX-License-Identifier: GPL-3.0-only */
 #include "currency_fetch.h"
+#include "card_settle.h"
 #include <curl/curl.h>
 #include <pthread.h>
 #include <stdio.h>
@@ -81,7 +82,7 @@ static void *work(void *unused)
     }
     free(r.text);
     FILE *f = *report ? fopen(log_path, "w") : NULL;
-    if (f) { fputs(report, f); fclose(f); }
+    if (f) { fputs(report, f); fclose(f); card_settle(log_path); }
     outcome = end;
     __atomic_store_n(&finished, 1, __ATOMIC_RELEASE);
     return NULL;

@@ -13,7 +13,25 @@
 #define ROOT "build/host/currency"
 static char reply[65536];
 static int no_sync; /* the card refuses what was written */
-int fsync(int fd) { (void)fd; return no_sync ? errno = EIO, -1 : 0; }
+static char synced[2][400] = { "/", "/" }; /* what was written out to the card last, and before that, by the names that they had then */
+int fsync(int fd)
+{
+    char link[32];
+    memcpy(synced[1], synced[0], sizeof *synced);
+    snprintf(link, sizeof link, "/proc/self/fd/%d", fd);
+    ssize_t n = readlink(link, synced[0], sizeof *synced - 1);
+    synced[0][n > 0 ? n : 0] = 0;
+    return no_sync ? errno = EIO, -1 : 0;
+}
+/* The new file was renamed, then written out under its own name, then its folder: before that, FAT has the old one for half
+ * a minute, and a power cut brings it back or leaves a name without a file. */
+static bool settled(const char *file, const char *folder)
+{
+    bool ok = !strcmp(strrchr(synced[1], '/') + 1, file) && !strcmp(strrchr(synced[0], '/') + 1, folder);
+    if (!ok) fprintf(stderr, "written out last: %s, %s\n", synced[1], synced[0]);
+    synced[0][1] = synced[1][1] = 0;
+    return ok;
+}
 static double made_up(int i) { return i ? .5 + i * 3.25 : 1; }
 
 static const char *er_api(int count, const char *last)
@@ -141,7 +159,7 @@ static void check_files(void)
     rates.rate[3] = 1875837.759419;
     rates.rate[4] = 0;
     assert(!currency_load(ROOT "/none", &in) && !currency_save(ROOT "/no/folder", &rates));
-    assert(currency_save(ROOT "/rates", &rates) && access(ROOT "/rates.new", F_OK) && currency_load(ROOT "/rates", &in));
+    assert(currency_save(ROOT "/rates", &rates) && settled("rates", "currency") && access(ROOT "/rates.new", F_OK) && currency_load(ROOT "/rates", &in));
     assert(in.published == rates.published && in.fetched == rates.fetched && in.source == rates.source);
     for (int i = 0; i < currency_count(); ++i) assert(fabs(in.rate[i] - rates.rate[i]) <= rates.rate[i] * 1e-9);
     for (int bad = 5; bad < currency_count(); ++bad) { /* one damaged line: every other rate is still there */
@@ -171,7 +189,7 @@ static void check_files(void)
         }
     assert(!currency_load(ROOT "/rates", &in));
     assert(!currency_pair_load(ROOT "/pair", &from, &to) && from == 7);
-    assert(currency_pair_save(ROOT "/pair", 5, 0) && currency_pair_load(ROOT "/pair", &from, &to) && from == 5 && to == 0);
+    assert(currency_pair_save(ROOT "/pair", 5, 0) && settled("pair", "currency") && currency_pair_load(ROOT "/pair", &from, &to) && from == 5 && to == 0);
     for (no_sync = 0; no_sync < 2; ++no_sync) { /* a full card, one that refuses: the pair before stays, and nothing half-written */
         if (!no_sync) assert(!symlink("/dev/full", ROOT "/pair.new"));
         assert(!currency_pair_save(ROOT "/pair", 1, 2) && access(ROOT "/pair.new", F_OK));

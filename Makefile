@@ -419,3 +419,5 @@ build/host/test_currency_fetch: tests/test_currency_fetch.c src/currency_fetch.c
 	mkdir -p $(@D)
 	$(CC) $(CFLAGS) -std=gnu11 -Isrc -o $@ tests/test_currency_fetch.c src/currency.c -lpthread
 build/q2/currency_fetch.o: src/currency_fetch.h src/currency.h
+build/q2/currency.o build/q2/currency_fetch.o build/q2/calendar_cache.o build/q2/weather_browse.o build/q2/browse.o: src/card_settle.h
+build/host/test_currency build/host/test_currency_fetch build/host/test_calendar_cache build/host/test_weather_worker build/host/test_ringtone_save: src/card_settle.h

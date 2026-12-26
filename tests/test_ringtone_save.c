@@ -7,6 +7,7 @@
 #include <assert.h>
 #include <dirent.h>
 #include <errno.h>
+#include <fcntl.h>
 #include <limits.h>
 #include <poll.h>
 #include <signal.h>
@@ -66,9 +67,15 @@ static bool flushed_file(ino_t file, ino_t now)
         }
     return false;
 }
+static char written[4096]; /* what was written out to the card, renamed and removed, in turn */
+static void note(const char *what) { size_t n = strlen(written); snprintf(written + n, sizeof written - n, "%s", what); }
 int card_fsync(int fd)
 {
     struct stat st;
+    char link[32], path[PATH_MAX] = "";
+    snprintf(link, sizeof link, "/proc/self/fd/%d", fd);
+    assert(readlink(link, path, sizeof path - 1) > 0);
+    note(strrchr(path, '/'));
     assert(!fstat(fd, &st) && (flushed_file(st.st_ino, st.st_ino) || flushed_file(0, st.st_ino)));
     return fails(false) || (stuck && !strcmp(stuck, "fsync")) ? (errno = EIO, -1) : fsync(fd);
 }
@@ -84,14 +91,19 @@ static int card_rename(const char *from, const char *to)
     }
     char source[PATH_MAX + 64];
     snprintf(source, sizeof source, "%s", at(from));
+    note(" renamed");
     return rename(source, at(to));
 }
 static int card_unlink(const char *path)
 {
     struct stat st;
     if (!stat(at(path), &st)) flushed_file(st.st_ino, 0);
-    return fails(false) ? -1 : unlink(at(path));
+    if (fails(false)) return -1;
+    int gone = unlink(at(path));
+    if (!gone) note(" removed");
+    return gone;
 }
+static int card_open(const char *path, int how) { return open(at(path), how); }
 static int card_access(const char *path, int mode) { return access(at(path), mode); }
 static int card_stat(const char *path, struct stat *st) { return stat(at(path), st); }
 static char *card_realpath(const char *path, char *out)
@@ -135,6 +147,7 @@ static int fake_ffmpeg(const char *path, char *const args[])
 }
 
 #define fopen card_fopen
+#define open card_open
 #define rename card_rename
 #define fsync card_fsync
 #define unlink card_unlink
@@ -144,6 +157,7 @@ static int fake_ffmpeg(const char *path, char *const args[])
 #define execv fake_ffmpeg
 #include "../src/browse.c"
 #undef fopen
+#undef open
 #undef rename
 #undef fsync
 #undef unlink
@@ -151,6 +165,7 @@ static int fake_ffmpeg(const char *path, char *const args[])
 #undef stat
 #undef realpath
 
+#define ALL_OUT "/alarm.mp3/.utilities/alarm-song/.utilities/alarm-offset/.utilities"
 #define ONE "/mnt/mmc/Music/one.mp3"
 #define TWO "/mnt/mmc/Music/two.mp3"
 
@@ -184,6 +199,7 @@ static bool save(const char *song, int start, int length)
     app.clip_start = start;
     app.clip_length = length;
     app.clip_duration = 200;
+    *written = 0;
     return ringtone_apply(&app, true);
 }
 /* The alarm that plays, the song the menu names and the start the editor opens at agree, and
@@ -335,6 +351,8 @@ int main(void)
         full = stuck = NULL;
     }
     assert(save(ONE, 3, 10) && !app.clip_error[0]);
+    /* Until each file is written out after it was renamed, and their folder, FAT has the old ones for half a minute. */
+    assert(strstr(written, " renamed/alarm.m3u/.utilities renamed") && !strcmp(strrchr(written, ' '), " renamed" ALL_OUT));
     saved(ONE, 3, 10);
 
     /* A song with damaged times: the ringtone, MP3 or WAV, still ends after the chosen 10 seconds. */
@@ -407,6 +425,7 @@ int main(void)
     mp3_encoder = "libmp3lame";
     full = NULL;
     assert(save(TWO, 40, 25) && access(at(OLD_CLIP), F_OK));
+    assert(strstr(written, " renamed removed" ALL_OUT) && !strcmp(strstr(written, ALL_OUT), ALL_OUT)); /* the old format too, for good */
     saved(TWO, 40, 25);
     check_steps();
     check_closing();
@@ -418,6 +437,8 @@ int main(void)
     app.clip_start = 0;
     app.clip_length = 5;
     assert(ringtone_apply(&app, false));
+    *written = 0;
+    assert(ringtone_apply(&app, false) && !strncmp(written, " removed/.utilities renamed", 27)); /* the one before is gone for good */
     assert(!unlink(at(PREVIEW)) && !unlink(at("/mnt/mmc/.utilities/preview.m3u")));
     saved(TWO, 40, 25);
     for (int i = 0; i < 2; ++i) {
@@ -427,6 +448,13 @@ int main(void)
         assert(!unlink(at(PREVIEW)));
         saved(TWO, 40, 25);
     }
+
+    /* Clear Ringtone, for good. */
+    int menu[2];
+    assert(!socketpair(AF_UNIX, SOCK_STREAM, 0, menu) && write(menu[0], "Q2SPOT/1\n7\tclearnow\n", 20) == 20 && !shutdown(menu[0], SHUT_WR));
+    *written = 0;
+    reply(menu[1]);
+    assert(!ringtone_saved() && !strcmp(written, " removed removed removed/.utilities"));
 
     snprintf(command, sizeof command, "rm -rf '%s'", root);
     assert(!system(command));
