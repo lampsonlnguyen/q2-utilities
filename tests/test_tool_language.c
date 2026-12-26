@@ -141,7 +141,7 @@ static bool page(int i)
 {
     static const enum screen screens[] = {
         STOPWATCH, STOPWATCH, STOPWATCH, CALENDAR, CAL_AGENDA, CAL_SETTINGS, CAL_SETTINGS, CAL_SETTINGS, CAL_SETTINGS,
-        CAL_SETTINGS, CAL_SETTINGS, CAL_SETTINGS, TODO, TODO, EDIT_TASK, EDIT_TASK, TASK_ACTIONS, TASK_ACTIONS, CALCULATOR,
+        CAL_SETTINGS, CAL_SETTINGS, CAL_SETTINGS, TODO, TODO, TODO, EDIT_TASK, EDIT_TASK, TASK_ACTIONS, TASK_ACTIONS, CALCULATOR,
         WORLD_CLOCK, WORLD_CLOCK, WORLD_CLOCK, WC_DETAIL, WC_DETAIL, WC_MAP, POMODORO, POMODORO, POMODORO, METRONOME, METRONOME,
         COUNTDOWN, COUNTDOWN, COUNTDOWN, COUNTDOWN, RANDOMIZER, RANDOMIZER, RANDOMIZER, DATE_CALC, DATE_CALC, DATE_CALC,
         ENGINEERING, ENGINEERING, ENGINEERING, ENGINEERING, ENGINEERING, EVENT_COUNTER, EVENT_COUNTER, EVENT_COUNTER,
@@ -174,6 +174,8 @@ static bool page(int i)
         app.task_count = 1;
         app.tasks[0] = (struct task){ .done = true, .text = "7" };
         app.save_failed = app.screen == TODO && state;
+        app.load_failed = state == 1;
+        app.task_index = state == 2; /* the task, then New Task */
         if (app.screen == EDIT_TASK && state) strcpy(app.draft, "7");
         if (app.screen == TASK_ACTIONS && state) app.confirm = CONFIRM_DELETE;
         break;
@@ -273,6 +275,23 @@ static void check_places(void)
                 assert(!"the text has its place");
             }
         }
+        /* The longest titles are not cut: one text of the language, or put together and then drawn in the app's own face. */
+        for (int look = 0; look < 6; ++look) {
+            enum screen list = look % 2 ? TODO : WORLD_CLOCK;
+            const char *name = q2l_text(titles[list]), *notice = q2l_text("Not Loaded");
+            char theme[32], one[128], two[258];
+            snprintf(theme, sizeof theme, "[IPOD]\nTHEME=%d\n", look / 2);
+            app_theme(theme, "", NULL, 12);
+            app = (struct app){ .screen = list, .load_failed = true, .wc_load_failed = true };
+            snprintf(one, sizeof one, "%s · %s", name, notice);
+            snprintf(two, sizeof two, "%s" DOT "%s\n%s" DOT "%s", name, notice, name, notice);
+            draw();
+            bool whole = line_said(two);
+            for (int k = 0; k < heard_count; ++k) whole |= !strcmp(heard[k].text, one);
+            if (!whole) fprintf(stderr, "%s, look %d: %s\n", e->d_name, look / 2, one);
+            assert(whole);
+        }
+        app_theme("", "", NULL, 12);
     }
     closedir(folder);
     assert(languages > 1);

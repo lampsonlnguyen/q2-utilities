@@ -28,7 +28,7 @@ static const struct tm today = { .tm_year = 124, .tm_mon = 1, .tm_mday = 29, .tm
 
 static const struct { enum screen screen; const char *name; int states; bool more; } tools[] = { /* more: see set_page() */
     { HOME, "Menu", 1 }, { STOPWATCH, "Stopwatch", 3, true }, { CALENDAR, "Calendar", 1 }, { CAL_AGENDA, "Calendar events", 2 },
-    { CAL_SETTINGS, "Calendar settings", 7 }, { TODO, "To-Do List", 2, true }, { EDIT_TASK, "Task keyboard", 2 },
+    { CAL_SETTINGS, "Calendar settings", 7 }, { TODO, "To-Do List", 3, true }, { EDIT_TASK, "Task keyboard", 2 },
     { TASK_ACTIONS, "Task", 2, true }, { CALCULATOR, "Calculator", 2 }, { WORLD_CLOCK, "World Clock", 3 },
     { WC_DETAIL, "World Clock city", 2 }, { WC_MAP, "World Clock map", 2 }, { POMODORO, "Pomodoro", 3, true },
     { METRONOME, "Metronome", 2 }, { COUNTDOWN, "Timer", 4, true }, { RANDOMIZER, "Random Generator", RANDOM_KINDS, true },
@@ -70,6 +70,8 @@ static void set_page(enum screen screen, int state, bool more)
     app.tasks[0] = (struct task){ .done = !state, .text = "Buy milk" };
     if (more) snprintf(app.tasks[0].text, sizeof app.tasks[0].text, "%s", "Take the long way home past the river, the old mill and the market, and buy bread");
     app.save_failed = state;
+    app.load_failed = state == 1;
+    app.task_index = state == 2; /* the task, then New Task */
     if (state) strcpy(app.draft, "Buy milk");
     app.wc_count = 2;
     app.wc_saved[0] = city("Los Angeles");

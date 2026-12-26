@@ -889,7 +889,7 @@ static void save_draft(struct app *app)
     memcpy(task->text, start, (size_t)(app->draft + length - start));
     app->save_failed = !save_tasks(app);
     if (app->save_failed)
-        --app->task_count;
+        app->task_index = --app->task_count; /* New Task, where the list says so */
     else {
         list_open(app, TODO, app->task_count - 1);
     }
@@ -1005,6 +1005,7 @@ static void activate(struct app *app, int code, int64_t now, const struct tm *to
         }
         break;
     case WORLD_CLOCK:
+        app->wc_save_failed = false; /* it was about the last change */
         if (code == app->wc_count) {
             /* Add Time Zone: the map on the city the list was on
              * (wc_selected tracks the focused city; LAX at first). */
@@ -1021,10 +1022,10 @@ static void activate(struct app *app, int code, int64_t now, const struct tm *to
     case WC_MAP:
         break;
     case TODO:
+        app->save_failed = false; /* it was about the row opened before */
         if (code == app->task_count) {
             app->draft[0] = '\0';
             t9_reset(app);
-            app->save_failed = false;
             screen(app, EDIT_TASK);
             app->focus = T9_ABC; /* the wheel starts on abc, as Q2's T9 */
         } else {
@@ -3087,8 +3088,13 @@ void app_draw(struct app *app, uint32_t *pixels, unsigned stride, int64_t now, t
     fill(pixels, stride, 0, 0, WIDTH, HEIGHT, LOOK.page);
     fill(pixels, stride, 0, 0, WIDTH, LOOK.bar_h, LOOK.bar);
     fill(pixels, stride, 0, LOOK.bar_h - 1, WIDTH, 1, LOOK.bar_line);
+    /* What failed is in the title, always in sight: rows scroll, and 32 tasks leave no New Task to say it beside. */
+    const char *notice = app->screen == WORLD_CLOCK && app->wc_save_failed ? "Not Saved" :
+                         (app->screen == WORLD_CLOCK && app->wc_load_failed) || (app->screen == TODO && app->load_failed) ? "Not Loaded" : NULL;
     char title[120];
-    if (app->screen == CALENDAR)
+    if (notice)
+        snprintf(title, sizeof title, "%s" DOT "%s", T(titles[app->screen]), T(notice));
+    else if (app->screen == CALENDAR)
         snprintf(title, sizeof title, "%s", month_title(app->month, app->year));
     else if(app->screen==CAL_AGENDA)
         {
@@ -3099,7 +3105,7 @@ void app_draw(struct app *app, uint32_t *pixels, unsigned stride, int64_t now, t
         snprintf(title, sizeof title, "%s", WC_CITIES[app->wc_selected].name);
     else
         snprintf(title, sizeof title, "%s", titles[app->screen]);
-    label(pixels, stride, TITLE, CENTRE, 60, 0, WIDTH - 120, LOOK.bar_h, title, LOOK.ink);
+    label(pixels, stride, TITLE, CENTRE, 18, 0, WIDTH - 36, LOOK.bar_h, title, LOOK.ink);
     char value[160];
     if(app->screen==RINGTONE) { draw_clip(app,pixels,stride); return; }
     if(app->screen==COUNTDOWN) { draw_timer(app,pixels,stride,&layout,now); return; }
@@ -3128,9 +3134,10 @@ void app_draw(struct app *app, uint32_t *pixels, unsigned stride, int64_t now, t
         for (int i = 0; i < layout.count; ++i) {
             const struct button *item = &layout.items[i];
             bool task = item->code < app->task_count;
+            const char *state = app->save_failed && item->code == app->task_index ? "Not Saved" :
+                                task && app->tasks[item->code].done ? "Done" : "";
             verbatim = task;
-            draw_row(pixels, stride, item, item->code == app->focus, NULL,
-                     task ? app->tasks[item->code].done ? T("Done") : "" : app->save_failed ? "Not Saved" : "", true);
+            draw_row(pixels, stride, item, item->code == app->focus, NULL, task && *state ? T(state) : state, true);
             verbatim = false;
         }
         return;
@@ -3188,8 +3195,7 @@ void app_draw(struct app *app, uint32_t *pixels, unsigned stride, int64_t now, t
     case WORLD_CLOCK:
         for (int i = 0; i < layout.count; ++i) {
             if (layout.items[i].code == app->wc_count)
-                draw_row(pixels, stride, &layout.items[i], app->focus == app->wc_count, NULL,
-                         app->wc_save_failed ? "Not Saved" : app->wc_load_failed ? "Not Loaded" : "", true);
+                draw_row(pixels, stride, &layout.items[i], app->focus == app->wc_count, NULL, "", true);
             else
                 draw_world_clock_row(app, pixels, stride, &layout.items[i], utc, today);
         }

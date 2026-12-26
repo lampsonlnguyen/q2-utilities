@@ -522,6 +522,13 @@ static void check_rows(void)
     }
 }
 
+/* The title says this too, wherever the list is and whatever its rows say. */
+static bool titled(const char *title, const char *state)
+{
+    char both[128];
+    sprintf(both, "%s" DOT "%s\n%s" DOT "%s", title, state, title, state); /* put together, then drawn */
+    return shows(both) && hides(state);
+}
 /* A city can be taken off the list, after a question, and one that cannot be taken off the card stays. */
 static void check_remove(void)
 {
@@ -554,10 +561,20 @@ static void check_remove(void)
     list_open(&app, WORLD_CLOCK, 5);
     does(CENTRE_PRESS); does(CENTRE_PRESS); does(DOWN); does(CENTRE_PRESS);
     assert(app.screen == WORLD_CLOCK && app.wc_count == 61 && app.focus == 5 && app.wc_save_failed && !memcmp(left, app.wc_saved, 61 * sizeof *left));
+    assert(titled("World Clock", "Not Saved"));
+    does(DOWN); does(CENTRE_PRESS); does(RETURN_PRESS); /* only another city looked at */
+    assert(app.screen == WORLD_CLOCK && app.focus == 6 && shows("World Clock"));
     app_theme("", "", NULL, 12);
 }
 
-/* Cities and counters that could not be read, here links to themselves, are not shown as if there were none. */
+/* This row says this, and no other does. */
+static bool only(const char *state, const char *row)
+{
+    char both[64];
+    sprintf(both, "%s\n%s", state, row);
+    return shows(both) && !strstr(strstr(spoken, state) + 1, state);
+}
+/* Cities, counters and tasks that could not be read, here links to themselves, are not shown as if there were none. */
 static void check_unread(void)
 {
     open_tool(WORLD_CLOCK);
@@ -567,15 +584,68 @@ static void check_unread(void)
     assert(!system("mkdir -p build/host/unread && cd build/host/unread && ln -sfn tasks.tsv.clocks tasks.tsv.clocks && ln -sfn counters.tsv counters.tsv"));
     app_init(&app, "build/host/unread/tasks.tsv");
     app.screen = WORLD_CLOCK;
-    assert(shows("Not Loaded"));
+    assert(titled("World Clock", "Not Loaded"));
     typed_read(&app, (char[]){ "TYO\n" });
     assert(app.screen == WORLD_CLOCK); /* where it says so, not on the map that was left */
     does(CENTRE_PRESS); does(CENTRE_PRESS); /* the map, and its city */
-    assert(shows("Not Saved") && hides("Not Loaded"));
+    assert(titled("World Clock", "Not Saved"));
     app_open_tool(&app, EVENT_COUNTER);
     assert(shows("Not Loaded"));
     does(CENTRE_PRESS);
     assert(app.extra.counter.values[0] == 1 && shows("Not Saved") && hides("Not Loaded"));
+
+    open_tool(TODO);
+    assert(shows("New Task") && shows("To-Do List"));
+    assert(!system("ln -sfn tasks.tsv build/host/unread/tasks.tsv"));
+    app_init(&app, "build/host/unread/tasks.tsv");
+    app.screen = TODO;
+    for (int i = 0; i < TASK_LIMIT; ++i) sprintf(app.tasks[i].text, "Task %d", i);
+    for (int count = 0; count <= TASK_LIMIT; count += TASK_LIMIT / 2) /* none could be read, or a part */
+        for (int row = 0; row <= count; row += TASK_LIMIT / 2) {
+            app.task_count = count;
+            list_open(&app, TODO, row);
+            assert(titled("To-Do List", "Not Loaded"));
+        }
+    does(CENTRE_PRESS);
+    assert(app.screen == TASK_ACTIONS && shows("Task")); /* a title of its own */
+    does(CENTRE_PRESS); /* Mark Complete */
+    assert(app.screen == TODO && only("Not Saved", "Task 31") && titled("To-Do List", "Not Loaded"));
+}
+
+/* A change to a task that the card refuses: its own row says so, as New Task can be far below or, with 32 tasks, not there. */
+static void check_refused(void)
+{
+    static const int counts[] = { 3, 10, TASK_LIMIT };
+    for (int k = 0; k < 3; ++k)
+        for (int act = 0; act < 2; ++act) { /* Mark Open, Delete */
+            int count = counts[k];
+            open_tool(TODO);
+            for (int i = 0; i < count; ++i) sprintf(app.tasks[i].text, "Task %d", i);
+            app.task_count = count;
+            app.tasks[1].done = true;
+            list_open(&app, TODO, 1);
+            assert(shows("Done\nTask 1") && hides("Not Saved") && hides("New Task") == !!k);
+            does(CENTRE_PRESS);
+            if (act) { does(DOWN); does(CENTRE_PRESS); does(DOWN); }
+            does(CENTRE_PRESS);
+            assert(app.screen == TODO && app.task_count == count && app.tasks[1].done && only("Not Saved", "Task 1"));
+            /* It is about the last change: not about a task that is only looked at. */
+            does(DOWN); does(CENTRE_PRESS);
+            assert(app.screen == TASK_ACTIONS && app.task_index == 2);
+            does(RETURN_PRESS);
+            assert(app.screen == TODO && app.focus == 2 && hides("Not Saved") && shows("Done\nTask 1"));
+        }
+    /* A new one: on the keypad and, when that is left, beside New Task. */
+    open_tool(TODO);
+    strcpy(app.tasks[app.task_count++].text, "Task 0");
+    list_open(&app, TODO, 1);
+    does(CENTRE_PRESS);
+    strcpy(app.draft, "Milk");
+    app.focus = T9_DONE;
+    does(CENTRE_PRESS);
+    assert(app.screen == EDIT_TASK && shows("Not Saved"));
+    does(RETURN_PRESS);
+    assert(app.screen == TODO && app.focus == 1 && only("Not Saved", "New Task"));
 }
 
 /* With 64 cities the list is full. It says that the next one is not kept, and Add Time Zone finds it again on the map. */
@@ -590,10 +660,13 @@ static void check_full(void)
         app.wc_map = picks[i];
         does(CENTRE_PRESS);
         assert(app.screen == WORLD_CLOCK && app.wc_count == 64 && app.focus == picks[i]);
-        assert(app.wc_save_failed == (i == 2) && (i < 2 || shows("Not Saved")));
+        assert(app.wc_save_failed == (i == 2) && (i < 2 || titled("World Clock", "Not Saved")));
     }
     does(CENTRE_PRESS);
     assert(app.screen == WC_MAP && app.wc_map == 64);
+    app.wc_map = 5;
+    does(CENTRE_PRESS);
+    assert(app.screen == WORLD_CLOCK && app.focus == 5 && shows("World Clock")); /* that one is on the list */
     app_init(&app, "build/host/full/tasks.tsv");
     assert(app.wc_count == 64 && app.wc_saved[63] == WC_MAP_ORDER[63]);
 }
@@ -1569,6 +1642,7 @@ int main(void)
     check_rows();
     check_add_zone();
     check_unread();
+    check_refused();
     check_full();
     check_calendar();
     check_calendar_steps();
