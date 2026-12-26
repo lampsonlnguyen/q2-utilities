@@ -3,6 +3,7 @@
 #define _GNU_SOURCE
 #endif
 #include "browse.h"
+#include "card_settle.h"
 #include "weather_proxy.h"
 #include "q2_lang.h"
 #define Q2_APP_ID "utilities"
@@ -144,7 +145,7 @@ static bool put(const char *path,const char *value)
 {
     char temp[PATH_SIZE];
     if(!stage(path,value,temp)) return false;
-    if(!rename(temp,path)) return true;
+    if(!rename(temp,path)) { card_settle(path); return true; }
     unlink(temp);
     return false;
 }
@@ -398,6 +399,9 @@ bool ringtone_apply(struct app *app,bool save)
     if(!valid_path(app->clip_path,false)||app->clip_start<0||app->clip_length<5||
        app->clip_length>30||app->clip_start>app->clip_duration-app->clip_length) return false;
     if(!save) {
+        /* The last preview goes first: renaming over it would mean waiting until all of the new one is on the card. */
+        unlink(PREVIEW);
+        card_settle(PREVIEW);
         if(!make_clip(app->clip_path,app->clip_start,app->clip_length,PREVIEW,NULL,app->clip_error,sizeof app->clip_error)) return false;
         if(play_path(PREVIEW,PREVIEW_QUEUE)) return true;
         snprintf(app->clip_error,sizeof app->clip_error,"Cannot request playback");
@@ -425,6 +429,7 @@ bool ringtone_apply(struct app *app,bool save)
     if(rename(offset,OFFSET)) { unlink(offset); unlink(OFFSET); }
     unlink(other);
     unlink(ERROR_LOG);
+    card_settle(clip); card_settle(SONG_FILE); card_settle(OFFSET);
     return true;
 }
 bool alarm_play(void)
@@ -607,6 +612,7 @@ static void reply(int fd)
         if(saved) row(out,"action","clearnow",q2l_text("Clear Ringtone"),"","");
     } else if(!strcmp(op,"clearnow")) {
         unlink(SONG_FILE); unlink(CLIP); unlink(OLD_CLIP); unlink(OFFSET);
+        card_settle(CLIP);
         header(out,id,q2l_text(ringtone_saved()?"That did not work":"Cleared"),"");
     } else if(!strcmp(op,"folder")) {
         char *arg=request+9;

@@ -5,6 +5,7 @@
 #include <stdarg.h>
 #include <stdio.h>
 #include <string.h>
+#include <sys/stat.h>
 #include <unistd.h>
 #undef curl_easy_setopt
 #undef curl_easy_getinfo
@@ -41,6 +42,18 @@ CURLcode curl_easy_setopt(CURL *c, CURLoption option, ...)
     else if (option == CURLOPT_XFERINFOFUNCTION) q.progress = va_arg(a, int (*)(void *, curl_off_t, curl_off_t, curl_off_t, curl_off_t));
     va_end(a);
     return CURLE_OK;
+}
+static char synced[2][400]; /* what was written out to the card last, and before that, by the names that they had then */
+int fsync(int fd)
+{
+    char link[32];
+    memcpy(synced[1], synced[0], sizeof *synced);
+    snprintf(link, sizeof link, "/proc/self/fd/%d", fd);
+    ssize_t n = readlink(link, synced[0], sizeof *synced - 1);
+    synced[0][n > 0 ? n : 0] = 0;
+    struct stat st;
+    assert(!fstat(fd, &st) && (S_ISDIR(st.st_mode) || st.st_size)); /* not before it is written */
+    return 0;
 }
 static long status;
 static bool put(const char *text)
@@ -116,7 +129,8 @@ int main(void)
     for (int i = 0; i < 3; ++i) {
         assert(fetch(fails[i], ANSWERS) == CURRENCY_FETCH_DONE && asked == 2 && got.source == 1 && got.rate[1] == 2 && !access(LOG, F_OK));
         for (int j = 0; j < 3; ++j)
-            assert(fetch(fails[i], fails[j]) == CURRENCY_FETCH_FAILED && asked == 2 && !got.fetched && access(CACHE, F_OK) && !access(LOG, F_OK));
+            assert(fetch(fails[i], fails[j]) == CURRENCY_FETCH_FAILED && asked == 2 && !got.fetched && access(CACHE, F_OK) && !access(LOG, F_OK) &&
+                   !strcmp(strrchr(synced[1], '/'), "/fetched-currency-error.txt") && !strcmp(strrchr(synced[0], '/'), "/host")); /* the report before it is gone */
     }
     /* Leaving does not wait for a server that says nothing, nor ask the other one. */
     first = HANGS;

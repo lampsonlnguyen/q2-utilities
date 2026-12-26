@@ -1,5 +1,6 @@
 /* SPDX-License-Identifier: MIT */
 #include "art.h"
+#include "card_settle.h"
 #include "http.h"
 #include "weather.h"
 #include "q2_lang.h"
@@ -204,6 +205,7 @@ static void migrate_weather(void) {
             unlink(R(temp[i]));
             return;
         }
+        card_settle(R(dest[i])); /* until then, a power cut leaves it empty, and what is there is not imported again */
     }
     FILE *f = fopen(R(marker), "wb");
     if (f) fclose(f);
@@ -472,7 +474,10 @@ static int save_units(int unit) {
     if (!f) return 0;
     int ok = fputc(unit ? '1' : '0', f) != EOF && !fflush(f) && !fsync(fileno(f));
     if (fclose(f)) ok = 0;
-    if (ok && !rename(R(UNITS_TEMP), R(UNITS_PATH))) return 1;
+    if (ok && !rename(R(UNITS_TEMP), R(UNITS_PATH))) {
+        card_settle(R(UNITS_PATH));
+        return 1;
+    }
     unlink(R(UNITS_TEMP));
     return 0;
 }
@@ -872,6 +877,7 @@ static void handle(char **args, int count, Reply *r) {
         if (unlink(R(MANUAL_HOME_PATH)) && errno != ENOENT) {
             snprintf(r->message, sizeof r->message, "%s", q2l_text("Can't change the Home City"));
         } else {
+            card_settle(R(MANUAL_HOME_PATH)); /* until then, a power cut brings it back */
             refresh();
             snprintf(r->message, sizeof r->message, "%s", q2l_text("Finding your location"));
         }

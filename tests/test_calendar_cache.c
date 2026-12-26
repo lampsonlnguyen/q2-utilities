@@ -11,6 +11,19 @@
 
 static char folder[] = "/tmp/q2-calendar-cache-XXXXXX", path[64];
 
+static char synced[2][400]; /* what was written out to the card last, and before that, by the names that they had then */
+static int syncs;
+int fsync(int fd)
+{
+    char link[32];
+    memcpy(synced[1], synced[0], sizeof *synced);
+    snprintf(link, sizeof link, "/proc/self/fd/%d", fd);
+    ssize_t n = readlink(link, synced[0], sizeof *synced - 1);
+    synced[0][n > 0 ? n : 0] = 0;
+    ++syncs;
+    return 0;
+}
+
 /* Every write makes a new file and renames it, so the file's number tells whether there was one. */
 static ino_t file(void)
 {
@@ -34,9 +47,12 @@ static int holds(const char *text)
 static void save(const char *text, int written)
 {
     ino_t before = file();
+    syncs = 0;
     assert(calendar_cache_write(path, text) == 1);
     assert(holds(text));
     assert((file() != before) == written);
+    /* The new file, then after it was renamed the same again and its folder: until then FAT has the old one for half a minute. */
+    assert(syncs == written * 3 && (!written || (!strcmp(synced[1], path) && !strcmp(synced[0], folder))));
 }
 
 int main(void)
@@ -86,7 +102,8 @@ int main(void)
     free(large);
 
     assert(calendar_cache_write(NULL, events) == 0 && calendar_cache_write(path, NULL) == 0);
-    unlink(path);
+    syncs = 0;
+    assert(calendar_cache_clear(path) == 1 && access(path, F_OK) && syncs == 1 && !strcmp(synced[0], folder)); /* gone for good */
     assert(rmdir(folder) == 0); /* and no half-written copy is left */
     assert(calendar_cache_write(path, events) == 0);
     puts("Calendar cache checks passed");

@@ -1,5 +1,6 @@
 /* SPDX-License-Identifier: GPL-3.0-only */
 #include "currency.h"
+#include "card_settle.h"
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
@@ -177,7 +178,10 @@ static bool write_close(FILE *f, bool ok, const char *temp, const char *path)
 {
     if (fflush(f) || fsync(fileno(f))) ok = false;
     if (fclose(f)) ok = false;
-    if (ok && !rename(temp, path)) return true;
+    if (ok && !rename(temp, path)) {
+        card_settle(path);
+        return true;
+    }
     unlink(temp);
     return false;
 }

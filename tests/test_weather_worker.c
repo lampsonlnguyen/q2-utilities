@@ -93,13 +93,23 @@ static const char *at(const char *path)
 }
 static FILE *card_fopen(const char *path, const char *how) { return fopen(at(path), how); }
 static int card_unlink(const char *path) { return unlink(at(path)); }
+static char written[2000]; /* what was written out to the card and renamed since the last request, in turn */
+static void wrote(const char *what) { size_t n = strlen(written); snprintf(written + n, sizeof written - n, "%s", what); }
 static int card_rename(const char *from, const char *to)
 {
     if (stuck && !strcmp(strrchr(to, '/') + 1, stuck)) return errno = EIO, -1;
+    wrote(" renamed");
     return rename(from, to);
 }
 static int no_sync; /* the card is gone when it matters */
-static int card_fsync(int fd) { return no_sync ? errno = EIO, -1 : fsync(fd); }
+static int card_fsync(int fd)
+{
+    char link[32], path[400] = "";
+    snprintf(link, sizeof link, "/proc/self/fd/%d", fd);
+    assert(readlink(link, path, sizeof path - 1) > 0);
+    wrote(strrchr(path, '/'));
+    return no_sync ? errno = EIO, -1 : fsync(fd);
+}
 static int no_thread, hold;
 static void *(*held)(void *);
 static int launch(pthread_t *t, const pthread_attr_t *a, void *(*fn)(void *), void *arg)
@@ -218,6 +228,7 @@ static const char *page(const char *op, const char *arg, const char *more)
     assert(!socketpair(AF_UNIX, SOCK_STREAM, 0, pair));
     int n = snprintf(request, sizeof request, "Q2SPOT/1\n7\t%s\t%s%s%s\n", op, arg, more ? "\t" : "", more ? more : "");
     assert(write(pair[0], request, (size_t)n) == n && !shutdown(pair[0], SHUT_WR));
+    *written = 0;
     answer(pair[1]);
     for (ssize_t got; (got = read(pair[0], out + used, sizeof out - 1 - used)) > 0;) used += (size_t)got;
     out[used] = 0;
@@ -314,6 +325,7 @@ static void check_pages(void)
 
     /* Damaged requests, also in the middle of a letter's code. */
     assert(shows(page("units", "", NULL), "\tok\t") && rt.units_f);
+    assert(!strcmp(written, "/units.tmp renamed/units/weather")); /* until the last two, FAT has the old file for half a minute */
     got = page("wx-location", "0", NULL);
     static const int highs[] = { 50, 52, 54, 55, 57, 59, 61 }, lows[] = { 32, 30, 28, 27, 25, 23, 21 };
     for (int i = 0; i < 7; ++i) {
@@ -443,7 +455,7 @@ static void check_same_name(void)
 }
 
 /* A press while an update is on its way is carried out when that one is done. */
-static void find_me(void) { assert(rt.pending && shows(page("autohome", "", NULL), "Finding your location")); }
+static void find_me(void) { assert(rt.pending && shows(page("autohome", "", NULL), "Finding your location") && !strcmp(written, "/weather")); }
 static void remove_saved(void) { assert(rt.pending && shows(page("clear", "", NULL), "Saved City removed")); }
 static void check_press_meanwhile(void)
 {
@@ -555,7 +567,9 @@ static void check_import(void)
         migrate_weather();
         no_sync = 0;
         assert(!there(HOME "/weather/state") && !there(HOME "/weather/state.tmp") && there(HOME "/weather/.migrated") == !apps[i].taken);
+        *written = 0;
         migrate_weather();
+        assert(!strcmp(written, apps[i].taken ? "/state.tmp renamed/state/weather/units.tmp renamed/units/weather" : "")); /* each before the next */
         assert(there(HOME "/weather/.migrated") && there(HOME "/weather/state") == apps[i].taken && there(path));
         assert(load_units() == apps[i].taken && manual_home_enabled() == apps[i].taken);
         if (!apps[i].taken) continue;
