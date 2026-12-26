@@ -31,7 +31,7 @@
 
 /* The vault: its credential, whether it is installed, has been stopped, and how many looks it takes until it listens. */
 static char vault[128];
-static int installed, stopped, asleep, socket_file, naps, far_end = -1, refuses;
+static int installed, stopped, asleep, socket_file, naps, far_end = -1, refuses, vault_user;
 static int vault_socket(int domain, int type, int protocol)
 {
     int pair[2];
@@ -51,7 +51,7 @@ static int vault_peer(int fd, int level, int name, void *out, socklen_t *size)
 {
     (void)fd; (void)level; (void)size;
     assert(name == SO_PEERCRED);
-    ((struct ucred *)out)->uid = 0;
+    ((struct ucred *)out)->uid = (uid_t)vault_user;
     return 0;
 }
 static ssize_t vault_recv(int fd, void *out, size_t size, int flags)
@@ -153,7 +153,7 @@ static void given(const char *credential)
 {
     snprintf(vault, sizeof vault, "%s", credential);
     installed = socket_file = 1;
-    stopped = asleep = naps = refuses = no_curl = no_thread = card_full = 0;
+    stopped = asleep = naps = refuses = vault_user = no_curl = no_thread = card_full = 0;
     status_code = events_code = pair_code = disconnect_code = 200;
     status_body = "{\"status\":\"connected\"}\n";
     events_body = NEW;
@@ -231,6 +231,30 @@ static void check_vault(void)
     given(DEVICE);
     refuses = 1; /* it listens, but gives no usable answer: asking again would not help */
     assert(does(CAL_OP_SYNC, "") == CAL_SYNC_ERROR && !naps);
+}
+/* The vault runs as root and ends when nobody uses it. Any other app can take its place in /tmp meanwhile: it is told nothing. */
+static void not_a_word(void)
+{
+    char letter;
+    assert(read(far_end, &letter, 1) == 0);
+    close(far_end);
+    far_end = -1;
+}
+static void check_false_vault(void)
+{
+    char token[128];
+    given(DEVICE);
+    vault_user = 1000;
+    assert(calendar_vault_put(DEVICE) == -1);
+    not_a_word();
+    assert(calendar_vault_get(token, sizeof token) == -1 && !*token);
+    not_a_word();
+    assert(calendar_vault_delete() == -1);
+    not_a_word();
+    assert(does(CAL_OP_SYNC, "") == CAL_SYNC_ERROR && holds_only(OLD)); /* not "Not Connected" */
+    not_a_word();
+    assert(does(CAL_OP_PAIR, "") == CAL_SYNC_ERROR && !*calendar_pairing_url());
+    not_a_word();
 }
 
 static void check_pairing(void)
@@ -443,6 +467,7 @@ int main(void)
     assert(!system("rm -rf " ROOT " && mkdir -p " ROOT));
     check_sync();
     check_vault();
+    check_false_vault();
     check_pairing();
     check_start();
     check_disconnect();
