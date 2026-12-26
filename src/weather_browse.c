@@ -869,7 +869,8 @@ static void handle(char **args, int count, Reply *r) {
         snprintf(r->message, sizeof r->message, "%s",
                  good ? q2l_text("Saved City removed") : q2l_text("Can't remove the Saved City"));
     } else if (!strcmp(op, "autohome")) {
-        if (unlink(R(MANUAL_HOME_PATH)) && errno != ENOENT) {
+        unlink(R(MANUAL_HOME_PATH));
+        if (manual_home_enabled()) { /* it could not be removed, or it is on a card that is out */
             snprintf(r->message, sizeof r->message, "%s", q2l_text("Can't change the Home City"));
         } else {
             refresh();
