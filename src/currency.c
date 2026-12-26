@@ -96,7 +96,7 @@ static bool parse_exchangerate_api(const char *text, CurrencyRates *r)
     const char *p = after(text, end, "rates");
     double when;
     if (!ok || strncmp(ok, "\"success\"", 9) || !base || strncmp(base, "\"USD\"", 5) || !p || *p++ != '{' ||
-        !number(after(text, end, "time_last_update_unix"), &when) || when < 1e9 || when > 1e11)
+        !number(after(text, end, "time_last_update_unix"), &when) || !(when >= 1e9 && when <= 1e11)) /* nan is neither below nor above */
         return false;
     r->published = (int64_t)when;
     for (p = space(p); *p == '"'; p = space(p + 1)) {

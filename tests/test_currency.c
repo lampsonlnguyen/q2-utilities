@@ -99,6 +99,11 @@ static void check_replies(void)
     bad(er, but(er_api(40, "}}"), "\"USD\":1,", "\"USD\":2,"));
     bad(er, but(er_api(40, "}}"), "\"EUR\"", "\"EUX\""));
     bad(er, but(er_api(40, "}}"), "1797897751", "0"));
+    bad(er, but(er_api(40, "}}"), "1797897751", "nan")); /* a number to strtod, and neither too early nor too late */
+    bad(er, but(er_api(40, "}}"), "1797897751", "999999999"));
+    good(er, but(er_api(40, "}}"), "1797897751", "1000000000"), 40);
+    good(er, but(er_api(40, "}}"), "1797897751", "100000000000"), 40);
+    bad(er, but(er_api(40, "}}"), "1797897751", "100000000001"));
     bad(er, "");
     bad(er, "<html>Sign in to this Wi-Fi network</html>");
     bad(er, "{\"result\":\"error\",\"error-type\":\"unsupported-code\"}");
