@@ -90,6 +90,7 @@ def no_cache(response):
     response.headers["Referrer-Policy"] = "no-referrer"
     return response
 
+TRIES = 5           # codes that Google is asked about for one pairing: a person needs one
 PAIR_LIMIT = 10000  # a few MB; filling it within one person's pairing is left to the proxy's rate limit
 
 @app.post("/pair")
@@ -206,6 +207,7 @@ def callback():
     try:
         if not auth or "error" in request.args:
             abort(400)
+        pair["tries"] = pair.get("tries", 0) + 1
         try:
             res = requests.post("https://oauth2.googleapis.com/token", data=dict(
                 client_id=CLIENT, client_secret=SECRET, code=auth, code_verifier=verifier,
@@ -238,6 +240,8 @@ def callback():
     finally:
         with lock:
             pair.pop("state", None)  # allow a fresh attempt after cancellation or failure
+            if pair.get("tries", 0) >= TRIES:
+                pairs.pop(key, None)
     return "Google Calendar connected. Return to your Q2."
 
 def credential():
