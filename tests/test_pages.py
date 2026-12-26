@@ -240,6 +240,18 @@ def integration(menu_binary, helper_binary):
             assert firmware_ask(sock, "wx-units")[0] == "ok"
             assert firmware_ask(sock, "wx-settings")[2][0][3] == "Fahrenheit"
             assert firmware_ask(sock, "wx-cities", "1")[2][0][1] == "wx-cities"
+            # The card comes out while the settings are open: no search for the place is promised, and the city
+            # chosen by hand is still there with the card. Then the same press does what it says.
+            (data / "manual-home").write_text("1")
+            data.rename(data.with_name("away"))
+            assert [row[1] for row in firmware_ask(sock, "wx-settings")[2][:3]] == ["wx-units", "wx-cities", "wx-autohome"]
+            assert firmware_ask(sock, "wx-autohome")[1] == "Can't change the Home City"
+            data.with_name("away").rename(data)
+            assert (data / "manual-home").exists()
+            assert firmware_ask(sock, "wx-settings")[2][1][3] == "Westminster"
+            assert firmware_ask(sock, "wx-autohome")[1] == "Finding your location"
+            assert not (data / "manual-home").exists()
+            assert firmware_ask(sock, "wx-settings")[2][1][3] == "Automatic, from your Wi-Fi"
             diagnostics = log.read_bytes()
             assert b"Weather worker started" in diagnostics
             assert b"request received" not in diagnostics and b"reply sent" not in diagnostics
