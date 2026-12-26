@@ -192,7 +192,13 @@ jobs:
           if gh release view "$RELEASE_TAG" >/dev/null 2>&1; then
             # A beta made by hand is Latest until somebody says that it is one, and with its ZIP every player would get it.
             [[ "$mark" != --prerelease ]] || gh release edit "$RELEASE_TAG" --prerelease
-            # Adds the ZIP to a release made by hand. Fails if there is one: a published file is never replaced.
+            # Adds the ZIP to a release made by hand, but not beside another: a published file is never replaced, and
+            # Q2 Pod installs the first ZIP of a release, which could then be one that nothing here has checked.
+            files="$(gh release view "$RELEASE_TAG" --json assets --jq '.assets[].name')"
+            if grep '\.zip$' <<< "$files"; then
+              echo "::error::A ZIP already exists in release $RELEASE_TAG. If it is not this workflow's, delete it there and run this again."
+              exit 1
+            fi
             gh release upload "$RELEASE_TAG" "dist/q2-utilities-$RELEASE_TAG.zip"
           elif [[ -f "docs/releases/$RELEASE_TAG.md" ]]; then
             gh release create "$RELEASE_TAG" "dist/q2-utilities-$RELEASE_TAG.zip" \
