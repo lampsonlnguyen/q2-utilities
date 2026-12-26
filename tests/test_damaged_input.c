@@ -161,7 +161,6 @@ static void sound_rates(const CurrencyRates *r)
 }
 static void rates(void)
 {
-    if (strstr(text, "unix\":nan") || strstr(text, "unix\":-nan")) return; /* taken until #216 */
     for (int source = 0; source < CURRENCY_SOURCES; ++source) {
         CurrencyRates r, again;
         if (!currency_parse(source, text, &r)) continue;
