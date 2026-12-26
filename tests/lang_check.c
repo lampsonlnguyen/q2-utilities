@@ -143,6 +143,25 @@ int main(int argc, char **argv) {
         q2l_init(data, data);
         for (int i = 0; i < count; ++i) use(texts[i]);
     }
+    /* The letters of English are found by their number, so ascii.q2l has all 95 in each size, and the sizes of the language: a file
+     * that is whole but has fewer is refused. */
+    file("xx.q2l", good, n);
+    CHECK(q2l_init(data, data));
+    for (int size = 0; size < letters[6]; ++size) {
+        unsigned char *count_at = letters + 8 + size * 12 + 4;   /* it has no texts */
+        CHECK(count_at[0] == 95 && !count_at[1]);
+        count_at[0] = 94;
+        file("ascii.q2l", letters, m);
+        CHECK(!q2l_init(data, data) && !q2l_on());
+        for (int i = 0; i < count; ++i) use(texts[i]);
+        count_at[0] = 95;
+    }
+    --letters[6];
+    file("ascii.q2l", letters, m);
+    CHECK(!q2l_init(data, data) && !q2l_on());
+    for (int i = 0; i < count; ++i) use(texts[i]);
+    ++letters[6];
+    file("ascii.q2l", letters, m);
     /* A file that asks printf for other arguments is never used as a format. */
     for (int i = 0; i < count; ++i) {
         if (!strstr(texts[i], "%d")) continue;
