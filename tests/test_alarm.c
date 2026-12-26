@@ -656,6 +656,19 @@ static int serve(int at_turn)
     return 0;
 }
 static int breaks(int at_turn) { assert(!at_turn); accept_error = EBADF; return 1; }
+static int leaves(int at_turn) { assert(!at_turn); raise(SIGTERM); return 0; }
+static int comes_back(int at_turn)
+{
+    char got[256];
+    switch (at_turn) {
+    case 0: assert(silent() && !there("/tmp/q2-utilities.timer") && !there("/tmp/q2-utilities.state")); connects("Q2SPOT/1\n7\ttimer\t\t\n"); return 1;
+    case 1: got[read(phone, got, sizeof got - 1)] = 0; assert(!strncmp(got, OK, strlen(OK))); close(phone);
+        alarm_deadline(now_ms + 1000); now_ms += 3600000; return 0; /* the next one, and the service itself is held up for as long */
+    case 2: assert(rings("alarm.mp3")); raise(SIGTERM); return 0;
+    }
+    assert(0);
+    return 0;
+}
 /* The menu's service keeps answering and keeps the alarm going, until it is told to stop. */
 static void check_service(void)
 {
@@ -674,6 +687,15 @@ static void check_service(void)
     now_ms += 5000;
     alarm_poll();
     assert(rings("alarm.mp3") && !there("/tmp/q2-utilities.timer"));
+    /* One that came due while no service ran, as while a computer had the card, rings only if that was just now. */
+    static const struct { int64_t ago; bool rings; } due[] = { { 0, true }, { 60000, true }, { 60001, false }, { 3600000, false } };
+    now_ms += 7200000;
+    for (unsigned i = 0; i < sizeof due / sizeof *due; ++i) {
+        alarm_deadline(now_ms - due[i].ago);
+        stopped = turn = 0;
+        assert(menu_serve() == 0 && turn == 1 && !there("/tmp/q2-utilities.timer"));
+        assert(due[i].rings ? rings("alarm.mp3") : silent());
+    }
     no_bind = 1;
     assert(menu_serve() == 1);
     no_bind = 0;
@@ -683,6 +705,15 @@ static void check_service(void)
     setenv("WEATHER_ROOT", deep, 1);
     assert(menu_serve() == 1 && turn == 1);
     unsetenv("WEATHER_ROOT");
+    /* A Timer that runs when a computer takes the card. */
+    stopped = turn = 0;
+    step = leaves;
+    alarm_deadline(now_ms + 5000);
+    assert(menu_serve() == 0 && turn == 1 && silent() && there("/tmp/q2-utilities.state") && there("/tmp/q2-utilities.timer"));
+    now_ms += 3600000;
+    stopped = turn = 0;
+    step = comes_back;
+    assert(menu_serve() == 0 && turn == 3 && !there("/tmp/q2-utilities.timer"));
 }
 
 static void card(const char *folder)

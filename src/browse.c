@@ -452,6 +452,7 @@ void alarm_deadline(int64_t due)
     snprintf(text,sizeof text,"%lld\n",(long long)due);
     put(DEADLINE,text);
 }
+static bool starting; /* the menu service looks for the first time */
 static void alarm_poll(void)
 {
     FILE *f=fopen(DEADLINE,"r");
@@ -465,7 +466,9 @@ static void alarm_poll(void)
     int64_t now=(int64_t)ts.tv_sec*1000+ts.tv_nsec/1000000;
     if(now>=due) {
         unlink(DEADLINE);
-        alarm_play();
+        /* One that came due while no service ran, as while a computer had the card, is old news after a minute.
+         * A service that runs can only be late itself, as with a slow card. */
+        if(!starting||now-due<=60000) alarm_play();
         unlink(STATE);
     } else if(access(STATE,F_OK)) put(STATE,"hold=1\n");
 }
@@ -667,12 +670,14 @@ int menu_serve(void)
         unlink(addr.sun_path);
         return 1;
     }
+    starting = true;
     while (!stopped) {
  #ifdef HOST_TEST
         if (!getenv("WEATHER_ROOT")) alarm_poll();
  #else
         alarm_poll();
  #endif
+        starting = false;
         weather_browse_tick();
         struct pollfd waitfd={.fd=fd,.events=POLLIN};
         if(poll(&waitfd,1,250)<=0) continue;
