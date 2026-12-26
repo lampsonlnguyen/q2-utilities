@@ -112,6 +112,16 @@ build/host/test_damaged_input: tests/test_damaged_input.c src/http.c $(DAMAGED_I
 	mkdir -p $(@D)
 	$(CC) $(CFLAGS) -std=gnu11 -g -fsanitize=address,undefined -fno-sanitize-recover=undefined -Isrc -o $@ tests/test_damaged_input.c $(DAMAGED_INPUT) -lm
 
+# The same samples and readers for clang's libFuzzer, which looks for damage that reaches new code. Not part of "check": it is never done, only
+# stopped. Needs clang and its sanitizers (on Ubuntu: clang libclang-rt-18-dev).
+FUZZ_SECONDS = 60
+.PHONY: fuzz
+fuzz: build/host/fuzz_damaged_input
+	./build/host/fuzz_damaged_input -max_total_time=$(FUZZ_SECONDS) -timeout=10 -print_final_stats=1 -artifact_prefix=build/host/found- build/host/fuzz
+build/host/fuzz_damaged_input: tests/test_damaged_input.c src/http.c $(DAMAGED_INPUT) src/app.h src/http.h src/weather.h src/currency.h src/extra_tools.h src/q2_lang.h
+	mkdir -p $(@D)
+	clang -O1 -g -Wall -Wextra -Werror -std=gnu11 -DFUZZ -fsanitize=fuzzer,address,undefined -fno-sanitize-recover=undefined -Isrc -o $@ tests/test_damaged_input.c $(DAMAGED_INPUT) -lm
+
 $(CARD)/q2app: q2app
 	mkdir -p $(@D)
 	cp $< $@

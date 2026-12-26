@@ -20,7 +20,11 @@
 static void weather_write_log(const char *category, const char *detail) { (void)category; (void)detail; } /* no file of it here */
 #include "http.c"
 
+#ifdef FUZZ
+#define ROOT "build/host/fuzzed" /* "make check" may run beside it */
+#else
 #define ROOT "build/host/damaged"
+#endif
 static const char *what;
 static char *text; /* what is read, in as much memory as it needs */
 static size_t length;
@@ -28,12 +32,30 @@ static unsigned long taken; /* a check of what is refused only would be none */
 static size_t tender; /* half of the damage is in the 200 bytes from here on */
 static unsigned kinds = 6; /* of damage; a file with places in it is refused at once when all of them have moved */
 
+static uint32_t luck = 20261226;
 static unsigned dice(unsigned sides)
 {
-    static uint32_t s = 20261226;
-    s ^= s << 13; s ^= s >> 17; s ^= s << 5;
-    return s % sides;
+    luck ^= luck << 13; luck ^= luck >> 17; luck ^= luck << 5;
+    return luck % sides;
 }
+#ifdef FUZZ
+/* "make fuzz": instead of the dice, clang's libFuzzer damages the samples of main(), and goes on from what reached new code. The first byte
+ * of an input is the number of the sample it comes from, which says who reads it. */
+static const char *service;
+static ToolKind kind;
+static struct { void (*reads)(void); const char *service; ToolKind kind; } samples[32];
+static unsigned sample_count;
+static void many(const char *name, int times, const char *sample, size_t size, void (*reads)(void))
+{
+    char path[100];
+    (void)times;
+    snprintf(path, sizeof path, "build/host/fuzz/%s", name);
+    FILE *f = fopen(path, "wb");
+    assert(f && sample_count < sizeof samples / sizeof *samples && putc((int)sample_count, f) != EOF && fwrite(sample, 1, size, f) == size && !fclose(f));
+    samples[sample_count].reads = reads; samples[sample_count].service = service; samples[sample_count++].kind = kind;
+}
+#define main write_samples
+#else
 static void damage(const char *sample, size_t size)
 {
     static const char *const numbers[] = { "nan", "-nan", "inf", "1e999", "1e99", "-1e99", "-1", "0", "13", "250", "-99999", "99999", "99999999999999999999", "0x1p9", "" };
@@ -74,6 +96,7 @@ static void many(const char *name, int times, const char *sample, size_t size, v
     for (int i = 0; i < times; ++i) { damage(sample, size); reads(); }
     if (taken < (unsigned)times / 50 || taken > (unsigned)times - times / 50) { fprintf(stderr, "%s: %lu of %d taken\n", name, taken, times); exit(1); }
 }
+#endif
 static void report(int sig) { (void)sig; dprintf(2, "%s, from this:\n", what); if (write(2, text, length)) {} _exit(1); }
 static const char *put(const char *path)
 {
@@ -222,14 +245,14 @@ static void language(void)
         q2l_draw(t, 24, 24, 0, 0, 400, ink, NULL);
     }
 }
-static void settings(void) { put(ROOT "/config.ini"); taken += q2l_init_menu(ROOT, ROOT "/lang") != 0; }
+static void settings(void) { put(ROOT "/settings/config.ini"); taken += q2l_init_menu(ROOT "/settings", ROOT "/lang") != 0; }
 
 int main(void)
 {
     static char sample[1 << 20];
     int n = 0;
     signal(SIGABRT, report);
-    mkdir("build", 0755); mkdir("build/host", 0755); mkdir(ROOT, 0755); mkdir(ROOT "/lang", 0755);
+    mkdir("build", 0755); mkdir("build/host", 0755); mkdir(ROOT, 0755); mkdir(ROOT "/lang", 0755); mkdir(ROOT "/settings", 0755);
 #define LINE(...) (n += snprintf(sample + n, sizeof sample - (size_t)n, __VA_ARGS__))
 #define DAMAGE(name, times, reads) (many(name, times, sample, (size_t)n, reads), n = 0)
 
@@ -298,6 +321,7 @@ int main(void)
     length = (size_t)snprintf(text, 64, "[Q2POD]\nLANG=id\n");
     put(ROOT "/config.ini");
     put(ROOT "/q2-lang-id.tsv"); /* Q2 Pod's own list only has to be there */
+    put(ROOT "/settings/q2-lang-id.tsv");
     static const char *const files[][2] = { { "lang/id.menu.q2l", "/lang/id.menu.q2l" }, { "lang/ascii.q2l", "/lang/ascii.q2l" }, { "lang/id.q2l", "/lang/id.q2l" } };
     for (int i = 0; i < 3; ++i) {
         FILE *f = fopen(files[i][0], "rb");
@@ -320,3 +344,27 @@ int main(void)
     puts("Damaged input checks passed");
     return 0;
 }
+
+#ifdef FUZZ
+#undef main
+int LLVMFuzzerInitialize(int *count, char ***words)
+{
+    (void)count; (void)words;
+    mkdir("build", 0755); mkdir("build/host", 0755); mkdir("build/host/fuzz", 0755);
+    write_samples();
+    signal(SIGABRT, SIG_DFL); /* libFuzzer says what the input was */
+    return 0;
+}
+int LLVMFuzzerTestOneInput(const unsigned char *data, size_t size)
+{
+    if (!size || *data >= sample_count) return -1; /* nobody reads this: not to be kept */
+    service = samples[*data].service; kind = samples[*data].kind;
+    luck = 20261226 + (uint32_t)size; /* the same input does the same again */
+    assert((text = malloc(size)));
+    memcpy(text, data + 1, length = size - 1);
+    text[length] = 0;
+    samples[*data].reads();
+    free(text);
+    return 0;
+}
+#endif

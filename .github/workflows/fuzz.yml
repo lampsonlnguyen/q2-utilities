@@ -1,0 +1,20 @@
+name: Fuzz
+
+# A minute of input that nobody thought of, for what the app reads from the network and the card, when a pull request changes that.
+# No release waits for this. What it finds can be older than the pull request: the log has the input and where it went wrong.
+# "make fuzz FUZZ_SECONDS=600" looks for longer.
+on:
+  pull_request:
+    paths: ['src/**', 'lang/**', 'tests/test_damaged_input.c', '.github/workflows/fuzz.yml']
+
+permissions:
+  contents: read
+
+jobs:
+  fuzz:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - run: sudo apt-get update && sudo apt-get install -y make clang libclang-rt-18-dev
+      - run: make fuzz
