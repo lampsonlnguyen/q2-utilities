@@ -219,11 +219,20 @@ def callback():
             refresh = None
         with lock:
             late = pairs.get(key) is not pair or pair["expires"] <= time.time()
+            saved = False
             if not late:
                 if not refresh:
                     abort(502)
-                session_put(pair["device"], refresh)
-                del pairs[key]
+                try:
+                    session_put(pair["device"], refresh)
+                    saved = True
+                    del pairs[key]
+                except sqlite3.Error:
+                    app.logger.exception("A sign-in could not be saved")
+        if not late and not saved:
+            # Nobody could use or end a grant that is not in the database.
+            revoke_late_grant(refresh)
+            abort(502)
         if late:
             # Only a cancelled pairing needs cleanup. Never hold the pairing lock
             # across a provider request or store this grant as a connected device.
