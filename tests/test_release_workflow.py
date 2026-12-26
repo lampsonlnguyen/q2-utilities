@@ -35,6 +35,8 @@ if repo["down"] and args[:2] == ["release", "view"]:  # GitHub does not answer, 
     end(1, err="HTTP 502")
 if args[:2] == ["release", "view"]:
     known = args[2] in releases  # a draft too, as gh does
+    if known and "assets" in args:
+        end(0, "".join(name + "\n" for name in releases[args[2]]["files"]))
     end(0 if known else 1, str(releases[args[2]].get("draft", False)).lower() + "\n" if known and "--jq" in args else "")
 if args[0] == "api" and "--method" not in args:
     found = re.fullmatch(r"repos/o/r/(git/ref|commits)/tags/(.+)", args[1])
@@ -223,6 +225,20 @@ class ReleaseJob(unittest.TestCase):
 
     def test_release_written_by_hand_gets_its_file(self):
         self.repo.update(tags={"v2.0.0": HERE}, releases={"v2.0.0": self.release(None)})
+        self.assertTrue(self.run_job("refs/tags/v2.0.0"), self.log)
+        self.assertEqual(self.file(), "this build")
+
+    def test_a_release_with_another_zip_does_not_get_a_second_one(self):
+        # Q2 Pod installs the first ZIP of a release, whatever its name is.
+        for name in ("mine.zip", "q2-utilities-v2.0.0-fixed.zip"):
+            with self.subTest(name=name):
+                self.repo.update(tags={"v2.0.0": HERE}, releases={"v2.0.0": {"notes": "", "files": {name: "never checked"}}})
+                self.assertFalse(self.run_job("refs/tags/v2.0.0"))
+                self.assertIn("::error::A ZIP already exists in release v2.0.0.", self.log)
+                self.assertEqual(self.repo["releases"]["v2.0.0"]["files"], {name: "never checked"})
+
+    def test_a_release_with_other_files_gets_its_zip(self):
+        self.repo.update(tags={"v2.0.0": HERE}, releases={"v2.0.0": {"notes": "", "files": {"photo.png": "x", "mine.zip.txt": "y"}}})
         self.assertTrue(self.run_job("refs/tags/v2.0.0"), self.log)
         self.assertEqual(self.file(), "this build")
 
