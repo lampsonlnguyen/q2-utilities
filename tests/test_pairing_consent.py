@@ -68,8 +68,8 @@ class PairingConsent(unittest.TestCase):
         return self.q2.get("/status", base_url=BASE,
                            headers={"Authorization": "Bearer " + self.pairing["device"]}).get_json()["status"]
 
-    def ask(self, browser):
-        page = browser.get("/authorize", code=self.pairing["code"])
+    def ask(self, browser, code=None):
+        page = browser.get("/authorize", code=code or self.pairing["code"])
         self.assertEqual(page.status_code, 200, "a browser must be asked before it is sent to Google")
         return page
 
@@ -200,19 +200,28 @@ class PairingConsent(unittest.TestCase):
                 self.assertEqual(page.status_code, 200)
                 self.assertNotIn(value, page.text)
 
+    def ended(self, response):
+        """The page says how to go on. Nobody has to guess what a "Bad Request" is."""
+        self.assertEqual(response.status_code, 400)
+        self.assertIn("choose Connect Google Calendar", response.get_data(as_text=True))
+
     def test_unknown_and_expired_links(self):
-        self.assertEqual(Browser().get("/authorize", code="nope").status_code, 400)
-        self.assertEqual(Browser().get("/authorize").status_code, 400)
+        self.ended(Browser().get("/authorize", code="nope"))
+        self.ended(Browser().get("/authorize"))
         unopened = self.q2.post("/pair", base_url=BASE).get_json()["code"]
+        late = Browser()
+        asked = self.ask(late, unopened)
         helper.pairs[unopened]["expires"] = 0
-        self.assertEqual(Browser().get("/authorize", code=unopened).status_code, 400)
+        self.ended(Browser().get("/authorize", code=unopened))
+        self.ended(self.agree(late, asked))
         phone = Browser()
         state = self.state(self.agree(phone, self.ask(phone)))
         helper.pairs[self.pairing["code"]]["expires"] = 0
         for browser in (phone, Browser()):
-            self.assertEqual(browser.get("/authorize", code=self.pairing["code"]).status_code, 400)
-        self.assertEqual(phone.get("/callback", state=state, code="x").status_code, 400)
-        for query in ({}, {"state": ""}, {"state": "", "code": "x"}, {"state": "nope", "code": "x"}):
+            self.ended(browser.get("/authorize", code=self.pairing["code"]))
+        self.ended(phone.get("/callback", state=state, code="x"))
+        self.ended(Browser().get("/callback", state="nope", code="x"))
+        for query in ({}, {"state": ""}, {"state": "", "code": "x"}):
             self.assertEqual(Browser().get("/callback", **query).status_code, 400)
         self.assertEqual(self.google.call_count, 0)
 

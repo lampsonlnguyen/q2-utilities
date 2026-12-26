@@ -111,6 +111,8 @@ def pair_native():
     return app.response_class(data["device"]+"\n"+data["url"]+"\n", mimetype="text/plain")
 
 COOKIE = "__Host-q2-browser"
+LINK_ENDED = ("This link is mistyped, used or expired. If your Q2 is not connected yet, compare the link with its screen, "
+              "or choose Connect Google Calendar there for a new one.")
 
 def browser_id():
     value = request.cookies.get(COOKIE, "")
@@ -126,7 +128,7 @@ def ask_first(code, browser):
     with lock:
         p = pairs.get(code)
         if not p or p["expires"] <= time.time() or "state" in p:
-            abort(400)
+            abort(400, description=LINK_ENDED)
     response = app.response_class(f"""<!doctype html><html lang="en"><meta charset="utf-8">
 <meta name="viewport" content="width=device-width"><title>Connect a Q2 to your calendar</title>
 <h1>Connect a Q2 to your calendar?</h1>
@@ -153,7 +155,7 @@ def authorize():
     with lock:
         p = pairs.get(code)
         if not p or p["expires"] <= time.time() or "state" in p:
-            abort(400)
+            abort(400, description=LINK_ENDED)
         p["state"] = secrets.token_urlsafe(32)
         p["verifier"] = secrets.token_urlsafe(48)
         challenge = base64.urlsafe_b64encode(hashlib.sha256(p["verifier"].encode()).digest()).decode().rstrip("=")
@@ -195,7 +197,7 @@ def callback():
         key = next((k for k, p in pairs.items() if p.get("state") == state
                     and "verifier" in p and p["expires"] > now), None)
         if key is None:
-            abort(400)
+            abort(400, description=LINK_ENDED)
         pair = pairs[key]
         # Claim this callback once. Keeping state set blocks a second authorization
         # while the token exchange runs outside the lock.
