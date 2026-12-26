@@ -226,16 +226,20 @@ static void wc_load(struct app *app)
         app->wc_load_failed = errno != ENOENT;
         return;
     }
-    while (app->wc_count < 64 && fscanf(file, "%127s", code) == 1) {
-        for (int i = 0; i < WC_CITY_COUNT; ++i) {
-            if (strcmp(code, WC_CITIES[i].code)) continue;
-            bool duplicate = false;
-            for (int j = 0; j < app->wc_count; ++j)
-                if (app->wc_saved[j] == i) duplicate = true;
-            if (!duplicate) app->wc_saved[app->wc_count++] = i;
-        }
+    while (!app->wc_load_failed && fscanf(file, "%127s", code) == 1) {
+        int i = 0, j = 0;
+        while (i < WC_CITY_COUNT && strcmp(code, WC_CITIES[i].code)) ++i;
+        while (j < app->wc_count && app->wc_saved[j] != i) ++j;
+        if (i == WC_CITY_COUNT) {
+            /* Another version's, as the time zone table changes: it stays in the file for that one. */
+            size_t used = strlen(app->wc_unknown), room = sizeof app->wc_unknown - used;
+            app->wc_load_failed = snprintf(app->wc_unknown + used, room, "%s\n", code) >= (int)room;
+        } else if (j == 64)
+            app->wc_load_failed = true;
+        else if (j == app->wc_count)
+            app->wc_saved[app->wc_count++] = i;
     }
-    app->wc_load_failed = (app->wc_count == 64 && fscanf(file, "%127s", code) == 1) || ferror(file);
+    if (ferror(file)) app->wc_load_failed = true;
     fclose(file);
 }
 
@@ -252,6 +256,7 @@ static bool wc_save(struct app *app)
     bool ok = true;
     for (int i = 0; i < app->wc_count; ++i)
         if (fprintf(file, "%s\n", WC_CITIES[app->wc_saved[i]].code) < 0) ok = false;
+    if (fputs(app->wc_unknown, file) < 0) ok = false;
     if (fflush(file) || fsync(fd)) ok = false;
     if (fclose(file)) ok = false;
     if (ok && rename(temp, path) == 0) {
