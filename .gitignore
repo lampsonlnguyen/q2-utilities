@@ -19,6 +19,7 @@ bin-release/
 
 /build/
 /dist/
+/src/worldclock_data.inc
 
 # The calendar helper's Google refresh tokens
 *.sqlite3*

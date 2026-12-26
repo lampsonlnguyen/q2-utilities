@@ -40,7 +40,7 @@ build/host/test_calendar_worker: tests/test_calendar_worker.c src/calendar_sync.
 	mkdir -p $(@D)
 	$(CC) $(CFLAGS) -std=gnu11 -Isrc -o $@ tests/test_calendar_worker.c -lpthread
 
-build/q2/%.o: src/%.c src/app.h src/font.h src/look.h src/worldclock.h src/extra_tools.h src/currency.h src/converter_units.h src/browse.h | check-sysroot
+build/q2/%.o: src/%.c $(wildcard src/*.h) | check-sysroot
 	mkdir -p $(@D)
 	$(Q2_CC) $(Q2_FLAGS) $(CFLAGS) -DMETRO_AUDIO $(WEATHER_CPPFLAGS) -std=gnu11 -c $< -o $@
 
@@ -211,7 +211,7 @@ build/host/test_alarm: tests/test_alarm.c src/browse.c src/browse.h src/app.h sr
 	$(CC) $(CFLAGS) -std=gnu11 -Isrc -o $@ tests/test_alarm.c src/q2_lang.c
 
 clean:
-	rm -rf build dist
+	rm -rf build dist src/worldclock_data.inc
 
 .PHONY: check-menu-tools
 check: check-menu-tools
@@ -252,6 +252,11 @@ check: check-start-stop
 check-start-stop: build/host/utilities-menu build/host/weather-integrated
 	python3 -B tests/test_start_stop.py $^
 
+.PHONY: check-build-rules
+check: check-build-rules
+check-build-rules:
+	python3 tests/test_build_rules.py
+
 .PHONY: check-main-loop
 check: check-main-loop
 check-main-loop: build/host/test_main_loop
@@ -262,7 +267,7 @@ build/host/test_main_loop: tests/test_main_loop.c src/platform_q2.c $(MAIN_LOOP)
 	$(CC) $(CPPFLAGS) $(CFLAGS) -std=gnu11 -Isrc -o $@ tests/test_main_loop.c $(MAIN_LOOP) -lm
 
 # Generate offline IANA data before compiling either host or device.
-src/worldclock_data.inc: tools/gen_worldclock.py
+src/worldclock_data.inc: tools/gen_worldclock.py src/worldclock.c
 	python3 $<
 build/q2/worldclock.o build/host/check build/host/test_app_logic build/host/test_worldclock: src/worldclock_data.inc
 
