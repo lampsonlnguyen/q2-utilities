@@ -353,5 +353,31 @@ class BuildJob(unittest.TestCase):
         self.assertIn("    needs: calendar-helper\n", self.jobs["build"])
 
 
+class Rights(unittest.TestCase):
+    """What the workflows may do to the repository. A pull request's run is started by its own files."""
+
+    def test_two_jobs_can_write_and_only_for_main_or_a_version_tag(self):
+        writers = {}
+        for path in (ROOT / ".github/workflows").glob("*.y*ml"):
+            with self.subTest(workflow=path.name):
+                head, jobs = path.read_text(encoding="utf-8").split("\njobs:\n", 1)
+                self.assertRegex(head + "\n", r"\npermissions:\n  contents: read\n(?! )")
+                self.assertNotRegex(head, "pull_request_target|workflow_run")  # they run with main's rights
+            for name, job in re.findall(r"^  ([\w-]+):\n((?:    .*\n|\s*\n|  #.*\n)+)", jobs + "\n", re.M):
+                if "permissions:" in job:
+                    rights = re.search(r"^    permissions:\n((?:      .*\n)+)", job, re.M)
+                    writers[f"{path.name} {name}"] = (rights and rights[1].split(), re.findall(r"^    if: (.*)", job, re.M))
+        self.assertEqual(writers, {
+            "build.yml release": (["contents:", "write"], ["startsWith(github.ref, 'refs/tags/v') || (github.event_name == 'push' && github.ref == 'refs/heads/main')"]),
+            "readme-screenshots.yml publish": (["contents:", "write"], ["github.ref == 'refs/heads/main'"])})
+
+    def test_foreign_actions_are_named_by_commit(self):
+        # A tag can be moved to other code, and it would run at once where the release is built.
+        for path in (ROOT / ".github/workflows").glob("*.y*ml"):
+            for action in re.findall(r"\buses: *(\S+)", path.read_text(encoding="utf-8")):
+                with self.subTest(workflow=path.name, action=action):
+                    self.assertRegex(action, r"@[0-9a-f]{40}\Z")
+
+
 if __name__ == "__main__":
     unittest.main()
