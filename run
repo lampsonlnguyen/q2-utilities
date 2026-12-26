@@ -16,11 +16,12 @@ if [ "$1" != --service ]; then
     if [ -d "$old" ] && [ ! -e "$dir/.imported" ]; then
         for name in tasks.tsv tasks.tsv.clocks counters.tsv calendar.json calendar-server.txt alarm-song alarm.mp3 alarm.wav alarm-offset alarm.m3u weather/state weather/units weather/manual-home weather/.migrated; do
             if [ -f "$old/$name" ] && [ ! -e "$dir/$name" ]; then
-                # Renamed when whole: at the next start a cut file would pass for the owner's.
-                cp "$old/$name" "$dir/import.tmp" && mv "$dir/import.tmp" "$dir/$name" || { rm -f "$dir/import.tmp"; export Q2_IMPORT_FAILED=1; break; }
+                # Renamed when whole, and on the card: at the next start a cut file would pass for the owner's.
+                cp "$old/$name" "$dir/import.tmp" && { sync "$dir/import.tmp"; mv "$dir/import.tmp" "$dir/$name"; } || { rm -f "$dir/import.tmp"; export Q2_IMPORT_FAILED=1; break; }
             fi
         done
-        [ -n "${Q2_IMPORT_FAILED:-}" ] || echo > "$dir/.imported"
+        # The mark comes last on the card too, after the files' names.
+        [ -n "${Q2_IMPORT_FAILED:-}" ] || { sync "$dir/weather" "$dir"; echo > "$dir/.imported"; }
     fi
     cp "$dir/q2-utilities" /tmp/q2-utilities.bin || exit 1
     chmod 755 /tmp/q2-utilities.bin || exit 1

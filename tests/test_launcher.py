@@ -110,6 +110,34 @@ class Launcher(unittest.TestCase):
         self.assertTrue(self.launch())
         self.check(SAVED)
 
+    def test_a_power_cut_leaves_no_cut_file(self):
+        """Each file is on the card before it gets its name, and all names are before the mark that ends the import."""
+        log = self.dir / "log"
+        put(self.dir / "bin", {
+            "sync": f'#!/bin/sh\n[ -e "{self.app}/.imported" ] && echo too late >> "{log}"\necho sync "$@" >> "{log}"\nexit $FAIL\n',
+            "mv": f'#!/bin/sh\necho mv "$@" >> "{log}"\nPATH=${{PATH#*:}}\nexec mv "$@"\n'})
+        for tool in ("sync", "mv"):
+            (self.dir / "bin" / tool).chmod(0o755)
+        temp, path = self.app / "import.tmp", f"{self.dir / 'bin'}{os.pathsep}{os.environ['PATH']}"
+        steps = [step for name in SAVED for step in (f"sync {temp}", f"mv {temp} {self.app / name}")]
+        for fails in "01":  # a sync that fails, or that is not there, takes nothing from the import
+            with self.subTest(fails=fails):
+                self.assertTrue(self.launch(PATH=path, FAIL=fails))
+                done = [line for line in log.read_text().splitlines() if "started" not in line]
+                self.assertEqual(done, [*steps, f"sync {self.app / 'weather'} {self.app}"])
+                self.check({**SAVED, **self.shipped, ".imported": "\n"})
+            for name in (*SAVED, ".imported"):
+                (self.app / name).unlink()
+            log.unlink()
+
+    def test_a_file_that_cannot_get_its_name_is_made_good(self):
+        put(self.dir / "bin", {"mv": '#!/bin/sh\ncase $1 in */import.tmp) exit 1;; esac\nPATH=${PATH#*:}\nexec mv "$@"\n'})
+        (self.dir / "bin/mv").chmod(0o755)
+        self.assertFalse(self.launch(PATH=f"{self.dir / 'bin'}{os.pathsep}{os.environ['PATH']}"))
+        self.assertEqual(files(self.app), self.shipped)
+        self.assertTrue(self.launch())
+        self.check(SAVED)
+
     def test_old_folder_put_back_later_is_imported(self):
         self.old.rename(self.card / "backup")
         self.assertTrue(self.launch())
