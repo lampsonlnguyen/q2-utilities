@@ -822,6 +822,41 @@ static void check_proxy(void)
     unsetenv("WEATHER_ROOT");
 }
 
+/* Started while the card is out for a moment, as after Standby: the owner's language and unit come with the first page once it is
+ * back, and are read once. */
+static void check_card_back(void)
+{
+    static const char kept[] = "\tTemperatur\tGrad Fahrenheit\t";
+    put(ROOT "/config.ini", "[Q2POD]\nLANG=de\n");
+    put(ROOT "/q2-lang-de.tsv", "");
+    assert(!setenv("Q2_LANG_DATA", ROOT, 1) && !system("mkdir " HOME "/lang && cp lang/de.menu.q2l " HOME "/lang"));
+    step = offline;
+    for (int press = 0; press < 2; ++press) {
+        fresh();
+        put(HOME "/weather/.migrated", "");
+        put(HOME "/weather/units", "1");
+        stops_at = retried = 0;
+        assert(!rename(HOME, HOME "-out") && worker_main() == 0 && shows(page("settings", "", NULL), "\tTemperature\tCelsius\t") && !rename(HOME "-out", HOME));
+        if (press) page("units", "", NULL); /* it changes what the page has shown */
+        assert(shows(page("settings", "", NULL), kept));
+        put(HOME "/weather/units", "0");
+        assert(shows(page("settings", "", NULL), kept));
+    }
+    fresh(); /* the Weather app's unit is still to be copied */
+    assert(!system("mkdir " Q2_CARD_ROOT "/.weather"));
+    put(Q2_CARD_ROOT "/.weather/units", "1");
+    stops_at = retried = 0;
+    assert(!rename(HOME, HOME "-out") && worker_main() == 0 && !rename(HOME "-out", HOME));
+    assert(shows(page("settings", "", NULL), "\tTemperatur\tGrad Celsius\t") && load_state() == -1);
+    assert(shows(page("settings", "", NULL), kept));
+    unsetenv("Q2_LANG_DATA");
+    fresh();
+    stops_at = retried = 0;
+    assert(worker_main() == 0); /* English again for the checks after this one */
+    put(HOME "/weather/units", "1");
+    assert(shows(page("settings", "", NULL), "\tTemperature\tCelsius\t")); /* never chosen: not looked for again */
+}
+
 int main(void)
 {
     if (getenv("WEATHER_BEHAVES")) return behave(getenv("WEATHER_BEHAVES"));
@@ -834,6 +869,10 @@ int main(void)
     *(char *)q2_app_dir() = 0;
     setenv("Q2_APP_DIR", HOME "//", 1);
     assert(!strcmp(q2_app_dir(), HOME));
+    /* Started while the card is out: the answer is kept, so it has to be right once the card is back. */
+    *(char *)q2_app_dir() = 0;
+    assert(!rename(HOME, HOME "-out") && !strcmp(q2_app_dir(), HOME) && load_state() == -1 && rt.unread);
+    assert(!rename(HOME "-out", HOME) && load_state() == -1 && !rt.unread); /* there, and without cities yet */
     check_pages();
     check_old_week();
     check_local_time();
@@ -843,6 +882,7 @@ int main(void)
     check_press_meanwhile();
     check_import();
     check_worker();
+    check_card_back();
     check_engine();
     check_proxy();
     puts("Weather worker checks passed");
