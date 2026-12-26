@@ -2,6 +2,7 @@
 #define _GNU_SOURCE
 #include "../src/extra_tools.h"
 #include <assert.h>
+#include <errno.h>
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
@@ -567,6 +568,17 @@ static void test_kept(void) {
             assert(!extra_write(&s,(ToolKind)kind,text,sizeof text) && !extra_read(&s,(ToolKind)kind,"1 1 1 1"));
 }
 
+/* What was written out to the card last, by the name that it had then. */
+static char synced[400];
+static int syncs, refused; /* how often, and how many times from now the card does not take it */
+int fsync(int fd) {
+    char link[32];
+    ++syncs;
+    snprintf(link,sizeof link,"/proc/self/fd/%d",fd);
+    ssize_t n=readlink(link,synced,sizeof synced-1);
+    synced[n>0?n:0]=0;
+    return refused && refused-- ? errno=EIO,-1 : 0;
+}
 static void test_counters(void) {
     char dir[]="/tmp/q2-extra-counters-XXXXXX",tasks[320],path[320];
     assert(mkdtemp(dir));
@@ -598,8 +610,11 @@ static void test_counters(void) {
     press(&s,TOOL_COUNTER,0,3,0);
     press(&s,TOOL_COUNTER,1,1,0); assert(s.counter.values[1]==2);
     press(&s,TOOL_COUNTER,12,1,0);
-    press(&s,TOOL_COUNTER,0,1,0);
-    assert(!s.counter.save_error);
+    syncs=0; press(&s,TOOL_COUNTER,0,1,0);
+    assert(!s.counter.save_error && syncs==1); /* a press is not to wait longer than it must */
+    assert(!strcmp(synced,path)); /* under its own name: under the one before, FAT keeps the old counts for half a minute */
+    refused=2; press(&s,TOOL_COUNTER,2,1,0); assert(s.counter.save_error);
+    refused=1; press(&s,TOOL_COUNTER,0,1,0); assert(!s.counter.save_error && !refused); /* written again at once */
     extra_init(&s,tasks);
     static const int saved[4]={0,2,1,9999999};
     assert(!memcmp(s.counter.values,saved,sizeof saved)); /* every change was saved, the lowered one too */

@@ -36,9 +36,11 @@ static bool counter_save(EventCounterState *s) {
     for(int i=0;i<4;i++)
         if(fprintf(f,"%d\n",s->values[i])<0) ok=false;
     if(fflush(f)!=0)ok=false;
-    if(ok && fsync(fileno(f))!=0)ok=false;
+    /* Renamed first, so that one fsync writes the counts and their name: by itself FAT writes the name some 30 seconds later,
+     * and a power cut until then brings the old counts back. */
+    if(ok && (rename(temp,s->path)!=0 || fsync(fileno(f))!=0))ok=false;
     if(fclose(f)!=0)ok=false;
-    if(ok && rename(temp,s->path)==0) return true;
+    if(ok) return true;
     unlink(temp);
     return false;
 }
@@ -549,7 +551,8 @@ void extra_action(ExtraTools *s,ToolKind kind,int code,int64_t now,const struct 
         if(code==1 && e->values[e->selected]>0)e->values[e->selected]--;
         if(code==2)e->values[e->selected]=0;
         if(code>=10 && code<14)e->selected=code-10;
-        if(code>=0 && code<=2)e->save_error=!counter_save(e);
+        /* Once more if it fails: a card that refuses the fsync has lost the file before, and this one takes its place. */
+        if(code>=0 && code<=2)e->save_error=!counter_save(e) && !counter_save(e);
         break;
     }
     default:break;
