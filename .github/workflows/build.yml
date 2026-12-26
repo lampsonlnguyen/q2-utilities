@@ -180,9 +180,12 @@ jobs:
           if [[ "$RELEASE_TAG" =~ ^v[0-9]+\.[0-9]+\.[0-9]+$ ]]; then
             released="$(gh release list --exclude-drafts --exclude-pre-releases --limit 100 --json tagName --jq '.[].tagName')"
             mark=--latest
-            [[ "$(printf '%s\n' "$released" "$RELEASE_TAG" | sort -V | tail -n 1)" == "$RELEASE_TAG" ]] || mark=--latest=false
+            # Without the betas: one that nobody marked as such would pass for newer than the version it leads to.
+            [[ "$(printf '%s\n' "$released" "$RELEASE_TAG" | grep -v -- - | sort -V | tail -n 1)" == "$RELEASE_TAG" ]] || mark=--latest=false
           fi
           if gh release view "$RELEASE_TAG" >/dev/null 2>&1; then
+            # A beta made by hand is Latest until somebody says that it is one, and with its ZIP every player would get it.
+            [[ "$mark" != --prerelease ]] || gh release edit "$RELEASE_TAG" --prerelease
             # Adds the ZIP to a release made by hand. Fails if there is one: a published file is never replaced.
             gh release upload "$RELEASE_TAG" "dist/q2-utilities-$RELEASE_TAG.zip"
           elif [[ -f "docs/releases/$RELEASE_TAG.md" ]]; then
