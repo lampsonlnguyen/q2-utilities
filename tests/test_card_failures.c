@@ -6,10 +6,12 @@
 #include <assert.h>
 #include <dirent.h>
 #include <errno.h>
+#include <stdbool.h>
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
 #include <sys/stat.h>
+#include <sys/wait.h>
 #include <unistd.h>
 
 #define ROOT "build/host/card-failures"
@@ -17,18 +19,20 @@
 #define CLOCKS TASKS ".clocks"
 #define COUNTERS ROOT "/counters.tsv"
 
-enum { NOTHING, NO_TEMP, NO_STREAM, NO_WRITE, NO_SYNC, NO_CLOSE, NO_RENAME, FAILURES };
+enum { NOTHING, NO_TEMP, NO_WRITE, NO_SYNC, NO_CLOSE, NO_RENAME, FAILURES };
 static int fails;
-static int card_temp(char *name) { return fails == NO_TEMP ? (errno = EROFS, -1) : mkstemp(name); }
-static FILE *card_stream(int fd, const char *mode)
+static bool power_cut; /* while the new file is written */
+static FILE *card_open(const char *path, const char *mode)
 {
-    if (fails == NO_STREAM) return NULL;
-    if (fails == NO_WRITE) assert(dup2(fileno(fopen("/dev/full", "w")), fd) == fd);
-    return fdopen(fd, mode);
+    if (*mode == 'w' && fails == NO_TEMP) return errno = EROFS, NULL;
+    FILE *f = fopen(path, mode);
+    if (*mode == 'w' && fails == NO_WRITE) assert(dup2(fileno(fopen("/dev/full", "w")), fileno(f)) == fileno(f));
+    return f;
 }
 static char written[4096]; /* what was written out to the card and renamed, in turn */
 static int card_sync(int fd)
 {
+    if (power_cut) _exit(0);
     char link[32], path[256] = "";
     snprintf(link, sizeof link, "/proc/self/fd/%d", fd);
     assert(readlink(link, path, sizeof path - 1) > 0);
@@ -43,13 +47,12 @@ static int card_rename(const char *from, const char *to)
     return rename(from, to);
 }
 
-#define mkstemp card_temp
-#define fdopen card_stream
+#define fopen card_open
 #define fsync card_sync
 #define fclose card_close
 #define rename card_rename
 #include "../src/app.c"
-#undef fdopen
+#undef fopen
 #undef fclose
 
 static struct app app;
@@ -162,7 +165,7 @@ static void check_tasks(void)
 
     char deep[600];
     memset(deep, 'x', sizeof deep);
-    deep[506] = 0; /* no room for a temporary file's name */
+    deep[508] = 0; /* no room for a temporary file's name */
     app_init(&app, deep);
     app.load_failed = false;
     new_task("Lost");
@@ -286,6 +289,29 @@ static void check_many_cities(void)
     }
 }
 
+/* The power goes while the tasks or the cities are saved, again and again: the lists stay, and what is left beside them does
+ * not add up, as tasks deleted later could still be read in it. The next save takes it away. */
+static void check_power_cuts(void)
+{
+    const char *left = "1\tCall Kim\n0\tWater the plants\n";
+    fresh(THREE);
+    for (int i = 0; i < 6; ++i) {
+        int status;
+        pid_t child = fork();
+        if (!child) {
+            power_cut = true;
+            if (i % 2) add_city("TYO");
+            else act_on(0, 1);
+            _exit(1);
+        }
+        assert(child > 0 && waitpid(child, &status, 0) == child && !status);
+        assert(holds(TASKS, THREE, strlen(THREE), i ? 3 : 2) && access(CLOCKS, F_OK));
+    }
+    act_on(0, 1);
+    add_city("TYO");
+    assert(!app.save_failed && !app.wc_save_failed && holds(TASKS, left, strlen(left), 2) && holds(CLOCKS, "TYO\n", 4, 2));
+}
+
 static void check_counters(void)
 {
     fresh(NULL);
@@ -371,6 +397,7 @@ int main(void)
     check_damage();
     check_cities();
     check_many_cities();
+    check_power_cuts();
     check_counters();
     check_unread();
     check_damaged_counters();

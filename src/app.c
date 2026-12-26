@@ -244,11 +244,10 @@ static bool wc_save(struct app *app)
     if (app->wc_load_failed) return false;
     char path[512], temp[520];
     if (snprintf(path, sizeof path, "%s.clocks", app->task_path) >= (int)sizeof path) return false;
-    snprintf(temp, sizeof temp, "%s.XXXXXX", path);
-    int fd = mkstemp(temp);
-    if (fd < 0) return false;
-    FILE *file = fdopen(fd, "w");
-    if (!file) { close(fd); unlink(temp); return false; }
+    snprintf(temp, sizeof temp, "%s.tmp", path);
+    FILE *file = fopen(temp, "w");
+    if (!file) return false;
+    int fd = fileno(file);
     bool ok = true;
     for (int i = 0; i < app->wc_count; ++i)
         if (fprintf(file, "%s\n", WC_CITIES[app->wc_saved[i]].code) < 0) ok = false;
@@ -333,18 +332,14 @@ static bool save_tasks(const struct app *app)
     if (app->load_failed)
         return false;
     char temp[512];
-    int length = snprintf(temp, sizeof temp, "%s.XXXXXX", app->task_path);
+    int length = snprintf(temp, sizeof temp, "%s.tmp", app->task_path);
     if (length < 0 || (size_t)length >= sizeof temp)
         return false;
-    int fd = mkstemp(temp);
-    if (fd < 0)
+    /* Always the same name: what a power cut leaves, deleted tasks too, goes with the next save. */
+    FILE *file = fopen(temp, "w");
+    if (!file)
         return false;
-    FILE *file = fdopen(fd, "w");
-    if (!file) {
-        close(fd);
-        unlink(temp);
-        return false;
-    }
+    int fd = fileno(file);
     bool ok = true;
     for (int i = 0; i < app->task_count && ok; ++i)
         ok = fprintf(file, "%d\t%s\n", app->tasks[i].done, app->tasks[i].text) >= 0;
