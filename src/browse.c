@@ -286,10 +286,14 @@ static bool make_clip(const char *song,int start,int length,const char *dest,boo
     uint64_t size;
     char log[2048];
     do {
+        /* -t goes by the song's own times, which can be damaged. -fs ends the clip at its size in any case: a second is
+         * 12000 bytes of MP3 or 88200 of WAV, and headers and the last frame take less than 1000 more. */
+        char most[16];
+        snprintf(most,sizeof most,"%d",length*(i<2?12000:88200)+4000);
         if(snprintf(temp,sizeof temp,"%s.tmp.%s",dest,i<2?"mp3":"wav")>=(int)sizeof temp) return false;
         char *args[]={"ffmpeg","-nostdin","-v","error","-y","-ss",offset,SONG_INPUT,(char *)song,
                       "-t",duration,"-map","0:a:0","-vn","-ac","1","-ar","44100",
-                      "-c:a",encoders[i],"-b:a","96k","-map_metadata","-1",temp,NULL};
+                      "-c:a",encoders[i],"-b:a","96k","-map_metadata","-1","-fs",most,temp,NULL};
         result=ffmpeg(args,log,sizeof log);
     } while(result!=0 && strstr(log,"Unknown encoder") && ++i<3);
     if(mp3) *mp3=i<2;

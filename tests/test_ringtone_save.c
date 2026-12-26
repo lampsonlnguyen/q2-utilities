@@ -23,6 +23,7 @@ static const char *full;   /* writing a file with this in its name finds the car
 static const char *stuck;  /* nothing can be renamed onto a file with this name */
 static int encoder;        /* the encoder's exit status; -1: killed after it has written */
 static int slow_ms;        /* how long each run of it takes */
+static bool endless;       /* its times stand still: it goes on until it is stopped by size */
 static int running = -1;   /* a pipe that says when it has begun */
 static const char *mp3_encoder = "libmp3lame"; /* the one it was built with: the Q2's own has none */
 
@@ -107,13 +108,18 @@ static int fake_ffmpeg(const char *path, char *const args[])
     if (running >= 0) assert(write(running, "", 1) == 1);
     nanosleep(&(struct timespec){ .tv_sec = slow_ms / 1000, .tv_nsec = slow_ms % 1000 * 1000000L }, NULL);
     const char *song = "", *start = "", *length = "", *codec = "", *out = "";
+    long most = 0;
     for (int i = 0; args[i]; ++i) {
         if (!strcmp(args[i], "-i")) song = args[i + 1];
         if (!strcmp(args[i], "-ss")) start = args[i + 1];
         if (!strcmp(args[i], "-t")) length = args[i + 1];
+        if (!strcmp(args[i], "-fs")) most = atol(args[i + 1]);
         if (!strcmp(args[i], "-c:a")) codec = args[i + 1];
         out = args[i];
     }
+    /* A sound clip is never cut, not even its header or last frame; a damaged one gets no second more. */
+    long sound = atoi(length) * (strcmp(codec, "pcm_s16le") ? 12000L : 88200L);
+    assert(most > sound + 1000 && most < sound + 12000);
     if (strcmp(codec, "pcm_s16le") && strcmp(codec, mp3_encoder)) {
         fprintf(stderr, "Unknown encoder '%s'\n", codec);
         _exit(1);
@@ -121,7 +127,7 @@ static int fake_ffmpeg(const char *path, char *const args[])
     if (encoder <= 0) {
         FILE *file = fopen(at(out), "w");
         fprintf(file, "%s %s %s,", song, start, length);
-        if (fflush(file) || ftruncate(fileno(file), 100000)) _exit(1); /* more than a second of sound */
+        if (fflush(file) || ftruncate(fileno(file), endless ? most : 100000)) _exit(1); /* more than a second of sound */
         fclose(file);
     }
     if (encoder < 0) raise(SIGKILL);
@@ -329,6 +335,18 @@ int main(void)
         full = stuck = NULL;
     }
     assert(save(ONE, 3, 10) && !app.clip_error[0]);
+    saved(ONE, 3, 10);
+
+    /* A song with damaged times: the ringtone, MP3 or WAV, still ends after the chosen 10 seconds. */
+    endless = true;
+    for (int i = 0; i < 2; ++i) {
+        struct stat clip;
+        mp3_encoder = i ? "" : "libmp3lame";
+        assert(save(ONE, 3, 10) && !stat(at(i ? OLD_CLIP : CLIP), &clip) && clip.st_size < 11 * (i ? 88200 : 12000));
+    }
+    endless = false;
+    mp3_encoder = "libmp3lame";
+    assert(save(ONE, 3, 10));
     saved(ONE, 3, 10);
 
     /* A full card, at each of the two text files: the old ringtone stays whole. */
