@@ -301,7 +301,7 @@ build/host/test_weather: src/weather.c tests/test_weather.c
 build/q2/http.o build/q2/weather_proxy.o build/host/weather-pages build/host/weather-integrated build/host/utilities-menu: src/weather_log.h
 build/host/test_http: src/http.c tests/test_http.c src/weather_log.h
 	mkdir -p $(@D)
-	$(CC) $(CFLAGS) -std=gnu11 -DHOST -o $@ $(filter %.c,$^) -lm
+	$(CC) $(CFLAGS) -std=gnu11 -DHOST -o $@ $(filter %.c,$^) -lm -lpthread
 build/host/test_art: src/art.c tests/test_art.c
 	mkdir -p $(@D)
 	$(CC) $(CFLAGS) -std=gnu11 -DHOST -o $@ $^

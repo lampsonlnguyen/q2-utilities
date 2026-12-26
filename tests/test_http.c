@@ -2,10 +2,12 @@
 #include "../src/http.h"
 
 #include <assert.h>
+#include <pthread.h>
 #include <stdarg.h>
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
+#include <unistd.h>
 
 static const char *response;
 static const char *alternate_response;
@@ -17,7 +19,15 @@ static void *write_ctx;
 /* The transport policy of the latest request; -1 means the option was never set. */
 static long verify_peer = -1, verify_host = -1, protocols = -1, redir_protocols = -1, max_redirs = -1;
 
-void *curl_easy_init(void) { return (void *)1; }
+static int slow, inside, most; /* requests under way now, and the most there were at once */
+static int searching;          /* the city search is about to ask */
+static char order[8];          /* whose requests they were: u the update's, s the search's */
+
+void *curl_easy_init(void) {
+    int now = __atomic_add_fetch(&inside, 1, __ATOMIC_SEQ_CST);
+    if (now > __atomic_load_n(&most, __ATOMIC_SEQ_CST)) __atomic_store_n(&most, now, __ATOMIC_SEQ_CST);
+    return (void *)1;
+}
 int curl_easy_setopt(void *curl, int option, ...) {
     (void)curl;
     va_list ap;
@@ -43,6 +53,11 @@ int curl_easy_setopt(void *curl, int option, ...) {
 }
 int curl_easy_perform(void *curl) {
     (void)curl;
+    if (slow) {
+        __atomic_store_n(&order[strlen(order)], strstr(requested_url, "geocoding") ? 's' : 'u', __ATOMIC_SEQ_CST);
+        while (!__atomic_load_n(&searching, __ATOMIC_SEQ_CST)) usleep(1000);
+        return usleep(100000), 6;
+    }
     if (fail_open_meteo && strstr(requested_url, "api.open-meteo.com")) return 28;
     if (fail_ipwho && strstr(requested_url, "ipwho.is")) return 6;
     const char *selected = strstr(requested_url, "api.met.no") ? alternate_response : response;
@@ -59,7 +74,16 @@ int curl_easy_getinfo(void *curl, int option, ...) {
     va_end(ap);
     return 0;
 }
-void curl_easy_cleanup(void *curl) { (void)curl; }
+void curl_easy_cleanup(void *curl) {
+    (void)curl;
+    __atomic_sub_fetch(&inside, 1, __ATOMIC_SEQ_CST);
+}
+static void *ask(void *url) {
+    char body[64];
+    if (strstr(url, "geocoding")) __atomic_store_n(&searching, 1, __ATOMIC_SEQ_CST);
+    for (int i = 0; i < 2; ++i) assert(http_get(url, body, sizeof body) == -1);
+    return NULL;
+}
 
 static const char *complete = "{\"latitude\":33.77,\"longitude\":-117.94,"
                               "\"current\":{\"time\":\"2026-11-18T22:00\",\"temperature_2m\":21.8,"
@@ -240,6 +264,16 @@ int main(void) {
     static const char cut[] = "{\"results\"\0\"results\":[{\"name\":\"Beyond\","
                               "\"latitude\":10,\"longitude\":20}]}";
     assert(weather_geocode_parse(cut, cities) == 0);
+
+    /* An update and a city search, each on its own thread: the library never has two of their requests at once, and the
+     * search is next after the one under way, not after all of the update's. */
+    pthread_t update, search;
+    slow = 1;
+    assert(!pthread_create(&update, NULL, ask, "https://api.open-meteo.com/v1/forecast"));
+    while (!__atomic_load_n(&order[0], __ATOMIC_SEQ_CST)) usleep(1000);
+    assert(!pthread_create(&search, NULL, ask, "https://geocoding-api.open-meteo.com/v1/search"));
+    assert(!pthread_join(update, NULL) && !pthread_join(search, NULL));
+    assert(most == 1 && !inside && !strcmp(order, "usus"));
     puts("Open-Meteo parser tests passed");
     return 0;
 }
