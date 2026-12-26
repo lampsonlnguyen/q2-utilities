@@ -37,6 +37,8 @@ static FILE *card_fopen(const char *path, const char *mode) {
     writes += *mode == 'w' && named(path, "state.tmp");
     return fopen(path, mode);
 }
+static int refused; /* this many files from now, the card does not take one: 1 is the next */
+static int card_sync(int fd) { return refused && !--refused ? (errno = EIO, -1) : fsync(fd); }
 static int card_access(const char *path, int mode) {
     if (named(path, hidden)) return errno = EIO, -1;
     return access(path, mode);
@@ -55,6 +57,7 @@ static int detach(pthread_t thread) { return (void)thread, 0; }
 #define rename card_rename
 #define access card_access
 #define unlink card_unlink
+#define fsync card_sync
 #define pthread_create launch
 #define pthread_detach detach
 #define main weather_main
@@ -64,6 +67,7 @@ static int detach(pthread_t thread) { return (void)thread, 0; }
 #undef rename
 #undef access
 #undef unlink
+#undef fsync
 
 static int look_up(WeatherApp *app, const WeatherBackend *services, int detect) {
     (void)services, (void)detect;
@@ -160,12 +164,15 @@ int main(void) {
         assert(!strcmp(said, "Can't remove the Saved City"));
         unchanged(1, "Lima", 0);
     }
-    /* The Home City is a mark and a place: neither is kept without the other. */
-    for (int i = 0; i < 3; ++i) {
+    /* The Home City is a mark and a place: neither is kept without the other, nor before both are on the card. After a
+     * power cut a place without its mark would be replaced by one that is looked up. */
+    for (int i = 0; i < 5; ++i) {
         if (i == 0) refuse(MANUAL_HOME_PATH, 1);
         if (i == 1) refuse(STATE_TEMP, 1);
         if (i == 2) stuck = "state";
+        if (i > 2) refused = i - 2;
         press("savecity", "0 59.910000 10.750000");
+        assert(!refused); /* both were written out */
         if (i == 0) refuse(MANUAL_HOME_PATH, 0);
         if (i == 1) refuse(STATE_TEMP, 0);
         stuck = NULL;

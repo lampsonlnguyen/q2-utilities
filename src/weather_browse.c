@@ -255,7 +255,7 @@ static int manual_home_enabled(void) {
 static int enable_manual_home(void) {
     FILE *f = fopen(R(MANUAL_HOME_PATH), "wb");
     if (!f) return -1;
-    int ok = fputc('1', f) != EOF;
+    int ok = fputc('1', f) != EOF && !fflush(f) && !fsync(fileno(f));
     if (fclose(f)) ok = 0;
     return ok ? 0 : -1;
 }
