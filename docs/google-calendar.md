@@ -39,6 +39,8 @@ venv/bin/gunicorn --workers 1 --threads 8 --bind 127.0.0.1:5000 app:app
 
 Restarting the helper ends the sign-ins under way. Connected Q2s stay connected.
 
+To update the helper, replace `app.py` and `requirements.txt` with the new ones, run the `pip` line above again with `--upgrade --upgrade-strategy eager` after `install`, and restart gunicorn. Without the second option, the packages that Flask and Requests need stay as old as they are. Keep the database: without it every Q2 has to connect again. The Q2s need no update for this.
+
 ## The helper's address on the Q2
 
 Put the address in a file named `calendar-server.txt` in the app's folder on the card. That is `.q2/apps/utilities/` or `.utilities/`, whichever has `q2-utilities` in it. The file has one line:

@@ -68,8 +68,8 @@ class PairingConsent(unittest.TestCase):
         return self.q2.get("/status", base_url=BASE,
                            headers={"Authorization": "Bearer " + self.pairing["device"]}).get_json()["status"]
 
-    def ask(self, browser):
-        page = browser.get("/authorize", code=self.pairing["code"])
+    def ask(self, browser, code=None):
+        page = browser.get("/authorize", code=code or self.pairing["code"])
         self.assertEqual(page.status_code, 200, "a browser must be asked before it is sent to Google")
         return page
 
@@ -101,7 +101,7 @@ class PairingConsent(unittest.TestCase):
 
     def test_the_question_can_be_answered(self):
         text = self.ask(Browser()).text
-        self.assertIn("<strong>" + self.pairing["code"] + "</strong>", text)      # what the Q2's screen shows
+        self.assertIn('<strong translate="no">' + self.pairing["code"] + "</strong>", text)      # what the Q2's screen shows
         self.assertIn("close this page", text)
         self.assertNotIn(self.pairing["device"], text)
         seen, reader = [], HTMLParser()
@@ -200,21 +200,60 @@ class PairingConsent(unittest.TestCase):
                 self.assertEqual(page.status_code, 200)
                 self.assertNotIn(value, page.text)
 
+    def ended(self, response, says="This link is mistyped, used or expired", status=400):
+        """The page says how to go on. Nobody has to guess what a "Bad Request" is."""
+        self.assertEqual(response.status_code, status)
+        self.assertIn(says, response.get_data(as_text=True))
+        self.assertIn("choose Connect Google Calendar on ", response.get_data(as_text=True))
+
     def test_unknown_and_expired_links(self):
-        self.assertEqual(Browser().get("/authorize", code="nope").status_code, 400)
-        self.assertEqual(Browser().get("/authorize").status_code, 400)
+        self.ended(Browser().get("/authorize", code="nope"))
+        self.ended(Browser().get("/authorize"))
         unopened = self.q2.post("/pair", base_url=BASE).get_json()["code"]
+        late = Browser()
+        asked = self.ask(late, unopened)
         helper.pairs[unopened]["expires"] = 0
-        self.assertEqual(Browser().get("/authorize", code=unopened).status_code, 400)
+        self.ended(Browser().get("/authorize", code=unopened))
+        self.ended(self.agree(late, asked))
         phone = Browser()
         state = self.state(self.agree(phone, self.ask(phone)))
         helper.pairs[self.pairing["code"]]["expires"] = 0
         for browser in (phone, Browser()):
-            self.assertEqual(browser.get("/authorize", code=self.pairing["code"]).status_code, 400)
-        self.assertEqual(phone.get("/callback", state=state, code="x").status_code, 400)
-        for query in ({}, {"state": ""}, {"state": "", "code": "x"}, {"state": "nope", "code": "x"}):
-            self.assertEqual(Browser().get("/callback", **query).status_code, 400)
+            self.ended(browser.get("/authorize", code=self.pairing["code"]))
+        self.ended(phone.get("/callback", state=state, code="x"))
+        self.ended(Browser().get("/callback", state="nope", code="x"))
+        for query in ({}, {"state": ""}, {"state": "", "code": "x"}):
+            self.ended(Browser().get("/callback", **query), "not connected yet")
         self.assertEqual(self.google.call_count, 0)
+
+    def test_a_sign_in_that_brings_nothing(self):
+        def answer(status, body):
+            return [mock.Mock(status_code=status, json=lambda: body)]
+        def too_late(*_, **__):
+            helper.pairs[self.pairing["code"]]["expires"] = 0
+            return answer(200, {})[0]
+        phone = Browser()
+        for name, query, google, status in (
+                ("cancelled", {"error": "access_denied"}, None, 400), ("no code", {}, None, 400),
+                ("no answer", {"code": "x"}, helper.requests.Timeout(), 502), ("refused", {"code": "x"}, answer(400, {}), 502),
+                ("not an object", {"code": "x"}, answer(200, []), 502), ("no token", {"code": "x"}, answer(200, {}), 502),
+                ("too late", {"code": "x"}, too_late, 502)):
+            with self.subTest(name):
+                self.pairing = self.q2.post("/pair", base_url=BASE).get_json()
+                state = self.state(self.agree(phone, self.ask(phone)))
+                self.google.side_effect = google
+                self.ended(phone.get("/callback", state=state, **query), "not connected yet", status)
+                if name != "too late":
+                    self.ask(phone)     # the link on the Q2's screen can be opened again, as the page says
+        # A Q2 that is connected is not told that it is not.
+        self.google.side_effect = None
+        self.pairing = self.q2.post("/pair", base_url=BASE).get_json()
+        state = self.state(self.agree(phone, self.ask(phone)))
+        self.assertEqual(phone.get("/callback", state=state, code="x").status_code, 200)
+        self.google.side_effect = helper.requests.Timeout()
+        events = self.q2.get("/events-native", base_url=BASE, headers={"Authorization": "Bearer " + self.pairing["device"]})
+        self.assertEqual(events.status_code, 502)
+        self.assertNotIn("not connected", events.text)
 
     def test_cookie_and_page_headers(self):
         phone = Browser()
