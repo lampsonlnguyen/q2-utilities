@@ -1067,14 +1067,22 @@ static void activate(struct app *app, int code, int64_t now, const struct tm *to
     }
 }
 
+/* The button at a point or, in the gap between two, the nearest one: no gap of a keypad is wider than 8 px. */
 static int hit(const struct layout *layout, int x, int y)
 {
+    int best = -1, near = 5;
     for (int i = 0; i < layout->count; ++i) {
         const struct button *item = &layout->items[i];
-        if (x >= item->x && x < item->x + item->w && y >= item->y && y < item->y + item->h)
-            return i;
+        int right = item->x + item->w - 1, bottom = item->y + item->h - 1;
+        int across = x < item->x ? item->x - x : x > right ? x - right : 0;
+        int down = y < item->y ? item->y - y : y > bottom ? y - bottom : 0;
+        int away = across > down ? across : down;
+        if (away < near) {
+            near = away;
+            best = i;
+        }
     }
-    return -1;
+    return best;
 }
 
 /* The rows a wheel message moves by, up being 1; what is short of one is kept for the next. */
