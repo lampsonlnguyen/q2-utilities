@@ -1689,11 +1689,12 @@ static uint32_t blend(uint32_t bg, uint32_t fg, unsigned alpha)
     return (rb & 0xff00ff) | (g & 0x00ff00);
 }
 
+static int first_row = 0, end_row = HEIGHT; /* what is drawn: all, but for app_draw_running() */
 static void fill(uint32_t *pixels, unsigned stride, int x, int y, int w, int h, uint32_t color)
 {
     /* Logical (x, y) is (HEIGHT - 1 - y, x) in the Q2 portrait buffer. */
-    int left = y + h > HEIGHT ? 0 : HEIGHT - y - h;
-    int right = y < 0 ? HEIGHT : HEIGHT - y;
+    int left = y + h > end_row ? HEIGHT - end_row : HEIGHT - y - h;
+    int right = y < first_row ? HEIGHT - first_row : HEIGHT - y;
     for (int column = x < 0 ? 0 : x; column < x + w && column < WIDTH; ++column) {
         uint32_t *row = pixels + column * stride;
         for (int px = left; px < right; ++px)
@@ -1703,7 +1704,7 @@ static void fill(uint32_t *pixels, unsigned stride, int x, int y, int w, int h, 
 
 static void plot(uint32_t *pixels, unsigned stride, int x, int y, uint32_t color, unsigned alpha)
 {
-    if (!alpha || x < 0 || x >= WIDTH || y < 0 || y >= HEIGHT)
+    if (!alpha || x < 0 || x >= WIDTH || y < first_row || y >= end_row)
         return;
     uint32_t *pixel = &pixels[x * stride + HEIGHT - 1 - y];
     *pixel = 0xff000000u | (alpha == 255 ? color : blend(*pixel, color, alpha));
@@ -1731,6 +1732,7 @@ static unsigned round_alpha(int x, int y, int w, int h, int radius)
 
 static void round_fill(uint32_t *pixels, unsigned stride, int x, int y, int w, int h, int radius, uint32_t color)
 {
+    if (y >= end_row || y + h <= first_row) return;
     for (int col = 0; col < w; col++) {
         int edge = 0;
         for (unsigned alpha; edge < h / 2 && (alpha = round_alpha(col, edge, w, h, radius)) < 255; ++edge) {
@@ -2017,6 +2019,7 @@ static int q2l_cap(int size) { return size >= 28 ? 20 : size * 3 / 4; }
 static void label(uint32_t *pixels, unsigned stride, enum role role, enum align align,
                   int x, int y, int w, int h, const char *text, uint32_t color)
 {
+    if (y - 24 >= end_row || y + h + 24 <= first_row) return; /* a letter may be taller than its field */
     char phrase[PHRASE_SIZE], own[PHRASE_SIZE];
     if (verbatim) {
         readable(own, sizeof own, text);
@@ -3374,4 +3377,18 @@ void app_draw(struct app *app, uint32_t *pixels, unsigned stride, int64_t now, t
     }
     if (app->confirm)
         draw_popup(app, pixels, stride);
+}
+
+void app_draw_running(struct app *app, uint32_t *pixels, unsigned stride, int64_t now, time_t utc, const struct tm *today, int *whole)
+{
+    bool metronome = app->screen == METRONOME && app->extra.metro.running;
+    if (!metronome && !(app->screen == STOPWATCH && app->running)) *whole = 2;
+    else if (*whole) --*whole;
+    else if (metronome) first_row = 26, end_row = 200;                /* the beat and the pendulum */
+    else if (app->stopwatch_mode == 1) first_row = 46, end_row = 232; /* the hands */
+    else if (app->stopwatch_mode == 2) first_row = 54, end_row = 190; /* the hands and the digits */
+    else first_row = app->lap_count ? 54 : 118, end_row = first_row + 50;
+    app_draw(app, pixels, stride, now, utc, today);
+    first_row = 0;
+    end_row = HEIGHT;
 }

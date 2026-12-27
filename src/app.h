@@ -104,5 +104,8 @@ void app_input(struct app *app, const char *message, int64_t now, const struct t
  * utc is the current UTC epoch (seconds) for World Clock; today is the
  * device's local date, for the calendar and day rollover. */
 void app_draw(struct app *app, uint32_t *pixels, unsigned stride, int64_t now, time_t utc, const struct tm *today);
+/* The same for the main loop's two buffers in turn. While the Stopwatch or the Metronome runs, only the rows that move are
+ * drawn again, once *whole frames were drawn in full: 2 after anything but the time has changed. */
+void app_draw_running(struct app *app, uint32_t *pixels, unsigned stride, int64_t now, time_t utc, const struct tm *today, int *whole);
 
 #endif
