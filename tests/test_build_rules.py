@@ -51,6 +51,18 @@ class BuildRules(unittest.TestCase):
                 built = set(re.findall(r" -o (build/q2/\S+)", self.make("-n", "-W", header, *self.objects)))
                 self.assertEqual({name for name in needs if header in needs[name]} - built, set())
 
+    def test_changed_build_flags_rebuild_the_card_programs(self):
+        programs = ["dist/.utilities/q2-utilities" + suffix for suffix in ("", "-menu", "-weather")]
+        (self.root / "dist/.utilities").mkdir(parents=True)
+        for name in programs:
+            (self.root / name).touch()
+            os.utime(self.root / name, (time.time() + 120,) * 2)
+        self.assertNotIn(" -o ", self.make("-n", *programs))
+        # The flags changed, but every source and header is still older than the objects.
+        os.utime(self.root / "Makefile", (time.time() + 180,) * 2)
+        plan = self.make("-n", *programs)
+        self.assertEqual(set(re.findall(r" -o (\S+)", plan)), set(self.objects + programs))
+
     def test_the_time_zones_follow_the_cities(self):
         self.assertNotIn("gen_worldclock", self.make("-n", TABLE))
         for changed in ("src/worldclock.c", "tools/gen_worldclock.py"):

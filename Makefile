@@ -41,7 +41,7 @@ build/host/test_calendar_worker: tests/test_calendar_worker.c src/calendar_sync.
 	mkdir -p $(@D)
 	$(CC) $(CFLAGS) -std=gnu11 -Isrc -o $@ tests/test_calendar_worker.c -lpthread
 
-build/q2/%.o: src/%.c $(wildcard src/*.h) | check-sysroot
+build/q2/%.o: src/%.c Makefile $(wildcard src/*.h) | check-sysroot
 	mkdir -p $(@D)
 	$(Q2_CC) $(Q2_FLAGS) $(CFLAGS) -DMETRO_AUDIO $(WEATHER_CPPFLAGS) -std=gnu11 -c $< -o $@
 
