@@ -71,7 +71,7 @@ typedef struct {
 typedef struct {
     int selected, values[4];
     char path[320];
-    bool save_error, load_failed;
+    bool save_error, load_failed, unsaved;
 } EventCounterState;
 
 typedef struct {
@@ -134,6 +134,8 @@ int64_t date_result(const DateState *s, const struct tm *today, int *year, int *
 /* A field's value in ohms, amperes, volts; the battery's in mAh and mA. */
 double engineering_value(const EngineeringState *s, int field);
 int engineering_fields(const EngineeringState *s);
+/* Writes the counts to the card if they changed; true when it now says otherwise than before whether that works. */
+bool extra_save(ExtraTools *tools);
 void extra_action(ExtraTools *tools, ToolKind kind, int code, int64_t now,
                   const struct tm *today);
 int extra_button_count(ToolKind kind);

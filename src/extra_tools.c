@@ -561,12 +561,20 @@ void extra_action(ExtraTools *s,ToolKind kind,int code,int64_t now,const struct 
         if(code==1 && e->values[e->selected]>0)e->values[e->selected]--;
         if(code==2)e->values[e->selected]=0;
         if(code>=10 && code<14)e->selected=code-10;
-        /* Retry a transient write failure without counting the press twice. */
-        if(code>=0 && code<=2)e->save_error=!counter_save(e) && !counter_save(e);
+        if(code>=0 && code<=2)e->unsaved=true;
         break;
     }
     default:break;
     }
+}
+bool extra_save(ExtraTools *s) {
+    EventCounterState *e=&s->counter;
+    bool failed=e->save_error;
+    if(!e->unsaved) return false;
+    e->unsaved=false;
+    /* Retry a transient write failure without counting the press twice. */
+    e->save_error=!counter_save(e) && !counter_save(e);
+    return e->save_error!=failed;
 }
 int extra_button_count(ToolKind kind) {
     switch(kind) {

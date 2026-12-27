@@ -218,6 +218,14 @@ static void list_open(struct app *app, enum screen next, int row)
     list_reveal(app);
 }
 
+/* The list as it will be, on the screen before the card is written: that can take a while. */
+static void show_first(struct app *app, enum screen list, int row)
+{
+    app->save_failed = app->wc_save_failed = false;
+    list_open(app, list, row);
+    if (app->show) app->show(app);
+}
+
 static void wc_load(struct app *app)
 {
     char path[512], code[128];
@@ -291,6 +299,7 @@ static void wc_add(struct app *app)
         app->wc_selected = city;
     } else if (row == app->wc_count) {
         app->wc_saved[app->wc_count++] = city;
+        if (!app->wc_load_failed) show_first(app, WORLD_CLOCK, row);
         app->wc_save_failed = !wc_save(app);
         if (app->wc_save_failed) {
             /* Leave Add Time Zone focused and reopen the same city on retry. */
@@ -309,6 +318,7 @@ static void wc_remove(struct app *app)
     int *at = app->wc_saved + row, city = *at;
     --app->wc_count;
     memmove(at, at + 1, (size_t)(app->wc_count - row) * sizeof *at);
+    if (!app->wc_load_failed) show_first(app, WORLD_CLOCK, row);
     app->wc_save_failed = !wc_save(app);
     if (app->wc_save_failed) {
         memmove(at + 1, at, (size_t)(app->wc_count - row) * sizeof *at);
@@ -890,6 +900,7 @@ static void task_action(struct app *app, int code)
         memmove(app->tasks + index, app->tasks + index + 1,
                 (size_t)(app->task_count - index) * sizeof old);
     }
+    if (!app->load_failed) show_first(app, TODO, index);
     app->save_failed = !save_tasks(app);
     if (app->save_failed) {
         if (code != 0) {
@@ -913,12 +924,14 @@ static void save_draft(struct app *app)
     struct task *task = &app->tasks[app->task_count++];
     *task = (struct task){0};
     memcpy(task->text, start, (size_t)(app->draft + length - start));
+    if (!app->load_failed) show_first(app, TODO, app->task_count - 1);
     app->save_failed = !save_tasks(app);
-    if (app->save_failed)
+    if (app->save_failed) {
         app->task_index = --app->task_count; /* New Task, where the list says so */
-    else {
+        screen(app, EDIT_TASK);
+        app->focus = T9_DONE;
+    } else
         list_open(app, TODO, app->task_count - 1);
-    }
 }
 
 static void edit_task(struct app *app, int key, int64_t now)
