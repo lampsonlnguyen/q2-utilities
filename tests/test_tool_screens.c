@@ -1425,11 +1425,12 @@ static void check_places(void)
         assert((int)app.extra.binary.value == logic[i].value);
     }
 
-    /* Only the buttons that a page has can be hit, each to its last pixel. */
+    /* Only the buttons that a page has can be hit, each to 4 px beyond its last pixel. */
     struct layout one = { .count = 1 };
     one.items[0] = (struct button){ .x = 0, .y = 0, .w = 10, .h = 10 };
     one.items[1] = (struct button){ .x = 100, .y = 100, .w = 50, .h = 50 };
-    assert(hit(&one, 9, 9) == 0 && hit(&one, 10, 9) == -1 && hit(&one, 9, 10) == -1 && hit(&one, 120, 120) == -1);
+    assert(hit(&one, 9, 9) == 0 && hit(&one, 13, 9) == 0 && hit(&one, 14, 9) == -1 && hit(&one, 9, 13) == 0 && hit(&one, 9, 14) == -1);
+    assert(hit(&one, 120, 120) == -1);
 
     open_tool(CAL_SETTINGS);
     tap(187, 62);
@@ -1606,6 +1607,44 @@ static void check_caret(void)
     assert(!strcmp(app.draft, "5k"));
 }
 
+/* Between the keys there is no place where a tap does nothing, and beside them it still does nothing. */
+static void check_gaps(void)
+{
+    static const enum screen pads[] = { CALCULATOR, EDIT_TASK, CONVERTER, CURRENCY, METRONOME, BINARY, BINARY, BINARY };
+    for (unsigned s = 0; s < sizeof pads / sizeof *pads; ++s) {
+        struct layout l;
+        open_tool(pads[s]);
+        app.extra.binary.base = s == 5 ? 2 : s == 6 ? 10 : 16;
+        make_layout(&app, &l);
+        int first = l.count, left = WIDTH, right = 0, top = HEIGHT, bottom = 0;
+        while (first && !is_card(&l.items[first - 1]) && l.items[first - 1].h > 24) --first; /* the keys come last */
+        for (int i = first; i < l.count; ++i) {
+            const struct button *b = &l.items[i];
+            left = b->x < left ? b->x : left;
+            top = b->y < top ? b->y : top;
+            right = b->x + b->w > right ? b->x + b->w : right;
+            bottom = b->y + b->h > bottom ? b->y + b->h : bottom;
+            for (int x = b->x; x < b->x + b->w; ++x)
+                for (int y = b->y; y < b->y + b->h; ++y) assert(hit(&l, x, y) == i);
+        }
+        assert(l.count - first >= 8);
+        const struct button *last = &l.items[l.count - 1]; /* Calculator has nothing on its right */
+        for (int x = left; x < right; ++x)
+            for (int y = top; y < bottom; ++y)
+                if (x < last->x + last->w || y < last->y - 4) assert(hit(&l, x, y) >= first);
+        assert(hit(&l, left - 5, top) < 0 && hit(&l, right + 4, bottom - 1) < 0 && hit(&l, left, bottom + 4) < 0);
+    }
+    /* 7 ends at 97 and 8 begins at 103, 4 begins 5 px below 7; the numbers' cards end 12 px above. */
+    open_tool(CONVERTER);
+    tap(318, 193); /* AC */
+    tap(99, 150);
+    tap(101, 150);
+    tap(50, 178);
+    assert(!strcmp(app.extra.converter.entry, "784"));
+    tap(50, 138);
+    assert(!strcmp(app.extra.converter.entry, "784") && !app.tool_edit);
+}
+
 /* Any order of touches, keys and wheel turns, on every screen: the values stay in their limits. */
 static void check_anything(void)
 {
@@ -1686,6 +1725,7 @@ int main(void)
     check_places();
     check_words();
     check_caret();
+    check_gaps();
     check_anything();
     puts("Tool screen checks passed");
     return 0;
