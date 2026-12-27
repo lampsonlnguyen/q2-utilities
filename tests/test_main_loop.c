@@ -112,18 +112,36 @@ static int input_unlink(const char *path)
     ++unlinked;
     return 0;
 }
+static struct tm marked; /* what the page takes for today */
+static time_t taken;     /* and for now */
+static int fading, faded; /* the pictures of a change that is coming in: of this one, and all */
+static bool late;         /* the card waited for them */
+static bool halfway(void);
+static bool complete(struct app *app, const uint32_t *pixels, int64_t at, time_t utc, const struct tm *day);
 static int input_poll(struct pollfd *p, nfds_t n, int wait)
 {
-    assert(n == 1 && p->events == POLLIN && wait > 0);
+    assert(n == 1 && p->events == POLLIN && wait >= 0);
     assert(drawn == screen + mode.yoffset * line); /* what was drawn last is what is on the screen */
+    if (!wait) {
+        assert(!no_pan && !shown->still && halfway());
+        if (!behind[given]) {
+            ++faded;
+            late |= shown->extra.counter.unsaved;
+            assert(++fading < 5); /* it comes to an end */
+            p->revents = 0;
+            return 0;
+        }
+    } else
+        assert(complete(shown, drawn, now_ms, taken, &marked)); /* the app rests only when it is all there */
     if (shown->screen == CALENDAR || shown->screen == CAL_SETTINGS || shown->screen == CAL_AGENDA)
-        assert(wait == (shown->calendar_status == CAL_SYNC_BUSY ? 250 : 1000)); /* its end is soon seen */
+        assert(!wait || wait == (shown->calendar_status == CAL_SYNC_BUSY ? 250 : 1000)); /* its end is soon seen */
     emptied = false;
     p->revents = POLLIN;
     if (behind[given]) { message = behind[given++]; return 1; }
     memset(behind, 0, sizeof behind);
     given = 0;
     message = step(turn++, wait);
+    fading = 0;
     p->revents = 0;
     if (!message) { now_ms += wait; return 0; }
     if (message == (const char *)INTERRUPTED) { errno = EINTR; return -1; }
@@ -169,12 +187,12 @@ static int no_dumps(int option, unsigned long a, unsigned long b, unsigned long 
     if (option == PR_SET_NO_NEW_PRIVS && a == 1) ++no_new_rights;
     return 0;
 }
-static struct tm marked; /* what the page takes for today */
 static int said;         /* of the ringtone */
 static void watch(struct app *app, uint32_t *pixels, unsigned stride, int64_t at, time_t utc, const struct tm *day)
 {
     shown = app;
     marked = *day;
+    taken = utc;
     said = app->clip_status;
     assert(stride == line && at == now_ms && utc == wall);
     drawn = pixels;
@@ -190,6 +208,21 @@ static bool complete(struct app *app, const uint32_t *pixels, int64_t at, time_t
     app_draw(app, full, line, at, utc, day);
     for (int x = 0; x < WIDTH; ++x)
         if (memcmp(full + (unsigned)x * line, pixels + (unsigned)x * line, HEIGHT * sizeof *full)) return false;
+    return true;
+}
+/* Whether the page on the screen is in the middle between the one before and the one to come. */
+static bool halfway(void)
+{
+    static uint32_t full[WIDTH * (HEIGHT + 8)];
+    const uint32_t *before = screen + (mode.yoffset ? 0 : WIDTH) * line;
+    app_draw(shown, full, line, now_ms, taken, &marked);
+    for (int x = 0; x < WIDTH; ++x)
+        for (int y = 0; y < HEIGHT; ++y) {
+            uint32_t to = full[(unsigned)x * line + (unsigned)y], from = before[(unsigned)x * line + (unsigned)y], is = drawn[(unsigned)x * line + (unsigned)y];
+            for (int part = 0; part < 24; part += 8)
+                if ((is >> part & 255) != ((to >> part & 255) + (from >> part & 255)) / 2) return false;
+            if (is >> 24 != 255) return false;
+        }
     return true;
 }
 /* The first page after input, and what its file on the card had by then. */
@@ -274,6 +307,9 @@ bool ringtone_load(struct app *app, const char *context)
     /* This takes seconds: the page is on the screen by now, in the right look, and says so. */
     assert(++loads == 1 && said == 2 && !app->clip_status && settings_read == 1 && (no_pan || pans == 1) && drawn == screen + mode.yoffset * line);
     assert(app->clip_keys == input_fd); /* where Return would come from */
+    app->clip_status = 2;
+    assert(complete(app, drawn, now_ms, wall, &marked));
+    app->clip_status = 0;
     if (closed_meanwhile) raise(SIGTERM);
     for (int i = 0; pressed_meanwhile && pressed_meanwhile[i]; ++i) behind[i] = pressed_meanwhile[i];
     app->clip_duration = song_seconds;
@@ -281,7 +317,13 @@ bool ringtone_load(struct app *app, const char *context)
     snprintf(app->clip_path, sizeof app->clip_path, "%s", context ? context : "");
     return context != NULL;
 }
-bool ringtone_apply(struct app *app, bool save) { assert(app->clip_status == 2 && app->clip_request == 1 + save); ++applies; return apply_ok; }
+bool ringtone_apply(struct app *app, bool save)
+{
+    assert(app->clip_status == 2 && app->clip_request == 1 + save);
+    assert(complete(app, drawn, now_ms, wall, &marked)); /* this takes seconds too */
+    ++applies;
+    return apply_ok;
+}
 int metro_worker_start(const char *device, const char *volume) { ++metro_starts; snprintf(metro_device, sizeof metro_device, "%s %s", device, volume); metro_alive |= metro_opens; return metro_opens; }
 bool metro_worker_alive(void) { return metro_alive; }
 void metro_worker_update(const MetronomeState *state) { metro_bpm = state->bpm; metro_since = state->start_ms; }
@@ -357,6 +399,13 @@ static int language(const char *data, const char *files)
 #define poll input_poll
 #define recv input_recv
 #define prctl no_dumps
+static bool early; /* the last pair was saved in the middle of a change */
+static bool pair_save(const char *path, int from, int to)
+{
+    early = !complete(shown, drawn, now_ms, taken, &marked);
+    return currency_pair_save(path, from, to);
+}
+#define currency_pair_save pair_save
 #define app_draw_running draw_running
 #define METRO_AUDIO
 #define _exit(code) return ended = 1, (code)
@@ -369,6 +418,7 @@ static int language(const char *data, const char *files)
 #undef time
 #undef fopen
 #undef app_draw_running
+#undef currency_pair_save
 
 static int open_files(void)
 {
@@ -417,7 +467,8 @@ static int run_with(int argc, const char *uri, const char *(*user)(int, int))
     given = 0;
     message = NULL;
     emptied = false;
-    turn = pans = unlinked = alarms = loads = applies = metro_starts = metro_stops = stopped = private = settings_read = ended = 0;
+    late = false;
+    turn = pans = faded = fading = unlinked = alarms = loads = applies = metro_starts = metro_stops = stopped = private = settings_read = ended = 0;
     asked[0] = 0;
     outcome = CAL_SYNC_IDLE;
     stopping = 0;
@@ -489,7 +540,7 @@ static void check_pages(void)
             line = HEIGHT + 8 * (unsigned)before;
             healthy();
             mode.yoffset = before * WIDTH;
-            assert(run(NULL, few_turns) == (fatal != 0) && turn == 5 && pans == 5 + 1 && stopped == 1 && unlinked == 2);
+            assert(run(NULL, few_turns) == (fatal != 0) && turn == 5 && pans - faded == 5 + 1 && stopped == 1 && unlinked == 2);
             assert(mode.yoffset == (unsigned)before * WIDTH);
             assert(!strcmp(reported(), fatal ? "Q2 Pod input socket stopped responding\n" : ""));
         }
@@ -1465,7 +1516,7 @@ static const char *first_rates(int at, int wait)
     case 6: assert(fetches == 2 && !a->currency.request); /* these are not a minute old */
         a->tool_edit = true; a->currency.keys.from = 5; return "w 0";
     case 7: assert(access(ROOT "/currency-pair.txt", F_OK)); a->tool_edit = false; return "w 0"; /* not until it is chosen */
-    case 8: assert(!access(ROOT "/currency-pair.txt", F_OK)); a->currency.keys.to = 6; a->tool_edit = true; return "w 0";
+    case 8: assert(!access(ROOT "/currency-pair.txt", F_OK) && !early); a->currency.keys.to = 6; a->tool_edit = true; return "w 0";
     }
     return "k u 170";
 }
@@ -1691,6 +1742,49 @@ static const char *speak_english(int at, int wait)
     if (!at) { assert(!q2l_on()); outcome = CAL_SYNC_OK; return "w 0"; }
     assert(!strncmp(shown->calendar_last, "Last Synced: 12/21 ", 19));
     return "k u 170";
+}
+
+/* How many pictures a change takes: more for a press than for the wheel, one for a finger that is put down, and one where it all moves. */
+static int steps[6];
+static const char *change(int at, int wait)
+{
+    static const char *const did[] = { "w -28", "k d 218", "k u 218", "t d 311 282", "t u 311 282" };
+    static int before;
+    (void)wait;
+    if (!at) before = 0;
+    if (at <= 5) steps[at] = faded - before;
+    before = faded;
+    if (shown->screen == STOPWATCH) assert(shown->running == (at == 3 || at == 4)); /* the key starts it, the finger stops it */
+    return at < 5 ? did[at] : "k u 170";
+}
+/* A finger that comes while a change is on its way ends that at once. */
+static const char *wheel_and_finger(int at, int wait)
+{
+    static int before;
+    (void)wait;
+    if (!at) { before = faded; behind[0] = "t d 187 130"; return "w 28"; }
+    assert(faded == before);
+    return "k u 170";
+}
+static void changes_in(const char *tool, const int (*pictures)[6])
+{
+    assert(run(tool, change) == 0);
+    if (memcmp(steps, *pictures, sizeof steps)) {
+        fprintf(stderr, "%s: %d %d %d %d %d %d\n", tool, steps[0], steps[1], steps[2], steps[3], steps[4], steps[5]);
+        assert(!"the pictures of a change");
+    }
+}
+static void check_changes(void)
+{
+    static const int soft[6] = { 4, 2, 0, 0, 0, 4 }, plain[6] = { 0 };
+    changes_in("stopwatch", &soft);
+    assert(run("counter", wheel_and_finger) == 0);
+    put("config.ini", "[Q2POD]\nREDUCEMOTION=1\n");
+    changes_in("stopwatch", &plain);
+    assert(!remove(ROOT "/config.ini"));
+    no_pan = 1;
+    changes_in("stopwatch", &plain);
+    healthy();
 }
 /* What Q2 Pod is set to reaches the tool that it starts: theme, light and dark, pop-up, wheel and language. */
 static void check_settings(void)
@@ -1990,7 +2084,7 @@ static const char *count_twice(int at, int wait)
     (void)wait;
     if (!at) { behind[0] = "k u 218"; return "k u 218"; }
     assert(answer.extra.counter.values[0] == 6 && !strcmp(card_then, "4\n0\n0\n12\n") && !strcmp(says(card_file), "6\n0\n0\n12\n"));
-    assert(pans == 2); /* and nothing more to show */
+    assert(pans - faded == 2 && late); /* and nothing more to show; the card does not hold up a change half way */
     behind[0] = "k u 170";
     return "k u 218";
 }
@@ -2004,8 +2098,10 @@ static const char *count_and_close(int at, int wait)
 static const char *tick_again(int at, int wait)
 {
     (void)wait;
+    static int before;
     if (!at) return "k u 218"; /* the task's page, and Mark Open */
-    if (at == 1) return "k u 218";
+    if (at == 1) { before = faded; return "k u 218"; }
+    assert(faded == before); /* all of it is on the screen while the card is written */
     assert(answer.screen == TODO && !answer.tasks[0].done && !strcmp(card_then, "1\tMilk\n1\tCall Kim\n"));
     return "k u 170";
 }
@@ -2034,12 +2130,12 @@ static const char *spin(int at, int wait)
 {
     static int before;
     (void)wait;
-    if (!at) before = pans;
+    if (!at) before = pans - faded;
     if (at < (single ? messages : 1)) {
         for (int i = 1; !single && i < messages; ++i) behind[i - 1] = "w -28";
         return "w -28";
     }
-    assert(pans == before + (single ? messages : (messages + 31) / 32)); /* a steady stream does not hold up the pages */
+    assert(pans - faded == before + (single ? messages : (messages + 31) / 32)); /* a steady stream does not hold up the pages */
     left_by[single] = *shown;
     return "k u 170";
 }
@@ -2098,8 +2194,8 @@ static const char *volume_and_wheel(int at, int wait)
     static int before, focus;
     (void)wait;
     if (!at) { assert(!strcmp(says(SOUND), "game")); write_there(SOUND, "plughw:0,0\n"); return INTERRUPTED; }
-    if (at == 1) { assert(metro_starts == 1); before = pans; focus = shown->focus; behind[0] = "w -1000"; return "v 35"; }
-    assert(!strcmp(says(SOUND), "game") && pans == before + 1 && shown->focus != focus);
+    if (at == 1) { assert(metro_starts == 1); before = pans - faded; focus = shown->focus; behind[0] = "w -1000"; return "v 35"; }
+    assert(!strcmp(says(SOUND), "game") && pans - faded == before + 1 && shown->focus != focus);
     return "k u 170";
 }
 static const char *start_and_pause(int at, int wait)
@@ -2162,6 +2258,7 @@ int main(void)
     check_calendar();
     check_currency();
     check_settings();
+    check_changes();
     check_running();
     check_typed();
     check_values();
