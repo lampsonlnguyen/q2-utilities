@@ -1219,6 +1219,35 @@ static const char *sync_quickly(int at, int wait)
     raise(SIGTERM);
     return INTERRUPTED;
 }
+/* A second request starts in the same turn that the first one changes the events. */
+static const char *queued_calendar(int at, int wait)
+{
+    assert(wait == 250 && shown->calendar_status == CAL_SYNC_BUSY);
+    switch (at) {
+    case 0:
+        shown->screen = CAL_SETTINGS;
+        shown->calendar_request = 3; /* Sync Now while the opening sync runs */
+        return "w 0";
+    case 1:
+        assert(!strcmp(asked, "S") && !shown->calendar_counts[22]);
+        put("calendar.json", "Q2CAL/1\n2026-12-22\t2026-12-22\tAll day\tFair\n");
+        outcome = CAL_SYNC_OK;
+        return "w 0";
+    case 2:
+        assert(!strcmp(asked, "SS") && shown->calendar_counts[22] == 1);
+        shown->calendar_request = 5; /* Disconnect replaces the second sync */
+        return "w 0";
+    case 3: shown->calendar_request = 1; return "w 0"; /* Connect must wait for Disconnect */
+    case 4:
+        assert(!strcmp(asked, "SSD") && shown->calendar_saved);
+        assert(!unlink(ROOT "/calendar.json"));
+        outcome = CAL_SYNC_AUTH;
+        return "w 0";
+    }
+    assert(!strcmp(asked, "SSDP") && !shown->calendar_saved && !shown->calendar_counts[22]);
+    raise(SIGTERM);
+    return INTERRUPTED;
+}
 /* A connection that the other side has closed raises SIGPIPE at the next write, which would end the tool. */
 static const char *no_server(int at, int wait)
 {
@@ -1280,6 +1309,7 @@ static void check_calendar(void)
     assert(run("calendar", use_calendar) == 0 && turn == 33 && stopped == 1);
     assert(run("calendar", pair_on_bad_wifi) == 0 && turn == 9);
     assert(run("calendar", sync_quickly) == 0 && turn == 4);
+    assert(run("calendar", queued_calendar) == 0 && turn == 6);
     for (refused = 0; refused < 2; ++refused) {
         put("calendar.json", "Q2CAL/1\n2026-12-21\t2026-12-21\t09:00-10:00\tDentist\n");
         assert(run("calendar", disconnects) == 0 && turn == 7);

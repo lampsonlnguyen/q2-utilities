@@ -383,6 +383,8 @@ int main(int argc, char **argv)
         if(app.screen==CALENDAR || app.screen==CAL_SETTINGS || app.screen==CAL_AGENDA) {
             int previous=app.calendar_status;
             int status=calendar_sync_poll();
+            /* A queued request can make the page busy again before we read the completed operation's cache. */
+            bool finished=previous==CAL_SYNC_BUSY && status!=CAL_SYNC_BUSY;
             if(status!=CAL_SYNC_IDLE) app.calendar_status=status;
             /* The worker forgets the link when Connect fails, but the pairing it belongs to may still be open. */
             if(status==CAL_SYNC_PENDING && *calendar_pairing_url()) snprintf(app.calendar_url,sizeof app.calendar_url,"%s",calendar_pairing_url());
@@ -411,7 +413,7 @@ int main(int argc, char **argv)
                 if(calendar_sync_start(calendar_base,calendar_cache)) app.calendar_status=CAL_SYNC_BUSY;
                 next_sync=now+900000;
             }
-            if(view_year!=app.year || view_month!=app.month || view_day!=app.calendar_day || view_page!=app.calendar_page || view_status!=app.calendar_status) {
+            if(finished || view_year!=app.year || view_month!=app.month || view_day!=app.calendar_day || view_page!=app.calendar_page || view_status!=app.calendar_status) {
                 calendar_load_view(&app,calendar_cache);
                 view_year=app.year; view_month=app.month; view_day=app.calendar_day; view_page=app.calendar_page; view_status=app.calendar_status;
             }
