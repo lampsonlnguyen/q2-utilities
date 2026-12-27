@@ -334,11 +334,11 @@ int main(int argc, char **argv)
             pair_from = app.currency.keys.from;
             pair_to = app.currency.keys.to;
         }
-        if(selected==RINGTONE) ringtone_load(&app,getenv("Q2_CONTEXT"));
         if(selected==COUNTDOWN) {
             timer_resume(&app,monotonic_ms());
             app.timer_silent=!ringtone_saved(); /* once: none is saved or cleared while the Timer is open */
         }
+        if (selected == RINGTONE) app.clip_status = 2; /* its song is opened below */
         typed_take(&app, selected);
         if (selected == CALENDAR) {
             time_t date = time(NULL);
@@ -460,6 +460,18 @@ int main(int argc, char **argv)
         if (!can_pan)
             app_draw_running(&app, memory + visible * stride, stride, now, date, &today, &whole);
         if (selected == POMODORO) session_save(&app, selected, session); /* drawing moves it on to the next part */
+        if (app.clip_status == 2) { /* the page is there: opening a song takes seconds */
+            app.clip_status = 0;
+            ringtone_load(&app, getenv("Q2_CONTEXT"));
+            /* What was pressed meanwhile was not meant for the buttons that only show now: Save would be one of them. */
+            char early[64];
+            for (ssize_t n; (n = recv(sock, early, sizeof early - 1, MSG_DONTWAIT)) > 0;) {
+                early[n] = '\0';
+                if (!strcmp(early, "k u 170")) app.quit = true;
+            }
+            if (!app.quit) typed_take(&app, selected); /* or the kept selection waits on, not shown yet */
+            continue;
+        }
         int timeout = app.screen == STOPWATCH && app.running ? 50 : 1000;
         if (app.screen == COUNTDOWN && app.extra.countdown.running) {
             /* The display shows whole seconds: redraw at the next boundary. */

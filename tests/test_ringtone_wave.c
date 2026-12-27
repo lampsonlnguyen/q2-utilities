@@ -39,10 +39,11 @@ static int test_exec(const char *path, char *const args[])
 {
     (void)path;
     int64_t limit = INT64_MAX, rate = 0;
-    const char *out = NULL;
+    const char *out = NULL, *filter = "";
     for (int i = 1; args[i]; ++i) {
         if (!strcmp(args[i], "-fs")) limit = atoll(args[i + 1]);
         if (!strcmp(args[i], "-ar")) rate = atoll(args[i + 1]);
+        if (!strcmp(args[i], "-af")) filter = args[i + 1];
         if (!strcmp(args[i], "-i") && (i < 3 || strcmp(args[i - 2], "-format_whitelist"))) _exit(1); /* any file, not only a song */
         out = args[i];
     }
@@ -50,6 +51,9 @@ static int test_exec(const char *path, char *const args[])
         dprintf(STDERR_FILENO, "  Duration: %s, start: 0.000000, bitrate: 64 kb/s\n", says);
         _exit(1);
     }
+    char quick[64]; /* the short filter, once: FFmpeg would put its long one behind it for another rate */
+    snprintf(quick, sizeof quick, "aresample=%d:filter_size=1", (int)rate);
+    if (strcmp(filter, quick)) _exit(1);
     int64_t bytes = holds * rate * 2, loud = holds * rate / 2 * 2;
     if (bytes > limit) bytes = limit;
     FILE *file = fopen(out, "wb");
