@@ -22,6 +22,7 @@ typedef struct {
     int bpm, beats_per_bar;
     int64_t start_ms, last_tap_ms;
     unsigned turns; /* of the tempo by the wheel: start_ms moved with it, and the bar goes on */
+    unsigned restarts; /* a new bar requested between two updates of the sound worker */
     bool running, muted;
 } MetronomeState;
 

@@ -279,6 +279,7 @@ void metronome_turn(MetronomeState *s,int steps,int64_t now) {
     s->turns++;
 }
 static void metronome_action(MetronomeState *s,int code,int64_t now) {
+    if(code>=0 && code<=6) ++s->restarts; /* all except Mute start the bar again */
     if(code==7) s->muted=!s->muted;
     if(code==0) {s->running=!s->running;s->start_ms=now;}
     if(code==1||code==2||code==3||code==4) {

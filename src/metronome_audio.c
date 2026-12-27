@@ -122,7 +122,7 @@ static void *render_worker(void *unused)
         pthread_mutex_unlock(&lock);
         if (!run) break;
         bool turned = m.turns != previous.turns; /* by the wheel: the beat goes on */
-        if (m.running && (!previous.running || m.beats_per_bar != previous.beats_per_bar ||
+        if (m.running && (!previous.running || m.restarts != previous.restarts || m.beats_per_bar != previous.beats_per_bar ||
                           (!turned && (m.start_ms != previous.start_ms || m.bpm != previous.bpm)))) {
             phase = 0;
             beat = 0;
