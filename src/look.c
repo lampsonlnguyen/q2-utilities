@@ -226,7 +226,8 @@ void look_read(Look *look, const char *config, const char *card, int minute)
         look->row = ivory ? IVORY_CARD : tone;
         look->row_line = theme == 2 ? line : look->row; /* Modern's bar starts on a lighter line */
         look->row_ink = ivory || bright(tone) ? DARK_INK : neutral(tone) ? ink : WHITE;
-        look->row_quiet = ivory ? 0x484848 : bright(tone) ? DARK_INK : 0xaaaaaa;
+        /* On a coloured row Q2 Pod's Modern has a soft white. So has Minimal here: Q2 Pod's grey is hard to read on one. */
+        look->row_quiet = ivory ? 0x484848 : bright(tone) ? DARK_INK : neutral(tone) ? 0xaaaaaa : mix(WHITE, tone, 3, 16);
         if (flipped) {
             look->row = flip(look->row, page, ink);
             look->row_line = flip(look->row_line, page, ink);
