@@ -1095,7 +1095,7 @@ static void check_edges(void)
         assert(app.focus == 1 && set_to(1, fields[i].minutes, 0) && app.timer_edit == !fields[i].minutes);
     }
 
-    static const struct { int x, y, focus, request; } buttons[] = { { 131, 204, 3, 0 }, { 131, 205, 1, 0 }, { 132, 232, 0, 0 }, { 241, 220, 0, 0 }, { 242, 220, 2, 0 }, { 131, 233, 3, 0 },
+    static const struct { int x, y, focus, request; } buttons[] = { { 128, 204, 3, 0 }, { 128, 205, 1, 0 }, { 129, 232, 0, 0 }, { 246, 220, 0, 0 }, { 247, 220, 2, 0 }, { 128, 233, 3, 0 },
         { 10, 250, 3, 0 }, { WIDTH / 2 - 1, 251, 3, 1 }, { WIDTH / 2, 303, 4, 2 }, { 10, 304, 3, 0 } };
     for (unsigned i = 0; i < sizeof buttons / sizeof *buttons; ++i) {
         open_tool(RINGTONE);
@@ -1631,7 +1631,7 @@ static void check_caret(void)
     for (int i = 0; i < 6; ++i) {
         press(keys[i]);
         draw();
-        assert(!caret() && shade(i ? was : 30, 60) == LOOK.lit); /* the line begins where the caret was */
+        assert(!caret() && shade(i ? was : 24, 60) == LOOK.lit); /* the line begins where the caret was */
         now += T9_REPEAT_MS + 1;
         draw();
         assert(caret() > was);
@@ -1670,15 +1670,59 @@ static void check_gaps(void)
                 if (x < last->x + last->w || y < last->y - 4) assert(hit(&l, x, y) >= first);
         assert(hit(&l, left - 5, top) < 0 && hit(&l, right + 4, bottom - 1) < 0 && hit(&l, left, bottom + 4) < 0);
     }
-    /* 7 ends at 97 and 8 begins at 103, 4 begins 5 px below 7; the numbers' cards end 12 px above. */
+    /* 7 ends at 96 and 8 begins at 102, 4 begins 5 px below 7; the numbers' cards end 12 px above. */
     open_tool(CONVERTER);
     tap(318, 193); /* AC */
-    tap(99, 150);
-    tap(101, 150);
+    tap(98, 150);
+    tap(100, 150);
     tap(50, 178);
     assert(!strcmp(app.extra.converter.entry, "784"));
     tap(50, 138);
     assert(!strcmp(app.extra.converter.entry, "784") && !app.tool_edit);
+}
+
+/* Every page has one margin: its rows begin at 14 or end at 360, only a few buttons stand in the middle, and nothing is drawn beside them. */
+static void check_margins(void)
+{
+    static const struct { enum screen screen; int kind; } pages[] = { { STOPWATCH, 0 }, { STOPWATCH, 1 }, { STOPWATCH, 2 }, { COUNTDOWN, 0 }, { COUNTDOWN, 1 }, { CALENDAR, 0 },
+        { CAL_AGENDA, 0 }, { EDIT_TASK, 0 }, { CALCULATOR, 0 }, { CONVERTER, 0 }, { CURRENCY, 0 }, { METRONOME, 0 }, { POMODORO, 0 }, { RANDOMIZER, RANDOM_NUMBER },
+        { RANDOMIZER, RANDOM_DICE }, { RANDOMIZER, RANDOM_COIN }, { DATE_CALC, 0 }, { ENGINEERING, ENG_OHM }, { ENGINEERING, ENG_DIVIDER }, { ENGINEERING, ENG_BATTERY },
+        { EVENT_COUNTER, 0 }, { BINARY, 2 }, { BINARY, 10 }, { BINARY, 16 }, { RINGTONE, 0 } };
+    for (unsigned p = 0; p < sizeof pages / sizeof *pages; ++p) {
+        struct layout l;
+        int left = WIDTH, right = 0;
+        open_tool(pages[p].screen);
+        clip_at(20, 10, 120);
+        app.stopwatch_mode = pages[p].kind;
+        app.timer_started = pages[p].kind; /* with its bar */
+        app.lap_count = 3;
+        app.calendar_page = 1;
+        app.calendar_agenda_count = 13;
+        app.extra.random.kind = pages[p].kind;
+        app.extra.engineering.mode = pages[p].kind;
+        app.extra.binary.base = pages[p].kind;
+        make_layout(&app, &l);
+        for (int i = 0; i < l.count; ++i) {
+            const struct button *b = &l.items[i];
+            if ((app.screen == COUNTDOWN && b->code < 3) || (app.screen == CALENDAR && b->code > 100)) continue; /* a wheel's column, a day */
+            int from = b->x, to = b->x + b->w, next = WIDTH;
+            for (int k = 0; k < l.count; ++k) {
+                const struct button *other = &l.items[k];
+                if (other->y != b->y) continue;
+                if (other->x < from) from = other->x;
+                if (other->x + other->w > to) to = other->x + other->w;
+                if (other->x > b->x && other->x < next) next = other->x;
+            }
+            assert(from == 14 || to == 361 || (abs(from + to - WIDTH) <= 1 && to - from <= 303));
+            assert(next - b->x - b->w >= (app.screen == RANDOMIZER || app.screen == ENGINEERING ? 1 : 5)); /* their tabs share a bar */
+            left = from < left ? from : left;
+            right = to > right ? to : right;
+        }
+        assert(app.screen == RINGTONE || (left == 14 && right == 361));
+        draw();
+        assert(!drawn(0, 31, 14, HEIGHT - 31) && !drawn(361, 31, 14, HEIGHT - 31));
+        assert(drawn(14, 31, 1, HEIGHT - 31) && drawn(360, 31, 1, HEIGHT - 31));
+    }
 }
 
 /* Any order of touches, keys and wheel turns, on every screen: the values stay in their limits. */
@@ -1762,6 +1806,7 @@ int main(void)
     check_words();
     check_caret();
     check_gaps();
+    check_margins();
     check_anything();
     puts("Tool screen checks passed");
     return 0;

@@ -447,14 +447,14 @@ static void check_long_title(void)
     const struct heard *line = NULL;
     for (int i = 0; i < heard_count; ++i)
         if (!strncmp(heard[i].text, "10:00", 5)) line = &heard[i];
-    assert(line && q2l_width(title, line->size) > 331);
+    assert(line && q2l_width(title, line->size) > 347);
     char longest[256] = "";
     size_t n = 0;
     for (size_t next = 0; title[next];) { /* one whole letter more, while it fits */
         do ++next; while (((unsigned char)title[next] & 0xc0) == 0x80);
         char text[256];
         snprintf(text, sizeof text, "%.*s…", (int)next, title);
-        if (q2l_width(text, line->size) > 331) break;
+        if (q2l_width(text, line->size) > 347) break;
         strcpy(longest, text);
         n = next;
     }
