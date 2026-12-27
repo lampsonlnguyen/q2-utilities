@@ -573,7 +573,7 @@ int main(int argc, char **argv)
             write_text(SEEN_FILE, "1");
             next_seen = now + IDLE_MS / 2;
         }
-        bool other_pair = selected == CURRENCY && !app.tool_edit && (pair_from != app.currency.keys.from || pair_to != app.currency.keys.to);
+        bool other_pair = app.touch_button < 0 && selected == CURRENCY && !app.tool_edit && (pair_from != app.currency.keys.from || pair_to != app.currency.keys.to);
         picture(&app);
         /* The card can take a while: what is saved there is on the screen first. */
         if (!panel.fade && extra_save(&app.extra)) continue; /* it says now whether that failed */

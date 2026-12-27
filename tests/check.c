@@ -724,9 +724,52 @@ static void clock_drag(const char *path)
     assert(app.list_top == 3);
     send("t u 100 58", 0);
     send("t d 100 100", 0);
-    send("t m 100 227", 0);
-    assert(app.list_top == 2);
-    send("t u 100 227", 0);
+    send("t m 100 227", 0); /* two rows down but for a pixel */
+    assert(app.list_top == 1 && app.list_shift == 1);
+    /* It stands where the finger has it, nothing of it is over the title, and it comes to rest at the nearer row. */
+    static const struct { int y, top, shift, rest; } moves[] = { { 100, 3, 0, 3 }, { 99, 3, 1, 3 }, { 113, 2, 51, 3 }, { 68, 3, 32, 3 }, { 67, 3, 33, 4 }, { 319, 0, 0, 0 }, { -2000, 9, 0, 9 } };
+    for (int t = 0; t < 2; ++t)
+        for (unsigned i = 0; i < sizeof moves / sizeof *moves; ++i) {
+            theme_is(t ? "[IPOD]\nTHEME=1\n" : "", 12);
+            const int bar = t ? 26 : 30; /* the title's */
+            app.list_top = 3;
+            app.list_shift = 0;
+            app_draw(&app, pixels, HEIGHT, 0, UTC, &today);
+            for (int x = 0; x < WIDTH; ++x)
+                for (int y = 0; y < bar; ++y) title[x][y] = at(x, y);
+            char message[40];
+            send("t d 100 100", 0);
+            send("t m 100 160", 0); /* past the slop, whatever comes next */
+            snprintf(message, sizeof message, "t m 100 %d", moves[i].y);
+            send(message, 0);
+            if (!t) assert(app.list_top == moves[i].top && app.list_shift == moves[i].shift);
+            app_draw(&app, pixels, HEIGHT, 0, UTC, &today);
+            for (int x = 0; x < WIDTH; ++x)
+                for (int y = 0; y < bar; ++y) assert(title[x][y] == at(x, y));
+            message[2] = 'u';
+            send(message, 0);
+            assert(app.screen == WORLD_CLOCK && !app.list_shift && (t || app.list_top == moves[i].rest));
+        }
+    theme_is("", 12);
+    send("t d 100 100", 0);
+    send("t m 100 85", 0);
+    assert(app.list_shift);
+    send("w -28", 0); /* the wheel in the middle of it: whole rows again */
+    assert(!app.list_shift);
+    /* The tasks' rows are under their title as well. */
+    app_init(&app, path);
+    app.screen = TODO;
+    for (; app.task_count < 12; ++app.task_count) strcpy(app.tasks[app.task_count].text, "Task");
+    app_draw(&app, pixels, HEIGHT, 0, UTC, &today);
+    for (int x = 0; x < WIDTH; ++x)
+        for (int y = 0; y < 30; ++y) title[x][y] = at(x, y);
+    app.focus = 2;
+    app.list_top = 2;
+    app.list_shift = 20;
+    app_draw(&app, pixels, HEIGHT, 0, UTC, &today);
+    for (int x = 0; x < WIDTH; ++x)
+        for (int y = 0; y < 30; ++y) assert(title[x][y] == at(x, y));
+    assert(at(100, 32) == 0x424242); /* the rest of the wheel's row begins right there */
     app_init(&app, path);
 }
 

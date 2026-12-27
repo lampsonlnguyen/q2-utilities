@@ -222,10 +222,11 @@ static void pomodoro_action(PomodoroState *s, int code, int64_t now) {
     }
 }
 /* A session under way keeps its length: a change counts from the next one. */
-static void pomodoro_adjust(PomodoroState *s,int card,int steps) {
+static int pomodoro_adjust(PomodoroState *s,int card,int steps) {
     int *minutes=card?&s->break_minutes:&s->work_minutes,old=*minutes;
     *minutes=bounded(old+steps,1,card?60:99);
     if(s->phase==card && !s->running && s->remaining_ms==old*MINUTE_MS) s->remaining_ms=*minutes*MINUTE_MS;
+    return *minutes-old;
 }
 void pomodoro_write(const PomodoroState *s,char *text,size_t size) {
     snprintf(text,size,"%lld %lld %d %d %d %d %d\n",(long long)s->due_ms,(long long)s->remaining_ms,
@@ -458,18 +459,24 @@ static void converter_adjust(ConverterState *s,int card,int steps) {
     }
 }
 static const int date_limit[]={1200,999,9999}; /* months, weeks, days */
-void extra_adjust(ExtraTools *s,ToolKind kind,int card,int steps) {
-    if(kind==TOOL_CONVERTER) converter_adjust(&s->converter,card,steps);
-    else if(kind==TOOL_POMODORO) pomodoro_adjust(&s->pomo,card,steps);
-    else if(kind==TOOL_RANDOM && card==0) s->random.lo=bounded(s->random.lo+steps,0,s->random.hi);
-    else if(kind==TOOL_RANDOM) s->random.hi=bounded(s->random.hi+steps,s->random.lo,RANDOM_LIMIT);
-    else if(kind==TOOL_DATE) {
+static int adjust_bounded(int *value,int steps,int low,int high) {
+    int old=*value;
+    *value=bounded(old+steps,low,high);
+    return *value-old;
+}
+int extra_adjust(ExtraTools *s,ToolKind kind,int card,int steps) {
+    if(kind==TOOL_CONVERTER) { converter_adjust(&s->converter,card,steps); return steps; }
+    if(kind==TOOL_POMODORO) return pomodoro_adjust(&s->pomo,card,steps);
+    if(kind==TOOL_RANDOM && card==0) return adjust_bounded(&s->random.lo,steps,0,s->random.hi);
+    if(kind==TOOL_RANDOM) return adjust_bounded(&s->random.hi,steps,s->random.lo,RANDOM_LIMIT);
+    if(kind==TOOL_DATE) {
         int *value=card==0?&s->date.months:card==1?&s->date.weeks:&s->date.days;
-        *value=bounded(*value+steps,-date_limit[card],date_limit[card]);
+        return adjust_bounded(value,steps,-date_limit[card],date_limit[card]);
     } else if(kind==TOOL_ENGINEERING) {
         EngineeringState *e=&s->engineering;
-        e->at[e->mode][card]=bounded(e->at[e->mode][card]+steps,0,scales[e->mode][card].last);
+        return adjust_bounded(&e->at[e->mode][card],steps,0,scales[e->mode][card].last);
     }
+    return 0;
 }
 bool extra_write(const ExtraTools *s,ToolKind kind,char *text,size_t size) {
     const ConverterState *c=&s->converter;

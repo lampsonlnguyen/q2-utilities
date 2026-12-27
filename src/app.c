@@ -167,7 +167,7 @@ void app_wheel_config(struct app *app, const char *config)
 static void screen(struct app *app, enum screen next)
 {
     app->screen = next;
-    app->focus = app->wheel = app->list_top = 0;
+    app->focus = app->wheel = app->list_top = app->list_shift = 0;
     app->confirm = CONFIRM_NONE;
     app->tool_edit = false;
     app->touch_button = -1;
@@ -203,6 +203,7 @@ static int list_top_for(const struct app *app, int row)
 static void list_reveal(struct app *app)
 {
     int first = list_top_for(app, app->focus);
+    app->list_shift = 0;
     if (app->list_top > app->focus)
         app->list_top = app->focus;
     if (app->list_top < first)
@@ -819,7 +820,7 @@ static void make_layout(const struct app *app, struct layout *layout)
         tool_layout(app,layout);
         break;
     case WORLD_CLOCK: case TODO: {
-        int y = LOOK.bar_h, rows = list_rows(app);
+        int y = LOOK.bar_h - app->list_shift, rows = list_rows(app);
         for (int row = app->list_top; row < rows && y < HEIGHT; ++row) {
             int h = list_row_h(app, row);
             bool add = row == rows - 1 && row == (app->screen == TODO ? app->task_count : app->wc_count);
@@ -1152,7 +1153,16 @@ static void wheel_move(struct app *app, int travel, int64_t now)
         list_reveal(app);
 }
 
-/* To-Do List and World Clock: a drag scrolls the rows, a tap opens one. */
+/* The steps by which a finger has turned a number since the last look; the first takes a little more than the others. */
+static int finger_steps(struct app *app, int y)
+{
+    int way = app->touch_y - y;
+    if (!app->touch_turned && abs(way) <= TOUCH_SLOP) return 0;
+    app->touch_turned = true;
+    return way / TOUCH_SLOP - app->touch_steps;
+}
+
+/* To-Do List and World Clock: the rows move with a finger, and stop at a whole one; a tap opens one. */
 static void list_input(struct app *app, const char *message, int64_t now)
 {
     struct layout layout;
@@ -1169,13 +1179,16 @@ static void list_input(struct app *app, const char *message, int64_t now)
             int top = app->touch_top, by = app->touch_y - b, last = list_top_for(app, list_rows(app) - 1);
             for (; top < last && by >= list_row_h(app, top); ++top)
                 by -= list_row_h(app, top);
-            for (; top > 0 && -by >= list_row_h(app, top - 1); --top)
+            for (; top > 0 && by < 0; --top)
                 by += list_row_h(app, top - 1);
             app->touch_button = -1;
-            app->list_top = top < 0 ? 0 : top > last ? last : top;
+            app->list_top = top > last ? last : top;
+            app->list_shift = top < last && by > 0 ? by : 0;
         } else if (phase == 'u') {
             bool pressed = app->touch_button >= 0 && hit(&layout, a, b) == app->touch_button;
             app->touch_button = -1;
+            if (2 * app->list_shift > list_row_h(app, app->list_top)) ++app->list_top;
+            app->list_shift = 0;
             if (pressed) {
                 wc_follow(app);
                 app->focus = layout.items[hit(&layout, a, b)].code;
@@ -1359,18 +1372,23 @@ static void timer_input(struct app *app,const char *message,int64_t now)
         if(phase=='d') {
             app->touch_button=index;
             app->touch_y=b;
-        } else if(phase=='u') {
+        } else if(phase=='m' || phase=='u') {
             int field=app->touch_button;
-            app->touch_button=-1;
+            if(phase=='u') app->touch_button=-1;
             if(field<0) return;
             if(field<3 && !app->timer_started && !app->timer_alarm) {
+                int steps=finger_steps(app,b);
+                if(!steps && phase=='m') return;
                 app->focus=field;
-                int dy=app->touch_y-b;
-                if(dy>12||dy<-12) timer_adjust(app,field,dy/12);
-                else if(index==field && b<77) timer_adjust(app,field,-1);
-                else if(index==field && b>=159) timer_adjust(app,field,1);
-                else if(index==field) app->timer_edit=!app->timer_edit;
-            } else if(field>=3 && index==field) {
+                if(steps) {
+                    timer_adjust(app,field,steps);
+                    app->touch_steps+=steps; /* timer fields wrap */
+                }
+                else if(app->touch_turned || index!=field) return;
+                else if(b<77) timer_adjust(app,field,-1);
+                else if(b>=159) timer_adjust(app,field,1);
+                else app->timer_edit=!app->timer_edit;
+            } else if(phase=='u' && field>=3 && index==field) {
                 app->focus=field;
                 timer_action(app,field,now);
             }
@@ -1481,12 +1499,17 @@ static void tool_action(struct app *app,const struct button *item,int64_t now,co
     extra_action(&app->extra,tool_kind(app),item->code,now,today);
     if(app->screen==BINARY && item->code==BIN_BASE) tool_focus(app,BIN_BASE); /* the keys before it changed */
 }
-static void tool_adjust(struct app *app,int card,int steps,int64_t now)
+static int tool_adjust(struct app *app,int card,int steps,int64_t now)
 {
-    if(app->screen==METRONOME) { metronome_turn(&app->extra.metro,steps,now); return; }
-    if(app->screen!=CURRENCY) { extra_adjust(&app->extra,tool_kind(app),card,steps); return; }
+    if(app->screen==METRONOME) {
+        int old=app->extra.metro.bpm;
+        metronome_turn(&app->extra.metro,steps,now);
+        return app->extra.metro.bpm-old;
+    }
+    if(app->screen!=CURRENCY) return extra_adjust(&app->extra,tool_kind(app),card,steps);
     int *which=card==1?&app->currency.keys.from:&app->currency.keys.to, count=currency_count();
     *which=((*which+steps)%count+count)%count; /* the list goes round */
+    return steps;
 }
 /* A value with a long way to go speeds up while the wheel keeps turning fast. */
 static void tool_turn(struct app *app,int card,int steps,int64_t now)
@@ -1528,16 +1551,24 @@ static void tool_input(struct app *app,const char *message,int64_t now,const str
             app->wheel=0;
             app->touch_button=index;
             app->touch_y=b;
-        } else if(phase=='u') {
-            int from=app->touch_button, dy=app->touch_y-b;
-            app->touch_button=-1;
+        } else if(phase=='m' || phase=='u') {
+            int from=app->touch_button;
+            if(phase=='u') app->touch_button=-1;
             if(from<0 || from>=layout.count) return;
             const struct button *item=&layout.items[from];
-            if(is_card(item) && (dy>TOUCH_SLOP || dy<-TOUCH_SLOP)) { /* a drag turns it too */
+            /* A drag turns a card too, at once; but passing over a category would lose the units chosen in this one. */
+            bool late=app->screen==CONVERTER && item->code==CARD && phase=='m';
+            if(late && abs(app->touch_y-b)>TOUCH_SLOP) {
+                app->focus=from; /* it is lit, as the others are */
+                app->tool_edit=false;
+                app->touch_turned=true;
+            }
+            int steps=is_card(item) && !late?finger_steps(app,b):0;
+            if(steps) {
                 app->focus=from;
                 app->tool_edit=false;
-                tool_adjust(app,item->code-CARD,dy/TOUCH_SLOP,now);
-            } else if(index==from) {
+                app->touch_steps+=tool_adjust(app,item->code-CARD,steps,now);
+            } else if(phase=='u' && index==from && !app->touch_turned) {
                 if(app->focus!=from) app->tool_edit=false;
                 app->focus=from;
                 tool_action(app,item,now,today);
@@ -1654,6 +1685,10 @@ static void clip_input(struct app *app,const char *message,int64_t now)
 void app_input(struct app *app, const char *message, int64_t now, const struct tm *today)
 {
     sscanf(message, "t %*c %d %d", &app->finger_x, &app->finger_y);
+    if (!strncmp(message, "t d", 3)) {
+        app->touch_turned = false;
+        app->touch_steps = 0;
+    }
     if(app->confirm) { confirm_input(app,message,now); return; }
     if(app->screen==RINGTONE) { clip_input(app,message,now); return; }
     if(app->screen==COUNTDOWN) { timer_input(app,message,now); return; }
@@ -2129,7 +2164,7 @@ static int under_finger(const struct app *app, const struct layout *layout)
     int touched = app->touch_button;
     if (touched < 0 || app->confirm) return INT_MIN;
     if (app->screen == RINGTONE) return clip_button(app->finger_x, app->finger_y) == touched ? touched : INT_MIN;
-    return hit(layout, app->finger_x, app->finger_y) == touched ? layout->items[touched].code : INT_MIN;
+    return !app->touch_turned && hit(layout, app->finger_x, app->finger_y) == touched ? layout->items[touched].code : INT_MIN;
 }
 
 /* On a keypad, what works on the number stands apart from what is typed into it. */
@@ -3360,6 +3395,7 @@ void app_draw(struct app *app, uint32_t *pixels, unsigned stride, int64_t now, t
         draw_calendar(app, pixels, stride, today);
         break;
     case TODO:
+        first_row = LOOK.bar_h;
         for (int i = 0; i < layout.count; ++i) {
             const struct button *item = &layout.items[i];
             bool task = item->code < app->task_count;
@@ -3369,6 +3405,7 @@ void app_draw(struct app *app, uint32_t *pixels, unsigned stride, int64_t now, t
                      !task ? ADD : app->tasks[item->code].done ? DONE_TASK : OPEN_TASK);
             verbatim = false;
         }
+        first_row = 0;
         return;
     case TASK_ACTIONS: {
         char lines[TASK_LINES][TASK_LENGTH + 4];
@@ -3422,12 +3459,14 @@ void app_draw(struct app *app, uint32_t *pixels, unsigned stride, int64_t now, t
         label(pixels, stride, BIG, RIGHT, 64, 40, 287, 48, app->number, LOOK.ink);
         break;
     case WORLD_CLOCK:
+        first_row = LOOK.bar_h; /* a row that a finger moves goes under the title */
         for (int i = 0; i < layout.count; ++i) {
             if (layout.items[i].code == app->wc_count)
                 draw_row(pixels, stride, &layout.items[i], app->focus == app->wc_count, NULL, "", true, ADD);
             else
                 draw_world_clock_row(app, pixels, stride, &layout.items[i], utc, today);
         }
+        first_row = 0;
         return;
     case WC_MAP:
         draw_world_clock_map(app, pixels, stride, utc);
