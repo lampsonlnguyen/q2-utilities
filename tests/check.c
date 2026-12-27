@@ -80,8 +80,8 @@ static void stopwatch(void)
     back();
 }
 
-/* The times column of the lap list as drawn: x 190..349, y 126..245. */
-enum { LAPS_X = 190, LAPS_Y = 126, LAPS_W = 160, LAPS_H = 120 };
+/* The times column of the lap list as drawn: x 196..355, y 126..245. */
+enum { LAPS_X = 196, LAPS_Y = 126, LAPS_W = 160, LAPS_H = 120 };
 
 static void lap_times(uint32_t *copy)
 {
@@ -467,12 +467,12 @@ static void saved_cities(void)
     assert(!unlink(path));
 }
 
-/* T9 keypad key k: 4x4 from (20, 92), 82x48 keys, 2 px / 3 px apart.
+/* T9 keypad key k: 4x4 from (14, 92), 83x46 keys, 5 px apart.
  * 0 ,  1 abc  2 def  3 Del / 4 ghi 5 jkl 6 mno 7 ABC /
  * 8 pqrs 9 tuv 10 wxyz 11 123 / 12 .?! 13 space 14 Done 15 Clear */
 static void key(int k, int64_t now)
 {
-    tap(20 + k % 4 * 84 + 41, 92 + k / 4 * 51 + 24, now);
+    tap(14 + k % 4 * 88 + 41, 92 + k / 4 * 51 + 23, now);
 }
 
 static void t9(void)
@@ -938,8 +938,8 @@ static void ringtone_controls(void)
     app_input(&editor,"t u 359 140",103,&today);
     assert(editor.clip_start>=0 && editor.clip_start+editor.clip_length<=120);
     assert(editor.clip_length>=5 && editor.clip_length<=30);
-    app_input(&editor,"t d 129 220",104,&today);
-    app_input(&editor,"t u 129 220",104,&today); /* Start to its last pixel, the length, End */
+    app_input(&editor,"t d 128 220",104,&today);
+    app_input(&editor,"t u 128 220",104,&today); /* Start to its last pixel, the length, End */
     assert(editor.clip_focus==1 && editor.clip_edit);
     app_input(&editor,"t d 180 220",104,&today);
     app_input(&editor,"t u 180 220",104,&today);
