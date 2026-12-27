@@ -166,10 +166,34 @@ static const char *base(const char *p)
     return s?s+1:p;
 }
 
-/* The stock Q2 ships ffmpeg 4.2; use argv, never a shell command. */
-static int ffmpeg(char *const args[], char *log, size_t size)
+/* What FFmpeg says, as text: what there is no room for is left out. */
+struct log { char *text; size_t size, used; };
+static void to_log(void *to,const unsigned char *part,size_t n)
 {
-    if(log && size) log[0]=0;
+    struct log *log=to;
+    if(n>log->size-1-log->used) n=log->size-1-log->used;
+    memcpy(log->text+log->used,part,n);
+    log->text[log->used+=n]=0;
+}
+/* A song's sound, 16 bit samples, as the peaks of 320 parts of its length. */
+struct wave { uint64_t bytes, samples; unsigned char low; unsigned peak, peaks[320]; };
+static void to_wave(void *to,const unsigned char *part,size_t n)
+{
+    struct wave *w=to;
+    for(size_t i=0;i<n;++i,++w->bytes) {
+        if(w->bytes%2==0) { w->low=part[i]; continue; }
+        unsigned bin=(unsigned)(w->bytes/2*320/w->samples);
+        if(bin>=320) bin=319;
+        int v=(int16_t)(w->low|((unsigned)part[i]<<8));
+        unsigned mag=(unsigned)(v<0?-v:v);
+        if(mag>w->peaks[bin]) w->peaks[bin]=mag;
+        if(mag>w->peak) w->peak=mag;
+    }
+}
+/* The stock Q2 ships ffmpeg 4.2; use argv, never a shell command. All of its output, or of its errors, goes to take. While a song
+ * opens, app has the keys: Return ends it. */
+static int run_ffmpeg(char *const args[],struct app *app,int output,void (*take)(void *,const unsigned char *,size_t),void *to)
+{
     int pipefd[2];
     if(pipe(pipefd)) return -1;
     pid_t parent=getpid(), child=fork();
@@ -177,7 +201,7 @@ static int ffmpeg(char *const args[], char *log, size_t size)
         /* A tool that Q2 Pod kills takes it along: it would hold the card until the song is over. */
         if(prctl(PR_SET_PDEATHSIG,SIGKILL,0,0,0) || getppid()!=parent) _exit(126);
         close(pipefd[0]);
-        dup2(pipefd[1],STDERR_FILENO);
+        dup2(pipefd[1],output);
         close(pipefd[1]);
         /* No pictures: FFmpeg decodes a cover only to learn its size, and a very large one takes more memory than the Q2 has. */
         char *sound[48]={args[0],"-max_pixels","1"};
@@ -187,7 +211,8 @@ static int ffmpeg(char *const args[], char *log, size_t size)
     }
     close(pipefd[1]);
     if(child<0) { close(pipefd[0]); return -1; }
-    size_t used=0;
+    unsigned char buf[4096];
+    ssize_t n;
     int status=0;
     struct timespec begin, current;
     clock_gettime(CLOCK_MONOTONIC,&begin);
@@ -201,45 +226,41 @@ static int ffmpeg(char *const args[], char *log, size_t size)
             if(!closing.tv_sec) closing=current;
             if((current.tv_sec-closing.tv_sec)*1000+(current.tv_nsec-closing.tv_nsec)/1000000>=2000) break;
         }
-        struct pollfd p={.fd=pipefd[0],.events=POLLIN};
-        if(poll(&p,1,100)>0) {
-            char buf[512];
-            ssize_t n=read(pipefd[0],buf,sizeof buf);
-            if(n>0 && log && size && used<size-1) {
-                size_t copy=(size_t)n<size-1-used?(size_t)n:size-1-used;
-                memcpy(log+used,buf,copy); used+=copy;
-            }
+        struct pollfd p[2]={{.fd=pipefd[0],.events=POLLIN},{.fd=app&&app->clip_keys?app->clip_keys:-1,.events=POLLIN}};
+        if(poll(p,2,100)>0) {
+            char key[64];
+            if((p[1].revents&POLLIN) && recv(p[1].fd,key,sizeof key,MSG_DONTWAIT)==7 && !memcmp(key,"k u 170",7)) { app->quit=true; break; }
+            if(p[0].revents && (n=read(pipefd[0],buf,sizeof buf))>0) take(to,buf,(size_t)n);
         }
         if(waitpid(child,&status,WNOHANG)==child) {
             exited=true;
-            /* Drain remaining diagnostics after exit; duration can be in the tail. */
-            char tail[512]; ssize_t n;
-            while((n=read(pipefd[0],tail,sizeof tail))>0) {
-                if(log && size && used<size-1) {
-                    size_t copy=(size_t)n<size-1-used?(size_t)n:size-1-used;
-                    memcpy(log+used,tail,copy); used+=copy;
-                }
-            }
+            /* What it wrote last: the duration can be there. */
+            while((n=read(pipefd[0],buf,sizeof buf))>0) take(to,buf,(size_t)n);
             break;
         }
     }
     if(!exited) { kill(child,SIGKILL); waitpid(child,&status,0); }
-    if(log && size) log[used]=0;
     close(pipefd[0]);
     return exited&&WIFEXITED(status)?WEXITSTATUS(status):-1;
+}
+static int ffmpeg(char *const args[],struct app *app,char *log,size_t size)
+{
+    struct log to={log,size,0};
+    log[0]=0;
+    return run_ffmpeg(args,app,STDERR_FILENO,to_log,&to);
 }
 /* The formats of audio_file() and those that songs with such names are often really in. FFmpeg goes by the contents and
  * knows some 300: playlists, which open other files, and video among them. */
 #define SONG_FORMATS "aac,ac3,aiff,ape,asf,au,caf,dsf,flac,iff,matroska,mov,mp3,mpegts,ogg,tta,w64,wav,wv"
 #define SONG_INPUT "-format_whitelist",SONG_FORMATS,"-i"
-static int song_length(const char *path)
+static int song_length(const char *path,struct app *app)
 {
     /* FFmpeg prints most songs' tags first and indents every line; Q2 Pod reads up to 64 KB of lyrics. */
     static char log[131072];
     char *args[]={"ffmpeg","-nostdin","-hide_banner",SONG_INPUT,(char *)path,NULL};
     /* Probing without an output file normally exits nonzero. A launch failure
      * or timeout, however, leaves no reliable duration. */
-    if(ffmpeg(args,log,sizeof log)<0) return 0;
+    if(ffmpeg(args,app,log,sizeof log)<0) return 0;
     /* Match the demuxer line, not a filename or a tag containing "Duration: ". */
     const char *p=log;
     const char prefix[]="  Duration: ";
@@ -299,7 +320,7 @@ static bool make_clip(const char *song,int start,int length,const char *dest,boo
         char *args[]={"ffmpeg","-nostdin","-v","error","-y","-ss",offset,SONG_INPUT,(char *)song,
                       "-t",duration,"-map","0:a:0","-vn","-ac","1","-ar","44100",
                       "-c:a",encoders[i],"-b:a","96k","-map_metadata","-1","-fs",most,temp,NULL};
-        result=ffmpeg(args,log,sizeof log);
+        result=ffmpeg(args,NULL,log,sizeof log);
     } while(result!=0 && strstr(log,"Unknown encoder") && ++i<3);
     if(mp3) *mp3=i<2;
     /* Beyond the end of a damaged song FFmpeg succeeds and writes a header only. A second of sound is the least. */
@@ -368,7 +389,7 @@ bool ringtone_load(struct app *app,const char *context)
     } else if(!selected_song(song,sizeof song)) return false;
     snprintf(app->clip_path,sizeof app->clip_path,"%s",song);
     snprintf(app->clip_title,sizeof app->clip_title,"%.255s",base(song));
-    int duration=song_length(song);
+    int duration=song_length(song,app);
     if(duration<5||duration>86400) return false;
     app->clip_duration=duration;
     char old[PATH_SIZE];
@@ -378,31 +399,13 @@ bool ringtone_load(struct app *app,const char *context)
     if(app->clip_start>duration-app->clip_length) app->clip_start=duration-app->clip_length;
     /* Downsample on-device to 1 kHz mono PCM; stream into 320 peak bins. FFmpeg's own filter for that takes about as
      * long as decoding the song: a short one will do for bars.
-     * /tmp is RAM: -fs stops at 16 MB, after 2 h 13 min; later bars stay empty. */
-    /* One name for all: what an editor that was killed left there is written over, and removed. */
-    char raw[]="/tmp/q2-utilities-wave.raw";
-    char *args[]={"ffmpeg","-nostdin","-v","error","-y",SONG_INPUT,song,
-        "-map","0:a:0","-vn","-ac","1","-af","aresample=1000:filter_size=1","-ar","1000","-fs","16000000","-f","s16le",raw,NULL};
-    if(ffmpeg(args,NULL,0)!=0) { unlink(raw); app->clip_status=-1; return true; }
-    FILE *f=fopen(raw,"rb");
-    if(f) {
-        unsigned char samples[2048]; size_t n; uint64_t pos=0;
-        unsigned peaks[320]={0},peak=1;
-        while((n=fread(samples,1,sizeof samples,f))>0) {
-            for(size_t i=0;i+1<n;i+=2,pos++) {
-                unsigned bin=(unsigned)(pos*320/((uint64_t)duration*1000));
-                if(bin>=320) bin=319;
-                int v=(int16_t)(samples[i]|((unsigned)samples[i+1]<<8));
-                unsigned mag=(unsigned)(v<0?-v:v);
-                if(mag>peaks[bin]) peaks[bin]=mag;
-                if(mag>peak) peak=mag;
-            }
-        }
-        fclose(f);
-        for(int i=0;i<320;i++) app->clip_wave[i]=(unsigned char)(peaks[i]*255/peak);
-        app->clip_wave_ready=pos>0;
-    } else app->clip_status=-1;
-    unlink(raw);
+     * -fs stops at 16 MB, after 2 h 13 min, or a very long song would run into the two minutes FFmpeg has: later bars stay empty. */
+    char *args[]={"ffmpeg","-nostdin","-v","quiet","-y",SONG_INPUT,song,
+        "-map","0:a:0","-vn","-ac","1","-af","aresample=1000:filter_size=1","-ar","1000","-fs","16000000","-f","s16le","pipe:1",NULL};
+    struct wave wave={.samples=(uint64_t)duration*1000,.peak=1};
+    if(run_ffmpeg(args,app,STDOUT_FILENO,to_wave,&wave)!=0) { app->clip_status=-1; return true; }
+    for(int i=0;i<320;i++) app->clip_wave[i]=(unsigned char)(wave.peaks[i]*255/wave.peak);
+    app->clip_wave_ready=wave.bytes>1;
     return true;
 }
 bool ringtone_apply(struct app *app,bool save)

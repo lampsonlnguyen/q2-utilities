@@ -87,9 +87,11 @@ static const char *message, *behind[41]; /* and those that wait behind it, up to
 static int turn, unlinked, given;
 static bool emptied;
 static struct app *shown;
+static int input_fd;
 static int input_bind(int fd, const struct sockaddr *address, socklen_t size)
 {
-    (void)fd; (void)size;
+    (void)size;
+    input_fd = fd;
     assert(!strcmp(((const struct sockaddr_un *)address)->sun_path, "/tmp/q2-utilities.input.sock"));
     return no_bind ? -1 : 0;
 }
@@ -262,6 +264,7 @@ bool ringtone_load(struct app *app, const char *context)
 {
     /* This takes seconds: the page is on the screen by now, in the right look, and says so. */
     assert(++loads == 1 && said == 2 && !app->clip_status && settings_read == 1 && (no_pan || pans == 1) && drawn == screen + mode.yoffset * line);
+    assert(app->clip_keys == input_fd); /* where Return would come from */
     if (closed_meanwhile) raise(SIGTERM);
     for (int i = 0; pressed_meanwhile && pressed_meanwhile[i]; ++i) behind[i] = pressed_meanwhile[i];
     app->clip_duration = song_seconds;

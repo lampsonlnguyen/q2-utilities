@@ -294,11 +294,10 @@ static void check_folder(void)
     assert(!strncmp(text(in_app("alarm.mp3")), "libmp3lame", 10) && !strcmp(text(in_app("alarm-song")), SONG));
     memset(&app, 0, sizeof app);
     assert(ringtone_load(&app, NULL) && !strcmp(app.clip_path, SONG) && !strcmp(app.clip_title, "one.mp3"));
-    assert(app.clip_start == 42 && app.clip_length == 12 && app.clip_status == -1); /* no waveform came */
+    assert(app.clip_start == 42 && app.clip_length == 12 && !app.clip_status && !app.clip_wave_ready); /* no waveform came */
     assert(alarm_play() && rings("alarm.mp3"));
     /* Another song starts from the beginning. */
-    put_file("/tmp/q2-utilities-wave.raw", "left by an editor that was killed");
-    assert(ringtone_load(&app, MUSIC "/two.mp3") && !app.clip_start && app.clip_length == 10 && !there("/tmp/q2-utilities-wave.raw"));
+    assert(ringtone_load(&app, MUSIC "/two.mp3") && !app.clip_start && app.clip_length == 10);
     assert(files(home) == 7); /* the program, the clip, its song and start, the preview and the two lists */
 }
 

@@ -75,6 +75,7 @@ struct app {
     int clip_start, clip_length, clip_duration, clip_focus, clip_request, clip_status;
     bool clip_edit;
     int clip_drag, clip_drag_offset;
+    int clip_keys; /* the input socket, for a Return while a song opens; 0 for none */
     bool clip_wave_ready;
     char clip_path[512];
     unsigned char clip_wave[320];
