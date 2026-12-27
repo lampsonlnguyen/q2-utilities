@@ -774,7 +774,7 @@ static void expanded_utilities(void)
         }
         if(app.screen==EVENT_COUNTER) {
             tap(187,265,10000); /* +1 */
-            assert(app.extra.counter.values[0]==1 && !app.extra.counter.save_error);
+            assert(app.extra.counter.values[0]==1 && !extra_save(&app.extra)); /* no word of a failure */
         }
         back();
         assert(app.screen==HOME);

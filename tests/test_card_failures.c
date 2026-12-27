@@ -381,17 +381,83 @@ static void check_private_lists(void)
     assert(!lstat(CLOCKS, &st) && S_ISREG(st.st_mode) && (st.st_mode & 0777) == 0600);
 }
 
+/* What a slow card is written with is on the screen first; when the card does not take it, all is as before. */
+static int looks;
+static struct app then;
+static void look(struct app *a)
+{
+    ++looks;
+    then = *a;
+    assert(!*written); /* nothing was sent to the card yet */
+    assert(!a->save_failed && !a->wc_save_failed);
+}
+static void watched(const char *tasks, int failure)
+{
+    fresh(tasks);
+    fails = failure;
+    app.show = look;
+    looks = 0;
+}
+static void check_shown_first(void)
+{
+    static const int failures[] = { NOTHING, NO_SYNC };
+    for (int i = 0; i < 2; ++i) {
+        bool failed = i;
+        watched(THREE, failures[i]);
+        act_on(2, 0);
+        assert(looks == 1 && then.screen == TODO && then.focus == 2 && then.tasks[2].done && app.save_failed == failed && app.tasks[2].done == !failed);
+        watched(THREE, failures[i]);
+        act_on(1, 1);
+        assert(looks == 1 && then.screen == TODO && then.focus == 1 && then.task_count == 2 && app.save_failed == failed && app.task_count == 2 + failed);
+        watched(THREE, failures[i]);
+        list_open(&app, TODO, 3);
+        does("k u 218");
+        strcpy(app.draft, "Eggs");
+        app.focus = T9_DONE;
+        does("k u 218");
+        assert(looks == 1 && then.screen == TODO && then.focus == 3 && then.task_count == 4 && !strcmp(then.tasks[3].text, "Eggs"));
+        assert(app.save_failed == failed && app.task_count == 4 - failed && app.screen == (failed ? EDIT_TASK : TODO));
+        assert(!failed || (app.focus == T9_DONE && !strcmp(app.draft, "Eggs"))); /* another try is one press */
+        watched(NULL, failures[i]);
+        add_city("TYO");
+        assert(looks == 1 && then.screen == WORLD_CLOCK && !then.focus && then.wc_count == 1 && app.wc_save_failed == failed && app.wc_count == !failed);
+        watched(NULL, NOTHING);
+        app.show = NULL;
+        add_city("TYO");
+        *written = 0;
+        app.show = look;
+        fails = failures[i];
+        app.wc_selected = app.wc_saved[0];
+        wc_remove(&app);
+        assert(looks == 1 && then.screen == WORLD_CLOCK && !then.wc_count && app.wc_save_failed == failed && app.wc_count == failed);
+    }
+    /* A list that was not read is not written: no change is shown that cannot be. */
+    fresh(NULL);
+    assert(!symlink("tasks.tsv", TASKS) && !symlink("tasks.tsv.clocks", CLOCKS));
+    app_init(&app, TASKS);
+    app.show = look;
+    looks = 0;
+    add_city("TYO");
+    new_task("Eggs");
+    assert(!looks && app.wc_save_failed && app.save_failed);
+}
+
+static void count_one(void)
+{
+    extra_action(&app.extra, TOOL_COUNTER, 0, 1000, &today);
+    extra_save(&app.extra);
+}
 static void check_counters(void)
 {
     fresh(NULL);
     app.screen = EVENT_COUNTER;
-    extra_action(&app.extra, TOOL_COUNTER, 0, 1000, &today);
+    count_one();
     int counted = app.extra.counter.values[0];
     assert(counted && !app.extra.counter.save_error);
     char path[512];
     strcpy(path, app.extra.counter.path);
     assert(!unlink(path) && !mkdir(path, 0755)); /* nothing can take its place */
-    extra_action(&app.extra, TOOL_COUNTER, 0, 1000, &today);
+    count_one();
     assert(app.extra.counter.save_error);
     does("w 0");
     strcat(path, ".tmp");
@@ -410,7 +476,7 @@ static void check_unread(void)
         app_init(&app, TASKS);
         add_city("TYO");
         assert(app.wc_save_failed && !app.wc_count && readlink(CLOCKS, link, sizeof link) > 0);
-        extra_action(&app.extra, TOOL_COUNTER, 0, 1000, &today);
+        count_one();
         assert(app.extra.counter.save_error && app.extra.counter.values[0] == 1 && readlink(COUNTERS, link, sizeof link) > 0);
     }
 }
@@ -425,13 +491,13 @@ static void check_damaged_counters(void)
         put(COUNTERS, damaged[i], size);
         app_init(&app, TASKS);
         assert(app.extra.counter.load_failed); /* "Not Loaded" */
-        extra_action(&app.extra, TOOL_COUNTER, 0, 1000, &today);
+        count_one();
         assert(app.extra.counter.save_error && holds(COUNTERS, damaged[i], size, 1));
     }
     fresh(NULL);
     put(COUNTERS, "", 0); /* nothing to lose */
     app_init(&app, TASKS);
-    extra_action(&app.extra, TOOL_COUNTER, 0, 1000, &today);
+    count_one();
     assert(!app.extra.counter.save_error && holds(COUNTERS, "1\n0\n0\n0\n", 8, 1));
 }
 
@@ -469,6 +535,7 @@ int main(void)
     check_many_cities();
     check_power_cuts();
     check_private_lists();
+    check_shown_first();
     check_counters();
     check_unread();
     check_damaged_counters();

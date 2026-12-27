@@ -283,6 +283,39 @@ static void typed_take(struct app *app, enum screen tool)
     typed_read(app, text);
 }
 
+static struct tm local_day(time_t date)
+{
+    struct tm local;
+    return localtime_r(&date, &local) ? local : (struct tm){ .tm_year = 70, .tm_mday = 1 };
+}
+
+/* The screen has two pages, shown in turn where the driver can. */
+static struct {
+    int fb;
+    struct fb_var_screeninfo var;
+    uint32_t *memory;
+    unsigned stride, visible;
+    bool can_pan;
+    int whole; /* for app_draw_running() */
+} panel;
+
+/* The page as it is now, drawn and shown. */
+static void picture(struct app *app)
+{
+    time_t date = time(NULL);
+    struct tm today = local_day(date);
+    unsigned back = !panel.can_pan ? panel.visible : panel.visible ? 0 : WIDTH;
+    app_draw_running(app, panel.memory + back * panel.stride, panel.stride, monotonic_ms(), date, &today, &panel.whole);
+    if (!panel.can_pan) return;
+    panel.var.yoffset = back;
+    if (ioctl(panel.fb, FBIOPAN_DISPLAY, &panel.var) == 0)
+        panel.visible = back;
+    else {
+        panel.can_pan = false;
+        picture(app);
+    }
+}
+
 int main(int argc, char **argv)
 {
     /* Nothing started from here, as FFmpeg and Weather, ever gets more rights than this program has, not even by starting
@@ -316,7 +349,7 @@ int main(int argc, char **argv)
         var.bits_per_pixel != 32 || var.red.offset != 16 ||
         fix.line_length % 4 || fix.line_length < HEIGHT * 4)
         goto close_fb;
-    unsigned stride = fix.line_length / 4, front = var.yoffset, visible = front;
+    unsigned stride = fix.line_length / 4, front = var.yoffset;
     unsigned rows = fix.smem_len / fix.line_length;
     if (rows > var.yres_virtual)
         rows = var.yres_virtual;
@@ -327,6 +360,13 @@ int main(int argc, char **argv)
     uint32_t *memory = mmap(NULL, fix.smem_len, PROT_READ | PROT_WRITE, MAP_SHARED, fb, 0);
     if (memory == MAP_FAILED)
         goto close_fb;
+    panel.fb = fb;
+    panel.var = var;
+    panel.memory = memory;
+    panel.stride = stride;
+    panel.visible = front;
+    panel.can_pan = can_pan;
+    panel.whole = 2;
 
     error = "Could not bind the Q2 Pod input socket";
     int sock = input_socket();
@@ -339,6 +379,7 @@ int main(int argc, char **argv)
     bool rates_asked = false;
     bool opening_clip = selected == RINGTONE;
     app_init(&app, TASK_FILE);
+    app.show = picture;
     if (uri) {
         app_open_tool(&app, selected);
         if (selected == POMODORO || selected == STOPWATCH) session_load(&app, selected, monotonic_ms(), session);
@@ -356,10 +397,7 @@ int main(int argc, char **argv)
         else typed_take(&app, selected);
         if (selected == CALENDAR) {
             time_t date = time(NULL);
-            struct tm today = { .tm_year = 70, .tm_mday = 1 };
-            struct tm local;
-            if (localtime_r(&date, &local))
-                today = local;
+            struct tm today = local_day(date);
             app_open_calendar(&app, &today);
         }
     }
@@ -382,18 +420,15 @@ int main(int argc, char **argv)
     int view_year=-1,view_month=-1,view_day=-1,view_page=-1,view_status=-99;
     int64_t next_sync=0;
     app.calendar_auto=true;
-    int theme_minute = -1, whole = 2;
+    int theme_minute = -1;
     error = "Q2 Pod input socket stopped responding";
     while (!stopping && !app.quit) {
         time_t date = time(NULL);
-        struct tm today = { .tm_year = 70, .tm_mday = 1 };
-        struct tm local;
-        if (localtime_r(&date, &local))
-            today = local;
+        struct tm today = local_day(date);
         if (theme_minute != today.tm_hour * 60 + today.tm_min) {
             theme_minute = today.tm_hour * 60 + today.tm_min;
             load_config(&app, theme_minute);
-            whole = 2;
+            panel.whole = 2;
         }
         int64_t now = monotonic_ms();
         if(app.screen==CALENDAR || app.screen==CAL_SETTINGS || app.screen==CAL_AGENDA) {
@@ -443,11 +478,6 @@ int main(int argc, char **argv)
                                           ? CURRENCY_FETCH_BUSY : CURRENCY_FETCH_FAILED;
             app.currency.request = false;
             rates_asked = true;
-            if (!app.tool_edit && (pair_from != app.currency.keys.from || pair_to != app.currency.keys.to)) {
-                pair_from = app.currency.keys.from; /* one try: a full card is no reason to write at every turn */
-                pair_to = app.currency.keys.to;
-                currency_pair_save(pair_file, pair_from, pair_to);
-            }
         }
 #ifdef METRO_AUDIO
         if (selected == METRONOME) {
@@ -466,17 +496,15 @@ int main(int argc, char **argv)
             write_text(SEEN_FILE, "1");
             next_seen = now + IDLE_MS / 2;
         }
-        if (can_pan) {
-            unsigned back = visible ? 0 : WIDTH;
-            app_draw_running(&app, memory + back * stride, stride, now, date, &today, &whole);
-            var.yoffset = back;
-            if (ioctl(fb, FBIOPAN_DISPLAY, &var) == 0)
-                visible = back;
-            else
-                can_pan = false;
+        bool other_pair = selected == CURRENCY && !app.tool_edit && (pair_from != app.currency.keys.from || pair_to != app.currency.keys.to);
+        picture(&app);
+        /* The card can take a while: what is saved there is on the screen first. */
+        if (extra_save(&app.extra)) continue; /* it says now whether that failed */
+        if (other_pair) {
+            pair_from = app.currency.keys.from; /* one try: a full card is no reason to write at every turn */
+            pair_to = app.currency.keys.to;
+            currency_pair_save(pair_file, pair_from, pair_to);
         }
-        if (!can_pan)
-            app_draw_running(&app, memory + visible * stride, stride, now, date, &today, &whole);
         if (selected == POMODORO) session_save(&app, selected, session); /* drawing moves it on to the next part */
         if (phase != app.extra.pomo.phase || (dimmed && access(DIM_FILE, F_OK))) { /* that is to be seen; the screen was off */
             phase = app.extra.pomo.phase;
@@ -542,7 +570,7 @@ int main(int argc, char **argv)
 #endif
             if (n > 0) {
                 touched = monotonic_ms();
-                whole = 2;
+                panel.whole = 2;
                 bool was_running=app.extra.countdown.running, was_alarm=app.timer_alarm;
                 int64_t old_due=app.extra.countdown.due_ms;
                 msg[n] = '\0';
@@ -568,7 +596,7 @@ int main(int argc, char **argv)
                 if(selected==RINGTONE && app.clip_request) {
                     bool save=app.clip_request==2;
                     app.clip_status=2;
-                    app_draw(&app,memory+visible*stride,stride,monotonic_ms(),date,&today);
+                    picture(&app);
                     bool ok=ringtone_apply(&app,save);
                     app.clip_request=0;
                     app.clip_status=ok?1:-1;
@@ -582,6 +610,7 @@ int main(int argc, char **argv)
                 break;
         }
     }
+    extra_save(&app.extra);
     /* Before the workers: Q2 Pod gives a tool three seconds to close, and they may need most of them. */
     if (selected == COUNTDOWN)
         timer_keep_pause(&app);
@@ -595,7 +624,7 @@ int main(int argc, char **argv)
 #endif
     calendar_sync_stop();
     currency_fetch_stop();
-    if (visible != front) {
+    if (panel.visible != front) {
         var.yoffset = front;
         ioctl(fb, FBIOPAN_DISPLAY, &var);
     }

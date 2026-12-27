@@ -81,6 +81,7 @@ struct app {
     unsigned char clip_wave[320];
     char clip_title[256];
     char clip_error[96];
+    void (*show)(struct app *app); /* puts the page on the screen: before a slow save; NULL in most tests */
     ExtraTools extra;
 };
 

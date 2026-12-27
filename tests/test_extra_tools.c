@@ -14,6 +14,7 @@ static void show(ExtraTools *s,ToolKind kind,int64_t now,const struct tm *today,
 }
 static void press(ExtraTools *s,ToolKind kind,int code,int times,int64_t now) {
     while(times--) extra_action(s,kind,code,now,NULL);
+    extra_save(s);
 }
 
 /* Turns the category (0), From (1) or To (2) card until it shows the name. */
@@ -629,6 +630,10 @@ static void test_counters(void) {
     press(&s,TOOL_COUNTER,0,3,0);
     press(&s,TOOL_COUNTER,1,1,0); assert(s.counter.values[1]==2);
     press(&s,TOOL_COUNTER,12,1,0);
+    syncs=0; extra_save(&s); press(&s,TOOL_COUNTER,11,1,0); press(&s,TOOL_COUNTER,12,1,0);
+    assert(!syncs); /* nothing new to write */
+    press(&s,TOOL_COUNTER,0,2,0); assert(syncs==3); press(&s,TOOL_COUNTER,1,1,0); /* quick presses share one write */
+    syncs=0; press(&s,TOOL_COUNTER,2,1,0);
     syncs=0; press(&s,TOOL_COUNTER,0,1,0);
     char temp[328];
     snprintf(temp,sizeof temp,"%s.tmp",path);
@@ -789,16 +794,15 @@ int main(void) {
     metro_rod_dir(90.0,&sx,&cy);
     assert(sx>0.99 && sx<1.01 && cy>-0.01 && cy<0.01);
 
-    extra_action(&s,TOOL_COUNTER,0,0,&leap);
-    extra_action(&s,TOOL_COUNTER,0,0,&leap);
+    press(&s,TOOL_COUNTER,0,2,0);
     assert(s.counter.values[0]==2 && !s.counter.save_error);
-    extra_action(&s,TOOL_COUNTER,11,0,&leap);
-    extra_action(&s,TOOL_COUNTER,0,0,&leap);
+    press(&s,TOOL_COUNTER,11,1,0);
+    press(&s,TOOL_COUNTER,0,1,0);
     assert(s.counter.values[1]==1);
     ExtraTools second;
     extra_init(&second,tasks);
     assert(second.counter.values[0]==2 && second.counter.values[1]==1);
-    extra_action(&second,TOOL_COUNTER,2,0,&leap);
+    press(&second,TOOL_COUNTER,2,1,0);
     assert(second.counter.values[0]==0);
     assert(unlink(counters)==0);
     assert(rmdir(dir)==0);
