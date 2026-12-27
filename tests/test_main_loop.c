@@ -47,6 +47,9 @@ static int screen_open(const char *path, int flags, ...)
     assert(fd >= 0 && !ftruncate(fd, memory_info.smem_len));
     return fd;
 }
+static time_t wall;
+static int wall_ms; /* and this much of its next second */
+static bool slow;   /* a second ends while the next page waits for the screen */
 static int screen_ioctl(int fd, unsigned long request, void *out)
 {
     (void)fd;
@@ -56,6 +59,7 @@ static int screen_ioctl(int fd, unsigned long request, void *out)
         assert(request == FBIOPAN_DISPLAY);
         if (no_pan) return -1;
         ++pans;
+        if (slow) slow = false, ++wall, wall_ms = 5;
         mode.yoffset = ((struct fb_var_screeninfo *)out)->yoffset;
         return 0;
     }
@@ -69,11 +73,10 @@ static void *screen_map(void *at, size_t size, int protection, int flags, int fd
 
 /* Time passes only while the app waits. */
 static int64_t now_ms;
-static time_t wall;
 static int now(clockid_t id, struct timespec *ts)
 {
-    assert(id == CLOCK_MONOTONIC);
-    *ts = (struct timespec){ now_ms / 1000, now_ms % 1000 * 1000000 };
+    assert(id == CLOCK_MONOTONIC || id == CLOCK_REALTIME);
+    *ts = id == CLOCK_REALTIME ? (struct timespec){ wall, wall_ms * 1000000 } : (struct timespec){ now_ms / 1000, now_ms % 1000 * 1000000 };
     return 0;
 }
 static time_t today(time_t *out) { return out ? *out = wall : wall; }
@@ -702,7 +705,7 @@ static const char *use_metronome(int at, int wait)
         m->running = true; m->bpm = 77; m->start_ms = now_ms;
         remove(SOUND); /* Q2 Pod was still busy with an earlier "music" */
         return "w 0";
-    case 2: assert(!metro_starts && wait == 40 && !strcmp(says(SOUND), "game")); m->running = false; now_ms += 120000; return INTERRUPTED;
+    case 2: assert(!metro_starts && wait == 20 && !strcmp(says(SOUND), "game")); m->running = false; now_ms += 120000; return INTERRUPTED;
     case 3: /* what it has not got yet, it does not give back */
         assert(!metro_starts && !metro_stops && !strcmp(says(SOUND), "game"));
         write_there(SOUND, "plug:bluealsa 40\n");
@@ -1736,7 +1739,7 @@ static const char *let_it_run(int at, int wait)
     if (at == (int)(sizeof pages / sizeof *pages)) return "k u 170";
     if (metronome && at > 16) return pages[at].message; /* the wheel has chosen another button for Centre */
     assert(part == pages[at].part && runs == (at > 0 && at < 17));
-    assert(!runs || wait == (metronome ? 40 : 50));
+    assert(!runs || wait == (metronome ? 20 : 50));
     if (!at) shown->stopwatch_mode = face;
     if (at == 8) { put("config.ini", "[IPOD]\nTHEME=2\nLIGHT=1\n"); wall += 60; }
     if (at == 11) no_pan = 1;
@@ -1971,6 +1974,18 @@ static const char *find_cities(int at, int wait)
     assert(shown->wc_count == 2 && !strcmp(WC_CITIES[shown->wc_saved[0]].name, "Tokyo") && !strcmp(WC_CITIES[shown->wc_saved[1]].name, "Phoenix"));
     return "k u 170";
 }
+/* A city's page shows every second: it wakes just after each begins, however late the last look was. */
+static const char *each_second(int at, int wait)
+{
+    static const int late[] = { 0, 20, 500, 999 };
+    if (!at) { shown->focus = 0; return "k u 218"; }
+    if (at == 7) return "k u 170";
+    if (at == 6) { assert(wait == 1020 - 995); --wall; wall_ms = 0; return "k u 170"; } /* it began behind the page's back; to the list */
+    assert(shown->screen == WC_DETAIL && wait == 1020 - wall_ms);
+    if (at == 5) { wall_ms = 995; slow = true; return NULL; }
+    wall_ms = late[at - 1];
+    return NULL;
+}
 static const char *count_on(int at, int wait)
 {
     (void)wait;
@@ -1988,6 +2003,7 @@ static void check_saved_before(void)
     assert(run("todo", tick_task) == 0 && !strcmp(says(ROOT "/tasks.tsv"), "1\tMilk\n1\tCall Kim\n"));
     assert(run("todo", find_ticked) == 0);
     assert(run("world-clock", find_cities) == 0);
+    assert(run("world-clock", each_second) == 0);
     assert(run("counter", count_on) == 0 && !strcmp(says(ROOT "/counters.tsv"), "4\n0\n0\n12\n"));
     assert(!strcmp(says(ROOT "/tasks.tsv.clocks"), "TYO\nZ05\n"));
 }
