@@ -98,13 +98,15 @@ static int input_bind(int fd, const struct sockaddr *address, socklen_t size)
 #define CLIP "/tmp/q2-utilities.clip"
 #define MAP "/tmp/q2-utilities.map"
 #define SET "/tmp/q2-utilities.set"
+#define DIM "/tmp/q2-utilities.dim"
+#define CAPS "/tmp/q2-addon.caps"
 #define TOOLS "/tmp/q2-utilities.converter /tmp/q2-utilities.engineering /tmp/q2-utilities.date /tmp/q2-utilities.binary " \
               "/tmp/q2-utilities.metronome /tmp/q2-utilities.random /tmp/q2-utilities.amount " MAP " " CLIP " " SET
 static int input_unlink(const char *path)
 {
     if (!strcmp(path, "/tmp/q2-utilities.paused")) return unlink(PAUSED);
     if (strncmp(path, "/tmp/", 5)) return unlink(path);
-    if (!strcmp(path, SUM) || !strcmp(path, TASK) || strstr(TOOLS, path)) return unlink(path);
+    if (!strcmp(path, SUM) || !strcmp(path, TASK) || !strcmp(path, DIM) || strstr(TOOLS, path)) return unlink(path);
     ++unlinked;
     return 0;
 }
@@ -985,6 +987,96 @@ static void check_left_alone(void)
     assert(run("pomodoro", leave_focus) == 0);
     remove("/tmp/q2-utilities.pomodoro");
     assert(run("calendar", leave_pairing) == 0);
+}
+
+/* What runs dims the screen 30 seconds after the last input. A touch only lights it again; a key does its work too. */
+static bool dim(void) { return !access(DIM, F_OK); }
+static const char *watch_stopwatch(int at, int wait)
+{
+    (void)wait;
+    switch (at) {
+    case 0: assert(!shown->running); now_ms += 3600000; return INTERRUPTED;
+    case 1: assert(!dim()); return "k u 218";
+    case 2: assert(shown->running); now_ms += 29999; return INTERRUPTED;
+    case 3: assert(!dim()); ++now_ms; return INTERRUPTED;
+    case 4: assert(dim()); return "t d 60 280"; /* on Lap */
+    case 5: assert(!dim()); return "t m 60 279";
+    case 6: return "t u 60 279";
+    case 7: assert(shown->running && !shown->lap_count); return "t d 60 280";
+    case 8: return "t u 60 280";
+    case 9: assert(shown->lap_count == 1); now_ms += 30000; return INTERRUPTED;
+    case 10: assert(dim()); return "t d 60 280"; /* its end is lost: the next finger is a new one */
+    case 11: return "t d 60 280";
+    case 12: return "t u 60 280";
+    case 13: assert(shown->lap_count == 2); now_ms += 30000; return INTERRUPTED;
+    case 14: assert(dim()); remove(DIM); return INTERRUPTED; /* the screen goes off, and Q2 Pod removes it */
+    case 15: assert(!dim()); now_ms += 29999; return "t d 60 280"; /* on again, it is as bright as ever: this one counts */
+    case 16: return "t u 60 280";
+    case 17: assert(shown->lap_count == 3); now_ms += 30000; return INTERRUPTED;
+    case 18: assert(dim()); return "k u 218";
+    case 19: assert(!shown->running && !dim()); now_ms += 3600000; return INTERRUPTED; /* paused */
+    case 20: assert(!dim()); return "k u 218";
+    case 21: now_ms += 30000; return INTERRUPTED;
+    }
+    assert(at == 22 && shown->running && dim());
+    return "k u 170";
+}
+static const char *watch_timer(int at, int wait)
+{
+    (void)wait;
+    CountdownState *t = &shown->extra.countdown;
+    switch (at) {
+    case 0: t->remaining_ms = t->preset_ms = 90000; shown->focus = 4; return "k u 218";
+    case 1: assert(t->running); now_ms += 30000; return INTERRUPTED;
+    case 2: assert(dim()); now_ms = t->due_ms - 1; return NULL;
+    case 3: assert(shown->timer_alarm && !dim()); now_ms += 3600000; return INTERRUPTED; /* Time's Up */
+    }
+    assert(at == 4 && !dim());
+    return "k u 170";
+}
+static const char *watch_focus(int at, int wait)
+{
+    (void)wait;
+    const PomodoroState *p = &shown->extra.pomo;
+    switch (at) {
+    case 0: return "k u 218";
+    case 1: assert(p->running); now_ms += 30000; return INTERRUPTED;
+    case 2: assert(dim()); now_ms = p->due_ms - 1; return NULL;
+    case 3: assert(p->phase == 1 && !dim()); now_ms += 29999; return INTERRUPTED; /* the break begins */
+    case 4: assert(!dim()); ++now_ms; return INTERRUPTED;
+    }
+    assert(at == 5 && dim());
+    raise(SIGTERM);
+    return INTERRUPTED;
+}
+static const char *never_dim(int at, int wait)
+{
+    (void)wait;
+    if (!at) return "k u 218";
+    assert(!dim() && (shown->running || shown->extra.metro.running));
+    now_ms += 60000;
+    return at < 3 ? INTERRUPTED : "k u 170";
+}
+static void check_dimming(void)
+{
+    static const char *const older[] = { "", "more now\n", "more dimmer undim now\n" };
+    remove(CAPS);
+    remove(DIM); /* of a check that failed */
+    for (int i = 0; i < 4; ++i) {
+        assert(run("stopwatch", never_dim) == 0 && turn == 4); /* a Q2 Pod that cannot: the first touch must not be lost */
+        remove(STOPWATCH_KEPT);
+        if (i < 3) write_there(CAPS, older[i]);
+    }
+    write_there(CAPS, "more fav now dim gameview\n");
+    assert(run("metronome", never_dim) == 0 && turn == 4); /* it is played to */
+    assert(run("stopwatch", watch_stopwatch) == 0 && turn == 23 && !dim());
+    assert(run("timer", watch_timer) == 0 && turn == 5);
+    assert(run("pomodoro", watch_focus) == 0 && turn == 6 && !dim());
+    remove(CAPS);
+    remove(STOPWATCH_KEPT);
+    remove("/tmp/q2-utilities.pomodoro");
+    remove(SOUND);
+    remove(IN_USE);
 }
 
 static const char *use_clip(int at, int wait)
@@ -2001,6 +2093,7 @@ int main(void)
     check_tools();
     check_left_alone();
     check_paused_session();
+    check_dimming();
     check_ringtone();
     check_days();
     check_calendar();

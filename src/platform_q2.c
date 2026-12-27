@@ -101,6 +101,19 @@ static void write_text(const char *path, const char *text)
     }
 }
 
+/* What runs is watched for longer than it is touched: this long after the last input its screen is dimmed, which saves battery.
+ * Q2 Pod has the screen at its lowest brightness while DIM_FILE is there. It removes the file when the screen goes off. */
+#define DIM_MS 30000
+#define DIM_FILE "/tmp/q2-utilities.dim"
+static bool can_dim(void)
+{
+    char words[1024]; /* what this Q2 Pod can do */
+    read_text("/tmp/q2-addon.caps", words, sizeof words);
+    for (char *word = strtok(words, " \n"); word; word = strtok(NULL, " \n"))
+        if (!strcmp(word, "dim")) return true;
+    return false;
+}
+
 /* Whether the menu service has asked Q2 Pod for another song since the last look: a timer's alarm. */
 #define SONG_SIZE 600
 static bool alarm_rang(char song[SONG_SIZE])
@@ -357,6 +370,8 @@ int main(int argc, char **argv)
     char song[SONG_SIZE] = "";
     alarm_rang(song); /* an earlier one */
     int64_t touched = monotonic_ms(), next_seen = 0;
+    bool dims = can_dim(), dimmed = false, waking = false; /* waking: the finger that lights the screen again is still down */
+    int phase = app.extra.pomo.phase;
     char calendar_base[512]={0};
     const char *calendar_cache=kept_path(calendar_file,"calendar.json");
     FILE *calendar_config=fopen(kept_path(calendar_server_file,"calendar-server.txt"),"r");
@@ -463,6 +478,17 @@ int main(int argc, char **argv)
         if (!can_pan)
             app_draw_running(&app, memory + visible * stride, stride, now, date, &today, &whole);
         if (selected == POMODORO) session_save(&app, selected, session); /* drawing moves it on to the next part */
+        if (phase != app.extra.pomo.phase || (dimmed && access(DIM_FILE, F_OK))) { /* that is to be seen; the screen was off */
+            phase = app.extra.pomo.phase;
+            touched = now;
+        }
+        bool runs = app.screen == STOPWATCH ? app.running : app.screen == POMODORO ? app.extra.pomo.running :
+                    app.screen == COUNTDOWN && app.extra.countdown.running;
+        if (dimmed != (dims && runs && now - touched >= DIM_MS)) {
+            dimmed = !dimmed;
+            if (dimmed) write_text(DIM_FILE, "");
+            else unlink(DIM_FILE);
+        }
         if (opening_clip) { /* the page is there: opening a song takes seconds */
             app.clip_status = 0;
             ringtone_load(&app, getenv("Q2_CONTEXT"));
@@ -519,7 +545,9 @@ int main(int argc, char **argv)
                 bool was_running=app.extra.countdown.running, was_alarm=app.timer_alarm;
                 int64_t old_due=app.extra.countdown.due_ms;
                 msg[n] = '\0';
-                app_input(&app, msg, monotonic_ms(), &today);
+                /* As on Q2 Pod's own dimmed screen: a touch only lights it again, a key does what it always does too. */
+                if (!strncmp(msg, "t d", 3)) waking = dimmed;
+                if (!waking || *msg != 't') app_input(&app, msg, monotonic_ms(), &today);
                 if (selected == POMODORO || selected == STOPWATCH) session_save(&app, selected, session);
                 if(selected==COUNTDOWN && (was_running!=app.extra.countdown.running || old_due!=app.extra.countdown.due_ms))
                     alarm_deadline(app.extra.countdown.running?app.extra.countdown.due_ms:0);
@@ -565,6 +593,7 @@ int main(int argc, char **argv)
         var.yoffset = front;
         ioctl(fb, FBIOPAN_DISPLAY, &var);
     }
+    if (dimmed) unlink(DIM_FILE);
     close(sock);
     unlink(INPUT_SOCKET);
 unmap:

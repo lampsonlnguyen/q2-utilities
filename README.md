@@ -79,6 +79,11 @@ they were (radio and streaming apps stay stopped). Q2 Pod closes a tool two
 minutes after its last input, unless Smart Awake is on. A running stopwatch,
 timer, Pomodoro session or metronome keeps its tool open (Q2 Pod 1.9.6 or later).
 
+To save battery, the screen dims while Stopwatch, Timer or Pomodoro runs and
+nothing was pressed for 30 seconds. A touch only brightens it again. A key or
+the wheel brightens it and works as always, so Centre still stops the stopwatch
+at once. It also brightens when the time is up or the next Pomodoro part begins.
+
 ## World Clock
 
 World Clock displays saved cities and provides a world map picker to add time zones. Rows show local time, date, UTC offset and day/night. Times follow the Q2's 12- or 24-hour setting; day means 06:00–18:00 local. `+1 Day` / `-1 Day` indicates a date difference from the Q2's local date. "Not Saved" in the title means that the last city was not added or removed: the list has 64 already, or the card could not be written. "Not Loaded" there means that the saved cities could not be read: they stay as they are, and none can be added or removed until the tool is opened again and can read them. If it keeps saying so, delete `tasks.tsv.clocks` in the app's folder on the SD card with a computer to start again. That folder is `.q2/apps/utilities/`, or `.utilities/` on older versions of Q2 Pod.
