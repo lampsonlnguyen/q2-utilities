@@ -65,6 +65,17 @@ static void themes(void)
     }
 }
 
+/* WCAG's contrast of two colours, 21 at most; a channel's light is close enough for that without libm. */
+static double contrast(unsigned a, unsigned b)
+{
+    double light[2] = {.05, .05};
+    for (int i = 0; i < 6; ++i) {
+        double v = ((i < 3 ? a : b) >> (16 - i % 3 * 8) & 255) / 255.;
+        light[i / 3] += (const double[]){.2126, .7152, .0722}[i % 3] * v * v * (.8 + .2 * v);
+    }
+    return light[0] > light[1] ? light[0] / light[1] : light[1] / light[0];
+}
+
 static void accents(void)
 {
     static const unsigned tone[] = {0x424242, 0xe8123f, 0x13838d, 0x8c732c, 0x2a6ad8, 0xc45400, 0x903868, 0x424242,
@@ -88,6 +99,8 @@ static void accents(void)
                     assert(look.row == (light ? 0xbbbbbbu : 0x424242u) && look.lit == (light ? 0x383838u : 0xd8d8d8u));
                 else
                     assert(look.row == tone[a] && look.lit == tone[a] && look.row_ink == (a == 10 ? 0x171717u : 0xffffffu));
+                /* Both lines of the chosen row can be read on it. */
+                assert(contrast(look.row, look.row_ink) > 4 && contrast(look.row, look.row_quiet) > 3.2);
             }
     accent(0, 0, 7);
     assert(look.row == 0xeeeeec && look.row_ink == 0x171717 && look.row_quiet == 0x484848 && look.lit == 0xd8d8d8);
@@ -97,8 +110,10 @@ static void accents(void)
     assert(look.row_quiet == 0xaaaaaa);
     accent(0, 1, 0);
     assert(look.row_quiet == 0x606060);
-    accent(2, 1, 4);
-    assert(look.row_quiet == 0xaaaaaa);
+    for (int theme = 0; theme < 4; ++theme) { /* a soft white on a colour, in both halves */
+        accent(theme, theme / 2, 4);
+        assert(look.row_quiet == (theme % 2 ? 0xffffff : 0xd7e3f7));
+    }
     accent(2, 0, 10);
     assert(look.row_quiet == 0x171717);
     accent(1, 1, 9);
@@ -162,7 +177,7 @@ static void card_theme(void)
         snprintf(config, sizeof config, "[IPOD]\nTHEME=%d\nLIGHT=1\n", theme);
         read(config, aubergine, 12);
         assert(!look.light && look.page == 0x1e1226 && look.ink == 0xffffff && look.bar == 0x1e1226);
-        assert(look.row == 0xc04a8a && look.row_ink == 0xffffff && look.lit == 0xc04a8a);
+        assert(look.row == 0xc04a8a && look.row_ink == 0xffffff && look.row_quiet == 0xf3dde9 && look.lit == 0xc04a8a);
         assert(look.row_line == (theme ? 0xc75f98u : 0xc04a8au));
         assert(look.rest == 0x443a4b && look.quiet == 0xa49fa7 && look.second == (theme ? 0xb4b0b6u : 0x99949du)); /* the page's own greys */
         for (unsigned i = 0; i < sizeof refused / sizeof *refused; ++i) {
