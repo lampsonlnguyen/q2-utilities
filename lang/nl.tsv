@@ -109,7 +109,9 @@ Time's Up	Time's Up	De tijd is om
 Digital	Digital	Digitaal
 Analog	Analog	Analoog
 Hybrid	Hybrid	Hybride
-That did not work	That did not work	Dat werkte niet
+Couldn't clear the ringtone	Couldn't clear the ringtone	Kan toon niet wissen
+Couldn't save the ringtone	Couldn't save the ringtone	Kan toon niet opslaan
+Couldn't play the preview	Couldn't play the preview	Kan voorbeeld niet afspelen
 Playing the preview	Playing the preview	Voorbeeld speelt
 Preparing audio	Preparing audio	Audio voorbereiden
 No waveform	No waveform	Geen golfvorm
@@ -119,6 +121,7 @@ Working	Working	Bezig
 Synced	Synced	Gesynchroniseerd
 Authorize on Your Phone	Authorize on Your Phone	Sta toe op je telefoon
 Beats	Beats	Tellen
+Beat %d of %d	Beat %d of %d	Tel %d van %d
 Tap	Tap	Tik
 Mute	Mute	Dempen
 Unmute	Unmute	Geluid aan
@@ -132,7 +135,7 @@ My Location	My Location	Mijn locatie
 Add a City	Add a City	Stad toevoegen
 Update Now	Update Now	Nu bijwerken
 Humidity	Humidity	Vochtigheid
-Could not search	Could not search	Zoeken mislukt
+Couldn't search	Couldn't search	Zoeken mislukt
 No place has that name	No place has that name	Geen plaats heet zo
 Check the spelling	Check the spelling	Controleer de spelling
 Search for a place by name	Search for a place by name	Zoek een plaats op naam
@@ -197,7 +200,7 @@ Divider	Divider	Spanningsdeler
 Cleared	Cleared	Toon gewist
 Connect Google Calendar	Connect Google Calendar	Google Agenda koppelen
 Ringtone Editor	Ringtone Editor	Toon bewerken
-Not readable, or shorter than 5 seconds	Not readable, or shorter than 5 seconds	Korter dan 5 seconden, of onleesbaar
+This song can't be read or is under 5 seconds	This song can't be read or is under 5 seconds	Onleesbaar of korter dan 5 seconden
 Time elapsed	Time elapsed	Tijd verstreken
 Updating…	Updating…	Bijwerken…
 Working…	Working…	Bezig…
@@ -229,12 +232,12 @@ Turn on Wi-Fi to search	Turn on Wi-Fi to search	Wifi staat uit
 Refresh forecasts	Refresh forecasts	Verwachtingen
 Try again	Try again	Opnieuw proberen
 Cities not loaded	Cities not loaded	Niet geladen
-Weather shows what it last got	Weather shows what it last got	Laatste update mislukt
+Showing the last forecast	Showing the last forecast	Laatst opgehaalde verwachting
 Search again: the results changed	Search again: the results changed	Zoeken mislukt
-Can't save that place	Can't save that place	Niet opgeslagen
-Can't remove the Saved City	Can't remove the Saved City	Kan opgeslagen stad niet verwijderen
-Can't change the Home City	Can't change the Home City	Kan thuisstad niet wijzigen
-Could not save temperature units	Could not save temperature units	Niet opgeslagen
+Couldn't save that place	Couldn't save that place	Niet opgeslagen
+Couldn't remove the Saved City	Couldn't remove the Saved City	Kan opgeslagen stad niet verwijderen
+Couldn't change the Home City	Couldn't change the Home City	Kan thuisstad niet wijzigen
+Couldn't save temperature units	Couldn't save temperature units	Niet opgeslagen
 Saved City removed	Saved City removed	Geen opgeslagen stad
 Finding your location	Finding your location	Zoeken…
 %.60s is your %s	%.60s is your %s	%.60s: %s

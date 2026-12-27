@@ -109,7 +109,9 @@ Time's Up	Time's Up	หมดเวลา
 Digital	Digital	ดิจิทัล
 Analog	Analog	แอนะล็อก
 Hybrid	Hybrid	ผสม
-That did not work	That did not work	ไม่สำเร็จ
+Couldn't clear the ringtone	Couldn't clear the ringtone	ลบเสียงไม่ได้
+Couldn't save the ringtone	Couldn't save the ringtone	บันทึกเสียงตัวจับเวลาไม่ได้
+Couldn't play the preview	Couldn't play the preview	เล่นตัวอย่างไม่ได้
 Playing the preview	Playing the preview	กำลังเล่นตัวอย่าง
 Preparing audio	Preparing audio	กำลังเตรียมเสียง
 No waveform	No waveform	ไม่มีรูปคลื่น
@@ -119,6 +121,7 @@ Working	Working	กำลังทำงาน
 Synced	Synced	ซิงค์แล้ว
 Authorize on Your Phone	Authorize on Your Phone	อนุญาตบนโทรศัพท์
 Beats	Beats	จังหวะ
+Beat %d of %d	Beat %d of %d	จังหวะที่ %d จาก %d
 Tap	Tap	แตะ
 Mute	Mute	ปิดเสียง
 Unmute	Unmute	เปิดเสียง
@@ -132,7 +135,7 @@ My Location	My Location	ตำแหน่งของฉัน
 Add a City	Add a City	เพิ่มเมือง
 Update Now	Update Now	อัปเดตตอนนี้
 Humidity	Humidity	ความชื้น
-Could not search	Could not search	ค้นหาไม่ได้
+Couldn't search	Couldn't search	ค้นหาไม่ได้
 No place has that name	No place has that name	ไม่มีสถานที่ชื่อนี้
 Check the spelling	Check the spelling	ตรวจสอบตัวสะกด
 Search for a place by name	Search for a place by name	ค้นหาสถานที่ตามชื่อ
@@ -197,7 +200,7 @@ Divider	Divider	แบ่งแรงดัน
 Cleared	Cleared	ลบเสียงแล้ว
 Connect Google Calendar	Connect Google Calendar	เชื่อมต่อ Google ปฏิทิน
 Ringtone Editor	Ringtone Editor	แก้ไขเสียง
-Not readable, or shorter than 5 seconds	Not readable, or shorter than 5 seconds	สั้นกว่า 5 วินาที หรืออ่านไม่ได้
+This song can't be read or is under 5 seconds	This song can't be read or is under 5 seconds	อ่านเพลงนี้ไม่ได้ หรือสั้นกว่า 5 วินาที
 Time elapsed	Time elapsed	หมดเวลา
 Updating…	Updating…	กำลังอัปเดต…
 Working…	Working…	กำลังทำงาน…
@@ -229,12 +232,12 @@ Turn on Wi-Fi to search	Turn on Wi-Fi to search	Wi-Fi ปิดอยู่
 Refresh forecasts	Refresh forecasts	พยากรณ์
 Try again	Try again	ลองอีกครั้ง
 Cities not loaded	Cities not loaded	โหลดไม่ได้
-Weather shows what it last got	Weather shows what it last got	อัปเดตล่าสุดไม่สำเร็จ
+Showing the last forecast	Showing the last forecast	แสดงพยากรณ์ล่าสุดที่ได้รับ
 Search again: the results changed	Search again: the results changed	ค้นหาไม่ได้
-Can't save that place	Can't save that place	ยังไม่บันทึก
-Can't remove the Saved City	Can't remove the Saved City	ไม่สามารถลบเมืองที่บันทึกได้
-Can't change the Home City	Can't change the Home City	ไม่สามารถเปลี่ยนเมืองของคุณได้
-Could not save temperature units	Could not save temperature units	ยังไม่บันทึก
+Couldn't save that place	Couldn't save that place	ยังไม่บันทึก
+Couldn't remove the Saved City	Couldn't remove the Saved City	ไม่สามารถลบเมืองที่บันทึกได้
+Couldn't change the Home City	Couldn't change the Home City	ไม่สามารถเปลี่ยนเมืองของคุณได้
+Couldn't save temperature units	Couldn't save temperature units	ยังไม่บันทึก
 Saved City removed	Saved City removed	ไม่มีเมืองที่บันทึก
 Finding your location	Finding your location	กำลังค้นหา…
 %.60s is your %s	%.60s is your %s	%.60s: %s

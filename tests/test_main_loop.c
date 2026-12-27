@@ -1245,6 +1245,7 @@ static int64_t since;
 static const char *use_calendar(int at, int wait)
 {
     (void)wait;
+    assert(shown->calendar_connected == (!at || (at >= 9 && at <= 20))); /* neither an error nor a new try changes it */
     switch (at) {
     case 0: /* opened with today's events; the first sync starts by itself */
         assert(private == 1 && shown->screen == CALENDAR && shown->year == 2026 && shown->month == 11 && shown->calendar_counts[21] == 1);
@@ -1419,7 +1420,7 @@ static const char *open_without_wifi(int at, int wait)
     case 0: assert(shown->calendar_counts[21] == events_saved); outcome = CAL_SYNC_ERROR; shown->screen = CAL_SETTINGS; return "w 0";
     case 1: return "w 0";
     }
-    assert(shown->calendar_status == CAL_SYNC_ERROR && !shown->calendar_last[0] && says_never() == !events_saved);
+    assert(shown->calendar_status == CAL_SYNC_ERROR && !shown->calendar_last[0] && says_never() == !events_saved && shown->calendar_connected == events_saved);
     raise(SIGTERM);
     return INTERRUPTED;
 }

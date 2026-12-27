@@ -109,7 +109,9 @@ Time's Up	Time's Up	Čas je potekel
 Digital	Digital	Digitalna
 Analog	Analog	Analogna
 Hybrid	Hybrid	Hibridna
-That did not work	That did not work	To ni uspelo
+Couldn't clear the ringtone	Couldn't clear the ringtone	Odstranitev zvonjenja ni uspela
+Couldn't save the ringtone	Couldn't save the ringtone	Shranjevanje zvonjenja ni uspelo
+Couldn't play the preview	Couldn't play the preview	Predvajanje ni uspelo
 Playing the preview	Playing the preview	Predvajanje
 Preparing audio	Preparing audio	Priprava zvoka
 No waveform	No waveform	Ni valovne oblike
@@ -119,6 +121,7 @@ Working	Working	V teku
 Synced	Synced	Sinhronizirano
 Authorize on Your Phone	Authorize on Your Phone	Dovoli na telefonu
 Beats	Beats	Udarci
+Beat %d of %d	Beat %d of %d	Udarec %d od %d
 Tap	Tap	Tapni
 Mute	Mute	Utišaj
 Unmute	Unmute	Vklopi zvok
@@ -132,7 +135,7 @@ My Location	My Location	Moja lokacija
 Add a City	Add a City	Dodaj mesto
 Update Now	Update Now	Posodobi zdaj
 Humidity	Humidity	Vlažnost
-Could not search	Could not search	Iskanje ni uspelo
+Couldn't search	Couldn't search	Iskanje ni uspelo
 No place has that name	No place has that name	Ni kraja s tem imenom
 Check the spelling	Check the spelling	Preveri črkovanje
 Search for a place by name	Search for a place by name	Išči kraj po imenu
@@ -197,7 +200,7 @@ Divider	Divider	Delilnik
 Cleared	Cleared	Zvonjenje odstranjeno
 Connect Google Calendar	Connect Google Calendar	Poveži Google Koledar
 Ringtone Editor	Ringtone Editor	Uredi zvonjenje
-Not readable, or shorter than 5 seconds	Not readable, or shorter than 5 seconds	Krajše od 5 sekund ali neberljivo
+This song can't be read or is under 5 seconds	This song can't be read or is under 5 seconds	Skladba je neberljiva ali krajša od 5 sekund
 Time elapsed	Time elapsed	Čas je potekel
 Updating…	Updating…	Posodabljanje…
 Working…	Working…	V teku…
@@ -229,12 +232,12 @@ Turn on Wi-Fi to search	Turn on Wi-Fi to search	Wi-Fi je izklopljen
 Refresh forecasts	Refresh forecasts	Napovedi
 Try again	Try again	Poskusi znova
 Cities not loaded	Cities not loaded	Ni naloženo
-Weather shows what it last got	Weather shows what it last got	Zadnja posodobitev ni uspela
+Showing the last forecast	Showing the last forecast	Prikazana je zadnja napoved
 Search again: the results changed	Search again: the results changed	Iskanje ni uspelo
-Can't save that place	Can't save that place	Ni shranjeno
-Can't remove the Saved City	Can't remove the Saved City	Odstranitev shranjenega mesta ni uspela
-Can't change the Home City	Can't change the Home City	Sprememba domačega mesta ni uspela
-Could not save temperature units	Could not save temperature units	Ni shranjeno
+Couldn't save that place	Couldn't save that place	Ni shranjeno
+Couldn't remove the Saved City	Couldn't remove the Saved City	Odstranitev shranjenega mesta ni uspela
+Couldn't change the Home City	Couldn't change the Home City	Sprememba domačega mesta ni uspela
+Couldn't save temperature units	Couldn't save temperature units	Ni shranjeno
 Saved City removed	Saved City removed	Ni shranjenega mesta
 Finding your location	Finding your location	Iskanje…
 %.60s is your %s	%.60s is your %s	%.60s: %s

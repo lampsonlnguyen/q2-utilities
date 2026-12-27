@@ -109,7 +109,9 @@ Time's Up	Time's Up	Час скончыўся
 Digital	Digital	Лічбавы
 Analog	Analog	Стрэлачны
 Hybrid	Hybrid	Гібрыдны
-That did not work	That did not work	Не атрымалася
+Couldn't clear the ringtone	Couldn't clear the ringtone	Не ўдалося выдаліць мелодыю
+Couldn't save the ringtone	Couldn't save the ringtone	Не ўдалося захаваць мелодыю
+Couldn't play the preview	Couldn't play the preview	Не ўдалося прайграць мелодыю
 Playing the preview	Playing the preview	Праслухоўванне
 Preparing audio	Preparing audio	Падрыхтоўка гуку
 No waveform	No waveform	Няма хвалі
@@ -119,6 +121,7 @@ Working	Working	Працуе
 Synced	Synced	Сінхранізавана
 Authorize on Your Phone	Authorize on Your Phone	Дазвольце на тэлефоне
 Beats	Beats	Долі
+Beat %d of %d	Beat %d of %d	Доля %d з %d
 Tap	Tap	Такт
 Mute	Mute	Без гуку
 Unmute	Unmute	Уключыць гук
@@ -132,7 +135,7 @@ My Location	My Location	Маё месца
 Add a City	Add a City	Дадаць горад
 Update Now	Update Now	Абнавіць
 Humidity	Humidity	Вільготнасць
-Could not search	Could not search	Не ўдалося шукаць
+Couldn't search	Couldn't search	Не ўдалося шукаць
 No place has that name	No place has that name	Няма такога месца
 Check the spelling	Check the spelling	Праверце напісанне
 Search for a place by name	Search for a place by name	Пошук месца па назве
@@ -197,7 +200,7 @@ Divider	Divider	Дзельнік
 Cleared	Cleared	Мелодыя выдалена
 Connect Google Calendar	Connect Google Calendar	Падключыць Google Calendar
 Ringtone Editor	Ringtone Editor	Змяніць мелодыю
-Not readable, or shorter than 5 seconds	Not readable, or shorter than 5 seconds	Карацей за 5 секунд або не чытаецца
+This song can't be read or is under 5 seconds	This song can't be read or is under 5 seconds	Песня не чытаецца або карацейшая за 5 секунд
 Time elapsed	Time elapsed	Час скончыўся
 Updating…	Updating…	Абнаўленне…
 Working…	Working…	Працуе…
@@ -229,12 +232,12 @@ Turn on Wi-Fi to search	Turn on Wi-Fi to search	Wi-Fi выключаны
 Refresh forecasts	Refresh forecasts	Прагнозы
 Try again	Try again	Паўтарыць
 Cities not loaded	Cities not loaded	Не загружана
-Weather shows what it last got	Weather shows what it last got	Апошняе абнаўленне не ўдалося
+Showing the last forecast	Showing the last forecast	Паказаны апошні прагноз
 Search again: the results changed	Search again: the results changed	Не ўдалося шукаць
-Can't save that place	Can't save that place	Не захавана
-Can't remove the Saved City	Can't remove the Saved City	Не ўдалося выдаліць захаваны горад
-Can't change the Home City	Can't change the Home City	Не ўдалося змяніць родны горад
-Could not save temperature units	Could not save temperature units	Не захавана
+Couldn't save that place	Couldn't save that place	Не захавана
+Couldn't remove the Saved City	Couldn't remove the Saved City	Не ўдалося выдаліць захаваны горад
+Couldn't change the Home City	Couldn't change the Home City	Не ўдалося змяніць родны горад
+Couldn't save temperature units	Couldn't save temperature units	Не захавана
 Saved City removed	Saved City removed	Няма захаванага горада
 Finding your location	Finding your location	Пошук…
 %.60s is your %s	%.60s is your %s	%.60s: %s

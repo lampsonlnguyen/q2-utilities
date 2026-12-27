@@ -109,7 +109,9 @@ Time's Up	Time's Up	Tiden är ute
 Digital	Digital	Digital
 Analog	Analog	Analog
 Hybrid	Hybrid	Hybrid
-That did not work	That did not work	Det gick inte
+Couldn't clear the ringtone	Couldn't clear the ringtone	Kunde inte ta bort signalen
+Couldn't save the ringtone	Couldn't save the ringtone	Kunde inte spara signalen
+Couldn't play the preview	Couldn't play the preview	Kunde inte spela upp signalen
 Playing the preview	Playing the preview	Spelar upp
 Preparing audio	Preparing audio	Förbereder ljud
 No waveform	No waveform	Ingen vågform
@@ -119,6 +121,7 @@ Working	Working	Arbetar
 Synced	Synced	Synkad
 Authorize on Your Phone	Authorize on Your Phone	Godkänn på telefonen
 Beats	Beats	Slag
+Beat %d of %d	Beat %d of %d	Slag %d av %d
 Tap	Tap	Tryck
 Mute	Mute	Ljud av
 Unmute	Unmute	Ljud på
@@ -132,7 +135,7 @@ My Location	My Location	Min plats
 Add a City	Add a City	Lägg till en stad
 Update Now	Update Now	Uppdatera nu
 Humidity	Humidity	Luftfuktighet
-Could not search	Could not search	Sökningen misslyckades
+Couldn't search	Couldn't search	Sökningen misslyckades
 No place has that name	No place has that name	Ingen plats heter så
 Check the spelling	Check the spelling	Kontrollera stavningen
 Search for a place by name	Search for a place by name	Sök en plats efter namn
@@ -197,7 +200,7 @@ Divider	Divider	Spänningsdelare
 Cleared	Cleared	Signal borttagen
 Connect Google Calendar	Connect Google Calendar	Anslut Google Kalender
 Ringtone Editor	Ringtone Editor	Redigera signal
-Not readable, or shorter than 5 seconds	Not readable, or shorter than 5 seconds	Kortare än 5 sekunder, eller oläslig
+This song can't be read or is under 5 seconds	This song can't be read or is under 5 seconds	Kan inte läsas eller är under 5 sekunder
 Time elapsed	Time elapsed	Tiden är ute
 Updating…	Updating…	Uppdaterar…
 Working…	Working…	Arbetar…
@@ -229,12 +232,12 @@ Turn on Wi-Fi to search	Turn on Wi-Fi to search	Wi-Fi är av
 Refresh forecasts	Refresh forecasts	Prognoser
 Try again	Try again	Försök igen
 Cities not loaded	Cities not loaded	Ej inläst
-Weather shows what it last got	Weather shows what it last got	Senaste uppdateringen misslyckades
+Showing the last forecast	Showing the last forecast	Visar senast hämtade prognos
 Search again: the results changed	Search again: the results changed	Sökningen misslyckades
-Can't save that place	Can't save that place	Ej sparat
-Can't remove the Saved City	Can't remove the Saved City	Kunde inte ta bort den sparade staden
-Can't change the Home City	Can't change the Home City	Kunde inte ändra hemstaden
-Could not save temperature units	Could not save temperature units	Ej sparat
+Couldn't save that place	Couldn't save that place	Ej sparat
+Couldn't remove the Saved City	Couldn't remove the Saved City	Kunde inte ta bort den sparade staden
+Couldn't change the Home City	Couldn't change the Home City	Kunde inte ändra hemstaden
+Couldn't save temperature units	Couldn't save temperature units	Ej sparat
 Saved City removed	Saved City removed	Ingen sparad stad
 Finding your location	Finding your location	Söker…
 %.60s is your %s	%.60s is your %s	%.60s: %s

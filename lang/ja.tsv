@@ -109,7 +109,9 @@ Time's Up	Time's Up	時間です
 Digital	Digital	デジタル
 Analog	Analog	アナログ
 Hybrid	Hybrid	ハイブリッド
-That did not work	That did not work	うまくいきませんでした
+Couldn't clear the ringtone	Couldn't clear the ringtone	音を削除できませんでした
+Couldn't save the ringtone	Couldn't save the ringtone	音を保存できませんでした
+Couldn't play the preview	Couldn't play the preview	試聴できませんでした
 Playing the preview	Playing the preview	試聴中
 Preparing audio	Preparing audio	音声を準備中
 No waveform	No waveform	波形なし
@@ -119,6 +121,7 @@ Working	Working	処理中
 Synced	Synced	同期済み
 Authorize on Your Phone	Authorize on Your Phone	スマホで許可してください
 Beats	Beats	拍子
+Beat %d of %d	Beat %d of %d	%2$d拍子の%1$d拍目
 Tap	Tap	タップ
 Mute	Mute	ミュート
 Unmute	Unmute	ミュート解除
@@ -132,7 +135,7 @@ My Location	My Location	現在地
 Add a City	Add a City	都市を追加
 Update Now	Update Now	今すぐ更新
 Humidity	Humidity	湿度
-Could not search	Could not search	検索できませんでした
+Couldn't search	Couldn't search	検索できませんでした
 No place has that name	No place has that name	その名前の場所はありません
 Check the spelling	Check the spelling	つづりを確認してください
 Search for a place by name	Search for a place by name	名前で場所を検索
@@ -197,7 +200,7 @@ Divider	Divider	分圧
 Cleared	Cleared	音を削除しました
 Connect Google Calendar	Connect Google Calendar	Google カレンダーに接続
 Ringtone Editor	Ringtone Editor	音を編集
-Not readable, or shorter than 5 seconds	Not readable, or shorter than 5 seconds	5秒未満、または読み取れません
+This song can't be read or is under 5 seconds	This song can't be read or is under 5 seconds	この曲は読み取れないか、5秒未満です
 Time elapsed	Time elapsed	時間になりました
 Updating…	Updating…	更新中…
 Working…	Working…	処理中…
@@ -229,12 +232,12 @@ Turn on Wi-Fi to search	Turn on Wi-Fi to search	Wi-Fiがオフです
 Refresh forecasts	Refresh forecasts	予報
 Try again	Try again	再試行
 Cities not loaded	Cities not loaded	読み込み失敗
-Weather shows what it last got	Weather shows what it last got	前回の更新に失敗しました
+Showing the last forecast	Showing the last forecast	前回取得した予報を表示中
 Search again: the results changed	Search again: the results changed	検索できませんでした
-Can't save that place	Can't save that place	未保存
-Can't remove the Saved City	Can't remove the Saved City	保存した都市を削除できませんでした
-Can't change the Home City	Can't change the Home City	ホーム都市を変更できませんでした
-Could not save temperature units	Could not save temperature units	未保存
+Couldn't save that place	Couldn't save that place	未保存
+Couldn't remove the Saved City	Couldn't remove the Saved City	保存した都市を削除できませんでした
+Couldn't change the Home City	Couldn't change the Home City	ホーム都市を変更できませんでした
+Couldn't save temperature units	Couldn't save temperature units	未保存
 Saved City removed	Saved City removed	保存した都市なし
 Finding your location	Finding your location	検索中…
 %.60s is your %s	%.60s is your %s	%.60s: %s

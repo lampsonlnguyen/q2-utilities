@@ -100,9 +100,9 @@ int main(void) {
     for (int bar = 0; bar < 2; ++bar) {
         outcome = -1;
         setenv("WEATHER_ROOT", "build/host/no-wifi", 1);
-        searched(&reply, bar, "Oslo", "Could not search", "Turn on Wi-Fi to search");
+        searched(&reply, bar, "Oslo", "Couldn't search", "Turn on Wi-Fi to search");
         unsetenv("WEATHER_ROOT");
-        searched(&reply, bar, "Oslo", "Could not search", "Try again");
+        searched(&reply, bar, "Oslo", "Couldn't search", "Try again");
         char *anew[] = { "1", "cities", "1" };
         memset(&reply, 0, sizeof reply);
         handle(anew, 3, &reply); /* it was shown: a page opened after it starts empty */

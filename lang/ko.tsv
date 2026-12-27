@@ -109,7 +109,9 @@ Time's Up	Time's Up	시간 종료
 Digital	Digital	디지털
 Analog	Analog	아날로그
 Hybrid	Hybrid	하이브리드
-That did not work	That did not work	실패했습니다
+Couldn't clear the ringtone	Couldn't clear the ringtone	벨소리를 지우지 못했습니다
+Couldn't save the ringtone	Couldn't save the ringtone	벨소리를 저장하지 못했습니다
+Couldn't play the preview	Couldn't play the preview	미리듣기를 재생하지 못했습니다
 Playing the preview	Playing the preview	미리듣기 재생 중
 Preparing audio	Preparing audio	오디오 준비 중
 No waveform	No waveform	파형 없음
@@ -119,6 +121,7 @@ Working	Working	작업 중
 Synced	Synced	동기화됨
 Authorize on Your Phone	Authorize on Your Phone	휴대폰에서 승인하세요
 Beats	Beats	박자
+Beat %d of %d	Beat %d of %d	%2$d박자 중 %1$d번째 박
 Tap	Tap	탭
 Mute	Mute	음소거
 Unmute	Unmute	음소거 해제
@@ -132,7 +135,7 @@ My Location	My Location	내 위치
 Add a City	Add a City	도시 추가
 Update Now	Update Now	지금 업데이트
 Humidity	Humidity	습도
-Could not search	Could not search	검색하지 못했습니다
+Couldn't search	Couldn't search	검색하지 못했습니다
 No place has that name	No place has that name	그런 이름의 장소가 없습니다
 Check the spelling	Check the spelling	철자를 확인하세요
 Search for a place by name	Search for a place by name	이름으로 장소 검색
@@ -197,7 +200,7 @@ Divider	Divider	전압 분배
 Cleared	Cleared	벨소리를 지웠습니다
 Connect Google Calendar	Connect Google Calendar	Google 캘린더 연결
 Ringtone Editor	Ringtone Editor	벨소리 편집
-Not readable, or shorter than 5 seconds	Not readable, or shorter than 5 seconds	5초보다 짧거나 읽을 수 없음
+This song can't be read or is under 5 seconds	This song can't be read or is under 5 seconds	읽을 수 없거나 5초보다 짧은 노래
 Time elapsed	Time elapsed	시간이 다 됨
 Updating…	Updating…	업데이트 중…
 Working…	Working…	작업 중…
@@ -229,12 +232,12 @@ Turn on Wi-Fi to search	Turn on Wi-Fi to search	Wi-Fi가 꺼져 있음
 Refresh forecasts	Refresh forecasts	예보
 Try again	Try again	다시 시도
 Cities not loaded	Cities not loaded	불러오지 못함
-Weather shows what it last got	Weather shows what it last got	지난 업데이트 실패
+Showing the last forecast	Showing the last forecast	마지막으로 받은 예보 표시 중
 Search again: the results changed	Search again: the results changed	검색하지 못했습니다
-Can't save that place	Can't save that place	저장 안 됨
-Can't remove the Saved City	Can't remove the Saved City	저장한 도시를 제거하지 못했습니다
-Can't change the Home City	Can't change the Home City	홈 도시를 변경하지 못했습니다
-Could not save temperature units	Could not save temperature units	저장 안 됨
+Couldn't save that place	Couldn't save that place	저장 안 됨
+Couldn't remove the Saved City	Couldn't remove the Saved City	저장한 도시를 제거하지 못했습니다
+Couldn't change the Home City	Couldn't change the Home City	홈 도시를 변경하지 못했습니다
+Couldn't save temperature units	Couldn't save temperature units	저장 안 됨
 Saved City removed	Saved City removed	저장한 도시 없음
 Finding your location	Finding your location	검색 중…
 %.60s is your %s	%.60s is your %s	%.60s: %s

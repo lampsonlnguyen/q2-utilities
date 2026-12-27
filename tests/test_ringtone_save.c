@@ -346,7 +346,7 @@ int main(void)
     static const char *const first[] = { "alarm-offset", "alarm.m3u" };
     for (unsigned i = 0; i < 3; ++i) {
         *(i < 2 ? &full : &stuck) = first[i < 2 ? i : 1];
-        assert(!save(ONE, 3, 10) && !strcmp(app.clip_error, "Cannot save ringtone on SD card"));
+        assert(!save(ONE, 3, 10) && !strcmp(app.clip_error, "Couldn't save the ringtone"));
         assert(!ringtone_saved() && files() == 0);
         full = stuck = NULL;
     }
@@ -371,13 +371,13 @@ int main(void)
     static const char *const texts[] = { "alarm-song", "alarm-offset" };
     for (unsigned i = 0; i < 2; ++i) {
         full = texts[i];
-        assert(!save(TWO, 40, 25) && !strcmp(app.clip_error, "Cannot save ringtone on SD card"));
+        assert(!save(TWO, 40, 25) && !strcmp(app.clip_error, "Couldn't save the ringtone"));
         full = NULL;
         saved(ONE, 3, 10);
     }
     /* The clip cannot be replaced: the same. */
     stuck = "alarm.mp3";
-    assert(!save(TWO, 40, 25) && !strcmp(app.clip_error, "Cannot save ringtone on SD card"));
+    assert(!save(TWO, 40, 25) && !strcmp(app.clip_error, "Couldn't save the ringtone"));
     stuck = NULL;
     saved(ONE, 3, 10);
     /* The card does not take the new files: the same. */
@@ -443,7 +443,7 @@ int main(void)
     saved(TWO, 40, 25);
     for (int i = 0; i < 2; ++i) {
         *(i ? &full : &stuck) = "preview.m3u";
-        assert(!ringtone_apply(&app, false) && !strcmp(app.clip_error, "Cannot request playback"));
+        assert(!ringtone_apply(&app, false) && !strcmp(app.clip_error, "Couldn't play the preview"));
         stuck = full = NULL;
         assert(!unlink(at(PREVIEW)));
         saved(TWO, 40, 25);

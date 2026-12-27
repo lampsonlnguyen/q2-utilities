@@ -109,7 +109,9 @@ Time's Up	Time's Up	Temps écoulé
 Digital	Digital	Numérique
 Analog	Analog	Analogique
 Hybrid	Hybrid	Hybride
-That did not work	That did not work	Cela n’a pas marché
+Couldn't clear the ringtone	Couldn't clear the ringtone	Impossible de retirer la sonnerie
+Couldn't save the ringtone	Couldn't save the ringtone	Impossible d’enregistrer la sonnerie
+Couldn't play the preview	Couldn't play the preview	Impossible de lire l’extrait
 Playing the preview	Playing the preview	Lecture de l’extrait
 Preparing audio	Preparing audio	Préparation du son
 No waveform	No waveform	Pas de forme d’onde
@@ -119,6 +121,7 @@ Working	Working	En cours
 Synced	Synced	Synchronisé
 Authorize on Your Phone	Authorize on Your Phone	Autorisez sur votre téléphone
 Beats	Beats	Temps
+Beat %d of %d	Beat %d of %d	Temps %d sur %d
 Tap	Tap	Taper
 Mute	Mute	Muet
 Unmute	Unmute	Activer le son
@@ -132,7 +135,7 @@ My Location	My Location	Ma position
 Add a City	Add a City	Ajouter une ville
 Update Now	Update Now	Actualiser
 Humidity	Humidity	Humidité
-Could not search	Could not search	Recherche impossible
+Couldn't search	Couldn't search	Recherche impossible
 No place has that name	No place has that name	Aucun lieu de ce nom
 Check the spelling	Check the spelling	Vérifiez l’orthographe
 Search for a place by name	Search for a place by name	Chercher un lieu par son nom
@@ -197,7 +200,7 @@ Divider	Divider	Diviseur
 Cleared	Cleared	Sonnerie retirée
 Connect Google Calendar	Connect Google Calendar	Connecter Google Agenda
 Ringtone Editor	Ringtone Editor	Modifier la sonnerie
-Not readable, or shorter than 5 seconds	Not readable, or shorter than 5 seconds	Moins de 5 secondes, ou illisible
+This song can't be read or is under 5 seconds	This song can't be read or is under 5 seconds	Morceau illisible ou de moins de 5 secondes
 Time elapsed	Time elapsed	Temps écoulé
 Updating…	Updating…	Mise à jour…
 Working…	Working…	En cours…
@@ -229,12 +232,12 @@ Turn on Wi-Fi to search	Turn on Wi-Fi to search	Le Wi-Fi est désactivé
 Refresh forecasts	Refresh forecasts	Prévisions
 Try again	Try again	Réessayer
 Cities not loaded	Cities not loaded	Non chargé
-Weather shows what it last got	Weather shows what it last got	Échec de la dernière mise à jour
+Showing the last forecast	Showing the last forecast	Dernières prévisions reçues
 Search again: the results changed	Search again: the results changed	Recherche impossible
-Can't save that place	Can't save that place	Non enregistré
-Can't remove the Saved City	Can't remove the Saved City	Impossible de retirer la ville enregistrée
-Can't change the Home City	Can't change the Home City	Impossible de modifier votre ville
-Could not save temperature units	Could not save temperature units	Non enregistré
+Couldn't save that place	Couldn't save that place	Non enregistré
+Couldn't remove the Saved City	Couldn't remove the Saved City	Impossible de retirer la ville enregistrée
+Couldn't change the Home City	Couldn't change the Home City	Impossible de modifier votre ville
+Couldn't save temperature units	Couldn't save temperature units	Non enregistré
 Saved City removed	Saved City removed	Aucune ville enregistrée
 Finding your location	Finding your location	Recherche…
 %.60s is your %s	%.60s is your %s	%.60s: %s

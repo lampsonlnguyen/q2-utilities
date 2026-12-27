@@ -727,7 +727,7 @@ static void result_rows(Reply *r, int slot, const char *query) {
         return;
     }
     if (count <= 0) {
-        info(r, count < 0 ? q2l_text("Could not search") : q2l_text("No place has that name"),
+        info(r, count < 0 ? q2l_text("Couldn't search") : q2l_text("No place has that name"),
              !wifi_link() ? q2l_text("Turn on Wi-Fi to search") : count < 0 ? q2l_text("Try again") : q2l_text("Check the spelling"));
         return;
     }
@@ -779,7 +779,7 @@ static void page_settings(Reply *r) {
     if (error == WEATHER_CARD)
         info(r, q2l_text("Cities not loaded"), q2l_text("Check the SD card"));
     else if (error && !pending && !wifi_link())
-        info(r, q2l_text("Wi-Fi is off"), q2l_text("Weather shows what it last got"));
+        info(r, q2l_text("Wi-Fi is off"), last > 0 ? q2l_text("Showing the last forecast") : q2l_text("Turn on Wi-Fi to get the weather"));
     else if (error && !pending)
         info(r, q2l_text("Last update failed"), q2_app_path("weather/weather.log") + sizeof Q2_CARD_ROOT); /* without "/mnt/mmc/" */
     info(r, q2l_text("Forecasts"), "Open-Meteo" DOT "MET Norway, CC BY 4.0");
@@ -827,7 +827,7 @@ static void save_city(Reply *r, const char *arg) {
         snprintf(r->message, sizeof r->message, q2l_format("%.60s is your %s"), city,
                  slot ? q2l_text("Saved City") : q2l_text("Home City"));
     } else
-        snprintf(r->message, sizeof r->message, "%s", q2l_text("Can't save that place"));
+        snprintf(r->message, sizeof r->message, "%s", q2l_text("Couldn't save that place"));
 }
 
 /* The first page asked for again (it's reopened, or its 2 s refresh while updating): a new update
@@ -887,11 +887,11 @@ static void handle(char **args, int count, Reply *r) {
         else rt.app.locations[1] = before;
         pthread_mutex_unlock(&state_mutex);
         snprintf(r->message, sizeof r->message, "%s",
-                 good ? q2l_text("Saved City removed") : q2l_text("Can't remove the Saved City"));
+                 good ? q2l_text("Saved City removed") : q2l_text("Couldn't remove the Saved City"));
     } else if (!strcmp(op, "autohome")) {
         unlink(R(MANUAL_HOME_PATH));
         if (manual_home_enabled()) { /* it could not be removed, or it is on a card that is out */
-            snprintf(r->message, sizeof r->message, "%s", q2l_text("Can't change the Home City"));
+            snprintf(r->message, sizeof r->message, "%s", q2l_text("Couldn't change the Home City"));
         } else {
             card_settle(R(MANUAL_HOME_PATH)); /* until then, a power cut brings it back */
             refresh();
@@ -903,7 +903,7 @@ static void handle(char **args, int count, Reply *r) {
         if (save_units(next))
             rt.units_f = next;
         else
-            snprintf(r->message, sizeof r->message, "%s", q2l_text("Could not save temperature units"));
+            snprintf(r->message, sizeof r->message, "%s", q2l_text("Couldn't save temperature units"));
     } else if (!strcmp(op, "refresh")) {
         refresh();
     } else
