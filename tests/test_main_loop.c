@@ -85,7 +85,7 @@ static time_t today(time_t *out) { return out ? *out = wall : wall; }
 static const char *(*step)(int turn, int wait);
 static const char *message, *behind[41]; /* and those that wait behind it, up to a NULL */
 static int turn, unlinked, given;
-static bool emptied;
+static bool emptied, answered;
 static struct app *shown;
 static int input_fd;
 static int input_bind(int fd, const struct sockaddr *address, socklen_t size)
@@ -129,6 +129,7 @@ static int input_poll(struct pollfd *p, nfds_t n, int wait)
     if (message == (const char *)INTERRUPTED) { errno = EINTR; return -1; }
     if (message == (const char *)BROKEN) { errno = EBADF; return -1; }
     p->revents = message == (const char *)HANGUP ? POLLHUP : POLLIN;
+    answered = false;
     return 1;
 }
 static ssize_t input_recv(int fd, void *out, size_t size, int flags)
@@ -178,14 +179,10 @@ static void watch(struct app *app, uint32_t *pixels, unsigned stride, int64_t at
     assert(stride == line && at == now_ms && utc == wall);
     drawn = pixels;
     /* Never into the page that is on the screen, while there are two. */
-    if (memory_info.smem_len >= 2 * WIDTH * line * 4 && !no_pan && app->clip_status != 2)
+    if (memory_info.smem_len >= 2 * WIDTH * line * 4 && !no_pan)
         assert(pixels == screen + (mode.yoffset ? 0 : WIDTH) * line);
 }
-static void draw(struct app *app, uint32_t *pixels, unsigned stride, int64_t at, time_t utc, const struct tm *day)
-{
-    watch(app, pixels, stride, at, utc, day);
-    app_draw(app, pixels, stride, at, utc, day);
-}
+
 /* Whether a page has all that one drawn in full has. */
 static bool complete(struct app *app, const uint32_t *pixels, int64_t at, time_t utc, const struct tm *day)
 {
@@ -195,10 +192,20 @@ static bool complete(struct app *app, const uint32_t *pixels, int64_t at, time_t
         if (memcmp(full + (unsigned)x * line, pixels + (unsigned)x * line, HEIGHT * sizeof *full)) return false;
     return true;
 }
+/* The first page after input, and what its file on the card had by then. */
+static struct app answer;
+static char card_then[64];
+static const char *card_file = "";
+static const char *says(const char *path);
 static bool part; /* of the last page only the rows that move were drawn */
 static void draw_running(struct app *app, uint32_t *pixels, unsigned stride, int64_t at, time_t utc, const struct tm *day, int *whole)
 {
     watch(app, pixels, stride, at, utc, day);
+    if (!answered) {
+        answered = true;
+        answer = *app;
+        snprintf(card_then, sizeof card_then, "%s", says(card_file));
+    }
     uint32_t corner = *pixels; /* in the last row; what is drawn is never 0 */
     *pixels = 0;
     app_draw_running(app, pixels, stride, at, utc, day, whole);
@@ -350,7 +357,6 @@ static int language(const char *data, const char *files)
 #define poll input_poll
 #define recv input_recv
 #define prctl no_dumps
-#define app_draw draw
 #define app_draw_running draw_running
 #define METRO_AUDIO
 #define _exit(code) return ended = 1, (code)
@@ -362,7 +368,6 @@ static int language(const char *data, const char *files)
 #undef unlink
 #undef time
 #undef fopen
-#undef app_draw
 #undef app_draw_running
 
 static int open_files(void)
@@ -1989,6 +1994,31 @@ static const char *count_on(int at, int wait)
     assert(c->values[0] == 4 && !c->save_error);
     return "k u 170";
 }
+/* A press shows at once, and the card has it after that: also when the tool closes meanwhile. */
+static const char *count_twice(int at, int wait)
+{
+    (void)wait;
+    if (!at) { behind[0] = "k u 218"; return "k u 218"; }
+    assert(answer.extra.counter.values[0] == 6 && !strcmp(card_then, "4\n0\n0\n12\n") && !strcmp(says(card_file), "6\n0\n0\n12\n"));
+    assert(pans == 2); /* and nothing more to show */
+    behind[0] = "k u 170";
+    return "k u 218";
+}
+static const char *count_and_close(int at, int wait)
+{
+    (void)wait;
+    assert(!at);
+    raise(SIGTERM);
+    return "k u 218";
+}
+static const char *tick_again(int at, int wait)
+{
+    (void)wait;
+    if (!at) return "k u 218"; /* the task's page, and Mark Open */
+    if (at == 1) return "k u 218";
+    assert(answer.screen == TODO && !answer.tasks[0].done && !strcmp(card_then, "1\tMilk\n1\tCall Kim\n"));
+    return "k u 170";
+}
 /* After an update the tools open what the owner has, and go on writing to the same files. */
 static void check_saved_before(void)
 {
@@ -1999,6 +2029,12 @@ static void check_saved_before(void)
     assert(run("todo", find_ticked) == 0);
     assert(run("world-clock", find_cities) == 0);
     assert(run("counter", count_on) == 0 && !strcmp(says(ROOT "/counters.tsv"), "4\n0\n0\n12\n"));
+    card_file = ROOT "/counters.tsv";
+    assert(run("counter", count_twice) == 0 && !strcmp(says(card_file), "7\n0\n0\n12\n"));
+    assert(run("counter", count_and_close) == 0 && !strcmp(says(card_file), "8\n0\n0\n12\n"));
+    card_file = ROOT "/tasks.tsv";
+    assert(run("todo", tick_again) == 0 && !strcmp(says(card_file), "0\tMilk\n1\tCall Kim\n"));
+    card_file = "";
     assert(!strcmp(says(ROOT "/tasks.tsv.clocks"), "TYO\nZ05\n"));
 }
 /* Several messages are there at once: each one counts, and one page shows what came of them. */

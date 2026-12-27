@@ -619,7 +619,9 @@ static void check_unread(void)
     app_open_tool(&app, EVENT_COUNTER);
     assert(shows("Not Loaded"));
     does(CENTRE_PRESS);
-    assert(app.extra.counter.values[0] == 1 && shows("Not Saved") && hides("Not Loaded"));
+    assert(app.extra.counter.values[0] == 1 && extra_save(&app.extra)); /* and then the page is drawn again */
+    does("w 0");
+    assert(shows("Not Saved") && hides("Not Loaded"));
 
     open_tool(TODO);
     assert(shows("New Task") && shows("To-Do List"));
