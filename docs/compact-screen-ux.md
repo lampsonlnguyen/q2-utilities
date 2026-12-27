@@ -32,7 +32,10 @@ Screen parts at 375x320:
 - Glanceable information/hero: y=28..185. Large, single readout and
   mode/status; a bounded progress bar or four counter channels where useful.
 - Primary controls: y=190..235, a 46px-tall action row (except Metronome).
-- Secondary controls: y=250..291, a 42px-tall adjustment row (except Metronome).\n- Metronome retains PR #9's classic swinging-pendulum pyramid at y=54..198,\n  with a dedicated compact button grid at y=226..318 so it does not cover\n  the pendulum artwork.
+- Secondary controls: y=250..291, a 42px-tall adjustment row (except Metronome).
+- Metronome retains PR #9's classic swinging-pendulum pyramid at y=54..198,
+  with the tempo's card on its left and a compact button grid at y=222..289,
+  so they do not cover the pendulum artwork.
 - Blank bottom edge: y=292..319; Return key handles Back.
 
 Per-tool layouts:
@@ -41,7 +44,7 @@ Per-tool layouts:
 |---|---|---|
 | Pomodoro | Ring that runs down around the time left, dots for the focuses done | Focus and break cards; Reset, Start/Pause, Skip |
 | Countdown | Large remaining time + progress | Start, reset; +/-1 minute or 10 seconds |
-| Metronome | PR #9 swinging pendulum, classic pyramid and BPM markings | Existing lower controls retain their placement and hitboxes |
+| Metronome | PR #9 swinging pendulum, classic pyramid and BPM markings | Tempo card; Start, Beats, Tap and Mute, and under them -10, -1, +1 and +10 |
 | Converter | Source and result side by side, each over its unit | Category, From and To cards; keypad with Swap |
 | Currency Converter | Amount and result side by side, the rate above and its source below | A button with the rates' date that gets new ones; From and To cards; keypad with 000 and Swap |
 | Random | Number, dice or coin, drawn | Tabs; From and To cards; one main button |
@@ -62,7 +65,6 @@ out. Each tool opens with the wheel on its main button.
 
 ## Limitations
 
-- Metronome is still visual-only (audio API not yet integrated).
 - Q2 Pod may close idle card apps. A Stopwatch, a Pomodoro session and a Countdown go on
   without their page (all are kept in /tmp). No false promise of notifications after exit.
 - No native Android app framework or Kotlin/Compose dependencies.

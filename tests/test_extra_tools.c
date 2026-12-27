@@ -333,8 +333,27 @@ static void test_metronome(void) {
         assert(metro_beat_index(m,at)==beat && (!beat || metro_beat_index(m,at-1)==beat-1));
     }
     m->bpm=60; m->beats_per_bar=3;
-    static const char *const shown[]={"60 BPM   1/3","60 BPM   2/3","60 BPM   3/3","60 BPM   1/3"};
+    static const char *const shown[]={"1/3","2/3","3/3","1/3"};
     for(int i=0;i<4;++i) { show(&s,TOOL_METRONOME,i*1000,NULL,a,b,c); assert(!strcmp(a,shown[i])); }
+
+    /* The wheel's tempo stays from 30 to 300, and the beat goes on from where it is. */
+    m->running=false; m->start_ms=0; m->bpm=120;
+    metronome_turn(m,-200,50000); assert(m->bpm==30 && !m->start_ms);
+    metronome_turn(m,500,50000); assert(m->bpm==300 && !m->start_ms && m->turns==2);
+    m->running=true; m->start_ms=1000; m->bpm=60;
+    metronome_turn(m,60,3500); /* two beats and a half: 1250 ms at 120 */
+    assert(m->bpm==120 && m->start_ms==2250 && metro_beat_index(m,3749)==2 && metro_beat_index(m,3750)==3);
+    int64_t at=10000;
+    double reached=0;
+    m->start_ms=at; m->bpm=100;
+    for(int i=0;i<200;++i) { /* up and down again, a step every 20 ms */
+        at+=20;
+        reached+=20*m->bpm/60000.;
+        metronome_turn(m,i<100?1:-1,at);
+        double off=(double)(at-m->start_ms)*m->bpm/60000-reached;
+        assert(off>-.03 && off<.03);
+    }
+    assert(m->bpm==100);
 
     /* Known sines, at any point of the swing and after hours of it. */
     static const struct { int ms; double part; } swing[]={{0,0},{50,.587785},{83,.863923},{125,1},{200,.587785},{250,0},{300,-.587785},{375,-1},{450,-.587785},{500,0}};
@@ -711,7 +730,7 @@ int main(void) {
     extra_action(&s,TOOL_METRONOME,2,1000,&leap);
     assert(s.metro.bpm==121);
     show(&s,TOOL_METRONOME,1000,&leap,a,b,c);
-    assert(!strcmp(a,"121 BPM   1/4"));
+    assert(!strcmp(a,"1/4"));
     extra_action(&s,TOOL_METRONOME,7,1000,&leap);
     show(&s,TOOL_METRONOME,1000,&leap,a,b,c);
     assert(strstr(a,"Muted")); /* not told by the button's label alone */
@@ -741,7 +760,7 @@ int main(void) {
     extra_action(&s,TOOL_METRONOME,7,4100,&leap);
     assert(!s.metro.muted);
     show(&s,TOOL_METRONOME,4100,&leap,a,b,c);
-    assert(strstr(a,"BPM") && strstr(b,"ACTIVE"));
+    assert(!strcmp(a,"2/6") && strstr(b,"ACTIVE"));
 
     /* Classic metronome: the pendulum angle follows beat phase, and
      * the weight rides the log tempo scale (high for slow, low for

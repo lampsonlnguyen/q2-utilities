@@ -584,7 +584,7 @@ enum { TAB = 10, CARD = 100, ACTIONS_Y = 248 };
 static bool tool_screen(const struct app *app)
 {
     return app->screen==POMODORO || app->screen==RANDOMIZER || app->screen==DATE_CALC || app->screen==ENGINEERING ||
-           app->screen==EVENT_COUNTER || app->screen==BINARY || app->screen==CONVERTER || app->screen==CURRENCY;
+           app->screen==EVENT_COUNTER || app->screen==BINARY || app->screen==CONVERTER || app->screen==CURRENCY || app->screen==METRONOME;
 }
 static ToolKind tool_kind(const struct app *app)
 {
@@ -723,6 +723,13 @@ static void tool_layout(const struct app *app,struct layout *layout)
         button(layout,251,ACTIONS_Y,88,36,2,"Skip");
         break;
     }
+    case METRONOME: {
+        static const int keys[]={0,5,6,7,3,1,2,4}; /* Start, Beats, Tap and Mute; then the tempo's, down to up */
+        number_card(layout,14,100,66,68,0,"%d",t->metro.bpm);
+        for(int i=0;i<extra_button_count(TOOL_METRONOME);i++)
+            button(layout,22+(i%4)*84,222+(i/4)*36,80,32,keys[i],extra_button_label(t,TOOL_METRONOME,keys[i]));
+        break;
+    }
     case RANDOMIZER: {
         static const char *const kinds[]={"Number","Dice","Coin"};
         const RandomState *r=&t->random;
@@ -790,17 +797,7 @@ static void make_layout(const struct app *app, struct layout *layout)
         button(layout,205,218,150,54,4,app->timer_alarm?"Done":app->extra.countdown.running?"Pause":
                                         app->timer_started?"Resume":"Start");
         break;
-    case METRONOME: {
-        const ToolKind kind=TOOL_METRONOME;
-        const int count=extra_button_count(kind);
-        /* Keep PR #9's classic swinging-pendulum metronome and its
-         * dedicated lower controls instead of covering the pyramid. */
-        for(int i=0;i<count;i++)
-            button(layout,22+(i%4)*84,222+(i/4)*36,80,32,i,
-                   extra_button_label(&app->extra,kind,i));
-        break;
-    }
-    case CONVERTER: case CURRENCY: case POMODORO: case RANDOMIZER: case DATE_CALC: case ENGINEERING: case EVENT_COUNTER: case BINARY:
+    case METRONOME: case CONVERTER: case CURRENCY: case POMODORO: case RANDOMIZER: case DATE_CALC: case ENGINEERING: case EVENT_COUNTER: case BINARY:
         tool_layout(app,layout);
         break;
     case WORLD_CLOCK: case TODO: {
@@ -981,8 +978,7 @@ static void activate(struct app *app, int code, int64_t now, const struct tm *to
         else
             screen(app, (enum screen)code);
         break;
-    case METRONOME: extra_action(&app->extra,TOOL_METRONOME,code,now,today); break;
-    case COUNTDOWN: case CONVERTER: case CURRENCY: case POMODORO: case RANDOMIZER: case DATE_CALC: case ENGINEERING: case EVENT_COUNTER: case BINARY:
+    case METRONOME: case COUNTDOWN: case CONVERTER: case CURRENCY: case POMODORO: case RANDOMIZER: case DATE_CALC: case ENGINEERING: case EVENT_COUNTER: case BINARY:
         break; /* Dedicated input handlers. */
     case STOPWATCH:
         if (code == 0) {
@@ -1462,8 +1458,9 @@ static void tool_action(struct app *app,const struct button *item,int64_t now,co
     extra_action(&app->extra,tool_kind(app),item->code,now,today);
     if(app->screen==BINARY && item->code==BIN_BASE) tool_focus(app,BIN_BASE); /* the keys before it changed */
 }
-static void tool_adjust(struct app *app,int card,int steps)
+static void tool_adjust(struct app *app,int card,int steps,int64_t now)
 {
+    if(app->screen==METRONOME) { metronome_turn(&app->extra.metro,steps,now); return; }
     if(app->screen!=CURRENCY) { extra_adjust(&app->extra,tool_kind(app),card,steps); return; }
     int *which=card==1?&app->currency.keys.from:&app->currency.keys.to, count=currency_count();
     *which=((*which+steps)%count+count)%count; /* the list goes round */
@@ -1476,9 +1473,9 @@ static void tool_turn(struct app *app,int card,int steps,int64_t now)
     app->tool_at=now;
     if(app->screen==RANDOMIZER) times=app->tool_run>=24?100:app->tool_run>=8?10:1;
     else if(app->screen==DATE_CALC && card==2) times=app->tool_run>=8?10:1;
-    else if(app->screen==ENGINEERING) times=app->tool_run>=8?5:1;
+    else if(app->screen==ENGINEERING || app->screen==METRONOME) times=app->tool_run>=8?5:1;
     else if(app->screen==CURRENCY) times=app->tool_run>=14?3:1;
-    tool_adjust(app,card,steps*times);
+    tool_adjust(app,card,steps*times,now);
 }
 static void tool_input(struct app *app,const char *message,int64_t now,const struct tm *today)
 {
@@ -1516,7 +1513,7 @@ static void tool_input(struct app *app,const char *message,int64_t now,const str
             if(is_card(item) && (dy>TOUCH_SLOP || dy<-TOUCH_SLOP)) { /* a drag turns it too */
                 app->focus=from;
                 app->tool_edit=false;
-                tool_adjust(app,item->code-CARD,dy/TOUCH_SLOP);
+                tool_adjust(app,item->code-CARD,dy/TOUCH_SLOP,now);
             } else if(index==from) {
                 if(app->focus!=from) app->tool_edit=false;
                 app->focus=from;
@@ -2488,10 +2485,14 @@ enum {
     METRO_GOLD = 0xd9a821, METRO_GOLD_BRIGHT = 0xe8b93a, METRO_FACE_IVORY = 0xf4e5c5,
 };
 
-static void draw_metronome(struct app *app, uint32_t *pixels, unsigned stride,
-                           int64_t now, const char *bpm_line)
+static void draw_metronome(const struct app *app, uint32_t *pixels, unsigned stride, int64_t now)
 {
-    line(pixels, stride, BODY, 43, bpm_line, LOOK.ink);
+    char beat[96], unused[96];
+    extra_display(&app->extra, TOOL_METRONOME, now, NULL, beat, sizeof beat, unused, sizeof unused, unused, 0);
+    char *muted = q2l_on() ? strstr(beat, "Muted") : NULL;
+    if (muted)
+        snprintf(muted, sizeof beat - (size_t)(muted - beat), "%s", T("Muted"));
+    line(pixels, stride, BODY, 43, beat, LOOK.ink);
     /* Body, then the inset face. */
     fill_quad(pixels, stride,
               METRO_CX - METRO_TOP_HALF, METRO_TOP_Y,
@@ -2946,6 +2947,7 @@ static const char *card_name(const struct app *app,int i,char *text,size_t size)
         snprintf(text,size,"%s" DOT "%s",currency_code(which),T(currency_name(which)));
         return text;
     }
+    if(app->screen==METRONOME) return "BPM";
     const ConverterState *c=&app->extra.converter;
     if(app->screen==CONVERTER) return i==2 && !converter_result(c,&(double){0})?converter_limit(c):converter_unit(c,i==2);
     static const char *const names[][3]={{"Focus","Break",""},{"From","To",""},{"Months","Weeks","Days"},
@@ -2959,6 +2961,7 @@ static void draw_tool(const struct app *app,uint32_t *pixels,unsigned stride,con
     int chosen=app->screen==RANDOMIZER?t->random.kind:app->screen==ENGINEERING?t->engineering.mode:t->counter.selected;
     switch(app->screen) {
     case POMODORO: draw_pomodoro(&t->pomo,pixels,stride,now); break;
+    case METRONOME: draw_metronome(app,pixels,stride,now); break;
     case RANDOMIZER: draw_random(&t->random,pixels,stride); break;
     case DATE_CALC: draw_date(&t->date,pixels,stride,today); break;
     case ENGINEERING: draw_engineering(&t->engineering,pixels,stride); break;
@@ -3006,7 +3009,7 @@ static void draw_tool(const struct app *app,uint32_t *pixels,unsigned stride,con
         } else if(app->screen==BINARY && h>40) {
             round_fill(pixels,stride,x,y,w,h,14,on?LOOK.lit:LOOK.rest);
             label(pixels,stride,DIGITS,CENTRE,x,y,w,h,item->label,ink);
-        } else control(pixels,stride,x,y,w,h,app->screen==BINARY||(number_pad(app)&&h>24)?10:h<36?h/2:18,on,item->label);
+        } else control(pixels,stride,x,y,w,h,app->screen==BINARY||app->screen==METRONOME||(number_pad(app)&&h>24)?10:h<36?h/2:18,on,item->label);
     }
 }
 
@@ -3242,14 +3245,6 @@ void app_draw(struct app *app, uint32_t *pixels, unsigned stride, int64_t now, t
     }
 
     switch (app->screen) {
-    case METRONOME: {
-        char tempo[96],unused[96];
-        extra_display(&app->extra,TOOL_METRONOME,now,today,tempo,sizeof tempo,unused,sizeof unused,unused,0);
-        char *muted=q2l_on()?strstr(tempo,"Muted"):NULL;
-        if(muted) snprintf(muted,sizeof tempo-(size_t)(muted-tempo),"%s",T("Muted"));
-        draw_metronome(app,pixels,stride,now,tempo);
-        break;
-    }
     case STOPWATCH:
         draw_stopwatch(app,pixels,stride,&layout,now);
         return;
@@ -3362,7 +3357,7 @@ void app_draw(struct app *app, uint32_t *pixels, unsigned stride, int64_t now, t
         break;
     }
     case RINGTONE: case HOME: case COUNTDOWN: case CONVERTER: case CURRENCY: case POMODORO: case RANDOMIZER: case DATE_CALC: case ENGINEERING:
-    case EVENT_COUNTER: case BINARY:
+    case EVENT_COUNTER: case BINARY: case METRONOME:
         break;
     }
 

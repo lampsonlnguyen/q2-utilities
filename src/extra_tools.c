@@ -272,7 +272,14 @@ int64_t metro_beat_index(const MetronomeState *m, int64_t now)
     int64_t elapsed = now - m->start_ms;
     return (elapsed / 60000) * m->bpm + (elapsed % 60000) * m->bpm / 60000;
 }
+void metronome_turn(MetronomeState *s,int steps,int64_t now) {
+    int bpm=bounded(s->bpm+steps,30,300);
+    if(s->running && now>s->start_ms) s->start_ms=now-((now-s->start_ms)*s->bpm+bpm/2)/bpm;
+    s->bpm=bpm;
+    s->turns++;
+}
 static void metronome_action(MetronomeState *s,int code,int64_t now) {
+    if(code>=0 && code<=6) ++s->restarts; /* all except Mute start the bar again */
     if(code==7) s->muted=!s->muted;
     if(code==0) {s->running=!s->running;s->start_ms=now;}
     if(code==1||code==2||code==3||code==4) {
@@ -594,7 +601,7 @@ void extra_display(const ExtraTools *s,ToolKind kind,int64_t now,
         int64_t index=metro_beat_index(m,now);
         if(index>=0 && m->beats_per_bar>0)
             beat=(int)(index%m->beats_per_bar)+1;
-        snprintf(a,na,"%d BPM   %d/%d%s",m->bpm,beat,m->beats_per_bar,m->muted?"   Muted":"");
+        snprintf(a,na,"%d/%d%s",beat,m->beats_per_bar,m->muted?"   Muted":"");
         snprintf(b,nb,"%s",m->running?"VISUAL BEAT ACTIVE":"Stopped");
         break;
     }
