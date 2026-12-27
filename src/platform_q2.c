@@ -24,6 +24,7 @@
 #include <sys/ioctl.h>
 #include <sys/mman.h>
 #include <sys/socket.h>
+#include <sys/stat.h>
 #include <sys/un.h>
 #include <unistd.h>
 
@@ -236,6 +237,43 @@ static void timer_take_pause(struct app *app)
     app->focus=4;
 }
 
+/* How long a running timer was, for the ring of its next page: its alarm's file says only when it ends. */
+#ifndef LENGTH_FILE
+#define LENGTH_FILE "/tmp/q2-utilities.length"
+#endif
+static void timer_keep_length(const CountdownState *t)
+{
+    /* Replace the optional cache without opening an existing path for writing. */
+    char tmp[] = LENGTH_FILE ".XXXXXX", text[48];
+    int fd = mkstemp(tmp);
+    if (fd < 0) return;
+    int n = snprintf(text, sizeof text, "%lld %lld\n", (long long)t->due_ms, (long long)t->preset_ms);
+    bool ok = n > 0 && (size_t)n < sizeof text && write(fd, text, (size_t)n) == n;
+    if (close(fd) || !ok || rename(tmp, LENGTH_FILE)) unlink(tmp);
+}
+static int64_t timer_length(int64_t due, int64_t left)
+{
+    char text[48];
+    int fd = open(LENGTH_FILE, O_RDONLY | O_NOFOLLOW | O_NONBLOCK | O_NOCTTY | O_CLOEXEC);
+    if (fd >= 0) {
+        struct stat st;
+        ssize_t n = !fstat(fd, &st) && S_ISREG(st.st_mode) ? read(fd, text, sizeof text) : -1;
+        close(fd);
+        if (n > 0 && (size_t)n < sizeof text && n == st.st_size) {
+            text[n] = '\0';
+            char *end;
+            errno = 0;
+            long long same = strtoll(text, &end, 10);
+            if (!errno && same == due && *end == ' ') {
+                long long whole = strtoll(end + 1, &end, 10);
+                if (!errno && end == text + n - 1 && *end == '\n' &&
+                    whole >= left && whole <= 86399 * 1000 && whole % 1000 == 0) return whole;
+            }
+        }
+    }
+    return (left + 999) / 1000 * 1000; /* whole seconds, as the pickers have: the ring starts full */
+}
+
 /* The alarm of an earlier Timer page, which alarm_deadline() left for the menu service, goes on in this one. */
 static void timer_resume(struct app *app, int64_t now)
 {
@@ -247,7 +285,7 @@ static void timer_resume(struct app *app, int64_t now)
     if((*end && strcmp(end,"\n")) || due<=now || due-now>86399*1000) return;
     CountdownState *t=&app->extra.countdown;
     t->due_ms=due;
-    t->preset_ms=(due-now+999)/1000*1000; /* whole seconds, as the pickers have; the file does not say how long it was: the bar starts full */
+    t->preset_ms=timer_length(due,due-now);
     t->running=app->timer_started=true;
     app->focus=4;
 }
@@ -595,8 +633,10 @@ int main(int argc, char **argv)
                 }
                 if (!waking || *msg != 't') app_input(&app, msg, touched, &today);
                 if (selected == POMODORO || selected == STOPWATCH) session_save(&app, selected, session);
-                if(selected==COUNTDOWN && (was_running!=app.extra.countdown.running || old_due!=app.extra.countdown.due_ms))
+                if(selected==COUNTDOWN && (was_running!=app.extra.countdown.running || old_due!=app.extra.countdown.due_ms)) {
                     alarm_deadline(app.extra.countdown.running?app.extra.countdown.due_ms:0);
+                    if(app.extra.countdown.running) timer_keep_length(&app.extra.countdown);
+                }
                 if (was_alarm && !app.timer_alarm) { /* Dismiss or Done */
                     alarm_deadline(0); /* the menu service may not have looked yet */
                     if (alarm_rang(song)) { /* Q2 Pod's sleep timer, due now, pauses it */

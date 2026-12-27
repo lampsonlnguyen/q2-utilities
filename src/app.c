@@ -811,8 +811,8 @@ static void make_layout(const struct app *app, struct layout *layout)
     case RINGTONE: break;
     case COUNTDOWN:
         for (int i=0;i<3;i++) button(layout,12+i*117,45,117,146,i,"");
-        button(layout,14,218,150,54,3,app->timer_alarm?"Dismiss":"Cancel");
-        button(layout,211,218,150,54,4,app->timer_alarm?"Done":app->extra.countdown.running?"Pause":
+        button(layout,14,239,170,54,3,app->timer_alarm?"Dismiss":"Cancel");
+        button(layout,191,239,170,54,4,app->timer_alarm?"Done":app->extra.countdown.running?"Pause":
                                         app->timer_started?"Resume":"Start");
         break;
     case METRONOME: case CONVERTER: case CURRENCY: case POMODORO: case RANDOMIZER: case DATE_CALC: case ENGINEERING: case EVENT_COUNTER: case BINARY:
@@ -1217,6 +1217,8 @@ static void confirm_input(struct app *app, const char *message, int64_t now)
             app->confirm = CONFIRM_NONE;
         chosen = a == CENTRE_KEY;
     }
+    if (!app->confirm || chosen)
+        app->touch_button = -1; /* it was a row of the question */
     if (!chosen)
         return;
     app->confirm = CONFIRM_NONE;
@@ -1651,6 +1653,7 @@ static void clip_input(struct app *app,const char *message,int64_t now)
 }
 void app_input(struct app *app, const char *message, int64_t now, const struct tm *today)
 {
+    sscanf(message, "t %*c %d %d", &app->finger_x, &app->finger_y);
     if(app->confirm) { confirm_input(app,message,now); return; }
     if(app->screen==RINGTONE) { clip_input(app,message,now); return; }
     if(app->screen==COUNTDOWN) { timer_input(app,message,now); return; }
@@ -2112,18 +2115,88 @@ static void chevron(uint32_t *pixels, unsigned stride, int middle, uint32_t colo
     stroke(pixels, stride, x + w, middle, x, middle + w, width, color);
 }
 
+/* By code: the control that a finger is on, and the one that does the page's work. */
+static int held, leading;
+static const char *typed; /* on a page that is a keypad for numbers: what is typed with it */
+
+static uint32_t tab_tone(void) { return blend(LOOK.rest, LOOK.ink, 60); }
+
+/* A control's colour, or that under a finger: some way to its text's. */
+static uint32_t tone(int code, uint32_t tile, uint32_t ink) { return code == held ? blend(tile, ink, 52) : tile; }
+
+static int under_finger(const struct app *app, const struct layout *layout)
+{
+    int touched = app->touch_button;
+    if (touched < 0 || app->confirm) return INT_MIN;
+    if (app->screen == RINGTONE) return clip_button(app->finger_x, app->finger_y) == touched ? touched : INT_MIN;
+    return hit(layout, app->finger_x, app->finger_y) == touched ? layout->items[touched].code : INT_MIN;
+}
+
+/* On a keypad, what works on the number stands apart from what is typed into it. */
+static bool key_works(const char *text)
+{
+    return !(strchr(typed, *text) && (!text[1] || *text == '0'));
+}
+
+static int main_button(const struct app *app)
+{
+    switch (app->screen) {
+    case POMODORO: case METRONOME: case RANDOMIZER: case EVENT_COUNTER: return 0;
+    case COUNTDOWN: case RINGTONE: return 4; /* Start; Save */
+    case BINARY: return BIN_EQUALS;
+    case CALCULATOR: return '=';
+    case EDIT_TASK: return T9_DONE;
+    default: return INT_MIN;
+    }
+}
+
+/* What a row is, in the margin before its text. */
+enum sign { NO_SIGN, OPEN_TASK, DONE_TASK, DAY, NIGHT, ADD };
+enum { SUN_GOLD = 0xd9a821 };
+static void row_sign(uint32_t *pixels, unsigned stride, enum sign sign, int y, bool selected, uint32_t back)
+{
+    static const signed char rays[8][2] = {{0, -4}, {3, -3}, {4, 0}, {3, 3}, {0, 4}, {-3, 3}, {-4, 0}, {-3, -3}};
+    int x = LOOK.classic ? 10 : 23, r = LOOK.classic ? 6 : 8; /* Classic's margin is narrow */
+    uint32_t ink = selected ? LOOK.row_ink : LOOK.ink, soft = selected ? LOOK.row_quiet : LOOK.second;
+    uint32_t sun = selected ? ink : LOOK.light ? blend(SUN_GOLD, 0, 52) : SUN_GOLD;
+    switch (sign) {
+    case NO_SIGN: break;
+    case OPEN_TASK:
+        disc(pixels, stride, x, y, r, soft);
+        disc(pixels, stride, x, y, r - 2, back);
+        break;
+    case DONE_TASK:
+        disc(pixels, stride, x, y, r, selected ? ink : LOOK.lit);
+        stroke(pixels, stride, x - r / 2, y, x - 1, y + r / 2 - 1, 2, selected ? back : LOOK.lit_ink);
+        stroke(pixels, stride, x - 1, y + r / 2 - 1, x + r / 2, y - r / 2 + 1, 2, selected ? back : LOOK.lit_ink);
+        break;
+    case DAY:
+        disc(pixels, stride, x, y, r / 2, sun);
+        for (int i = 0; i < 8; ++i) disc(pixels, stride, x + rays[i][0] * r / 4, y + rays[i][1] * r / 4, 1, sun);
+        break;
+    case NIGHT:
+        disc(pixels, stride, x, y, r - 1, soft);
+        disc(pixels, stride, x + r / 2, y - r / 2 + 1, r - 2, back);
+        break;
+    case ADD:
+        stroke(pixels, stride, x - r + 2, y, x + r - 2, y, 2, ink);
+        stroke(pixels, stride, x, y - r + 2, x, y + r - 2, 2, ink);
+        break;
+    }
+}
+
 /* A list's row, as Q2 Pod's pages draw theirs: its text, a second line under it in a tall row, a
  * value at its end. */
 static void draw_row(uint32_t *pixels, unsigned stride, const struct button *item, bool selected,
-                     const char *detail, const char *value, bool opens)
+                     const char *detail, const char *value, bool opens, enum sign sign)
 {
     int x = LOOK.text_x, end = LOOK.classic ? 353 : 336, y = item->y;
-    uint32_t ink = selected ? LOOK.row_ink : LOOK.ink;
-    if (selected && LOOK.pill)
-        round_fill(pixels, stride, 6, y, WIDTH - 12, item->h, item->h / 2, LOOK.row);
-    else if (selected) {
-        fill(pixels, stride, 0, y, WIDTH, item->h, LOOK.row);
-        fill(pixels, stride, 0, y, WIDTH, 1, LOOK.row_line);
+    uint32_t ink = selected ? LOOK.row_ink : LOOK.ink, back = tone(item->code, selected ? LOOK.row : LOOK.page, ink);
+    if ((selected || item->code == held) && LOOK.pill)
+        round_fill(pixels, stride, 6, y, WIDTH - 12, item->h, item->h / 2, back);
+    else if (selected || item->code == held) {
+        fill(pixels, stride, 0, y, WIDTH, item->h, back);
+        if (selected) fill(pixels, stride, 0, y, WIDTH, 1, LOOK.row_line);
     } else if (LOOK.classic && item->h == LOOK.tall_h && y + item->h <= HEIGHT)
         fill(pixels, stride, 0, y + item->h - 1, WIDTH, 1, LOOK.rest);
     if (opens) {
@@ -2132,27 +2205,32 @@ static void draw_row(uint32_t *pixels, unsigned stride, const struct button *ite
         end = LOOK.classic ? 306 : 312;
     }
     int first_y = detail ? y + (LOOK.classic ? -1 : 4) : y, first_h = detail ? LOOK.classic ? 28 : 32 : item->h;
+    row_sign(pixels, stride, sign, first_y + first_h / 2, selected, back);
     if (value && *value) {
         label(pixels, stride, BODY, RIGHT, x, first_y, end - x, first_h, value, ink);
         end -= label_width(BODY, value, end - x) + 12;
     }
+    if (sign == DONE_TASK) ink = selected ? LOOK.row_quiet : LOOK.second;
     label(pixels, stride, BODY, LEFT, x, first_y, end - x, first_h, item->label, ink);
     if (detail)
         label(pixels, stride, SMALL, LEFT, x, y + (LOOK.classic ? 28 : 36), (opens ? 306 : end) - x,
               LOOK.classic ? 18 : 24, detail, selected ? LOOK.row_quiet : LOOK.second);
 }
 
-/* A button or a key: lit under the wheel. */
-static void control(uint32_t *pixels, unsigned stride, int x, int y, int w, int h, int radius, bool lit, const char *text)
+/* A button or a key: lit under the wheel; the one that does the work has some of that colour always. */
+static void control(uint32_t *pixels, unsigned stride, int x, int y, int w, int h, int radius, int code, bool lit, const char *text)
 {
-    round_fill(pixels, stride, x, y, w, h, radius, lit ? LOOK.lit : LOOK.rest);
+    /* The text on it stays easy to read: a card theme's page makes it lighter already. */
+    uint32_t tile = lit ? LOOK.lit : code == leading ? blend(LOOK.rest, LOOK.lit, LOOK.light ? 85 : LOOK.page && LOOK.lit_ink != 0xffffff ? 40 : 110) :
+                    typed && key_works(text) ? blend(LOOK.rest, LOOK.ink, 24) : LOOK.rest;
+    round_fill(pixels, stride, x, y, w, h, radius, tone(code, tile, lit ? LOOK.lit_ink : LOOK.ink));
     int edge = q2l_on() && radius > 12 ? 8 : 3; /* a longer word keeps clear of the round ends */
     label(pixels, stride, BUTTON, CENTRE, x + edge, y, w - 2 * edge, h, text, lit ? LOOK.lit_ink : LOOK.ink);
 }
 
 static void pill(uint32_t *pixels, unsigned stride, const struct button *item, bool lit)
 {
-    control(pixels, stride, item->x, item->y + (item->h - 36) / 2, item->w, 36, 18, lit, item->label);
+    control(pixels, stride, item->x, item->y + (item->h - 36) / 2, item->w, 36, 18, item->code, lit, item->label);
 }
 
 /* A pop-up's text: under Minimal capitals, 2 px apart. */
@@ -2248,11 +2326,11 @@ static void draw_calendar(const struct app *app, uint32_t *pixels, unsigned stri
         bool current = current_month && day == today->tm_mday;
         bool selected=app->focus==day-1;
         uint32_t ink = selected ? LOOK.lit_ink : LOOK.ink;
-        if (current || selected)
-            round_fill(pixels, stride, x + 7, y, 34, 24, 12, selected ? LOOK.lit : LOOK.rest);
+        if (current || selected || held == 100 + day)
+            round_fill(pixels, stride, x + 7, y, 34, 24, 12, tone(100 + day, selected ? LOOK.lit : current ? tab_tone() : LOOK.page, ink));
         snprintf(text, sizeof text, "%d", day);
         label(pixels, stride, BODY, CENTRE, x, y, 48, app->calendar_counts[day] ? 21 : 24, text, ink);
-        if(app->calendar_counts[day]) round_fill(pixels,stride,x+22,y+19,4,4,2,selected?ink:LOOK.lit);
+        if(app->calendar_counts[day]) round_fill(pixels,stride,x+22,y+19,4,4,2,selected||current?ink:LOOK.lit);
     }
 }
 
@@ -2295,14 +2373,13 @@ static void draw_world_clock_row(struct app *app, uint32_t *pixels, unsigned str
     date_text(date, sizeof date, mday, month - 1, 0, true);
     /* draw_row's room: without the weekday, the day mark is not cut */
     for (int whole = 1; whole >= 0; --whole) {
-        snprintf(sub, sizeof sub, "%s%s%s" DOT "%s%s" DOT "%s%s%s", whole ? named("wd", wd[wday]) : "", whole ? " " : "", date,
-                 offset, wc_is_dst(city, utc) ? " DST" : "", T(hour >= 6 && hour < 18 ? "Day" : "Night"),
-                 *roll ? DOT : "", roll);
+        snprintf(sub, sizeof sub, "%s%s%s" DOT "%s%s%s%s", whole ? named("wd", wd[wday]) : "", whole ? " " : "", date,
+                 offset, wc_is_dst(city, utc) ? " DST" : "", *roll ? DOT : "", roll);
         char phrase[PHRASE_SIZE];
         if ((translated(phrase, sizeof phrase, sub) ? q2l_width(phrase, 12) : text_width(SMALL, sub)) <= 306 - LOOK.text_x)
             break;
     }
-    draw_row(pixels, stride, item, item->code == app->focus, sub, time, true);
+    draw_row(pixels, stride, item, item->code == app->focus, sub, time, true, hour >= 6 && hour < 18 ? DAY : NIGHT);
 }
 
 /* --- Tiny world map picker (WC_MAP) ---
@@ -2507,7 +2584,7 @@ enum {
     METRO_PIVOT_Y = 192, METRO_ROD_LEN = 122,
     METRO_FACE_TOP_Y = 60, METRO_FACE_TOP_HALF = 26,
     METRO_FACE_BOT_Y = 174, METRO_FACE_BOT_HALF = 50,
-    METRO_GOLD = 0xd9a821, METRO_GOLD_BRIGHT = 0xe8b93a, METRO_FACE_IVORY = 0xf4e5c5,
+    METRO_GOLD = SUN_GOLD, METRO_GOLD_BRIGHT = 0xe8b93a, METRO_FACE_IVORY = 0xf4e5c5,
 };
 
 static void draw_metronome(const struct app *app, uint32_t *pixels, unsigned stride, int64_t now)
@@ -2740,14 +2817,6 @@ static int64_t tool_remaining(int64_t due,int64_t cached,int64_t now,bool runnin
     if(!running)return cached;
     return due>now?due-now:0;
 }
-static void progress_bar(uint32_t *pixels,unsigned stride,int y,int64_t rem,int64_t total)
-{
-    int w=total>0?(int)(347*rem/total):0;
-    w=w<0?0:w>347?347:w;
-    round_fill(pixels,stride,14,y,347,8,4,LOOK.rest);
-    if(w) round_fill(pixels,stride,14,y,w<8?8:w,8,4,LOOK.lit);
-}
-static uint32_t tab_tone(void) { return blend(LOOK.rest,LOOK.ink,60); }
 
 /* A ring's first part, clockwise from its top, lit. */
 static void ring(uint32_t *pixels,unsigned stride,int cx,int cy,int r,float thick,double part)
@@ -2766,16 +2835,31 @@ static void ring(uint32_t *pixels,unsigned stride,int cx,int cy,int r,float thic
         }
 }
 
+/* What is left of a time: the ring runs down around it. With hours, the seconds go under the rest. */
+static void draw_left(uint32_t *pixels,unsigned stride,int64_t left,int64_t whole,bool hours,const char *name)
+{
+    int seconds=(int)((left+999)/1000);
+    char text[24];
+    ring(pixels,stride,187,134,100,7,left>=whole?1:(double)left/(double)whole);
+    label(pixels,stride,BODY,CENTRE,120,72,134,24,name,LOOK.quiet);
+    hours=hours && seconds>=3600;
+    if(hours) snprintf(text,sizeof text,"%d:%02d",seconds/3600,seconds/60%60);
+    else snprintf(text,sizeof text,"%02d:%02d",seconds/60,seconds%60);
+    label(pixels,stride,DIGITS,CENTRE,100,108,174,face(DIGITS)->height,text,LOOK.ink);
+    if(!hours) return;
+    snprintf(text,sizeof text,"%02d",seconds%60);
+    label(pixels,stride,BIG,CENTRE,120,166,134,32,text,LOOK.quiet);
+}
+
 static void draw_pomodoro(const PomodoroState *p,uint32_t *pixels,unsigned stride,int64_t now)
 {
     int64_t whole=(int64_t)(p->phase?p->break_minutes:p->work_minutes)*60000,left=tool_remaining(p->due_ms,p->remaining_ms,now,p->running);
-    int seconds=(int)((left+999)/1000), done=p->phase && p->sessions?(p->sessions-1)%4+1:p->sessions%4;
-    char text[24];
-    ring(pixels,stride,187,134,100,7,left>=whole?1:(double)left/(double)whole);
-    label(pixels,stride,BODY,CENTRE,120,72,134,24,!p->running && left<whole?"Paused":p->phase?"Break":"Focus",LOOK.quiet);
-    snprintf(text,sizeof text,"%02d:%02d",seconds/60,seconds%60);
-    label(pixels,stride,DIGITS,CENTRE,100,108,174,face(DIGITS)->height,text,LOOK.ink);
-    for(int i=0;i<4;i++) disc(pixels,stride,157+i*20,178,4,i<done?LOOK.lit:LOOK.rest);
+    int done=p->phase && p->sessions?(p->sessions-1)%4+1:p->sessions%4;
+    draw_left(pixels,stride,left,whole,false,!p->running && left<whole?"Paused":p->phase?"Break":"Focus");
+    for(int i=0;i<4;i++) {
+        disc(pixels,stride,157+i*20,178,4,i<done?LOOK.lit:tab_tone());
+        if(i>=done) disc(pixels,stride,157+i*20,178,2,LOOK.page);
+    }
 }
 
 static void die(uint32_t *pixels,unsigned stride,int x,int face)
@@ -3001,7 +3085,7 @@ static void draw_tool(const struct app *app,uint32_t *pixels,unsigned stride,con
         bool on=i==app->focus;
         uint32_t ink=on?LOOK.lit_ink:LOOK.ink, quiet=on?LOOK.lit_ink:LOOK.quiet;
         if(is_card(item) && h<40) { /* a name alone, turned from its sides */
-            round_fill(pixels,stride,x,y,w,h,h/2,on?LOOK.lit:LOOK.rest);
+            round_fill(pixels,stride,x,y,w,h,h/2,tone(item->code,on?LOOK.lit:LOOK.rest,ink));
             label(pixels,stride,BODY,CENTRE,x+24,y,w-48,h,item->label,ink);
             if(on && app->tool_edit)
                 for(int side=-1;side<=1;side+=2) {
@@ -3010,7 +3094,7 @@ static void draw_tool(const struct app *app,uint32_t *pixels,unsigned stride,con
                     stroke(pixels,stride,edge+side*5,mid,edge,mid+6,2,LOOK.lit);
                 }
         } else if(is_card(item)) {
-            round_fill(pixels,stride,x,y,w,h,12,on?LOOK.lit:LOOK.rest);
+            round_fill(pixels,stride,x,y,w,h,12,tone(item->code,on?LOOK.lit:LOOK.rest,ink));
             label(pixels,stride,text_width(BIG,item->label)<=w-6?BIG:text_width(BODY,item->label)<=w-6?BODY:SMALL,CENTRE,x+2,y+6,w-4,h-28,item->label,ink);
             label(pixels,stride,SMALL,CENTRE,x+2,y+h-24,w-4,18,card_name(app,item->code-CARD,name,sizeof name),quiet);
             if(on && app->tool_edit) /* the wheel turns it */
@@ -3023,17 +3107,17 @@ static void draw_tool(const struct app *app,uint32_t *pixels,unsigned stride,con
             bool open=item->code-TAB==chosen;
             uint32_t text=on?LOOK.lit_ink:open?LOOK.ink:LOOK.quiet;
             if(app->screen==EVENT_COUNTER) {
-                round_fill(pixels,stride,x,y,w,h,12,on?LOOK.lit:open?tab_tone():LOOK.rest);
+                round_fill(pixels,stride,x,y,w,h,12,tone(item->code,on?LOOK.lit:open?tab_tone():LOOK.rest,text));
                 label(pixels,stride,SMALL,CENTRE,x,y+3,w,18,(const char[]){(char)('A'+item->code-TAB),0},text);
                 label(pixels,stride,BODY,CENTRE,x+2,y+21,w-4,22,item->label,text);
             } else {
-                if(on || open) round_fill(pixels,stride,x+2,y+2,w-4,h-4,(h-4)/2,on?LOOK.lit:tab_tone());
+                if(on || open || item->code==held) round_fill(pixels,stride,x+2,y+2,w-4,h-4,(h-4)/2,tone(item->code,on?LOOK.lit:open?tab_tone():LOOK.rest,text));
                 label(pixels,stride,SMALL,CENTRE,x,y,w,h,item->label,text);
             }
         } else if(app->screen==BINARY && h>40) {
-            round_fill(pixels,stride,x,y,w,h,14,on?LOOK.lit:LOOK.rest);
+            round_fill(pixels,stride,x,y,w,h,14,tone(item->code,on?LOOK.lit:LOOK.rest,ink));
             label(pixels,stride,DIGITS,CENTRE,x,y,w,h,item->label,ink);
-        } else control(pixels,stride,x,y,w,h,app->screen==BINARY||app->screen==METRONOME||(number_pad(app)&&h>24)?10:h<36?h/2:18,on,item->label);
+        } else control(pixels,stride,x,y,w,h,app->screen==BINARY||app->screen==METRONOME||(number_pad(app)&&h>24)?10:h<36?h/2:18,item->code,on,item->label);
     }
 }
 
@@ -3042,12 +3126,8 @@ static void draw_timer(const struct app *app,uint32_t *pixels,unsigned stride,co
     const CountdownState *t=&app->extra.countdown;
     char text[24];
     if(app->timer_alarm||t->running||app->timer_started) {
-        int64_t rem=tool_remaining(t->due_ms,t->remaining_ms,now,t->running);
-        int sec=(int)((rem+999)/1000);
-        snprintf(text,sizeof text,"%02d:%02d:%02d",sec/3600,sec/60%60,sec%60);
-        big_digits(pixels,stride,80,text,LOOK.ink);
-        line(pixels,stride,BODY,158,app->timer_alarm?"Time's Up":t->running?"Running":"Paused",LOOK.quiet);
-        progress_bar(pixels,stride,189,rem,t->preset_ms);
+        draw_left(pixels,stride,tool_remaining(t->due_ms,t->remaining_ms,now,t->running),t->preset_ms,true,
+                  app->timer_alarm?"Time's Up":t->running?"Running":"Paused");
     } else {
         int sec=(int)(t->remaining_ms/1000);
         int parts[]={sec/3600,sec/60%60,sec%60};
@@ -3059,7 +3139,7 @@ static void draw_timer(const struct app *app,uint32_t *pixels,unsigned stride,co
             uint32_t beside=on && app->timer_edit?LOOK.ink:LOOK.quiet, ink=on?LOOK.lit_ink:LOOK.ink;
             snprintf(text,sizeof text,"%02d",(parts[col]+limit-1)%limit);
             label(pixels,stride,BODY,CENTRE,x,49,113,24,text,beside);
-            round_fill(pixels,stride,x,77,113,82,12,on?LOOK.lit:LOOK.rest);
+            round_fill(pixels,stride,x,77,113,82,12,tone(col,on?LOOK.lit:LOOK.rest,ink));
             snprintf(text,sizeof text,"%02d",parts[col]);
             label(pixels,stride,DIGITS,CENTRE,x,84,113,face(DIGITS)->height,text,ink);
             label(pixels,stride,SMALL,CENTRE,x,136,113,18,units[col],ink);
@@ -3068,7 +3148,7 @@ static void draw_timer(const struct app *app,uint32_t *pixels,unsigned stride,co
         }
     }
     for(int i=3;i<5;i++) pill(pixels,stride,&layout->items[i],app->focus==i);
-    if(app->timer_silent) line(pixels,stride,SMALL,212,"Silent: No Ringtone Saved",LOOK.quiet);
+    if(app->timer_silent) line(pixels,stride,SMALL,300,"Silent: No Ringtone Saved",LOOK.quiet);
 }
 
 
@@ -3203,14 +3283,15 @@ static void draw_clip(struct app *app,uint32_t *pixels,unsigned stride)
         bool on=app->clip_focus==i, lit=on && app->clip_edit;
         if(i==0) snprintf(text,sizeof text,F("%d sec"),app->clip_length);
         else snprintf(text,sizeof text,"%s %d:%02d",word(i==1?"clip:Start":"clip:End"),(i==1?app->clip_start:end)/60,(i==1?app->clip_start:end)%60);
-        if(on) round_fill(pixels,stride,chip[i].x,205,chip[i].w,28,14,lit?LOOK.lit:LOOK.rest);
-        label(pixels,stride,BODY,CENTRE,chip[i].x,205,chip[i].w,28,text,lit?LOOK.lit_ink:LOOK.ink);
+        uint32_t ink=lit?LOOK.lit_ink:LOOK.ink;
+        if(on || held==i) round_fill(pixels,stride,chip[i].x,205,chip[i].w,28,14,tone(i,lit?LOOK.lit:on?LOOK.rest:LOOK.page,ink));
+        label(pixels,stride,BODY,CENTRE,chip[i].x,205,chip[i].w,28,text,ink);
     }
     line(pixels,stride,SMALL,245,app->clip_status<0&&app->clip_error[0]?app->clip_error:
          app->clip_status==1?"Playing the preview":app->clip_status==2?preparing:
          app->clip_wave_ready?"":"No waveform",LOOK.quiet);
     for(int i=0;i<2;i++)
-        control(pixels,stride,14+i*177,258,170,36,18,app->clip_focus==i+3,i?"Save":"Preview");
+        control(pixels,stride,14+i*177,258,170,36,18,i+3,app->clip_focus==i+3,i?"Save":"Preview");
 }
 static const char *month_title(int month, int year)
 {
@@ -3238,6 +3319,9 @@ void app_draw(struct app *app, uint32_t *pixels, unsigned stride, int64_t now, t
         set_today(app, today);
     struct layout layout;
     make_layout(app, &layout);
+    held = under_finger(app, &layout);
+    leading = main_button(app);
+    typed = app->screen == BINARY ? "0123456789ABCDEF" : number_pad(app) || app->screen == CALCULATOR ? ".0123456789" : NULL;
     fill(pixels, stride, 0, 0, WIDTH, HEIGHT, LOOK.page);
     fill(pixels, stride, 0, 0, WIDTH, LOOK.bar_h, LOOK.bar);
     fill(pixels, stride, 0, LOOK.bar_h - 1, WIDTH, 1, LOOK.bar_line);
@@ -3279,10 +3363,10 @@ void app_draw(struct app *app, uint32_t *pixels, unsigned stride, int64_t now, t
         for (int i = 0; i < layout.count; ++i) {
             const struct button *item = &layout.items[i];
             bool task = item->code < app->task_count;
-            const char *state = app->save_failed && item->code == app->task_index ? "Not Saved" :
-                                task && app->tasks[item->code].done ? "Done" : "";
+            const char *state = app->save_failed && item->code == app->task_index ? "Not Saved" : "";
             verbatim = task;
-            draw_row(pixels, stride, item, item->code == app->focus, NULL, task && *state ? T(state) : state, true);
+            draw_row(pixels, stride, item, item->code == app->focus, NULL, task && *state ? T(state) : state, true,
+                     !task ? ADD : app->tasks[item->code].done ? DONE_TASK : OPEN_TASK);
             verbatim = false;
         }
         return;
@@ -3340,7 +3424,7 @@ void app_draw(struct app *app, uint32_t *pixels, unsigned stride, int64_t now, t
     case WORLD_CLOCK:
         for (int i = 0; i < layout.count; ++i) {
             if (layout.items[i].code == app->wc_count)
-                draw_row(pixels, stride, &layout.items[i], app->focus == app->wc_count, NULL, "", true);
+                draw_row(pixels, stride, &layout.items[i], app->focus == app->wc_count, NULL, "", true, ADD);
             else
                 draw_world_clock_row(app, pixels, stride, &layout.items[i], utc, today);
         }
@@ -3369,7 +3453,7 @@ void app_draw(struct app *app, uint32_t *pixels, unsigned stride, int64_t now, t
             draw_row(pixels,stride,&layout.items[i],i==app->focus,
                      i==0?state<0?"Unavailable":status[state<6&&status[state][0]?state:0]:
                      /* When these events came is only known until the tool closes. */
-                     i==1?app->calendar_last[0]?app->calendar_last:app->calendar_saved?NULL:"Last Synced: Never":NULL,"",false);
+                     i==1?app->calendar_last[0]?app->calendar_last:app->calendar_saved?NULL:"Last Synced: Never":NULL,"",false,NO_SIGN);
         int y=layout.items[2].y+layout.items[2].h+10;
         const char *url=app->calendar_url;
         for(int i=0;i<3 && *url;++i) {
@@ -3394,12 +3478,12 @@ void app_draw(struct app *app, uint32_t *pixels, unsigned stride, int64_t now, t
                 pill(pixels, stride, item, selected);
             break;
         case HOME: case TASK_ACTIONS: case WC_DETAIL:
-            draw_row(pixels, stride, item, selected, NULL, "", app->screen == HOME);
+            draw_row(pixels, stride, item, selected, NULL, "", app->screen == HOME, NO_SIGN);
             break;
         case CAL_SETTINGS:
             break;
         default:
-            control(pixels, stride, item->x, item->y, item->w, item->h, 10, selected, item->label);
+            control(pixels, stride, item->x, item->y, item->w, item->h, 10, item->code, selected, item->label);
         }
     }
     if (app->confirm)

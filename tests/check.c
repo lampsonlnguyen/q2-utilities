@@ -131,8 +131,8 @@ static void calendar(void)
 {
     tap_row(3, 0); /* Calendar */
     assert(app.screen == CALENDAR && app.year == 2024 && app.month == 1);
-    /* Today is a control at rest in its grid cell; the wheel's day is lit. */
-    assert(at(222, 176) == 0x2c2c2e);
+    /* Today has the open tab's tone in its grid cell; the wheel's day is lit. */
+    assert(at(222, 176) == 0x5d5d5e);
     assert(at(222, 80) == 0xd8d8d8);
     assert(at(222, 152) == 0); /* the 22nd is not today */
     for (int i = 0; i < 10; ++i)
@@ -711,7 +711,7 @@ static void clock_drag(const char *path)
     app_draw(&app, pixels, HEIGHT, 0, UTC, &today);
     for (int x = 0; x < WIDTH; ++x)
         for (int y = 0; y < 30; ++y) assert(title[x][y] == at(x, y));
-    assert(at(20, 300) == 0x424242);
+    assert(at(34, 300) == 0x424242); /* between its sign and its text */
     send("t u 100 164", 0);
     send("w 2800", 0);
     assert(!app.focus && !app.list_top);
