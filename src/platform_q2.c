@@ -324,6 +324,7 @@ int main(int argc, char **argv)
     char session[128] = "";
     int pair_from = 0, pair_to = 0;
     bool rates_asked = false;
+    bool opening_clip = selected == RINGTONE;
     app_init(&app, TASK_FILE);
     if (uri) {
         app_open_tool(&app, selected);
@@ -334,12 +335,12 @@ int main(int argc, char **argv)
             pair_from = app.currency.keys.from;
             pair_to = app.currency.keys.to;
         }
-        if(selected==RINGTONE) ringtone_load(&app,getenv("Q2_CONTEXT"));
         if(selected==COUNTDOWN) {
             timer_resume(&app,monotonic_ms());
             app.timer_silent=!ringtone_saved(); /* once: none is saved or cleared while the Timer is open */
         }
-        typed_take(&app, selected);
+        if (opening_clip) app.clip_status = 2; /* its song is opened below */
+        else typed_take(&app, selected);
         if (selected == CALENDAR) {
             time_t date = time(NULL);
             struct tm today = { .tm_year = 70, .tm_mday = 1 };
@@ -460,6 +461,21 @@ int main(int argc, char **argv)
         if (!can_pan)
             app_draw_running(&app, memory + visible * stride, stride, now, date, &today, &whole);
         if (selected == POMODORO) session_save(&app, selected, session); /* drawing moves it on to the next part */
+        if (opening_clip) { /* the page is there: opening a song takes seconds */
+            app.clip_status = 0;
+            ringtone_load(&app, getenv("Q2_CONTEXT"));
+            /* What was pressed meanwhile was not meant for the buttons that only show now: Save would be one of them. */
+            char early[64];
+            for (ssize_t n; (n = recv(sock, early, sizeof early - 1, MSG_DONTWAIT)) > 0;) {
+                early[n] = '\0';
+                if (!strcmp(early, "k u 170")) app.quit = true;
+            }
+            /* Leave an unseen selection untouched even if Return and shutdown arrived together. */
+            if (app.quit || stopping) break;
+            typed_take(&app, selected);
+            opening_clip = false;
+            continue;
+        }
         int timeout = app.screen == STOPWATCH && app.running ? 50 : 1000;
         if (app.screen == COUNTDOWN && app.extra.countdown.running) {
             /* The display shows whole seconds: redraw at the next boundary. */
@@ -536,7 +552,7 @@ int main(int argc, char **argv)
     if (selected == CURRENCY && (pair_from != app.currency.keys.from || pair_to != app.currency.keys.to))
         currency_pair_save(pair_file, app.currency.keys.from, app.currency.keys.to);
     result = (stopping || app.quit) ? 0 : 1;
-    if (stopping)
+    if (stopping && !opening_clip)
         typed_keep(&app, selected);
 #ifdef METRO_AUDIO
     metro_worker_stop();

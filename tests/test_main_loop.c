@@ -163,10 +163,12 @@ static int no_dumps(int option, unsigned long a, unsigned long b, unsigned long 
     return 0;
 }
 static struct tm marked; /* what the page takes for today */
+static int said;         /* of the ringtone */
 static void watch(struct app *app, uint32_t *pixels, unsigned stride, int64_t at, time_t utc, const struct tm *day)
 {
     shown = app;
     marked = *day;
+    said = app->clip_status;
     assert(stride == line && at == now_ms && utc == wall);
     drawn = pixels;
     /* Never into the page that is on the screen, while there are two. */
@@ -251,11 +253,15 @@ void browse_stop(int sig) { told = sig; }
 int menu_serve(void) { assert(no_new_rights == 1); ++served; return 7; }
 void alarm_deadline(int64_t due) { ++alarms; alarm_due = due; }
 static int song_seconds = 60;
-static bool ringtone_there = true;
+static bool ringtone_there = true, closed_meanwhile;
+static const char *const *pressed_meanwhile;
 bool ringtone_saved(void) { return ringtone_there; }
 bool ringtone_load(struct app *app, const char *context)
 {
-    ++loads;
+    /* This takes seconds: the page is on the screen by now, in the right look, and says so. */
+    assert(++loads == 1 && said == 2 && !app->clip_status && settings_read == 1 && (no_pan || pans == 1) && drawn == screen + mode.yoffset * line);
+    if (closed_meanwhile) raise(SIGTERM);
+    for (int i = 0; pressed_meanwhile && pressed_meanwhile[i]; ++i) behind[i] = pressed_meanwhile[i];
     app->clip_duration = song_seconds;
     app->clip_length = 20;
     snprintf(app->clip_path, sizeof app->clip_path, "%s", context ? context : "");
@@ -397,6 +403,8 @@ static int run_with(int argc, const char *uri, const char *(*user)(int, int))
     /* Each launch gets a new socket, including when the last one closed with input waiting. */
     memset(behind, 0, sizeof behind);
     given = 0;
+    message = NULL;
+    emptied = false;
     turn = pans = unlinked = alarms = loads = applies = metro_starts = metro_stops = stopped = private = settings_read = ended = 0;
     asked[0] = 0;
     outcome = CAL_SYNC_IDLE;
@@ -980,7 +988,7 @@ static void check_left_alone(void)
 static const char *use_clip(int at, int wait)
 {
     (void)wait;
-    if (at == 0) { assert(loads == 1 && shown->screen == RINGTONE); return "w 0"; }
+    if (at == 0) { assert(loads == 1 && !said && shown->screen == RINGTONE); return "w 0"; }
     assert(at > 1 || !applies);
     if (!--at) { shown->clip_request = 1; return "w 0"; }
     if (at == 1) { assert(applies == 1 && !shown->clip_request && shown->clip_status == (apply_ok ? 1 : -1)); shown->clip_request = 2; return "w 0"; }
@@ -1047,7 +1055,10 @@ static void check_paused_session(void)
 static void check_ringtone(void)
 {
     apply_ok = 1;
-    assert(run("ringtone", use_clip) == 0 && applies == 2 && turn == 3);
+    assert(run("ringtone", use_clip) == 0 && applies == 2 && turn == 3 && loads == 1);
+    no_pan = 1;
+    assert(run("ringtone", use_clip) == 0 && applies == 2 && turn == 3 && loads == 1);
+    healthy();
     apply_ok = 0;
     assert(run("ringtone", use_clip) == 0 && applies == 2 && turn == 4);
     told = 0;
@@ -1650,6 +1661,9 @@ static void close_and_open(const char *song, int seconds, int start, int size)
     song_seconds = seconds;
     from = start;
     length = size;
+    closed_meanwhile = true;
+    assert(run("ringtone", nobody) == 0 && loads == 1); /* the selection waits on */
+    closed_meanwhile = false;
     assert(run("ringtone", find_clip) == 0);
     from = 0;
     length = 20;
@@ -1680,6 +1694,23 @@ static void check_values(void)
     assert(f && fputs("55 5 /mnt/mmc/Music/A song.mp3\n", f) >= 0 && !fclose(f));
     from = 55;
     length = 5;
+    assert(run("ringtone", find_clip) == 0);
+    /* Pressed while the song opened, when the page had no buttons: that is no Save, but Return closes the tool. */
+    static const char *const save[] = { "t d 280 270", "t u 280 270", "w 30", "k d 218", "k u 218", NULL }, *const back[] = { "t d 280 270", "k d 170", "k u 170", NULL };
+    pressed_meanwhile = save;
+    from = 0;
+    length = 20;
+    assert(run("ringtone", find_clip) == 0 && !applies && loads == 1);
+    f = fopen(CLIP, "w");
+    assert(f && fputs("25 30 /mnt/mmc/Music/A song.mp3\n", f) >= 0 && !fclose(f));
+    pressed_meanwhile = back;
+    assert(run("ringtone", nobody) == 0 && !applies && loads == 1);
+    closed_meanwhile = true; /* Return is queued when the player also asks the tool to stop. */
+    assert(run("ringtone", nobody) == 0 && !applies && loads == 1);
+    closed_meanwhile = false;
+    pressed_meanwhile = NULL;
+    from = 25; /* kept until it was shown */
+    length = 30;
     assert(run("ringtone", find_clip) == 0);
     unsetenv("Q2_CONTEXT");
 }

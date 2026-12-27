@@ -221,6 +221,9 @@ static void check_clip(void)
     does(DOWN); does(CENTRE_PRESS); tap(280, 270);
     assert(!app.clip_focus && !app.clip_edit && !app.clip_request && !app.quit);
     assert(shows("Not readable, or shorter than 5 seconds"));
+    clip_at(0, 0, 0);
+    app.clip_status = 2; /* until the song is open */
+    assert(shows("Preparing audio" GLYPH_ELLIPSIS) && hides("Not readable, or shorter than 5 seconds"));
     does(RETURN_PRESS);
     assert(app.quit);
     app.quit = false;

@@ -3129,7 +3129,7 @@ static void draw_clip(struct app *app,uint32_t *pixels,unsigned stride)
     line(pixels,stride,BODY,48,app->clip_title,LOOK.ink);
     verbatim=false;
     if(app->clip_duration<5) {
-        line(pixels,stride,SMALL,74,"Not readable, or shorter than 5 seconds",LOOK.quiet);
+        line(pixels,stride,SMALL,74,app->clip_status==2?preparing:"Not readable, or shorter than 5 seconds",LOOK.quiet);
         return;
     }
     snprintf(text,sizeof text,"%d:%02d",app->clip_duration/60,app->clip_duration%60);
