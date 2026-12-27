@@ -112,6 +112,8 @@ static int input_poll(struct pollfd *p, nfds_t n, int wait)
 {
     assert(n == 1 && p->events == POLLIN && wait > 0);
     assert(drawn == screen + mode.yoffset * line); /* what was drawn last is what is on the screen */
+    if (shown->screen == CALENDAR || shown->screen == CAL_SETTINGS || shown->screen == CAL_AGENDA)
+        assert(wait == (shown->calendar_status == CAL_SYNC_BUSY ? 250 : 1000)); /* its end is soon seen */
     emptied = false;
     p->revents = POLLIN;
     if (behind[given]) { message = behind[given++]; return 1; }
@@ -1127,11 +1129,11 @@ static const char *use_calendar(int at, int wait)
     case 3: assert(!strcmp(asked, "SP") && shown->calendar_status == CAL_SYNC_BUSY); outcome = CAL_SYNC_PENDING; since = now_ms; return "w 0";
     case 4: assert(!strcmp(shown->calendar_url, "https://helper.example/authorize?code=abc") && !strcmp(asked, "SP")); now_ms = since + 4999; return "w 0";
     case 5: assert(!strcmp(asked, "SP")); now_ms = since + 5000; return "w 0"; /* the phone may be done: look every 5 seconds */
-    case 6: assert(!strcmp(asked, "SP?")); outcome = CAL_SYNC_PENDING; since = now_ms; return "w 0";
+    case 6: assert(!strcmp(asked, "SP?") && shown->calendar_status == CAL_SYNC_PENDING); outcome = CAL_SYNC_PENDING; since = now_ms; return "w 0";
     case 7: assert(!strcmp(asked, "SP?")); now_ms = since + 5000; return "w 0";
     case 8: assert(!strcmp(asked, "SP??")); outcome = CAL_SYNC_CONNECTED; return "w 0";
     case 9: /* connected: the link goes, and the events come */
-        assert(!strcmp(asked, "SP??S") && !shown->calendar_url[0]);
+        assert(!strcmp(asked, "SP??S") && !shown->calendar_url[0] && shown->calendar_status == CAL_SYNC_BUSY);
         put("calendar.json", "Q2CAL/1\n2026-12-21\t2026-12-22\tAll day\tFair\n2026-12-22\t2026-12-22\t09:00-10:00\tDentist\n");
         outcome = CAL_SYNC_OK;
         strcpy(shown->calendar_url, "old");
@@ -1139,11 +1141,12 @@ static const char *use_calendar(int at, int wait)
         return "w 0";
     case 10:
         assert(shown->calendar_status == CAL_SYNC_OK && !strncmp(shown->calendar_last, "Last Synced: 12/21 ", 19) && strlen(shown->calendar_last) > 22 && !shown->calendar_url[0]);
+        assert(shown->calendar_counts[21] == 1 && shown->calendar_counts[22] == 2); /* with the new events */
         shown->calendar_last[0] = 0;
         now_ms = since + 899999;
         return "w 0";
-    case 11: /* said once; the new events are on the page; the next sync after 15 minutes */
-        assert(!strcmp(asked, "SP??S") && !shown->calendar_last[0] && shown->calendar_counts[21] == 1 && shown->calendar_counts[22] == 2);
+    case 11: /* said once; the next sync after 15 minutes */
+        assert(!strcmp(asked, "SP??S") && !shown->calendar_last[0]);
         now_ms = since + 900000;
         return "w 0";
     case 12: assert(!strcmp(asked, "SP??SS")); outcome = CAL_SYNC_ERROR; return "w 0";
@@ -1211,9 +1214,8 @@ static const char *sync_quickly(int at, int wait)
         put("calendar.json", "Q2CAL/1\n2026-12-23\t2026-12-23\t09:00-10:00\tDentist\n");
         outcome = CAL_SYNC_OK;
         return "w 0";
-    case 3: return "w 0";
     }
-    assert(shown->calendar_counts[23] == 1 && shown->calendar_last[0]);
+    assert(shown->calendar_counts[23] == 1 && shown->calendar_last[0]); /* in the turn that sees its end */
     raise(SIGTERM);
     return INTERRUPTED;
 }
@@ -1242,7 +1244,7 @@ static const char *disconnects(int at, int wait)
         if (!refused) assert(!unlink(ROOT "/calendar.json"));
         outcome = CAL_SYNC_AUTH;
         return "w 0";
-    case 5: assert(shown->calendar_status == CAL_SYNC_AUTH); return "w 0";
+    case 5: assert(shown->calendar_status == CAL_SYNC_AUTH && shown->calendar_agenda_count == refused); return "w 0"; /* gone with the status */
     }
     assert(shown->calendar_agenda_count == refused && shown->calendar_counts[21] == refused && !strstr(shown->calendar_agenda[0], "Dentist") == !refused);
     raise(SIGTERM);
@@ -1277,7 +1279,7 @@ static void check_calendar(void)
     put("calendar.json", "Q2CAL/1\n2026-12-21\t2026-12-21\t09:00-10:00\tDentist\n");
     assert(run("calendar", use_calendar) == 0 && turn == 33 && stopped == 1);
     assert(run("calendar", pair_on_bad_wifi) == 0 && turn == 9);
-    assert(run("calendar", sync_quickly) == 0 && turn == 5);
+    assert(run("calendar", sync_quickly) == 0 && turn == 4);
     for (refused = 0; refused < 2; ++refused) {
         put("calendar.json", "Q2CAL/1\n2026-12-21\t2026-12-21\t09:00-10:00\tDentist\n");
         assert(run("calendar", disconnects) == 0 && turn == 7);
