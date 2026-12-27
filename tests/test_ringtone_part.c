@@ -258,9 +258,10 @@ static void check_seen(void)
         open_song(ONE);
         look();
         int x = tallest();
-        if (abs(x - (20 + 335 * 10 / 60)) <= 8) continue; /* a finger on the part's end moves only that */
         tap(x, (TOP + BOTTOM) / 2);
-        if (abs(x - 20) <= 8) { assert(!second && part(1, 9)); continue; } /* and one on its start only that */
+        /* Tapping either grip selects it without changing the part. */
+        if (abs(x - (20 + 335 * 10 / 60)) <= 8) { assert(app.clip_focus == 2 && part(0, 10)); continue; }
+        if (abs(x - 20) <= 8) { assert(!second && app.clip_focus == 1 && part(0, 10)); continue; }
         assert(app.clip_start <= second && second + 1 <= app.clip_start + app.clip_length);
     }
 

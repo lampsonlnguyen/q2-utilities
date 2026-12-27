@@ -298,6 +298,24 @@ static void check_clip(void)
     touch('d', 300, 84); touch('u', 300, 84); /* above the song's bar */
     assert(clip(0, 10));
 
+    /* A rounded pixel cannot be converted back into an exact second. */
+    clip_at(8, 10, 120);
+    tap(42, 140);
+    assert(clip(8, 10) && app.clip_focus == 1);
+    touch('d', 70, 140); touch('m', 70, 145); touch('u', 70, 145);
+    assert(clip(8, 10) && app.clip_focus == 2);
+    /* Both seconds map to x=30. Hit the upper and lower grips at the same x. */
+    clip_at(108, 10, 3600);
+    tap(31, 125);
+    assert(clip(108, 10) && app.clip_focus == 1);
+    tap(31, 165);
+    assert(clip(108, 10) && app.clip_focus == 2);
+    touch('d', 31, 165); touch('m', 32, 125); touch('u', 32, 125);
+    assert(clip(108, 20) && app.clip_focus == 2 && !app.clip_drag);
+    clip_at(3590, 10, 3600);
+    tap(353, 165);
+    assert(clip(3590, 10) && app.clip_focus == 2);
+
     /* Every message, the waveform, a day-long song and one as short as the clip. */
     app.clip_wave_ready = true;
     for (int i = 0; i < 320; ++i) app.clip_wave[i] = (unsigned char)(i * 7);
