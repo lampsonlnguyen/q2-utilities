@@ -382,12 +382,10 @@ int main(int argc, char **argv)
         }
         int64_t now = monotonic_ms();
         if(app.screen==CALENDAR || app.screen==CAL_SETTINGS || app.screen==CAL_AGENDA) {
-            if(view_year!=app.year || view_month!=app.month || view_day!=app.calendar_day || view_page!=app.calendar_page || view_status!=app.calendar_status) {
-                calendar_load_view(&app,calendar_cache);
-                view_year=app.year; view_month=app.month; view_day=app.calendar_day; view_page=app.calendar_page; view_status=app.calendar_status;
-            }
             int previous=app.calendar_status;
             int status=calendar_sync_poll();
+            /* A queued request can make the page busy again before we read the completed operation's cache. */
+            bool finished=previous==CAL_SYNC_BUSY && status!=CAL_SYNC_BUSY;
             if(status!=CAL_SYNC_IDLE) app.calendar_status=status;
             /* The worker forgets the link when Connect fails, but the pairing it belongs to may still be open. */
             if(status==CAL_SYNC_PENDING && *calendar_pairing_url()) snprintf(app.calendar_url,sizeof app.calendar_url,"%s",calendar_pairing_url());
@@ -409,12 +407,16 @@ int main(int argc, char **argv)
                 calendar_operation_start(CAL_OP_STATUS,calendar_base,calendar_cache);
                 next_sync=now+5000;
             } else if(status==CAL_SYNC_CONNECTED && calendar_base[0]) {
-                calendar_sync_start(calendar_base,calendar_cache);
+                if(calendar_sync_start(calendar_base,calendar_cache)) app.calendar_status=CAL_SYNC_BUSY;
                 next_sync=now+900000;
             } else if(status!=CAL_SYNC_BUSY && status!=CAL_SYNC_AUTH && app.calendar_auto && calendar_base[0] && now>=next_sync) {
                 /* Busy at once: it may be over before the next turn. */
                 if(calendar_sync_start(calendar_base,calendar_cache)) app.calendar_status=CAL_SYNC_BUSY;
                 next_sync=now+900000;
+            }
+            if(finished || view_year!=app.year || view_month!=app.month || view_day!=app.calendar_day || view_page!=app.calendar_page || view_status!=app.calendar_status) {
+                calendar_load_view(&app,calendar_cache);
+                view_year=app.year; view_month=app.month; view_day=app.calendar_day; view_page=app.calendar_page; view_status=app.calendar_status;
             }
         }
         if (selected == CURRENCY) {
@@ -490,7 +492,7 @@ int main(int argc, char **argv)
             /* Animate at 25 FPS; the pendulum phase uses monotonic time. */
             timeout = 40;
         }
-        if (selected == CURRENCY && app.currency.status == CURRENCY_FETCH_BUSY)
+        if ((selected == CURRENCY && app.currency.status == CURRENCY_FETCH_BUSY) || (selected == CALENDAR && app.calendar_status == CAL_SYNC_BUSY))
             timeout = 250;
         struct pollfd poll_input = {.fd = sock, .events = POLLIN};
         int events = poll(&poll_input, 1, timeout);
