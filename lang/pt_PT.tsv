@@ -109,7 +109,9 @@ Time's Up	Time's Up	O tempo acabou
 Digital	Digital	Digital
 Analog	Analog	Analógico
 Hybrid	Hybrid	Híbrido
-That did not work	That did not work	Não funcionou
+Couldn't clear the ringtone	Couldn't clear the ringtone	Não foi possível remover o toque
+Couldn't save the ringtone	Couldn't save the ringtone	Não foi possível guardar o toque
+Couldn't play the preview	Couldn't play the preview	Não foi possível reproduzir o toque
 Playing the preview	Playing the preview	A reproduzir o toque
 Preparing audio	Preparing audio	A preparar o áudio
 No waveform	No waveform	Sem forma de onda
@@ -119,6 +121,7 @@ Working	Working	Em curso
 Synced	Synced	Sincronizado
 Authorize on Your Phone	Authorize on Your Phone	Autorize no telemóvel
 Beats	Beats	Tempos
+Beat %d of %d	Beat %d of %d	Tempo %d de %d
 Tap	Tap	Tocar
 Mute	Mute	Silenciar
 Unmute	Unmute	Ativar som
@@ -132,7 +135,7 @@ My Location	My Location	A minha localização
 Add a City	Add a City	Adicionar cidade
 Update Now	Update Now	Atualizar agora
 Humidity	Humidity	Humidade
-Could not search	Could not search	Não foi possível procurar
+Couldn't search	Couldn't search	Não foi possível procurar
 No place has that name	No place has that name	Nenhum lugar com esse nome
 Check the spelling	Check the spelling	Verifique a ortografia
 Search for a place by name	Search for a place by name	Procure um lugar pelo nome
@@ -197,7 +200,7 @@ Divider	Divider	Divisor
 Cleared	Cleared	Toque removido
 Connect Google Calendar	Connect Google Calendar	Ligar ao Google Calendar
 Ringtone Editor	Ringtone Editor	Editar toque
-Not readable, or shorter than 5 seconds	Not readable, or shorter than 5 seconds	Menos de 5 segundos, ou ilegível
+This song can't be read or is under 5 seconds	This song can't be read or is under 5 seconds	Música ilegível ou com menos de 5 segundos
 Time elapsed	Time elapsed	Tempo esgotado
 Updating…	Updating…	A atualizar…
 Working…	Working…	Em curso…
@@ -229,12 +232,12 @@ Turn on Wi-Fi to search	Turn on Wi-Fi to search	O Wi-Fi está desligado
 Refresh forecasts	Refresh forecasts	Previsões
 Try again	Try again	Tentar de novo
 Cities not loaded	Cities not loaded	Não carregado
-Weather shows what it last got	Weather shows what it last got	A última atualização falhou
+Showing the last forecast	Showing the last forecast	A mostrar a última previsão
 Search again: the results changed	Search again: the results changed	Não foi possível procurar
-Can't save that place	Can't save that place	Não guardado
-Can't remove the Saved City	Can't remove the Saved City	Não foi possível remover a cidade guardada
-Can't change the Home City	Can't change the Home City	Não foi possível alterar a sua cidade
-Could not save temperature units	Could not save temperature units	Não guardado
+Couldn't save that place	Couldn't save that place	Não guardado
+Couldn't remove the Saved City	Couldn't remove the Saved City	Não foi possível remover a cidade guardada
+Couldn't change the Home City	Couldn't change the Home City	Não foi possível alterar a sua cidade
+Couldn't save temperature units	Couldn't save temperature units	Não guardado
 Saved City removed	Saved City removed	Nenhuma cidade guardada
 Finding your location	Finding your location	A procurar…
 %.60s is your %s	%.60s is your %s	%.60s: %s

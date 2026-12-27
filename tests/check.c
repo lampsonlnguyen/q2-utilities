@@ -847,7 +847,7 @@ static void metronome_classic(void)
     app_draw(&app, pixels, HEIGHT, 5000, UTC, &today);
     /* The body's sides slant from 31 px beside the middle at y=54 to 56 px at y=180: wood just inside, page just outside. */
     assert(at(146, 120) == 0x87452d && at(228, 120) == 0x87452d && at(138, 120) == 0xffffff && at(236, 120) == 0xffffff);
-    assert(at(143, 120) == 0 && at(231, 120) == 0); /* and a line along each */
+    assert(!(at(143, 120) & 0xe0e0e0) && !(at(231, 120) & 0xe0e0e0)); /* and a line along each, nearly black: it is smooth */
     /* The page is bare beside the pyramid, which is 124 px wide at its base, and under the two rows of keys. */
     assert(count(0xffffff, 260, 60, 110, 138) == 110 * 138 && count(0xffffff, 0, 292, 375, 28) == 375 * 28);
     /* On its left is the tempo's card, from 14 to 80 and from 100 to 168, and nothing else. */

@@ -26,6 +26,7 @@ struct app {
     int focus, home_focus, wheel, wheel_units;
     int64_t wheel_at;
     bool quit;
+    bool still; /* Q2 Pod's Reduce Motion: nothing moves by itself */
     int touch_button, touch_y, touch_top;
     int finger_x, finger_y; /* where the finger was last */
     bool touch_turned; /* it has turned a number: it is no tap any more */
@@ -53,6 +54,7 @@ struct app {
     char calendar_agenda[6][160];
     unsigned calendar_agenda_count;
     bool calendar_saved; /* the card has what a sync brought */
+    bool calendar_connected; /* the last clear answer: an error is none */
     bool calendar_auto;
     char calendar_url[512], calendar_last[128];
     int year, month; /* Calendar: month is zero-based (0 = January). */

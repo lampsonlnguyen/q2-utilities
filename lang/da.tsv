@@ -109,7 +109,9 @@ Time's Up	Time's Up	Tiden er gået
 Digital	Digital	Digital
 Analog	Analog	Analog
 Hybrid	Hybrid	Hybrid
-That did not work	That did not work	Det virkede ikke
+Couldn't clear the ringtone	Couldn't clear the ringtone	Kunne ikke fjerne tonen
+Couldn't save the ringtone	Couldn't save the ringtone	Kunne ikke gemme tonen
+Couldn't play the preview	Couldn't play the preview	Kunne ikke afspille tonen
 Playing the preview	Playing the preview	Afspiller tonen
 Preparing audio	Preparing audio	Forbereder lyd
 No waveform	No waveform	Ingen bølgeform
@@ -119,6 +121,7 @@ Working	Working	Arbejder
 Synced	Synced	Synkroniseret
 Authorize on Your Phone	Authorize on Your Phone	Godkend på din telefon
 Beats	Beats	Slag
+Beat %d of %d	Beat %d of %d	Slag %d af %d
 Tap	Tap	Tap
 Mute	Mute	Lyd fra
 Unmute	Unmute	Lyd til
@@ -132,7 +135,7 @@ My Location	My Location	Min placering
 Add a City	Add a City	Tilføj en by
 Update Now	Update Now	Opdater nu
 Humidity	Humidity	Fugtighed
-Could not search	Could not search	Søgning mislykkedes
+Couldn't search	Couldn't search	Søgning mislykkedes
 No place has that name	No place has that name	Intet sted hedder det
 Check the spelling	Check the spelling	Tjek stavningen
 Search for a place by name	Search for a place by name	Søg efter et sted
@@ -197,7 +200,7 @@ Divider	Divider	Deler
 Cleared	Cleared	Tone fjernet
 Connect Google Calendar	Connect Google Calendar	Forbind Google Calendar
 Ringtone Editor	Ringtone Editor	Rediger tone
-Not readable, or shorter than 5 seconds	Not readable, or shorter than 5 seconds	Under 5 sekunder eller ulæselig
+This song can't be read or is under 5 seconds	This song can't be read or is under 5 seconds	Kan ikke læses eller er under 5 sekunder
 Time elapsed	Time elapsed	Tiden er gået
 Updating…	Updating…	Opdaterer…
 Working…	Working…	Arbejder…
@@ -229,12 +232,12 @@ Turn on Wi-Fi to search	Turn on Wi-Fi to search	Wi-Fi er slået fra
 Refresh forecasts	Refresh forecasts	Vejrudsigter
 Try again	Try again	Prøv igen
 Cities not loaded	Cities not loaded	Ikke indlæst
-Weather shows what it last got	Weather shows what it last got	Seneste opdatering mislykkedes
+Showing the last forecast	Showing the last forecast	Viser senest hentede vejrudsigt
 Search again: the results changed	Search again: the results changed	Søgning mislykkedes
-Can't save that place	Can't save that place	Ikke gemt
-Can't remove the Saved City	Can't remove the Saved City	Kunne ikke fjerne den gemte by
-Can't change the Home City	Can't change the Home City	Kunne ikke ændre hjembyen
-Could not save temperature units	Could not save temperature units	Ikke gemt
+Couldn't save that place	Couldn't save that place	Ikke gemt
+Couldn't remove the Saved City	Couldn't remove the Saved City	Kunne ikke fjerne den gemte by
+Couldn't change the Home City	Couldn't change the Home City	Kunne ikke ændre hjembyen
+Couldn't save temperature units	Couldn't save temperature units	Ikke gemt
 Saved City removed	Saved City removed	Ingen gemt by
 Finding your location	Finding your location	Søger…
 %.60s is your %s	%.60s is your %s	%.60s: %s

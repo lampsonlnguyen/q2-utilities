@@ -109,7 +109,9 @@ Time's Up	Time's Up	Timpul a expirat
 Digital	Digital	Digital
 Analog	Analog	Analogic
 Hybrid	Hybrid	Hibrid
-That did not work	That did not work	Nu a mers
+Couldn't clear the ringtone	Couldn't clear the ringtone	Eliminarea sunetului a eșuat
+Couldn't save the ringtone	Couldn't save the ringtone	Salvarea sunetului a eșuat
+Couldn't play the preview	Couldn't play the preview	Redarea sunetului a eșuat
 Playing the preview	Playing the preview	Se redă sunetul
 Preparing audio	Preparing audio	Se pregătește sunetul
 No waveform	No waveform	Fără formă de undă
@@ -119,6 +121,7 @@ Working	Working	În lucru
 Synced	Synced	Sincronizat
 Authorize on Your Phone	Authorize on Your Phone	Autorizează pe telefon
 Beats	Beats	Bătăi
+Beat %d of %d	Beat %d of %d	Bătaia %d din %d
 Tap	Tap	Atinge
 Mute	Mute	Fără sunet
 Unmute	Unmute	Pornește sunetul
@@ -132,7 +135,7 @@ My Location	My Location	Locația mea
 Add a City	Add a City	Adaugă un oraș
 Update Now	Update Now	Actualizează
 Humidity	Humidity	Umiditate
-Could not search	Could not search	Căutarea a eșuat
+Couldn't search	Couldn't search	Căutarea a eșuat
 No place has that name	No place has that name	Niciun loc cu acest nume
 Check the spelling	Check the spelling	Verifică ortografia
 Search for a place by name	Search for a place by name	Caută un loc după nume
@@ -197,7 +200,7 @@ Divider	Divider	Divizor
 Cleared	Cleared	Sunet eliminat
 Connect Google Calendar	Connect Google Calendar	Conectează Google Calendar
 Ringtone Editor	Ringtone Editor	Editează sunetul
-Not readable, or shorter than 5 seconds	Not readable, or shorter than 5 seconds	Sub 5 secunde sau ilizibil
+This song can't be read or is under 5 seconds	This song can't be read or is under 5 seconds	Nu poate fi citită sau are sub 5 secunde
 Time elapsed	Time elapsed	Timpul a expirat
 Updating…	Updating…	Se actualizează…
 Working…	Working…	În lucru…
@@ -229,12 +232,12 @@ Turn on Wi-Fi to search	Turn on Wi-Fi to search	Wi-Fi este oprit
 Refresh forecasts	Refresh forecasts	Prognoze
 Try again	Try again	Reîncearcă
 Cities not loaded	Cities not loaded	Neîncărcat
-Weather shows what it last got	Weather shows what it last got	Ultima actualizare a eșuat
+Showing the last forecast	Showing the last forecast	Se afișează ultima prognoză
 Search again: the results changed	Search again: the results changed	Căutarea a eșuat
-Can't save that place	Can't save that place	Nesalvat
-Can't remove the Saved City	Can't remove the Saved City	Eliminarea orașului salvat a eșuat
-Can't change the Home City	Can't change the Home City	Schimbarea orașului tău a eșuat
-Could not save temperature units	Could not save temperature units	Nesalvat
+Couldn't save that place	Couldn't save that place	Nesalvat
+Couldn't remove the Saved City	Couldn't remove the Saved City	Eliminarea orașului salvat a eșuat
+Couldn't change the Home City	Couldn't change the Home City	Schimbarea orașului tău a eșuat
+Couldn't save temperature units	Couldn't save temperature units	Nesalvat
 Saved City removed	Saved City removed	Niciun oraș salvat
 Finding your location	Finding your location	Se caută…
 %.60s is your %s	%.60s is your %s	%.60s: %s

@@ -8,10 +8,6 @@
 #include <string.h>
 #include <unistd.h>
 
-static void show(ExtraTools *s,ToolKind kind,int64_t now,const struct tm *today,
-                 char *a,char *b,char *c) {
-    extra_display(s,kind,now,today,a,96,b,96,c,96);
-}
 static void press(ExtraTools *s,ToolKind kind,int code,int times,int64_t now) {
     while(times--) extra_action(s,kind,code,now,NULL);
     extra_save(s);
@@ -212,7 +208,6 @@ static void test_every_date(void) {
 
 static void test_timers(void) {
     enum { MINUTE=60000 };
-    char a[96],b[96],c[96];
     ExtraTools s;
     extra_init(&s,NULL);
     /* Focus: pausing keeps the time left, and a long sleep neither loops for long nor leaves it in the past. */
@@ -276,26 +271,20 @@ static void test_timers(void) {
     press(&s,TOOL_COUNTDOWN,2,10,0);
     assert(s.countdown.remaining_ms==1000);
     press(&s,TOOL_COUNTDOWN,3,2000,0);
-    show(&s,TOOL_COUNTDOWN,0,NULL,a,b,c);
-    assert(!strcmp(a,"23:59:00") && !strcmp(b,"Paused / ready"));
+    assert(!s.countdown.running && s.countdown.remaining_ms==(24*60-1)*(int64_t)MINUTE);
     press(&s,TOOL_COUNTDOWN,0,1,1000);
     for(int code=2;code<=5;++code) press(&s,TOOL_COUNTDOWN,code,1,1000);
-    show(&s,TOOL_COUNTDOWN,1001,NULL,a,b,c);
-    assert(!strcmp(a,"23:59:00") && !strcmp(b,"Countdown running")); /* part of a second counts as one */
-    show(&s,TOOL_COUNTDOWN,2000,NULL,a,b,c);
-    assert(!strcmp(a,"23:58:59"));
+    assert(s.countdown.running && s.countdown.due_ms==1000+(24*60-1)*(int64_t)MINUTE);
     press(&s,TOOL_COUNTDOWN,0,1,61000);
     assert(!s.countdown.running && s.countdown.remaining_ms==(23*60+58)*(int64_t)MINUTE);
     press(&s,TOOL_COUNTDOWN,0,1,0);
     extra_tick(&s,INT64_C(1)<<40);
-    show(&s,TOOL_COUNTDOWN,INT64_C(1)<<40,NULL,a,b,c);
-    assert(!strcmp(a,"00:00:00") && !strcmp(b,"Time elapsed"));
+    assert(!s.countdown.running && !s.countdown.remaining_ms);
     press(&s,TOOL_COUNTDOWN,0,1,0);
     assert(!s.countdown.running); /* nothing left to start */
 }
 
 static void test_metronome(void) {
-    char a[96],b[96],c[96];
     ExtraTools s;
     extra_init(&s,NULL);
     MetronomeState *m=&s.metro;
@@ -334,8 +323,9 @@ static void test_metronome(void) {
         assert(metro_beat_index(m,at)==beat && (!beat || metro_beat_index(m,at-1)==beat-1));
     }
     m->bpm=60; m->beats_per_bar=3;
-    static const char *const shown[]={"1/3","2/3","3/3","1/3"};
-    for(int i=0;i<4;++i) { show(&s,TOOL_METRONOME,i*1000,NULL,a,b,c); assert(!strcmp(a,shown[i])); }
+    for(int i=0;i<4;++i) assert(metro_beat(m,i*1000)==i%3+1);
+    m->beats_per_bar=0; assert(metro_beat(m,1000)==1);
+    m->beats_per_bar=3;
 
     /* The wheel's tempo stays from 30 to 300, and the beat goes on from where it is. */
     m->running=false; m->start_ms=0; m->bpm=120;
@@ -714,7 +704,6 @@ int main(void) {
     extra_init(&s,tasks);
     assert(s.pomo.work_minutes==25 && s.pomo.break_minutes==5);
     assert(s.metro.bpm==120 && s.countdown.remaining_ms==300000);
-    char a[96],b[96],c[96];
     const struct tm leap={.tm_year=124,.tm_mon=1,.tm_mday=29};
     extra_action(&s,TOOL_POMODORO,0,1000,&leap); /* start 25 minutes */
     extra_tick(&s,1501000);
@@ -734,12 +723,7 @@ int main(void) {
 
     extra_action(&s,TOOL_METRONOME,2,1000,&leap);
     assert(s.metro.bpm==121);
-    show(&s,TOOL_METRONOME,1000,&leap,a,b,c);
-    assert(!strcmp(a,"1/4"));
-    extra_action(&s,TOOL_METRONOME,7,1000,&leap);
-    show(&s,TOOL_METRONOME,1000,&leap,a,b,c);
-    assert(strstr(a,"Muted")); /* not told by the button's label alone */
-    extra_action(&s,TOOL_METRONOME,7,1000,&leap);
+    assert(metro_beat(&s.metro,1000)==1 && s.metro.beats_per_bar==4);
     extra_action(&s,TOOL_METRONOME,5,2000,&leap);
     assert(s.metro.beats_per_bar==6);
     extra_action(&s,TOOL_METRONOME,6,3000,&leap);
@@ -764,8 +748,7 @@ int main(void) {
     assert(s.metro.muted);
     extra_action(&s,TOOL_METRONOME,7,4100,&leap);
     assert(!s.metro.muted);
-    show(&s,TOOL_METRONOME,4100,&leap,a,b,c);
-    assert(!strcmp(a,"2/6") && strstr(b,"ACTIVE"));
+    assert(metro_beat(&s.metro,4100)==2 && s.metro.beats_per_bar==6);
 
     /* Classic metronome: the pendulum angle follows beat phase, and
      * the weight rides the log tempo scale (high for slow, low for

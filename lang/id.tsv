@@ -109,7 +109,9 @@ Time's Up	Time's Up	Waktu Habis
 Digital	Digital	Digital
 Analog	Analog	Analog
 Hybrid	Hybrid	Hibrida
-That did not work	That did not work	Tidak berhasil
+Couldn't clear the ringtone	Couldn't clear the ringtone	Gagal menghapus nada
+Couldn't save the ringtone	Couldn't save the ringtone	Gagal menyimpan nada
+Couldn't play the preview	Couldn't play the preview	Gagal memutar pratinjau
 Playing the preview	Playing the preview	Memutar pratinjau
 Preparing audio	Preparing audio	Menyiapkan audio
 No waveform	No waveform	Tidak ada gelombang
@@ -119,6 +121,7 @@ Working	Working	Diproses
 Synced	Synced	Tersinkron
 Authorize on Your Phone	Authorize on Your Phone	Izinkan di ponselmu
 Beats	Beats	Ketukan
+Beat %d of %d	Beat %d of %d	Ketukan %d dari %d
 Tap	Tap	Ketuk
 Mute	Mute	Bisukan
 Unmute	Unmute	Bunyikan
@@ -132,7 +135,7 @@ My Location	My Location	Lokasi Saya
 Add a City	Add a City	Tambah Kota
 Update Now	Update Now	Perbarui Sekarang
 Humidity	Humidity	Kelembapan
-Could not search	Could not search	Gagal mencari
+Couldn't search	Couldn't search	Gagal mencari
 No place has that name	No place has that name	Tidak ada tempat bernama itu
 Check the spelling	Check the spelling	Periksa ejaannya
 Search for a place by name	Search for a place by name	Cari tempat berdasarkan nama
@@ -197,7 +200,7 @@ Divider	Divider	Pembagi
 Cleared	Cleared	Nada dihapus
 Connect Google Calendar	Connect Google Calendar	Hubungkan Google Kalender
 Ringtone Editor	Ringtone Editor	Edit Nada
-Not readable, or shorter than 5 seconds	Not readable, or shorter than 5 seconds	Kurang dari 5 detik, atau tidak terbaca
+This song can't be read or is under 5 seconds	This song can't be read or is under 5 seconds	Lagu tidak terbaca atau kurang dari 5 detik
 Time elapsed	Time elapsed	Waktu habis
 Updating…	Updating…	Memperbarui…
 Working…	Working…	Diproses…
@@ -229,12 +232,12 @@ Turn on Wi-Fi to search	Turn on Wi-Fi to search	Wi-Fi mati
 Refresh forecasts	Refresh forecasts	Prakiraan
 Try again	Try again	Coba Lagi
 Cities not loaded	Cities not loaded	Tidak Dimuat
-Weather shows what it last got	Weather shows what it last got	Pembaruan terakhir gagal
+Showing the last forecast	Showing the last forecast	Menampilkan prakiraan terakhir
 Search again: the results changed	Search again: the results changed	Gagal mencari
-Can't save that place	Can't save that place	Belum Disimpan
-Can't remove the Saved City	Can't remove the Saved City	Gagal menghapus Kota Tersimpan
-Can't change the Home City	Can't change the Home City	Gagal mengubah Kota Asal
-Could not save temperature units	Could not save temperature units	Belum Disimpan
+Couldn't save that place	Couldn't save that place	Belum Disimpan
+Couldn't remove the Saved City	Couldn't remove the Saved City	Gagal menghapus Kota Tersimpan
+Couldn't change the Home City	Couldn't change the Home City	Gagal mengubah Kota Asal
+Couldn't save temperature units	Couldn't save temperature units	Belum Disimpan
 Saved City removed	Saved City removed	Tidak Ada Kota Tersimpan
 Finding your location	Finding your location	Mencari…
 %.60s is your %s	%.60s is your %s	%.60s: %s

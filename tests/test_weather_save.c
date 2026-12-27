@@ -167,7 +167,7 @@ int main(void) {
         if (i) stuck = "state"; else refuse(STATE_TEMP, 1);
         press("savecity", "1 59.910000 10.750000");
         if (i) stuck = NULL; else refuse(STATE_TEMP, 0);
-        assert(!strcmp(said, "Can't save that place"));
+        assert(!strcmp(said, "Couldn't save that place"));
         unchanged(1, "Lima", 0);
     }
     /* Its removal, refused the same two ways. */
@@ -175,7 +175,7 @@ int main(void) {
         if (i) stuck = "state"; else refuse(STATE_TEMP, 1);
         press("clear", "");
         if (i) stuck = NULL; else refuse(STATE_TEMP, 0);
-        assert(!strcmp(said, "Can't remove the Saved City"));
+        assert(!strcmp(said, "Couldn't remove the Saved City"));
         unchanged(1, "Lima", 0);
     }
     /* The Home City is a mark and a place: neither is kept without the other, nor before both are on the card. After a
@@ -190,7 +190,7 @@ int main(void) {
         if (i == 0) refuse(MANUAL_HOME_PATH, 0);
         if (i == 1) refuse(STATE_TEMP, 0);
         stuck = NULL;
-        assert(!strcmp(said, "Can't save that place"));
+        assert(!strcmp(said, "Couldn't save that place"));
         unchanged(0, "Hanoi", 0);
         assert(!manual_home_enabled()); /* still found by itself */
     }
@@ -210,14 +210,14 @@ int main(void) {
     stuck = "state";
     press("savecity", "0 -0.180000 -78.470000");
     stuck = NULL;
-    assert(!strcmp(said, "Can't save that place") && !strcmp(kept(0), "Oslo"));
+    assert(!strcmp(said, "Couldn't save that place") && !strcmp(kept(0), "Oslo"));
     assert(!strcmp(rt.app.locations[0].name, "Oslo") && manual_home_enabled() && !updates);
 
     /* Back to finding it: nothing is promised while the mark cannot be removed. */
     stuck = "manual-home";
     press("autohome", "");
     stuck = NULL;
-    assert(!strcmp(said, "Can't change the Home City") && manual_home_enabled() && !updates);
+    assert(!strcmp(said, "Couldn't change the Home City") && manual_home_enabled() && !updates);
     for (int i = 0; i < 2; ++i) { /* the second press finds no mark, which is no failure */
         press("autohome", "");
         assert(!strcmp(said, "Finding your location") && !manual_home_enabled() && updates == 1);
@@ -286,7 +286,7 @@ int main(void) {
         page_settings(&page);
         assert(strstr(page.rows, "\tCities not loaded\t") && strstr(page.rows, "\tHome City\tNot Loaded\t") && strstr(page.rows, "\tSaved City\tNot Loaded\t"));
         press("savecity", "1 -23.547500 -46.636110");
-        assert(!strcmp(said, "Can't save that place") && !writes && !updates);
+        assert(!strcmp(said, "Couldn't save that place") && !writes && !updates);
         for (int i = 0; i < 2; ++i) assert(!strcmp(kept(i), rt.search_matches[i].name));
         int now = card;
         card = READABLE;
@@ -313,9 +313,9 @@ int main(void) {
         page_menu(&page);
         assert(strstr(page.rows, "\tHome City\tNot Loaded\t") && strstr(page.rows, "\tSaved City\tNot Loaded\t"));
         press("savecity", "1 -23.547500 -46.636110");
-        assert(!strcmp(said, "Can't save that place") && !writes && !updates);
+        assert(!strcmp(said, "Couldn't save that place") && !writes && !updates);
         press("clear", "");
-        assert(!strcmp(said, "Can't remove the Saved City") && !writes);
+        assert(!strcmp(said, "Couldn't remove the Saved City") && !writes);
         read_state(now);
         assert(!strcmp(now, broken));
         damage("w", 0, whole);

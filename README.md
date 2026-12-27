@@ -12,7 +12,7 @@ Open **Library → Utilities** to access the following tools.
 | World Clock | Saved cities with local time, date, UTC offset, DST and day/night. Add time zones using the world map picker. |
 | Calendar | Monthly calendar, Today shortcut, and optional Google Calendar connection, cached events and agenda. Google sync requires a configured calendar service and Vault. |
 | To-Do List | Add, complete, reopen, and delete up to 32 tasks. Type names of up to 140 characters on the Q2's own T9 keypad (`, abc def Del / ghi jkl mno ABC / pqrs tuv wxyz 123 / .?! space Done Clear`): press a key again within 1.2 s to cycle its letters (the letters show above the keypad), ABC switches case, 123 types digits, and Done saves; a count above the keypad shows how many you have used, and long names end in "…" in the list and wrap in full on the task's page. Deleting a task asks first. If Q2 Pod closes the list while you type, the name waits until you open it again. Tasks are saved in `.utilities/tasks.tsv` on the SD card. "Not Saved" beside a task means that its last change was not kept, and beside New Task that the new one was not: the card is full or could not be written. "Not Loaded" in the title means that the list is damaged or could not be read: the file stays as it is, and nothing is saved until the tool is opened again and can read it. If it keeps saying so, correct or delete `tasks.tsv` with a computer; [World Clock](#world-clock) says where the folder is. |
-| Calculator | Add, subtract, multiply, and divide with decimal input. Operations are evaluated in entry order. **C** clears the calculator and **Del** erases the last digit. If Q2 Pod closes it, the sum waits until you open it again. |
+| Calculator | Add, subtract, multiply, and divide with decimal input. Operations are evaluated in entry order. **AC** clears the calculator and **Del** erases the last digit. If Q2 Pod closes it, the sum waits until you open it again. |
 | Metronome | Classic Wittner-style pyramid, swinging pendulum, 30–300 BPM, tap tempo, adjustable beats per bar, and toggleable audio clicks. |
 | Timer | Set a countdown, start or pause, and cancel; supports a saved alarm ringtone. Without one it ends silently, and the page says so beforehand. A paused timer waits when you leave it, until the Q2 restarts. |
 | Unit Converter | More than 200 units in 25 categories, offline: turn the wheel to the category and units, type on the keypad, and read the result as you type. |
@@ -84,6 +84,9 @@ To save battery, the screen dims while Stopwatch, Timer or Pomodoro runs and
 nothing was pressed for 30 seconds. A touch only brightens it again. A key or
 the wheel brightens it and works as always, so Centre still stops the stopwatch
 at once. It also brightens when the time is up or the next Pomodoro part begins.
+
+A press or a new page comes in over five of the screen's 60 pictures a second, a
+step of the wheel over three. With Q2 Pod's Reduce Motion both are there at once.
 
 ## World Clock
 

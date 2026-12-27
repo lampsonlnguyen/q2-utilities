@@ -22,11 +22,6 @@ static int64_t bounded_ms(int64_t value) {
 static int64_t left_ms(int64_t due, int64_t now) {
     return due > now ? due - now : 0;
 }
-static void duration(char *out, size_t size, int64_t milliseconds) {
-    int64_t total=(milliseconds+999)/1000;
-    snprintf(out,size,"%02lld:%02lld:%02lld",
-             (long long)(total/3600),(long long)(total/60%60),(long long)(total%60));
-}
 static bool counter_save(EventCounterState *s) {
     if(!s->path[0] || s->load_failed) return false;
     char temp[sizeof s->path+8];
@@ -272,6 +267,11 @@ int64_t metro_beat_index(const MetronomeState *m, int64_t now)
         return -1;
     int64_t elapsed = now - m->start_ms;
     return (elapsed / 60000) * m->bpm + (elapsed % 60000) * m->bpm / 60000;
+}
+int metro_beat(const MetronomeState *m, int64_t now)
+{
+    int64_t index = metro_beat_index(m, now);
+    return index >= 0 && m->beats_per_bar > 0 ? (int)(index % m->beats_per_bar) + 1 : 1;
 }
 void metronome_turn(MetronomeState *s,int steps,int64_t now) {
     int bpm=bounded(s->bpm+steps,30,300);
@@ -601,33 +601,5 @@ const char *extra_button_label(const ExtraTools *s,ToolKind kind,int code) {
     case TOOL_METRONOME:return metro[code];
     case TOOL_COUNTDOWN:return count[code];
     default:return "";
-    }
-}
-void extra_display(const ExtraTools *s,ToolKind kind,int64_t now,
-                   const struct tm *today,char *a,size_t na,char *b,size_t nb,char *c,size_t nc) {
-    (void)today;
-    if(na)a[0]=0;
-    if(nb)b[0]=0;
-    if(nc)c[0]=0;
-    switch(kind) {
-    case TOOL_METRONOME: {
-        const MetronomeState *m=&s->metro;
-        int beat=1;
-        int64_t index=metro_beat_index(m,now);
-        if(index>=0 && m->beats_per_bar>0)
-            beat=(int)(index%m->beats_per_bar)+1;
-        snprintf(a,na,"%d/%d%s",beat,m->beats_per_bar,m->muted?"   Muted":"");
-        snprintf(b,nb,"%s",m->running?"VISUAL BEAT ACTIVE":"Stopped");
-        break;
-    }
-    case TOOL_COUNTDOWN: {
-        const CountdownState *t=&s->countdown;
-        duration(a,na,t->running?left_ms(t->due_ms,now):t->remaining_ms);
-        snprintf(b,nb,"%s",t->running?"Countdown running":
-                 t->remaining_ms==0?"Time elapsed":"Paused / ready");
-        snprintf(c,nc,"Keeps time while Utilities stays open");
-        break;
-    }
-    default:break;
     }
 }

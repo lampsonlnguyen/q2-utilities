@@ -24,6 +24,7 @@
 #include <sys/ioctl.h>
 #include <sys/mman.h>
 #include <sys/socket.h>
+#include <sys/stat.h>
 #include <sys/un.h>
 #include <unistd.h>
 
@@ -53,6 +54,14 @@ static int64_t monotonic_ms(void)
     struct timespec ts;
     clock_gettime(CLOCK_MONOTONIC, &ts);
     return (int64_t)ts.tv_sec * 1000 + ts.tv_nsec / 1000000;
+}
+
+/* Until just after the next second begins: a clock that waits a whole second each time leaves one out now and then. */
+static int next_second_ms(void)
+{
+    struct timespec at;
+    clock_gettime(CLOCK_REALTIME, &at);
+    return 1020 - (int)(at.tv_nsec / 1000000);
 }
 
 static int input_socket(void)
@@ -168,6 +177,7 @@ static void load_config(struct app *app, int minute)
     read_text(LOOK_CARD, card, sizeof card);
     app_theme(config, card, getenv("Q2_POPUP"), minute);
     app_wheel_config(app, config);
+    app->still = look_value(config, "Q2POD", "REDUCEMOTION", 2, 0);
 }
 
 /* Q2 Pod closes a tool left alone for two minutes, and a focus is longer: the session is kept in RAM, by
@@ -229,19 +239,39 @@ static void timer_take_pause(struct app *app)
 }
 
 /* How long a running timer was, for the ring of its next page: its alarm's file says only when it ends. */
+#ifndef LENGTH_FILE
 #define LENGTH_FILE "/tmp/q2-utilities.length"
+#endif
 static void timer_keep_length(const CountdownState *t)
 {
-    char text[48];
-    snprintf(text, sizeof text, "%lld %lld\n", (long long)t->due_ms, (long long)t->preset_ms);
-    write_text(LENGTH_FILE, text);
+    /* Replace the optional cache without opening an existing path for writing. */
+    char tmp[] = LENGTH_FILE ".XXXXXX", text[48];
+    int fd = mkstemp(tmp);
+    if (fd < 0) return;
+    int n = snprintf(text, sizeof text, "%lld %lld\n", (long long)t->due_ms, (long long)t->preset_ms);
+    bool ok = n > 0 && (size_t)n < sizeof text && write(fd, text, (size_t)n) == n;
+    if (close(fd) || !ok || rename(tmp, LENGTH_FILE)) unlink(tmp);
 }
 static int64_t timer_length(int64_t due, int64_t left)
 {
     char text[48];
-    long long same, whole;
-    read_text(LENGTH_FILE, text, sizeof text);
-    if (sscanf(text, "%lld %lld", &same, &whole) == 2 && same == due && whole >= left && whole <= 86399 * 1000 && whole % 1000 == 0) return whole;
+    int fd = open(LENGTH_FILE, O_RDONLY | O_NOFOLLOW | O_NONBLOCK | O_NOCTTY | O_CLOEXEC);
+    if (fd >= 0) {
+        struct stat st;
+        ssize_t n = !fstat(fd, &st) && S_ISREG(st.st_mode) ? read(fd, text, sizeof text) : -1;
+        close(fd);
+        if (n > 0 && (size_t)n < sizeof text && n == st.st_size) {
+            text[n] = '\0';
+            char *end;
+            errno = 0;
+            long long same = strtoll(text, &end, 10);
+            if (!errno && same == due && *end == ' ') {
+                long long whole = strtoll(end + 1, &end, 10);
+                if (!errno && end == text + n - 1 && *end == '\n' &&
+                    whole >= left && whole <= 86399 * 1000 && whole % 1000 == 0) return whole;
+            }
+        }
+    }
     return (left + 999) / 1000 * 1000; /* whole seconds, as the pickers have: the ring starts full */
 }
 
@@ -314,16 +344,34 @@ static struct {
     unsigned stride, visible;
     bool can_pan;
     int whole; /* for app_draw_running() */
+    int fade; /* the pictures that a change still takes to come in */
 } panel;
 
-/* The page as it is now, drawn and shown. */
+/* Half of the way back to the page that is shown; whether there was any. */
+static bool soften(uint32_t *to, const uint32_t *from, size_t n)
+{
+    bool changed = false;
+    for (size_t i = 0; i < n; ++i) {
+        uint32_t a = to[i], b = from[i];
+        if (a == b) continue;
+        to[i] = 0xff000000u | (((a ^ b) >> 1 & 0x7f7f7f) + (a & b & 0xffffff));
+        changed = true;
+    }
+    return changed;
+}
+
+/* The page as it is now, drawn and shown. Showing it waits for the screen, 60 times a second: that is the pace of a change. */
 static void picture(struct app *app)
 {
+    if (app->still || !panel.can_pan || (app->screen == METRONOME && app->extra.metro.running) || (app->screen == STOPWATCH && app->running))
+        panel.fade = 0; /* what moves by itself would leave a trail */
     time_t date = time(NULL);
     struct tm today = local_day(date);
     unsigned back = !panel.can_pan ? panel.visible : panel.visible ? 0 : WIDTH;
     app_draw_running(app, panel.memory + back * panel.stride, panel.stride, monotonic_ms(), date, &today, &panel.whole);
     if (!panel.can_pan) return;
+    if (panel.fade && --panel.fade && !soften(panel.memory + back * panel.stride, panel.memory + panel.visible * panel.stride, (size_t)WIDTH * panel.stride))
+        panel.fade = 0;
     panel.var.yoffset = back;
     if (ioctl(panel.fb, FBIOPAN_DISPLAY, &panel.var) == 0)
         panel.visible = back;
@@ -331,6 +379,13 @@ static void picture(struct app *app)
         panel.can_pan = false;
         picture(app);
     }
+}
+
+/* All at once, because what comes next takes a while. */
+static void picture_now(struct app *app)
+{
+    panel.fade = 0;
+    picture(app);
 }
 
 int main(int argc, char **argv)
@@ -396,7 +451,8 @@ int main(int argc, char **argv)
     bool rates_asked = false;
     bool opening_clip = selected == RINGTONE;
     app_init(&app, TASK_FILE);
-    app.show = picture;
+    app.show = picture_now;
+    panel.fade = opening_clip ? 0 : 5;
     if (uri) {
         app_open_tool(&app, selected);
         if (selected == POMODORO || selected == STOPWATCH) session_load(&app, selected, monotonic_ms(), session);
@@ -440,6 +496,7 @@ int main(int argc, char **argv)
     int theme_minute = -1;
     error = "Q2 Pod input socket stopped responding";
     while (!stopping && !app.quit) {
+        int second = next_second_ms(); /* before the page takes the time: one that begins meanwhile is not left out */
         time_t date = time(NULL);
         struct tm today = local_day(date);
         if (theme_minute != today.tm_hour * 60 + today.tm_min) {
@@ -454,6 +511,8 @@ int main(int argc, char **argv)
             /* A queued request can make the page busy again before we read the completed operation's cache. */
             bool finished=previous==CAL_SYNC_BUSY && status!=CAL_SYNC_BUSY;
             if(status!=CAL_SYNC_IDLE) app.calendar_status=status;
+            if(status==CAL_SYNC_OK || status==CAL_SYNC_CONNECTED) app.calendar_connected=true;
+            else if(status==CAL_SYNC_AUTH || status==CAL_SYNC_PENDING) app.calendar_connected=false;
             /* The worker forgets the link when Connect fails, but the pairing it belongs to may still be open. */
             if(status==CAL_SYNC_PENDING && *calendar_pairing_url()) snprintf(app.calendar_url,sizeof app.calendar_url,"%s",calendar_pairing_url());
             else if(status==CAL_SYNC_CONNECTED || status==CAL_SYNC_OK || status==CAL_SYNC_AUTH) app.calendar_url[0]=0;
@@ -483,6 +542,7 @@ int main(int argc, char **argv)
             }
             if(finished || view_year!=app.year || view_month!=app.month || view_day!=app.calendar_day || view_page!=app.calendar_page || view_status!=app.calendar_status) {
                 calendar_load_view(&app,calendar_cache);
+                if(view_year<0) app.calendar_connected=app.calendar_saved && calendar_base[0]; /* just opened, nothing asked yet */
                 view_year=app.year; view_month=app.month; view_day=app.calendar_day; view_page=app.calendar_page; view_status=app.calendar_status;
             }
         }
@@ -516,8 +576,8 @@ int main(int argc, char **argv)
         bool other_pair = app.touch_button < 0 && selected == CURRENCY && !app.tool_edit && (pair_from != app.currency.keys.from || pair_to != app.currency.keys.to);
         picture(&app);
         /* The card can take a while: what is saved there is on the screen first. */
-        if (extra_save(&app.extra)) continue; /* it says now whether that failed */
-        if (other_pair) {
+        if (!panel.fade && extra_save(&app.extra)) continue; /* it says now whether that failed */
+        if (!panel.fade && other_pair) {
             pair_from = app.currency.keys.from; /* one try: a full card is no reason to write at every turn */
             pair_to = app.currency.keys.to;
             currency_pair_save(pair_file, pair_from, pair_to);
@@ -560,12 +620,14 @@ int main(int argc, char **argv)
             int64_t left = app.extra.pomo.due_ms - now;
             timeout = left <= 0 ? 1 : (int)((left - 1) % 1000 + 1);
         }
-        if (app.screen == METRONOME && app.extra.metro.running) {
-            /* Animate at 25 FPS; the pendulum phase uses monotonic time. */
-            timeout = 40;
-        }
+        if (app.screen == METRONOME && app.extra.metro.running)
+            timeout = 20; /* showing a page ends with one of the screen's 60 pictures a second: with this wait, with every other one */
+        if (app.screen == WC_DETAIL)
+            timeout = second;
         if ((selected == CURRENCY && app.currency.status == CURRENCY_FETCH_BUSY) || (selected == CALENDAR && app.calendar_status == CAL_SYNC_BUSY))
             timeout = 250;
+        if (panel.fade)
+            timeout = 0;
         struct pollfd poll_input = {.fd = sock, .events = POLLIN};
         int events = poll(&poll_input, 1, timeout);
         if (events < 0 && errno != EINTR)
@@ -598,11 +660,15 @@ int main(int argc, char **argv)
                     unlink(DIM_FILE);
                     dimmed = false;
                 }
+                /* A finger is answered at once, and moves things itself. The wheel's next step does not wait for the last one. */
+                if (*msg == 'w') panel.fade = 3;
+                else if (!strncmp(msg + 1, " u", 2)) panel.fade = 5;
+                else if (!strncmp(msg, "t d", 3)) panel.fade = 0;
                 if (!waking || *msg != 't') app_input(&app, msg, touched, &today);
                 if (selected == POMODORO || selected == STOPWATCH) session_save(&app, selected, session);
                 if(selected==COUNTDOWN && (was_running!=app.extra.countdown.running || old_due!=app.extra.countdown.due_ms)) {
-                    if(app.extra.countdown.running) timer_keep_length(&app.extra.countdown);
                     alarm_deadline(app.extra.countdown.running?app.extra.countdown.due_ms:0);
+                    if(app.extra.countdown.running) timer_keep_length(&app.extra.countdown);
                 }
                 if (was_alarm && !app.timer_alarm) { /* Dismiss or Done */
                     alarm_deadline(0); /* the menu service may not have looked yet */
@@ -615,7 +681,7 @@ int main(int argc, char **argv)
                 if(selected==RINGTONE && app.clip_request) {
                     bool save=app.clip_request==2;
                     app.clip_status=2;
-                    picture(&app);
+                    picture_now(&app);
                     bool ok=ringtone_apply(&app,save);
                     app.clip_request=0;
                     app.clip_status=ok?1:-1;

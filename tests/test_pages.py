@@ -128,7 +128,7 @@ def main(binary):
         units = Path(root) / "mnt/mmc/.utilities/weather/units"
         temp = units.with_name("units.tmp")
         units.mkdir()
-        assert ask(sock, "units") == ("ok", "Could not save temperature units", [])
+        assert ask(sock, "units") == ("ok", "Couldn't save temperature units", [])
         assert not temp.exists() and ask(sock, "settings")[2][0][3] == "Celsius"
         units.rmdir()
         assert ask(sock, "units") == ("ok", "", [])
@@ -137,7 +137,7 @@ def main(binary):
         assert units.read_bytes() == b"1"
         # A later open failure must leave the last committed choice in place.
         temp.mkdir()
-        assert ask(sock, "units") == ("ok", "Could not save temperature units", [])
+        assert ask(sock, "units") == ("ok", "Couldn't save temperature units", [])
         assert units.read_bytes() == b"1" and ask(sock, "settings")[2][0][3] == "Fahrenheit"
         temp.rmdir()
         st, msg, rows = ask(sock, "menu")
@@ -282,7 +282,7 @@ def integration(menu_binary, helper_binary):
             (data / "manual-home").write_text("1")
             data.rename(data.with_name("away"))
             assert [row[1] for row in firmware_ask(sock, "wx-settings")[2][:3]] == ["wx-units", "wx-cities", "wx-autohome"]
-            assert firmware_ask(sock, "wx-autohome")[1] == "Can't change the Home City"
+            assert firmware_ask(sock, "wx-autohome")[1] == "Couldn't change the Home City"
             data.with_name("away").rename(data)
             assert (data / "manual-home").exists()
             assert firmware_ask(sock, "wx-settings")[2][1][3] == "Westminster"

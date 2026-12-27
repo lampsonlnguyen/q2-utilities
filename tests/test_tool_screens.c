@@ -220,10 +220,10 @@ static void check_clip(void)
     clip_at(0, 0, 4); /* nothing to edit: only Return works */
     does(DOWN); does(CENTRE_PRESS); tap(280, 270);
     assert(!app.clip_focus && !app.clip_edit && !app.clip_request && !app.quit);
-    assert(shows("Not readable, or shorter than 5 seconds"));
+    assert(shows("This song can't be read or is under 5 seconds"));
     clip_at(0, 0, 0);
     app.clip_status = 2; /* until the song is open */
-    assert(shows("Preparing audio" GLYPH_ELLIPSIS) && hides("Not readable, or shorter than 5 seconds"));
+    assert(shows("Preparing audio" GLYPH_ELLIPSIS) && hides("This song can't be read or is under 5 seconds"));
     does(RETURN_PRESS);
     assert(app.quit);
     app.quit = false;
@@ -273,12 +273,12 @@ static void check_clip(void)
     for (int i = 0; i < 150; ++i) does(UP);
     assert(clip(0, 20));
 
-    /* A finger on the start, the end, between them, and outside. 345 dots are the 120 seconds. */
+    /* A finger on the start, the end, between them, and outside. 335 dots are the 120 seconds, from 20 on. */
     clip_at(20, 10, 120);
     touch('d', 72, 140); touch('m', 50, 140); touch('u', 50, 140);
-    assert(clip(12, 18) && app.clip_focus == 1);
+    assert(clip(10, 20) && app.clip_focus == 1);
     touch('m', 200, 140);
-    assert(clip(12, 18));
+    assert(clip(10, 20));
     clip_at(20, 10, 120);
     touch('d', 101, 140); touch('m', 200, 140);
     assert(clip(20, 30) && app.clip_focus == 2);
@@ -288,15 +288,33 @@ static void check_clip(void)
     touch('d', 86, 140);
     assert(clip(20, 10)); /* does not jump under the finger */
     touch('m', 186, 140); touch('u', 186, 140);
-    assert(clip(55, 10));
+    assert(clip(56, 10));
     touch('d', 300, 140);
-    assert(clip(94, 10)); /* its middle there */
+    assert(clip(95, 10)); /* its middle there */
     touch('m', 374, 0); touch('u', 374, 0);
     assert(clip(110, 10));
     touch('d', 16, 140); touch('u', 0, 319);
     assert(clip(0, 10));
     touch('d', 300, 84); touch('u', 300, 84); /* above the song's bar */
     assert(clip(0, 10));
+
+    /* A rounded pixel cannot be converted back into an exact second. */
+    clip_at(8, 10, 120);
+    tap(42, 140);
+    assert(clip(8, 10) && app.clip_focus == 1);
+    touch('d', 70, 140); touch('m', 70, 145); touch('u', 70, 145);
+    assert(clip(8, 10) && app.clip_focus == 2);
+    /* Both seconds map to x=30. Hit the upper and lower grips at the same x. */
+    clip_at(108, 10, 3600);
+    tap(31, 125);
+    assert(clip(108, 10) && app.clip_focus == 1);
+    tap(31, 165);
+    assert(clip(108, 10) && app.clip_focus == 2);
+    touch('d', 31, 165); touch('m', 32, 125); touch('u', 32, 125);
+    assert(clip(108, 20) && app.clip_focus == 2 && !app.clip_drag);
+    clip_at(3590, 10, 3600);
+    tap(353, 165);
+    assert(clip(3590, 10) && app.clip_focus == 2);
 
     /* Every message, the waveform, a day-long song and one as short as the clip. */
     app.clip_wave_ready = true;
@@ -310,15 +328,15 @@ static void check_clip(void)
         draw();
         int x = 30;
         while (x < WIDTH && (pixels[x * HEIGHT + HEIGHT - 1 - 102] & 0xffffff) != LOOK.quiet) ++x; /* only the tall bar is that high */
-        assert(fabs(x + 1 - (15 + 345 * (loud + .5) / 320)) <= 4);
+        assert(fabs(x + 1 - (20 + 335 * (loud + .5) / 320)) <= 4);
     }
     app.clip_wave_ready = false;
     app.clip_status = 0;
     assert(shows("No waveform"));
     app.clip_status = 2;
     assert(shows("Preparing audio" GLYPH_ELLIPSIS));
-    app.clip_status = -1;
-    assert(shows("That did not work"));
+    app.clip_status = -1; /* the song opened, but not its picture */
+    assert(shows("No waveform"));
     strcpy(app.clip_error, "SD card full");
     assert(shows("SD card full"));
     clip_at(86395, 5, 86400);
@@ -821,6 +839,10 @@ static void check_calendar_steps(void)
     for (int i = 0; i < count; ++i) {
         app.calendar_status = steps[i].now;
         assert(shows(steps[i].says));
+        app.calendar_connected = true; /* nothing asks to connect what is connected */
+        assert(hides("Connect Google Calendar"));
+        app.calendar_connected = false;
+        assert(shows("Connect Google Calendar"));
         for (int k = 0; k < count; ++k) assert(k == 1 || !strcmp(steps[k].says, steps[i].says) || hides(steps[k].says)); /* "Working" is always got ready */
     }
 
@@ -890,15 +912,15 @@ static void check_cards(void)
 
     /* Metronome opens on Start; the card before it is the tempo, which the wheel turns without a new bar. */
     app_open_tool(&app, METRONOME);
-    assert(shows("120") && shows("BPM") && shows("1/4") && shows("Start"));
+    assert(shows("120") && shows("BPM") && shows("Beat 1 of 4") && shows("Start"));
     does(CENTRE_PRESS);
     now += 1250;
-    assert(t->metro.running && shows("Stop") && shows("3/4"));
+    assert(t->metro.running && shows("Stop") && shows("Beat 3 of 4"));
     does(UP);
     does(CENTRE_PRESS);
     assert(app.tool_edit);
     for (int i = 0; i < 4; ++i) does(DOWN);
-    assert(t->metro.bpm == 124 && t->metro.running && shows("124") && shows("3/4"));
+    assert(t->metro.bpm == 124 && t->metro.running && shows("124") && shows("Beat 3 of 4"));
     turn(-4);
     assert(t->metro.bpm == 120);
     for (int i = 0; i < 20; ++i) { now += 20; does(DOWN); } /* fast */
@@ -918,11 +940,18 @@ static void check_cards(void)
     tap_at(62, 238);
     assert(!t->metro.running && shows("Start"));
     tap_at(146, 238);
-    assert(t->metro.beats_per_bar == 6 && shows("1/6"));
+    assert(t->metro.beats_per_bar == 6 && shows("Beat 1 of 6"));
     tap_at(314, 238);
-    assert(t->metro.muted && shows("1/6   Muted") && shows("Unmute"));
+    assert(t->metro.muted && shows("Beat 1 of 6   Muted") && shows("Unmute"));
     does(RETURN_PRESS);
     assert(app.screen == HOME);
+
+    static const enum screen pads[] = { CALCULATOR, CONVERTER, CURRENCY, BINARY }; /* all clear with the same key */
+    for (int i = 0; i < 4; ++i) {
+        open_tool(pads[i]);
+        assert(shows("AC"));
+    }
+    open_tool(HOME);
 
     app_open_tool(&app, RANDOMIZER);
     does(CENTRE_PRESS);
@@ -1157,7 +1186,7 @@ static void check_edges(void)
     app.clip_request = 0;
     touch('u', places[3].x, places[3].y); /* a press is used once */
     assert(!app.clip_request);
-    static const struct { int x, y, held; } handles[] = { { 72, 84, 0 }, { 72, 85, 1 }, { 72, 202, 1 }, { 72, 203, 0 }, { 63, 140, 3 }, { 64, 140, 1 }, { 80, 140, 1 }, { 81, 140, 3 }, { 92, 140, 3 }, { 93, 140, 2 }, { 109, 140, 2 }, { 110, 140, 3 } };
+    static const struct { int x, y, held; } handles[] = { { 75, 84, 0 }, { 75, 85, 1 }, { 75, 202, 1 }, { 75, 203, 0 }, { 66, 140, 3 }, { 67, 140, 1 }, { 83, 140, 1 }, { 84, 140, 3 }, { 94, 140, 3 }, { 95, 140, 2 }, { 111, 140, 2 }, { 112, 140, 3 } };
     for (unsigned i = 0; i < sizeof handles / sizeof *handles; ++i) {
         clip_at(20, 10, 120);
         touch('d', handles[i].x, handles[i].y);
@@ -1252,6 +1281,9 @@ static void check_currency(void)
     CurrencyRates *rates = &app.currency.rates;
     app_init(&app, "build/host/no-such-folder/tasks.tsv");
     app_open_tool(&app, CURRENCY);
+    struct layout places;
+    make_layout(&app, &places); /* clear of the highest title bar, 30 px, and a line's room between the button and the cards */
+    assert(places.items[0].y >= 33 && places.items[1].y - places.items[0].y - places.items[0].h >= 21);
     assert(shows("Get Rates") && shows("USD " GLYPH_DOT " US Dollar") && shows("EUR " GLYPH_DOT " Euro") && shows(GLYPH_MINUS));
     app.currency.status = CURRENCY_FETCH_BUSY;
     assert(shows("Updating" GLYPH_ELLIPSIS));
@@ -1316,6 +1348,22 @@ static int drawn(int x, int y, int w, int h)
     for (int i = x; i < x + w; ++i)
         for (int j = y; j < y + h; ++j) n += shade(i, j) != LOOK.page;
     return n;
+}
+
+/* In how many rows of a part of the metronome there is a tone that is none of its surfaces'. */
+static int mixed(int x, int y, int w, int h)
+{
+    const uint32_t plain[] = { LOOK.page, LOOK.ink, LOOK.light ? 0x1c1c1c : 0x3a3a3a, 0x87452d, 0xf4e5c5, 0xb9bec4 };
+    int rows = 0;
+    for (int j = y; j < y + h; ++j) {
+        bool found = false;
+        for (int i = x; i < x + w && !found; ++i) {
+            found = true;
+            for (unsigned k = 0; k < sizeof plain / sizeof *plain; ++k) found = found && shade(i, j) != plain[k];
+        }
+        rows += found;
+    }
+    return rows;
 }
 
 /* A rounded box is its own mirror image both ways, with nothing outside it; a capital I is one upright bar in every face. */
@@ -1628,6 +1676,38 @@ static void check_marks(void)
         for (int k = 0; k < 4; ++k) assert((shade(hand[k][0], hand[k][1]) == LOOK.lit) == (k == quarter));
     }
     assert(shows("60") && shows("10") && shows("20") && shows("30") && shows("40") && shows("50"));
+    /* The metronome's slanted lines are smooth: in every row there is a tone between the plain ones. */
+    open_tool(METRONOME);
+    draw();
+    assert(mixed(207, 60, 45, 110) == 110 && mixed(235, 179, 25, 18) == 18);
+    for (int side = -1; side <= 1; side += 2) { /* also where the ivory ends in the wood, which has no line over it */
+        int stepped = 0, smooth = 0;
+        for (int y = 64; y < 170; ++y) {
+            int x = 187 + side * 14;
+            while (shade(x, y) == 0xf4e5c5) x += side;
+            if (shade(x, y) != LOOK.ink) ++*(shade(x, y) == 0x87452d ? &stepped : &smooth); /* else a mark of the scale */
+        }
+        assert(smooth > 60 && stepped < 10);
+    }
+    app.extra.metro.running = true; /* and at the end of a swing the rod, from 217 to 208, with its weight above */
+    app.extra.metro.bpm = 40;
+    app.extra.metro.start_ms = now - 375;
+    draw();
+    assert(mixed(203, 125, 19, 20) == 20);
+
+    open_tool(STOPWATCH);
+    app.stopwatch_mode = 1;
+    app.elapsed = 5000; /* the hand is between two numbers */
+    draw();
+    for (int i = 10; i <= 60; i += 10) { /* each number is clear of its mark, which ends 93 px from the middle */
+        int at_x, at_y;
+        watch_point(187, 139, 89, i, &at_x, &at_y);
+        for (int x = at_x - 12; x <= at_x + 12; ++x)
+            for (int y = at_y - 12; y <= at_y + 12; ++y) {
+                int away = (x - 187) * (x - 187) + (y - 139) * (y - 139);
+                assert(away < 88 * 88 || away > 90 * 90 || shade(x, y) == LOOK.rest);
+            }
+    }
     for (int face = 0; face < 3; ++face) { /* a dot for each face between the two buttons, its own lit */
         int dots = 0;
         app.stopwatch_mode = face;
@@ -1684,12 +1764,24 @@ static void check_marks(void)
     assert(shade(283, 134) == LOOK.lit && shade(91, 134) == LOOK.rest);
 
     open_tool(RINGTONE);
-    clip_at(20, 10, 120); /* 345 dots are 120 seconds: the handles stand at 72 and 101 */
+    clip_at(20, 10, 120); /* 335 dots from 20 on are 120 seconds: the handles stand at 75 and 103 */
     draw();
-    assert(shade(72, 143) == LOOK.ink && shade(101, 143) == LOOK.ink);
+    assert(shade(75, 143) == LOOK.ink && shade(103, 143) == LOOK.ink);
     touch('d', 72, 140); touch('m', 50, 140); touch('u', 50, 140);
     draw();
-    assert(shade(49, 143) == LOOK.ink && shade(72, 143) != LOOK.ink);
+    assert(shade(47, 143) == LOOK.ink && shade(75, 143) != LOOK.ink);
+    /* The song's first and last sounds and both handles are inside the card, which is from 14 to 360. */
+    app.clip_wave_ready = true;
+    memset(app.clip_wave, 255, sizeof app.clip_wave);
+    for (int end = 0; end < 2; ++end) {
+        clip_at(end * 110, 10, 120);
+        draw();
+        for (int y = 100; y < 186; ++y) {
+            assert(shade(end ? 360 : 14, y) == LOOK.lit); /* the part goes on to the edge, */
+            for (int x = 0; x < 7; ++x) assert(shade(end ? 14 + x : 360 - x, y) == LOOK.rest); /* and the other edge is bare */
+        }
+    }
+    app.clip_wave_ready = false;
     static const int pill[] = { 140, 26, 250 }; /* the length, the start and the end; then the buttons */
     for (int i = 0; i < 8; ++i) {
         app.clip_focus = i / 2;

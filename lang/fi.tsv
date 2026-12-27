@@ -109,7 +109,9 @@ Time's Up	Time's Up	Aika loppui
 Digital	Digital	Digitaalinen
 Analog	Analog	Analoginen
 Hybrid	Hybrid	Hybridi
-That did not work	That did not work	Se ei onnistunut
+Couldn't clear the ringtone	Couldn't clear the ringtone	Äänen poisto epäonnistui
+Couldn't save the ringtone	Couldn't save the ringtone	Äänen tallennus epäonnistui
+Couldn't play the preview	Couldn't play the preview	Esikuuntelu epäonnistui
 Playing the preview	Playing the preview	Toistetaan esikuuntelua
 Preparing audio	Preparing audio	Valmistellaan ääntä
 No waveform	No waveform	Ei aaltomuotoa
@@ -119,6 +121,7 @@ Working	Working	Käynnissä
 Synced	Synced	Synkronoitu
 Authorize on Your Phone	Authorize on Your Phone	Salli puhelimessa
 Beats	Beats	Iskut
+Beat %d of %d	Beat %d of %d	Isku %d / %d
 Tap	Tap	Naputa
 Mute	Mute	Mykistä
 Unmute	Unmute	Ääni päälle
@@ -132,7 +135,7 @@ My Location	My Location	Sijaintini
 Add a City	Add a City	Lisää kaupunki
 Update Now	Update Now	Päivitä nyt
 Humidity	Humidity	Kosteus
-Could not search	Could not search	Haku epäonnistui
+Couldn't search	Couldn't search	Haku epäonnistui
 No place has that name	No place has that name	Sen nimistä paikkaa ei ole
 Check the spelling	Check the spelling	Tarkista kirjoitusasu
 Search for a place by name	Search for a place by name	Hae paikkaa nimellä
@@ -197,7 +200,7 @@ Divider	Divider	Jännitteenjakaja
 Cleared	Cleared	Ääni poistettu
 Connect Google Calendar	Connect Google Calendar	Yhdistä Google Calendar
 Ringtone Editor	Ringtone Editor	Muokkaa ääntä
-Not readable, or shorter than 5 seconds	Not readable, or shorter than 5 seconds	Alle 5 sekuntia tai lukukelvoton
+This song can't be read or is under 5 seconds	This song can't be read or is under 5 seconds	Ei luettavissa tai kesto alle 5 sekuntia
 Time elapsed	Time elapsed	Aika kului
 Updating…	Updating…	Päivitetään…
 Working…	Working…	Käynnissä…
@@ -229,12 +232,12 @@ Turn on Wi-Fi to search	Turn on Wi-Fi to search	Wi-Fi on pois päältä
 Refresh forecasts	Refresh forecasts	Ennusteet
 Try again	Try again	Yritä uudelleen
 Cities not loaded	Cities not loaded	Ei ladattu
-Weather shows what it last got	Weather shows what it last got	Viime päivitys epäonnistui
+Showing the last forecast	Showing the last forecast	Näytetään viimeksi haettu ennuste
 Search again: the results changed	Search again: the results changed	Haku epäonnistui
-Can't save that place	Can't save that place	Ei tallennettu
-Can't remove the Saved City	Can't remove the Saved City	Tallennetun kaupungin poisto epäonnistui
-Can't change the Home City	Can't change the Home City	Kotikaupungin vaihto epäonnistui
-Could not save temperature units	Could not save temperature units	Ei tallennettu
+Couldn't save that place	Couldn't save that place	Ei tallennettu
+Couldn't remove the Saved City	Couldn't remove the Saved City	Tallennetun kaupungin poisto epäonnistui
+Couldn't change the Home City	Couldn't change the Home City	Kotikaupungin vaihto epäonnistui
+Couldn't save temperature units	Couldn't save temperature units	Ei tallennettu
 Saved City removed	Saved City removed	Ei tallennettua kaupunkia
 Finding your location	Finding your location	Etsitään…
 %.60s is your %s	%.60s is your %s	%.60s: %s

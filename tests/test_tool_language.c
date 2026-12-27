@@ -170,6 +170,7 @@ static bool page(int i)
     case CAL_AGENDA: app.calendar_day = 21; break;
     case CAL_SETTINGS:
         app.calendar_status = state - 1;
+        app.calendar_connected = state % 2;
         if (state == 6) app.confirm = CONFIRM_DISCONNECT;
         break;
     case TODO: case EDIT_TASK: case TASK_ACTIONS:

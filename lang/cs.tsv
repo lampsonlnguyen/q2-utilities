@@ -109,7 +109,9 @@ Time's Up	Time's Up	Čas vypršel
 Digital	Digital	Digitální
 Analog	Analog	Analogové
 Hybrid	Hybrid	Hybridní
-That did not work	That did not work	To se nepovedlo
+Couldn't clear the ringtone	Couldn't clear the ringtone	Tón se nepodařilo odebrat
+Couldn't save the ringtone	Couldn't save the ringtone	Tón se nepodařilo uložit
+Couldn't play the preview	Couldn't play the preview	Ukázku se nepodařilo přehrát
 Playing the preview	Playing the preview	Přehrává se ukázka
 Preparing audio	Preparing audio	Příprava zvuku
 No waveform	No waveform	Žádná křivka
@@ -119,6 +121,7 @@ Working	Working	Probíhá
 Synced	Synced	Synchronizováno
 Authorize on Your Phone	Authorize on Your Phone	Povolte v telefonu
 Beats	Beats	Doby
+Beat %d of %d	Beat %d of %d	Doba %d z %d
 Tap	Tap	Ťukni
 Mute	Mute	Ztlumit
 Unmute	Unmute	Zapnout zvuk
@@ -132,7 +135,7 @@ My Location	My Location	Moje poloha
 Add a City	Add a City	Přidat město
 Update Now	Update Now	Aktualizovat
 Humidity	Humidity	Vlhkost
-Could not search	Could not search	Hledání selhalo
+Couldn't search	Couldn't search	Hledání selhalo
 No place has that name	No place has that name	Takové místo není
 Check the spelling	Check the spelling	Zkontrolujte pravopis
 Search for a place by name	Search for a place by name	Hledat místo podle názvu
@@ -197,7 +200,7 @@ Divider	Divider	Dělič
 Cleared	Cleared	Tón odebrán
 Connect Google Calendar	Connect Google Calendar	Připojit Google Calendar
 Ringtone Editor	Ringtone Editor	Upravit tón
-Not readable, or shorter than 5 seconds	Not readable, or shorter than 5 seconds	Kratší než 5 sekund, nebo nečitelné
+This song can't be read or is under 5 seconds	This song can't be read or is under 5 seconds	Skladba je nečitelná nebo kratší než 5 sekund
 Time elapsed	Time elapsed	Čas vypršel
 Updating…	Updating…	Aktualizace…
 Working…	Working…	Probíhá…
@@ -229,12 +232,12 @@ Turn on Wi-Fi to search	Turn on Wi-Fi to search	Wi-Fi je vypnutá
 Refresh forecasts	Refresh forecasts	Předpovědi
 Try again	Try again	Zkusit znovu
 Cities not loaded	Cities not loaded	Nenačteno
-Weather shows what it last got	Weather shows what it last got	Poslední aktualizace selhala
+Showing the last forecast	Showing the last forecast	Zobrazuje se poslední předpověď
 Search again: the results changed	Search again: the results changed	Hledání selhalo
-Can't save that place	Can't save that place	Neuloženo
-Can't remove the Saved City	Can't remove the Saved City	Uložené město se nepodařilo odebrat
-Can't change the Home City	Can't change the Home City	Domovské město se nepodařilo změnit
-Could not save temperature units	Could not save temperature units	Neuloženo
+Couldn't save that place	Couldn't save that place	Neuloženo
+Couldn't remove the Saved City	Couldn't remove the Saved City	Uložené město se nepodařilo odebrat
+Couldn't change the Home City	Couldn't change the Home City	Domovské město se nepodařilo změnit
+Couldn't save temperature units	Couldn't save temperature units	Neuloženo
 Saved City removed	Saved City removed	Žádné uložené město
 Finding your location	Finding your location	Hledá se…
 %.60s is your %s	%.60s is your %s	%.60s: %s
