@@ -56,20 +56,21 @@ static int fake_ffmpeg(const char *path, char *const args[])
                 seconds / 3600, seconds / 60 % 60, seconds % 60, hundredths);
         _exit(1);
     }
-    FILE *file = fopen(at(out), "wb");
-    assert(file);
     if (start) {
+        FILE *file = fopen(at(out), "wb");
+        assert(file);
         fprintf(file, "%s %s %s\n", song, start, length);
         assert(!fflush(file) && !ftruncate(fileno(file), 100000)); /* more than a second of sound */
-    } else {
-        assert(!ftruncate(fileno(file), (off_t)seconds * rate * 2)); /* 16 bit mono */
-        for (int k = 0; k < 2; ++k) {
-            int16_t sample = (int16_t)loud[k].strength;
-            fseek(file, (long)loud[k].second * rate * 2, SEEK_SET);
-            for (int i = 0; i < rate && sample; ++i) fwrite(&sample, sizeof sample, 1, file);
-        }
+        _exit(fclose(file) ? 1 : 0);
     }
-    _exit(fclose(file) ? 1 : 0);
+    assert(!strcmp(out, "pipe:1"));
+    for (int second = 0; second < seconds; ++second) { /* 16 bit mono */
+        int16_t sample = 0;
+        for (int k = 0; k < 2; ++k)
+            if (second == loud[k].second && loud[k].strength) sample = (int16_t)loud[k].strength;
+        for (int i = 0; i < rate; ++i) fwrite(&sample, sizeof sample, 1, stdout);
+    }
+    _exit(fflush(stdout) ? 1 : 0);
 }
 #define fopen card_fopen
 #define rename card_rename

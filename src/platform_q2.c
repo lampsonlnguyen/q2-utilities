@@ -491,6 +491,7 @@ int main(int argc, char **argv)
         }
         if (opening_clip) { /* the page is there: opening a song takes seconds */
             app.clip_status = 0;
+            app.clip_keys = sock; /* Return ends it early */
             ringtone_load(&app, getenv("Q2_CONTEXT"));
             /* What was pressed meanwhile was not meant for the buttons that only show now: Save would be one of them. */
             char early[64];
