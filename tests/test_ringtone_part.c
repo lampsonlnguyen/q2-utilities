@@ -249,7 +249,7 @@ static int tallest(void)
 }
 static void check_seen(void)
 {
-    /* Whoever puts a finger on the loudest place gets a part with that sound in it, wherever it is. */
+    /* Whoever puts a finger on the loudest place gets a part with that sound in it, wherever it is, but for a finger on a handle. */
     card_unlink(SONG_FILE); /* no part is saved */
     song_of(60, 0);
     for (int second = 0; second < 60; ++second) {
@@ -258,8 +258,9 @@ static void check_seen(void)
         open_song(ONE);
         look();
         int x = tallest();
-        if (abs(x - (15 + 345 * 10 / 60)) <= 8) continue; /* a finger on the part's end moves only that */
+        if (abs(x - (20 + 335 * 10 / 60)) <= 8) continue; /* a finger on the part's end moves only that */
         tap(x, (TOP + BOTTOM) / 2);
+        if (abs(x - 20) <= 8) { assert(!second && part(1, 9)); continue; } /* and one on its start only that */
         assert(app.clip_start <= second && second + 1 <= app.clip_start + app.clip_length);
     }
 
