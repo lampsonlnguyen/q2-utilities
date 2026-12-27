@@ -2,7 +2,7 @@ SYSROOT ?= $(HOME)/.cache/q2/sysroot
 Q2_CC ?= clang
 Q2_LD ?= ld.lld
 CFLAGS ?= -O2 -Wall -Wextra -Werror
-Q2_FLAGS = --target=mipsel-linux-gnu --sysroot="$(SYSROOT)" -march=mips32r2 -mabi=32 -mfp64 -mnan=2008 -mabs=2008 -fstack-protector-strong -D_FORTIFY_SOURCE=2
+Q2_FLAGS = --target=mipsel-linux-gnu --sysroot="$(SYSROOT)" -march=mips32r2 -mabi=32 -mfp64 -mnan=2008 -mabs=2008 -fstack-protector-strong -D_FORTIFY_SOURCE=2 -ffunction-sections -fdata-sections
 WEATHER_OBJECTS = build/q2/q2_lang.o build/q2/weather_browse.o build/q2/weather.o build/q2/http.o build/q2/art.o build/q2/crt-q2.o
 MENU_OBJECTS = build/q2/menu_main.o build/q2/browse.o build/q2/weather_proxy.o build/q2/q2_lang.o build/q2/crt-q2.o
 Q2_OBJECTS = build/q2/q2_lang.o build/q2/weather_proxy.o build/q2/app.o build/q2/platform_q2.o build/q2/browse.o build/q2/crt-q2.o build/q2/look.o build/q2/worldclock.o build/q2/extra_tools.o build/q2/currency.o build/q2/currency_fetch.o build/q2/metronome_audio.o build/q2/calendar_vault.o build/q2/calendar_cache.o build/q2/calendar_view.o build/q2/calendar_http.o build/q2/calendar_pair.o build/q2/calendar_sync.o
@@ -41,7 +41,7 @@ build/host/test_calendar_worker: tests/test_calendar_worker.c src/calendar_sync.
 	mkdir -p $(@D)
 	$(CC) $(CFLAGS) -std=gnu11 -Isrc -o $@ tests/test_calendar_worker.c -lpthread
 
-build/q2/%.o: src/%.c $(wildcard src/*.h) | check-sysroot
+build/q2/%.o: src/%.c Makefile $(wildcard src/*.h) | check-sysroot
 	mkdir -p $(@D)
 	$(Q2_CC) $(Q2_FLAGS) $(CFLAGS) -DMETRO_AUDIO $(WEATHER_CPPFLAGS) -std=gnu11 -c $< -o $@
 
@@ -56,14 +56,14 @@ build/host/test_metronome_audio: tests/test_metronome_audio.c src/metronome_audi
 $(CARD)/q2-utilities: $(Q2_OBJECTS)
 	mkdir -p $(@D)
 	$(Q2_LD) -m elf32ltsmip -e __start --dynamic-linker /lib/ld-linux-mipsn8.so.1 \
-		--image-base=0x400000 -z noexecstack --hash-style=sysv -s -o $@ $^ \
+		--image-base=0x400000 -z noexecstack --gc-sections --hash-style=sysv -s -o $@ $^ \
 		"$(SYSROOT)/lib/libc.so.6" "$(SYSROOT)/lib/libm.so.6" "$(SYSROOT)/lib/libgcc_s.so.1" "$(SYSROOT)/lib/libpthread.so.0" "$(SYSROOT)/lib/libasound.so.2" "$(SYSROOT)/lib/libcurl.so.4" "$(SYSROOT)/lib/ld-linux-mipsn8.so.1"
 
 $(CARD)/q2-utilities-menu: $(MENU_OBJECTS)
 	mkdir -p $(@D)
 	$(Q2_LD) -m elf32ltsmip -e __start --dynamic-linker /lib/ld-linux-mipsn8.so.1 \
-		--image-base=0x400000 -z noexecstack --hash-style=sysv --build-id=none -s -o $@ $^ \
-		"$(SYSROOT)/lib/libc.so.6" "$(SYSROOT)/lib/libgcc_s.so.1" "$(SYSROOT)/lib/ld-linux-mipsn8.so.1"
+		--image-base=0x400000 -z noexecstack --gc-sections --hash-style=sysv --build-id=none -s -o $@ $^ \
+		"$(SYSROOT)/lib/libc.so.6" --as-needed "$(SYSROOT)/lib/libgcc_s.so.1" --no-as-needed "$(SYSROOT)/lib/ld-linux-mipsn8.so.1"
 
 .PHONY: check-weather-sources
 check: check-weather-sources
@@ -76,7 +76,7 @@ build/host/test_weather_sources: tests/test_weather_sources.c src/http.c src/art
 $(CARD)/q2-utilities-weather: $(WEATHER_OBJECTS)
 	mkdir -p $(@D)
 	$(Q2_LD) -m elf32ltsmip -e __start --dynamic-linker /lib/ld-linux-mipsn8.so.1 \
-		--image-base=0x400000 -z noexecstack --hash-style=sysv --build-id=none -s -o $@ $^ \
+		--image-base=0x400000 -z noexecstack --gc-sections --hash-style=sysv --build-id=none -s -o $@ $^ \
 		"$(SYSROOT)/lib/libc.so.6" "$(SYSROOT)/lib/libm.so.6" "$(SYSROOT)/lib/libpthread.so.0" "$(SYSROOT)/lib/libgcc_s.so.1" "$(SYSROOT)/lib/libcurl.so.4" "$(SYSROOT)/lib/ld-linux-mipsn8.so.1"
 
 .PHONY: check-weather-choice

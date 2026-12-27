@@ -78,11 +78,12 @@ jobs:
           file dist/.utilities/q2-utilities | grep -E 'ELF 32-bit LSB.*MIPS'
           file dist/.utilities/q2-utilities-menu | grep -E 'ELF 32-bit LSB.*MIPS'
           file dist/.utilities/q2-utilities-weather | grep -E 'ELF 32-bit LSB.*MIPS'
-          # The menu service stays in RAM: libc alone, without curl, OpenSSL and ALSA.
-          test "$(readelf -d -W dist/.utilities/q2-utilities-menu | grep -o '\[lib.*\]' | sort | tr -d '\n')" = "[libc.so.6][libgcc_s.so.1]"
+          # The menu service stays in RAM: libc alone, without curl, OpenSSL and ALSA, and nothing that only the tools need.
+          test "$(readelf -d -W dist/.utilities/q2-utilities-menu | grep -o '\[lib.*\]' | sort | tr -d '\n')" = "[libc.so.6]"
           for program in q2-utilities q2-utilities-menu q2-utilities-weather; do # all read what others send: keep the overflow checks in
             readelf --dyn-syms -W "dist/.utilities/$program" | grep __stack_chk_fail
             readelf --dyn-syms -W "dist/.utilities/$program" | grep __snprintf_chk
+            readelf --dyn-syms -W "dist/.utilities/$program" | grep -w _IO_stdin_used | grep -vw UND # only glibc looks for it: see crt-q2.c
           done
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         id: upload
