@@ -540,14 +540,19 @@ int main(int argc, char **argv)
             } else /* Both kinds of message must reach the shutdown check below. */
 #endif
             if (n > 0) {
-                touched = now;
+                touched = monotonic_ms();
                 whole = 2;
                 bool was_running=app.extra.countdown.running, was_alarm=app.timer_alarm;
                 int64_t old_due=app.extra.countdown.due_ms;
                 msg[n] = '\0';
                 /* As on Q2 Pod's own dimmed screen: a touch only lights it again, a key does what it always does too. */
-                if (!strncmp(msg, "t d", 3)) waking = dimmed;
-                if (!waking || *msg != 't') app_input(&app, msg, monotonic_ms(), &today);
+                /* Q2 Pod may have removed the file during poll. Wake once, even with more input already queued. */
+                if (!strncmp(msg, "t d", 3)) waking = dimmed && !access(DIM_FILE, F_OK);
+                if (dimmed) {
+                    unlink(DIM_FILE);
+                    dimmed = false;
+                }
+                if (!waking || *msg != 't') app_input(&app, msg, touched, &today);
                 if (selected == POMODORO || selected == STOPWATCH) session_save(&app, selected, session);
                 if(selected==COUNTDOWN && (was_running!=app.extra.countdown.running || old_due!=app.extra.countdown.due_ms))
                     alarm_deadline(app.extra.countdown.running?app.extra.countdown.due_ms:0);

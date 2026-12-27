@@ -1021,6 +1021,28 @@ static const char *watch_stopwatch(int at, int wait)
     assert(at == 22 && shown->running && dim());
     return "k u 170";
 }
+/* The panel can be bright again before poll returns. Two fingers can also arrive in one read of the queue. */
+static const char *wake_and_lap(int at, int wait)
+{
+    (void)wait;
+    switch (at) {
+    case 0: return "k u 218";
+    case 1: assert(shown->running); now_ms += 30000; return INTERRUPTED;
+    case 2:
+        assert(dim() && !remove(DIM)); /* screen off and on while waiting */
+        behind[0] = "t u 60 280";
+        return "t d 60 280";
+    case 3: assert(!dim() && shown->lap_count == 1); now_ms += 30000; return INTERRUPTED;
+    case 4:
+        assert(dim());
+        behind[0] = "t u 60 280"; /* the wake tap ends */
+        behind[1] = "t d 60 280";
+        behind[2] = "t u 60 280"; /* the second tap counts */
+        return "t d 60 280";
+    }
+    assert(at == 5 && !dim() && shown->running && shown->lap_count == 2);
+    return "k u 170";
+}
 static const char *watch_timer(int at, int wait)
 {
     (void)wait;
@@ -1070,6 +1092,8 @@ static void check_dimming(void)
     write_there(CAPS, "more fav now dim gameview\n");
     assert(run("metronome", never_dim) == 0 && turn == 4); /* it is played to */
     assert(run("stopwatch", watch_stopwatch) == 0 && turn == 23 && !dim());
+    remove(STOPWATCH_KEPT);
+    assert(run("stopwatch", wake_and_lap) == 0 && turn == 6 && !dim());
     assert(run("timer", watch_timer) == 0 && turn == 5);
     assert(run("pomodoro", watch_focus) == 0 && turn == 6 && !dim());
     remove(CAPS);
