@@ -29,6 +29,7 @@ struct app {
     int touch_button, touch_y, touch_top;
     int finger_x, finger_y; /* where the finger was last */
     bool touch_turned; /* it has turned a number: it is no tap any more */
+    int touch_steps; /* actual movement since touch-down, excluding travel past a limit */
     int list_top; /* To-Do List, World Clock: the first row shown */
     int list_shift; /* and how much of it a finger has moved out of the list */
     int confirm; /* what the pop-up asks, confirm_act on the act rather than Cancel */

@@ -1155,10 +1155,10 @@ static void wheel_move(struct app *app, int travel, int64_t now)
 /* The steps by which a finger has turned a number since the last look; the first takes a little more than the others. */
 static int finger_steps(struct app *app, int y)
 {
-    int way = app->touch_y - y, steps = abs(way) > TOUCH_SLOP - app->touch_turned ? way / TOUCH_SLOP : 0;
-    app->touch_y -= steps * TOUCH_SLOP;
-    if (steps) app->touch_turned = true;
-    return steps;
+    int way = app->touch_y - y;
+    if (!app->touch_turned && abs(way) <= TOUCH_SLOP) return 0;
+    app->touch_turned = true;
+    return way / TOUCH_SLOP - app->touch_steps;
 }
 
 /* To-Do List and World Clock: the rows move with a finger, and stop at a whole one; a tap opens one. */
@@ -1379,7 +1379,10 @@ static void timer_input(struct app *app,const char *message,int64_t now)
                 int steps=finger_steps(app,b);
                 if(!steps && phase=='m') return;
                 app->focus=field;
-                if(steps) timer_adjust(app,field,steps);
+                if(steps) {
+                    timer_adjust(app,field,steps);
+                    app->touch_steps+=steps; /* timer fields wrap */
+                }
                 else if(app->touch_turned || index!=field) return;
                 else if(b<77) timer_adjust(app,field,-1);
                 else if(b>=159) timer_adjust(app,field,1);
@@ -1495,12 +1498,17 @@ static void tool_action(struct app *app,const struct button *item,int64_t now,co
     extra_action(&app->extra,tool_kind(app),item->code,now,today);
     if(app->screen==BINARY && item->code==BIN_BASE) tool_focus(app,BIN_BASE); /* the keys before it changed */
 }
-static void tool_adjust(struct app *app,int card,int steps,int64_t now)
+static int tool_adjust(struct app *app,int card,int steps,int64_t now)
 {
-    if(app->screen==METRONOME) { metronome_turn(&app->extra.metro,steps,now); return; }
-    if(app->screen!=CURRENCY) { extra_adjust(&app->extra,tool_kind(app),card,steps); return; }
+    if(app->screen==METRONOME) {
+        int old=app->extra.metro.bpm;
+        metronome_turn(&app->extra.metro,steps,now);
+        return app->extra.metro.bpm-old;
+    }
+    if(app->screen!=CURRENCY) return extra_adjust(&app->extra,tool_kind(app),card,steps);
     int *which=card==1?&app->currency.keys.from:&app->currency.keys.to, count=currency_count();
     *which=((*which+steps)%count+count)%count; /* the list goes round */
+    return steps;
 }
 /* A value with a long way to go speeds up while the wheel keeps turning fast. */
 static void tool_turn(struct app *app,int card,int steps,int64_t now)
@@ -1558,7 +1566,7 @@ static void tool_input(struct app *app,const char *message,int64_t now,const str
             if(steps) {
                 app->focus=from;
                 app->tool_edit=false;
-                tool_adjust(app,item->code-CARD,steps,now);
+                app->touch_steps+=tool_adjust(app,item->code-CARD,steps,now);
             } else if(phase=='u' && index==from && !app->touch_turned) {
                 if(app->focus!=from) app->tool_edit=false;
                 app->focus=from;
@@ -1656,7 +1664,10 @@ static void clip_input(struct app *app,const char *message,int64_t now)
 void app_input(struct app *app, const char *message, int64_t now, const struct tm *today)
 {
     sscanf(message, "t %*c %d %d", &app->finger_x, &app->finger_y);
-    if (!strncmp(message, "t d", 3)) app->touch_turned = false;
+    if (!strncmp(message, "t d", 3)) {
+        app->touch_turned = false;
+        app->touch_steps = 0;
+    }
     if(app->confirm) { confirm_input(app,message,now); return; }
     if(app->screen==RINGTONE) { clip_input(app,message,now); return; }
     if(app->screen==COUNTDOWN) { timer_input(app,message,now); return; }

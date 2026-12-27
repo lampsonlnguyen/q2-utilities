@@ -118,7 +118,8 @@ int metro_scale_y(int bpm, int pivot_y); /* y of a tempo mark on the face */
 void metro_rod_dir(double angle_deg, double *sx, double *cy);
 /* Turn a value the wheel sets: Pomodoro's focus and break, Random's ends, Date's months, weeks and days,
  * Engineering's fields, the converter's category, From and To. */
-void extra_adjust(ExtraTools *tools, ToolKind kind, int card, int steps);
+/* Returns the steps applied, excluding any travel past a limit. */
+int extra_adjust(ExtraTools *tools, ToolKind kind, int card, int steps);
 /* What is set in a tool, as a line of text; false when it has nothing to keep. Read back without
  * its newline, a line that the tool cannot have written changes nothing (false). */
 bool extra_write(const ExtraTools *tools, ToolKind kind, char *text, size_t size);

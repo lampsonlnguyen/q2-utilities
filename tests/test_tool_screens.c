@@ -1509,6 +1509,35 @@ static void check_turned_by_finger(void)
         touch('u', x, y);
         assert(!app.tool_edit && !app.timer_edit);
     }
+    /* Moving beyond a limit and back must not turn the number the other way. */
+    open_tool(POMODORO);
+    app.extra.pomo.break_minutes = 1;
+    touch('d', 325, 130); touch('m', 325, 154); touch('m', 325, 130); touch('u', 325, 130);
+    assert(app.extra.pomo.break_minutes == 1 && !app.tool_edit);
+    app.extra.pomo.break_minutes = 59;
+    touch('d', 325, 130); touch('m', 325, 94);
+    assert(app.extra.pomo.break_minutes == 60);
+    touch('m', 325, 118);
+    assert(app.extra.pomo.break_minutes == 60);
+    touch('u', 325, 130);
+    assert(app.extra.pomo.break_minutes == 59 && !app.tool_edit);
+    open_tool(METRONOME);
+    app.extra.metro.bpm = 31;
+    touch('d', 40, 130); touch('m', 40, 166);
+    assert(app.extra.metro.bpm == 30);
+    touch('u', 40, 130);
+    assert(app.extra.metro.bpm == 31 && !app.tool_edit);
+    open_tool(RANDOMIZER);
+    app.extra.random.lo = 1;
+    touch('d', 40, 130); touch('m', 40, 166); touch('u', 40, 129);
+    assert(app.extra.random.lo == 1 && !app.tool_edit);
+    /* The Timer wraps past zero and back. */
+    open_tool(COUNTDOWN);
+    app.extra.countdown.remaining_ms = app.extra.countdown.preset_ms = 1000;
+    touch('d', 300, 130); touch('m', 300, 154);
+    assert(set_to(0, 0, 59));
+    touch('u', 300, 130);
+    assert(set_to(0, 0, 1) && !app.timer_edit);
     /* A category is not passed through: the units chosen in this one stay. */
     open_tool(CONVERTER);
     struct layout layout;
