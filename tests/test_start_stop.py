@@ -7,6 +7,7 @@ once that file is gone.
     python3 -B tests/test_start_stop.py build/host/utilities-menu build/host/weather-integrated
 """
 import os
+import re
 import shutil
 import signal
 import subprocess
@@ -132,6 +133,17 @@ class StartStop(unittest.TestCase):
         self.assertLess(time.monotonic() - begun, 2.5)
         page.join()
         self.assertEqual((answers[0][0], alive(weather)), ("error", False))
+
+    def test_a_service_with_nothing_to_do_sleeps(self):
+        service, _ = self.open()
+        time.sleep(.3)  # until it has closed the last page
+        woken = lambda: int(re.search(r"^voluntary_ctxt_switches:\s+(\d+)", Path(f"/proc/{service}/status").read_text(), re.M)[1])
+        before = woken()
+        time.sleep(1.5)
+        self.assertLessEqual(woken() - before, 1)
+        begun = time.monotonic()
+        self.stop()
+        self.assertLess(time.monotonic() - begun, 2.5)
 
     def test_a_killed_service_can_be_opened_again(self):
         service, weather = self.open()

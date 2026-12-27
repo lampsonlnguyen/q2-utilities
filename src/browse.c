@@ -40,8 +40,9 @@ extern int q2_fscanf(FILE *, const char *, ...) __asm__("__isoc99_fscanf")
 #endif
 
 #define SOCK "/tmp/q2-utilities.browse.sock"
-static volatile sig_atomic_t stopped;
-void browse_stop(int sig) { (void)sig; stopped = 1; }
+static volatile sig_atomic_t stopped, menu_fd = -1; /* the menu service's socket, while it waits there */
+/* Shut, the socket also ends a wait that begins only now. */
+void browse_stop(int sig) { (void)sig; stopped = 1; if (menu_fd >= 0) shutdown(menu_fd, SHUT_RDWR); }
 
 static const struct { const char *uri, *title; enum screen screen; } tools[] = {
     {"stopwatch", "Stopwatch", STOPWATCH},
@@ -450,20 +451,27 @@ bool alarm_play(void)
 }
 void alarm_deadline(int64_t due)
 {
-    if(due<=0) { unlink(DEADLINE); return; }
     char text[48];
     snprintf(text,sizeof text,"%lld\n",(long long)due);
-    put(DEADLINE,text);
+    if(due<=0) unlink(DEADLINE); else put(DEADLINE,text);
+    /* The service sleeps until the time it knows. A call without a question makes it look; this page never waits for it. */
+    int fd=socket(AF_UNIX,SOCK_STREAM|SOCK_CLOEXEC|SOCK_NONBLOCK,0);
+    struct sockaddr_un addr={ .sun_family=AF_UNIX, .sun_path=SOCK };
+    if(fd<0) return;
+    (void)!connect(fd,(struct sockaddr *)&addr,sizeof addr);
+    close(fd);
 }
+#define LOOK_AGAIN 30000 /* ms: also without a call, as one may not get through */
 static bool starting; /* the menu service looks for the first time */
-static void alarm_poll(void)
+/* Rings when it is time. How long the service may sleep then, in ms. */
+static int alarm_poll(void)
 {
     FILE *f=fopen(DEADLINE,"r");
-    if(!f) { unlink(STATE); return; }
+    if(!f) { bool none=errno==ENOENT; unlink(STATE); return none?LOOK_AGAIN:250; } /* or no file or memory is left for now */
     long long due=0;
     int ok=q2_fscanf(f,"%lld",&due);
     fclose(f);
-    if(ok!=1 || due<=0) { unlink(DEADLINE); unlink(STATE); return; }
+    if(ok!=1 || due<=0) { unlink(DEADLINE); unlink(STATE); return LOOK_AGAIN; }
     struct timespec ts;
     clock_gettime(CLOCK_MONOTONIC,&ts);
     int64_t now=(int64_t)ts.tv_sec*1000+ts.tv_nsec/1000000;
@@ -473,7 +481,10 @@ static void alarm_poll(void)
          * A service that runs can only be late itself, as with a slow card. */
         if(!starting||now-due<=60000) alarm_play();
         unlink(STATE);
-    } else if(access(STATE,F_OK)) put(STATE,"hold=1\n");
+        return LOOK_AGAIN;
+    }
+    if(access(STATE,F_OK)) put(STATE,"hold=1\n");
+    return due-now<LOOK_AGAIN?(int)(due-now):LOOK_AGAIN;
 }
 static void escaped(FILE *out,const char *s)
 {
@@ -675,16 +686,18 @@ int menu_serve(void)
         return 1;
     }
     starting = true;
+    menu_fd = fd;
     while (!stopped) {
+        int wait = LOOK_AGAIN;
  #ifdef HOST_TEST
-        if (!getenv("WEATHER_ROOT")) alarm_poll();
+        if (!getenv("WEATHER_ROOT")) wait = alarm_poll();
  #else
-        alarm_poll();
+        wait = alarm_poll();
  #endif
         starting = false;
         weather_browse_tick();
         struct pollfd waitfd={.fd=fd,.events=POLLIN};
-        if(poll(&waitfd,1,250)<=0) continue;
+        if(poll(&waitfd,1,wait)<=0) continue;
         int client = accept(fd, NULL, NULL);
         if (client < 0) {
             if (errno == EINTR) continue;
@@ -696,6 +709,7 @@ int menu_serve(void)
         close(client);
     }
     weather_browse_stop();
+    menu_fd = -1;
     close(fd);
     unlink(addr.sun_path);
     return 0;
