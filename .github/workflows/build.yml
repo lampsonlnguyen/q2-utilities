@@ -65,7 +65,7 @@ jobs:
           unzip -t dist/.utilities.zip
           unzip -p dist/.utilities.zip .utilities/q2app | grep -Fx 'name=Utilities'
           unzip -p dist/.utilities.zip .utilities/q2app | grep -Fx 'row=library'
-          test "$(unzip -Z1 dist/.utilities.zip | sort)" = "$(printf '%s\n' .utilities/q2-utilities .utilities/q2-utilities-weather .utilities/q2app .utilities/run .utilities/icon.png .utilities/icon-40.png .utilities/pane.png $(printf '.utilities/weather/icons/%s.jpg\n' cloudy drizzle fog overcast partly rain showers snow snowshowers sunny thunder) $(cd lang && printf '.utilities/lang/%s\n' *.q2l) | sort)"
+          test "$(unzip -Z1 dist/.utilities.zip | sort)" = "$(printf '%s\n' .utilities/q2-utilities .utilities/q2-utilities-menu .utilities/q2-utilities-weather .utilities/q2app .utilities/run .utilities/icon.png .utilities/icon-40.png .utilities/pane.png $(printf '.utilities/weather/icons/%s.jpg\n' cloudy drizzle fog overcast partly rain showers snow snowshowers sunny thunder) $(cd lang && printf '.utilities/lang/%s\n' *.q2l) | sort)"
           test "$(ls lang/*.tsv | wc -l)" = "$(unzip -Z1 dist/.utilities.zip | grep -c '/lang/.*\.menu\.q2l$')"
           python3 - <<'PY'
           import struct, zipfile
@@ -76,8 +76,11 @@ jobs:
                   assert struct.unpack(">IIBB", data[16:26]) == (size, size, 8, 6)
           PY
           file dist/.utilities/q2-utilities | grep -E 'ELF 32-bit LSB.*MIPS'
+          file dist/.utilities/q2-utilities-menu | grep -E 'ELF 32-bit LSB.*MIPS'
           file dist/.utilities/q2-utilities-weather | grep -E 'ELF 32-bit LSB.*MIPS'
-          for program in q2-utilities q2-utilities-weather; do # both read network data: keep the overflow checks in
+          # The menu service stays in RAM: libc alone, without curl, OpenSSL and ALSA.
+          test "$(readelf -d -W dist/.utilities/q2-utilities-menu | grep -o '\[lib.*\]' | sort | tr -d '\n')" = "[libc.so.6][libgcc_s.so.1]"
+          for program in q2-utilities q2-utilities-menu q2-utilities-weather; do # all read what others send: keep the overflow checks in
             readelf --dyn-syms -W "dist/.utilities/$program" | grep __stack_chk_fail
             readelf --dyn-syms -W "dist/.utilities/$program" | grep __snprintf_chk
           done

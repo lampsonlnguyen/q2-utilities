@@ -29,7 +29,7 @@ if [ "$1" != --service ]; then
             sync "$dir/weather" "$dir" && echo > "$dir/.imported" || export Q2_IMPORT_FAILED=1
         fi
     fi
-    cp "$dir/q2-utilities" /tmp/q2-utilities.bin || exit 1
+    cp "$dir/q2-utilities-menu" /tmp/q2-utilities.bin || exit 1
     chmod 755 /tmp/q2-utilities.bin || exit 1
     cp "$dir/q2-utilities-weather" /tmp/q2-utilities-weather.bin || exit 1
     chmod 755 /tmp/q2-utilities-weather.bin || exit 1
@@ -40,7 +40,7 @@ fi
 (
     child=
     trap '[ -z "$child" ] || { kill -TERM "$child" 2>/dev/null; wait "$child"; }; rm -f "$pid" /tmp/q2-utilities.bin /tmp/q2-utilities.run /tmp/q2-utilities.browse.sock /tmp/q2-utilities-weather.bin; exit 0' TERM INT
-    /tmp/q2-utilities.bin --menu &
+    /tmp/q2-utilities.bin &
     child=$!
     wait "$child"
     rm -f "$pid" /tmp/q2-utilities.bin /tmp/q2-utilities.run /tmp/q2-utilities.browse.sock /tmp/q2-utilities-weather.bin

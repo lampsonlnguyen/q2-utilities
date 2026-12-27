@@ -47,7 +47,7 @@ class Launcher(unittest.TestCase):
         self.assertTrue("/tmp" in script and "/mnt/mmc" in script)
         # /tmp first: the scratch folder is usually in it.
         run = script.replace("/tmp", str(self.tmp)).replace("/mnt/mmc", str(self.card))
-        self.shipped = {"run": run, "q2-utilities": PROGRAM, "q2-utilities-weather": PROGRAM}
+        self.shipped = {"run": run, "q2-utilities": "the tools", "q2-utilities-menu": PROGRAM, "q2-utilities-weather": PROGRAM}
         put(self.app, self.shipped)
 
     def wait(self, done):

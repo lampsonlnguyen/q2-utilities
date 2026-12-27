@@ -48,7 +48,8 @@ class StartStop(unittest.TestCase):
         # /tmp first: the scratch folder is usually in it.
         run = RUN.replace("/tmp", str(self.tmp)).replace("/mnt/mmc", str(self.root / "mnt/mmc"))
         (self.app / "run").write_text(run)
-        for name, program in zip(("q2-utilities", "q2-utilities-weather"), PROGRAMS):
+        (self.app / "q2-utilities").write_text("the tools")  # by which a folder is known to be the app's
+        for name, program in zip(("q2-utilities-menu", "q2-utilities-weather"), PROGRAMS):
             shutil.copyfile(program, self.app / name)  # as from a ZIP, without the right to be run
         self.sock = self.tmp / "q2-utilities.browse.sock"
         self.pid = self.tmp / "q2-utilities"
@@ -91,6 +92,8 @@ class StartStop(unittest.TestCase):
         weather = child(service)
         self.started.append(weather)
         self.assertTrue(alive(service) and alive(weather))
+        for pid in (service, weather):  # nothing that they start ever gets more rights
+            self.assertIn("NoNewPrivs:\t1\n", Path(f"/proc/{pid}/status").read_text())
         return service, weather
 
     def stop(self):

@@ -4,6 +4,7 @@ Q2_LD ?= ld.lld
 CFLAGS ?= -O2 -Wall -Wextra -Werror
 Q2_FLAGS = --target=mipsel-linux-gnu --sysroot="$(SYSROOT)" -march=mips32r2 -mabi=32 -mfp64 -mnan=2008 -mabs=2008 -fstack-protector-strong -D_FORTIFY_SOURCE=2
 WEATHER_OBJECTS = build/q2/q2_lang.o build/q2/weather_browse.o build/q2/weather.o build/q2/http.o build/q2/art.o build/q2/crt-q2.o
+MENU_OBJECTS = build/q2/menu_main.o build/q2/browse.o build/q2/weather_proxy.o build/q2/q2_lang.o build/q2/crt-q2.o
 Q2_OBJECTS = build/q2/q2_lang.o build/q2/weather_proxy.o build/q2/app.o build/q2/platform_q2.o build/q2/browse.o build/q2/crt-q2.o build/q2/look.o build/q2/worldclock.o build/q2/extra_tools.o build/q2/currency.o build/q2/currency_fetch.o build/q2/metronome_audio.o build/q2/calendar_vault.o build/q2/calendar_cache.o build/q2/calendar_view.o build/q2/calendar_http.o build/q2/calendar_pair.o build/q2/calendar_sync.o
 CARD = dist/.utilities
 ICONS = $(CARD)/icon.png $(CARD)/icon-40.png $(CARD)/pane.png
@@ -57,6 +58,12 @@ $(CARD)/q2-utilities: $(Q2_OBJECTS)
 	$(Q2_LD) -m elf32ltsmip -e __start --dynamic-linker /lib/ld-linux-mipsn8.so.1 \
 		--image-base=0x400000 -z noexecstack --hash-style=sysv -s -o $@ $^ \
 		"$(SYSROOT)/lib/libc.so.6" "$(SYSROOT)/lib/libm.so.6" "$(SYSROOT)/lib/libgcc_s.so.1" "$(SYSROOT)/lib/libpthread.so.0" "$(SYSROOT)/lib/libasound.so.2" "$(SYSROOT)/lib/libcurl.so.4" "$(SYSROOT)/lib/ld-linux-mipsn8.so.1"
+
+$(CARD)/q2-utilities-menu: $(MENU_OBJECTS)
+	mkdir -p $(@D)
+	$(Q2_LD) -m elf32ltsmip -e __start --dynamic-linker /lib/ld-linux-mipsn8.so.1 \
+		--image-base=0x400000 -z noexecstack --hash-style=sysv --build-id=none -s -o $@ $^ \
+		"$(SYSROOT)/lib/libc.so.6" "$(SYSROOT)/lib/libgcc_s.so.1" "$(SYSROOT)/lib/ld-linux-mipsn8.so.1"
 
 .PHONY: check-weather-sources
 check: check-weather-sources
@@ -158,8 +165,8 @@ build/host/test_calendar_credential: tests/test_calendar_credential.c src/calend
 	mkdir -p $(@D)
 	$(CC) $(CFLAGS) -std=gnu11 -o $@ tests/test_calendar_credential.c
 
-dist/.utilities.zip: $(CARD)/q2-utilities $(CARD)/q2-utilities-weather $(CARD)/q2app $(CARD)/run $(ICONS) $(WEATHER_ICONS) $(LANGUAGES)
-	cd dist && rm -f .utilities.zip && zip -q .utilities.zip .utilities/q2app .utilities/q2-utilities .utilities/q2-utilities-weather .utilities/run .utilities/icon.png .utilities/icon-40.png .utilities/pane.png .utilities/weather/icons/*.jpg .utilities/lang/*.q2l
+dist/.utilities.zip: $(CARD)/q2-utilities $(CARD)/q2-utilities-menu $(CARD)/q2-utilities-weather $(CARD)/q2app $(CARD)/run $(ICONS) $(WEATHER_ICONS) $(LANGUAGES)
+	cd dist && rm -f .utilities.zip && zip -q .utilities.zip .utilities/q2app .utilities/q2-utilities .utilities/q2-utilities-menu .utilities/q2-utilities-weather .utilities/run .utilities/icon.png .utilities/icon-40.png .utilities/pane.png .utilities/weather/icons/*.jpg .utilities/lang/*.q2l
 
 build/host/check: tests/check.c src/calendar_view.c src/app.c src/look.c src/worldclock.c src/extra_tools.c src/currency.c src/app.h src/look.h src/worldclock.h src/extra_tools.h src/currency.h src/converter_units.h src/font.h
 	mkdir -p $(@D)
@@ -426,9 +433,9 @@ build/host/test_ringtone_part: tests/test_ringtone_part.c src/browse.c $(RINGTON
 	mkdir -p $(@D)
 	$(CC) $(CFLAGS) -std=gnu11 -Isrc -o $@ tests/test_ringtone_part.c $(RINGTONE_PART) -lm
 
-build/host/utilities-menu: tests/menu_main.c src/browse.c src/weather_proxy.c src/weather_proxy.h src/browse.h src/app.h
+build/host/utilities-menu: src/menu_main.c src/browse.c src/weather_proxy.c src/weather_proxy.h src/browse.h src/app.h
 	mkdir -p $(@D)
-	$(CC) $(CFLAGS) -std=gnu11 -DHOST_TEST -Isrc -o $@ tests/menu_main.c src/browse.c src/weather_proxy.c src/q2_lang.c
+	$(CC) $(CFLAGS) -std=gnu11 -DHOST_TEST -Isrc -o $@ src/menu_main.c src/browse.c src/weather_proxy.c src/q2_lang.c
 
 .PHONY: token-encryption-check
 token-encryption-check:
