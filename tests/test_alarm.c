@@ -29,6 +29,7 @@
 static char root[PATH_MAX];
 static const char *home;  /* the app's folder */
 static const char *full;  /* writing a file with this in its name finds the card full */
+static bool no_handle;    /* for the file that says when the alarm is due */
 static const char *at(const char *path)
 {
     static char ring[4][PATH_MAX + 64];
@@ -41,6 +42,7 @@ static const char *at(const char *path)
 }
 static FILE *card_fopen(const char *path, const char *mode)
 {
+    if (no_handle && !strcmp(path, "/tmp/q2-utilities.timer")) return errno = EMFILE, NULL;
     return *mode == 'w' && full && strstr(path, full) ? fopen("/dev/full", mode) : fopen(at(path), mode);
 }
 static int card_rename(const char *from, const char *to) { return rename(at(from), at(to)); }
@@ -154,6 +156,13 @@ static int menu_bind(int fd, const struct sockaddr *address, socklen_t size)
     assert(snprintf(a.sun_path, sizeof a.sun_path, "%s", at("/tmp/q2-utilities.browse.sock")) < (int)sizeof a.sun_path);
     return bind(fd, (struct sockaddr *)&a, sizeof a);
 }
+static int menu_connect(int fd, const struct sockaddr *address, socklen_t size)
+{
+    struct sockaddr_un a = *(const struct sockaddr_un *)address;
+    assert(size == sizeof a && !strcmp(a.sun_path, "/tmp/q2-utilities.browse.sock"));
+    assert(snprintf(a.sun_path, sizeof a.sun_path, "%s", at("/tmp/q2-utilities.browse.sock")) < (int)sizeof a.sun_path);
+    return connect(fd, (struct sockaddr *)&a, sizeof a);
+}
 static int menu_accept(int fd, struct sockaddr *a, socklen_t *size)
 {
     if (!accept_error) return accept(fd, a, size);
@@ -169,10 +178,12 @@ static int short_wait(int fd, int level, int name, const void *value, socklen_t 
 static bool no_memory;
 static FILE *menu_fdopen(int fd, const char *mode) { return no_memory ? errno = ENOMEM, NULL : fdopen(fd, mode); }
 static int (*step)(int turn);
-static int turn, ticks, weather_stopped;
+static int turn, ticks, weather_stopped, may_sleep;
+static volatile sig_atomic_t menu_fd;
 static int menu_poll(struct pollfd *p, nfds_t n, int wait)
 {
-    if (wait != 250) return poll(p, n, wait);
+    if (!p || p->fd != menu_fd) return poll(p, n, wait);
+    may_sleep = wait;
     int asked = step(turn++);
     if (asked > 0 && !accept_error) assert(poll(p, n, 2000) == 1);
     return asked;
@@ -195,6 +206,7 @@ void weather_browse_stop(void) { ++weather_stopped; }
 #define clock_gettime clock_now
 #define bind menu_bind
 #define accept menu_accept
+#define connect menu_connect
 #define fdopen menu_fdopen
 #define setsockopt short_wait
 #define poll menu_poll
@@ -208,6 +220,7 @@ void weather_browse_stop(void) { ++weather_stopped; }
 #undef readdir
 #undef closedir
 #undef poll
+#undef connect
 
 static const char *in_app(const char *name)
 {
@@ -299,7 +312,11 @@ static void check_alarm(void)
     now_ms = 1000;
     alarm_deadline(61000);
     assert(!strcmp(text(deadline), "61000\n")); /* the next Timer page reads this too, and takes nothing else */
-    alarm_poll();
+    full = ".state"; /* the deadline was saved but the request to stay awake cannot be written */
+    assert(alarm_poll() == 250 && !there(state) && there(deadline));
+    now_ms += 250;
+    full = NULL;
+    assert(alarm_poll() == 30000);
     assert(!strcmp(text(state), "hold=1\n") && silent()); /* the player stays awake */
     now_ms = 60999;
     alarm_poll();
@@ -318,7 +335,9 @@ static void check_alarm(void)
     assert(silent() && !there(state));
     now_ms = 81499;
     alarm_deadline(81500);
-    alarm_poll();
+    full = ".state";
+    assert(alarm_poll() == 1 && !there(state)); /* a retry must not delay a nearer alarm */
+    full = NULL;
     assert(silent());
     now_ms = 81500;
     alarm_poll();
@@ -684,6 +703,36 @@ static int comes_back(int at_turn)
     assert(0);
     return 0;
 }
+/* It sleeps until the alarm is due, and at once knows of one that is set, changed or taken back meanwhile. */
+static int sleeps(int at_turn)
+{
+    bool held = there("/tmp/q2-utilities.state");
+    switch (at_turn) {
+    case 0: assert(may_sleep == 30000 && !held); alarm_deadline(now_ms + 1000); return 1;
+    case 1: assert(may_sleep == 1000 && held); alarm_deadline(0); return 1;
+    case 2: assert(may_sleep == 30000 && !held && silent()); alarm_deadline(now_ms + 40000); return 1;
+    case 3: assert(may_sleep == 30000 && held); now_ms += 30000; return 0;
+    case 4: assert(may_sleep == 10000 && held && silent()); now_ms += 10000; return 0;
+    case 5: assert(may_sleep == 30000 && !held && rings("alarm.mp3")); alarm_deadline(now_ms + 60000); no_handle = true; return 1;
+    case 6: assert(may_sleep == 250); no_handle = false; now_ms += 250; return 0; /* the alarm is still to come */
+    case 7: assert(may_sleep == 30000 && held); raise(SIGTERM); return 1; /* just before it falls asleep: it does not */
+    }
+    assert(0);
+    return 0;
+}
+/* The Timer never waits for a service that takes no calls. */
+static int crowded(int at_turn)
+{
+    assert(!at_turn);
+    int next = dup(0); /* the number of the next file */
+    close(next);
+    alarm(5);
+    for (int i = 0; i < 10; ++i) alarm_deadline(now_ms + 5000);
+    alarm(0);
+    assert(dup(0) == next && !close(next));
+    raise(SIGTERM);
+    return 0;
+}
 /* The menu's service keeps answering and keeps the alarm going, until it is told to stop. */
 static void check_service(void)
 {
@@ -739,6 +788,15 @@ static void check_service(void)
     stopped = turn = 0;
     step = comes_back;
     assert(menu_serve() == 0 && turn == 3 && !there("/tmp/q2-utilities.timer"));
+    stopped = turn = 0;
+    step = sleeps;
+    assert(menu_serve() == 0 && turn == 8);
+    stopped = turn = 0;
+    step = crowded;
+    assert(menu_serve() == 0 && turn == 1);
+    alarm_deadline(0);
+    alarm_poll();
+    assert(silent() && !there("/tmp/q2-utilities.state"));
 }
 
 static void card(const char *folder)
