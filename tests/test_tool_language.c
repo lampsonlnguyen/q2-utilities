@@ -253,6 +253,28 @@ static void check_no_english(void)
     assert(!left_over[0]);
 }
 
+/* The button over the currencies has room for all it says, in each of the three faces. */
+static void check_rates_button(const char *code)
+{
+    speak(code);
+    for (int look = 0; look < 3; ++look) {
+        char theme[32], text[PHRASE_SIZE];
+        snprintf(theme, sizeof theme, "[IPOD]\nTHEME=%d\n", look);
+        app_theme(theme, "", NULL, 12);
+        for (int i = 0; page(i); ++i) {
+            if (app.screen != CURRENCY) continue;
+            struct layout l;
+            make_layout(&app, &l);
+            int room = l.items[0].w - 6, width = text_width(BUTTON, l.items[0].label);
+            assert(l.items[0].code == REFRESH);
+            if (translated(text, sizeof text, l.items[0].label)) width = q2l_width(text, q2l_fit(text, PHRASE[BUTTON].size, room));
+            if (width > room) fprintf(stderr, "%s, look %d: %s has %d of %d px\n", code, look, l.items[0].label, room, width);
+            assert(width <= room);
+        }
+    }
+    app_theme("", "", NULL, 12);
+}
+
 /* In every language: whole, on the screen, and not over another text. */
 static void check_places(void)
 {
@@ -293,9 +315,10 @@ static void check_places(void)
             if (!whole) fprintf(stderr, "%s, look %d: %s\n", e->d_name, look / 2, one);
             assert(whole);
         }
-        app_theme("", "", NULL, 12);
+        check_rates_button(e->d_name);
     }
     closedir(folder);
+    check_rates_button("");
     assert(languages > 1);
 }
 
