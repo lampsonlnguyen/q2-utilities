@@ -699,12 +699,12 @@ static void currency_layout(const struct app *app,struct layout *layout)
         app->currency.status==CURRENCY_FETCH_FAILED?DOT:"",app->currency.status==CURRENCY_FETCH_FAILED?T("Try Again"):"");
     else if(app->currency.status==CURRENCY_FETCH_FAILED) snprintf(text,sizeof text,"%s" DOT "%s",T("Offline"),day);
     else snprintf(text,sizeof text,F("Rates of %s"),day);
-    button(layout,14,31,347,24,REFRESH,text); /* as wide as both cards: "No Connection, Try Again" is long in many languages */
+    button(layout,14,33,347,22,REFRESH,text); /* as wide as both cards: "No Connection, Try Again" is long in many languages */
     currency_group(text,sizeof text,s->entry);
-    card(layout,14,74,170,58,1,text);
+    card(layout,14,76,170,58,1,text);
     if(currency_convert(r,s->from,s->to,strtod(s->entry,NULL),&value)) currency_amount_text(text,sizeof text,value,r->rate[s->to]);
     else snprintf(text,sizeof text,GLYPH_MINUS);
-    card(layout,191,74,170,58,2,text);
+    card(layout,191,76,170,58,2,text);
     number_keys(layout,18,"000");
 }
 
@@ -1527,6 +1527,18 @@ static int clip_clamp(int n,int lo,int hi)
 {
     return n<lo?lo:n>hi?hi:n;
 }
+/* The song lies on a card, 6 px inside it: so its first and last sounds and the handles are clear of the edges. */
+enum { SONG_X=20, SONG_W=335 };
+static int song_x(const struct app *app,int second) { return SONG_X+(int)((int64_t)SONG_W*second/app->clip_duration); }
+/* Use the visible edges for touch as well. Narrow parts have stacked handles. */
+static bool song_edges(const struct app *app,int *left,int *right)
+{
+    *left=song_x(app,app->clip_start);
+    *right=song_x(app,app->clip_start+app->clip_length);
+    if(*right-*left<3) *right=*left+3;
+    if(*right>SONG_X+SONG_W) { *right=SONG_X+SONG_W; *left=*right-3; }
+    return *right-*left<12;
+}
 static void clip_adjust(struct app *app,int field,int target)
 {
     int end=app->clip_start+app->clip_length;
@@ -1573,27 +1585,35 @@ static void clip_input(struct app *app,const char *message,int64_t now)
             else app->clip_request=app->clip_focus-2;
         }
     } else if(sscanf(message,"t %c %d %d",&phase,&x,&y)==3) {
+        int target=clip_clamp((int)((int64_t)(x-SONG_X)*app->clip_duration/SONG_W),0,app->clip_duration);
         if(phase=='d') {
             app->touch_button=clip_button(x,y);
             app->clip_drag=0;
             if(y>=85&&y<=202) {
-                int left=15+(int)((int64_t)345*app->clip_start/app->clip_duration);
-                int right=15+(int)((int64_t)345*(app->clip_start+app->clip_length)/app->clip_duration);
-                                if(abs(x-left)<=8 && (abs(x-left)<=abs(x-right))) app->clip_drag=1;
-                else if(abs(x-right)<=8) app->clip_drag=2;
+                int left,right;
+                bool stacked=song_edges(app,&left,&right);
+                int dl=abs(x-left),dr=abs(x-right);
+                if(stacked && dl<=8 && dr<=8) app->clip_drag=y<143?1:2;
+                else if(dl<=8 && dl<=dr) app->clip_drag=1;
+                else if(dr<=8) app->clip_drag=2;
                 else app->clip_drag=3;
-                int target=clip_clamp((int)((int64_t)(x-15)*app->clip_duration/345),0,app->clip_duration);
-                app->clip_drag_offset=(x>=left&&x<=right)?target-app->clip_start:app->clip_length/2;
+                if(app->clip_drag==3)
+                    app->clip_drag_offset=(x>=left&&x<=right)?target-app->clip_start:app->clip_length/2;
+                else app->clip_drag_offset=x;
             }
         }
         if(app->clip_drag && (phase=='d'||phase=='m'||phase=='u')) {
-            int target=clip_clamp((int)((int64_t)(x-15)*app->clip_duration/345),0,app->clip_duration);
             if(app->clip_drag==3) {
                 app->clip_start=clip_clamp(target-app->clip_drag_offset,0,app->clip_duration-app->clip_length);
                 app->clip_status=0;
             } else {
                 app->clip_focus=app->clip_drag;
-                clip_adjust(app,app->clip_focus-1,target);
+                /* A tap selects the handle. Converting its rounded pixel back
+                   to seconds can shift the selection even without a drag. */
+                if(x!=app->clip_drag_offset) {
+                    clip_adjust(app,app->clip_focus-1,target);
+                    app->clip_drag_offset=x;
+                }
             }
             if(phase=='u') app->clip_drag=0;
         } else if(phase=='u') {
@@ -1754,12 +1774,16 @@ static void disc(uint32_t *pixels, unsigned stride, int cx, int cy, int r, uint3
 }
 
 /* A line with round ends, width px thick (under 5). A pixel is measured only within 3 px of the
- * line's course: nearly all of its box is told apart by whole numbers. */
+ * line's course; most of its box is not even looked at. */
 static void stroke(uint32_t *pixels, unsigned stride, int x0, int y0, int x1, int y1, float width, uint32_t color)
 {
     int dx = x1 - x0, dy = y1 - y0, length2 = dx * dx + dy * dy;
-    for (int x = (x0 < x1 ? x0 : x1) - 3; x <= (x0 > x1 ? x0 : x1) + 3; ++x)
-        for (int y = (y0 < y1 ? y0 : y1) - 3; y <= (y0 > y1 ? y0 : y1) + 3; ++y) {
+    int top = (y0 < y1 ? y0 : y1) - 3, bottom = (y0 > y1 ? y0 : y1) + 3;
+    int beside = dx ? 3 * abs(dy) / abs(dx) + 5 : bottom - top; /* at least 3 px from the course, in rows */
+    for (int x = (x0 < x1 ? x0 : x1) - 3; x <= (x0 > x1 ? x0 : x1) + 3; ++x) {
+        int course = y0 + (dx ? (x - x0) * dy / dx : 0);
+        int from = course - beside > top ? course - beside : top, to = course + beside < bottom ? course + beside : bottom;
+        for (int y = from; y <= to; ++y) {
             int px = x - x0, py = y - y0, off = px * dy - py * dx;
             if ((int64_t)off * off > 9 * (int64_t)length2)
                 continue;
@@ -1769,6 +1793,7 @@ static void stroke(uint32_t *pixels, unsigned stride, int x0, int y0, int x1, in
             float cover = width / 2 + 0.5f - sqrtf(ax * ax + ay * ay);
             plot(pixels, stride, x, y, color, cover <= 0 ? 0 : cover >= 1 ? 255 : (unsigned)(cover * 255));
         }
+    }
 }
 
 static int glyph(const Face *f, char c)
@@ -2413,7 +2438,8 @@ static void fill_poly(uint32_t *pixels, unsigned stride, const short (*pts)[2], 
 
 /* Convex-quad fill (scanline): the pyramid body, face, base and the
  * pendulum's sliding weight are all quads, drawn with the firmware's
- * own fill primitive — no image files, like the World Clock map. */
+ * own fill primitive — no image files, like the World Clock map.
+ * A pixel that a slanted side crosses gets the part inside it. */
 static void fill_quad(uint32_t *pixels, unsigned stride,
                       int x0, int y0, int x1, int y1,
                       int x2, int y2, int x3, int y3, uint32_t color)
@@ -2425,45 +2451,23 @@ static void fill_quad(uint32_t *pixels, unsigned stride,
         if (ys[i] > ymax) ymax = ys[i];
     }
     for (int y = ymin; y <= ymax; ++y) {
-        int xmin = 1 << 30, xmax = -(1 << 30);
+        int xmin = 1 << 30, xmax = -(1 << 30); /* in 1/256 px, from the first pixel's left side */
         for (int i = 0; i < 4; ++i) {
             int j = (i + 1) % 4;
             int ya = ys[i], yb = ys[j];
             if ((ya <= y && y < yb) || (yb <= y && y < ya)) {
-                int x = xs[i] + (xs[j] - xs[i]) * (y - ya) / (yb - ya);
+                int x = xs[i] * 256 + 128 + (xs[j] - xs[i]) * 256 * (y - ya) / (yb - ya);
                 if (x < xmin) xmin = x;
                 if (x > xmax) xmax = x;
             }
         }
-        if (xmax >= xmin)
-            fill(pixels, stride, xmin, y, xmax - xmin + 1, 1, color);
+        int first = xmin >> 8, last = xmax >> 8;
+        if (last > first) {
+            plot(pixels, stride, first, y, color, 255 - (unsigned)(xmin & 255));
+            fill(pixels, stride, first + 1, y, last - first - 1, 1, color);
+            plot(pixels, stride, last, y, color, (unsigned)(xmax & 255));
+        }
     }
-}
-
-static void segment(uint32_t *pixels, unsigned stride,
-                    int x0, int y0, int x1, int y1, uint32_t color)
-{
-    int dx = x1 - x0, dy = y1 - y0;
-    int adx = dx < 0 ? -dx : dx, ady = dy < 0 ? -dy : dy;
-    int steps = adx > ady ? adx : ady;
-    if (!steps) {
-        fill(pixels, stride, x0, y0, 1, 1, color);
-        return;
-    }
-    for (int i = 0; i <= steps; ++i)
-        fill(pixels, stride, x0 + dx * i / steps, y0 + dy * i / steps, 1, 1, color);
-}
-
-/* The pendulum rod: a 5 px wide gold bar from pivot to tip. */
-static void rod(uint32_t *pixels, unsigned stride,
-                int x0, int y0, int x1, int y1, uint32_t color)
-{
-    int dx = x1 - x0, dy = y1 - y0;
-    int adx = dx < 0 ? -dx : dx, ady = dy < 0 ? -dy : dy;
-    int steps = adx > ady ? adx : ady;
-    if (!steps) steps = 1;
-    for (int i = 0; i <= steps; i += 2)
-        fill(pixels, stride, x0 + dx * i / steps - 2, y0 + dy * i / steps - 2, 5, 5, color);
 }
 
 /* --- Classic metronome (Wittner pyramid) ---
@@ -2529,18 +2533,18 @@ static void draw_metronome(const struct app *app, uint32_t *pixels, unsigned str
         fill(pixels, stride, METRO_CX - vents[i][1] / 2, vents[i][0],
              vents[i][1], 3, LOOK.page);
     /* Outlines: body, then base. */
-    segment(pixels, stride, METRO_CX - METRO_TOP_HALF, METRO_TOP_Y,
-            METRO_CX + METRO_TOP_HALF, METRO_TOP_Y, LOOK.ink);
-    segment(pixels, stride, METRO_CX + METRO_TOP_HALF, METRO_TOP_Y,
-            METRO_CX + METRO_BOT_HALF, METRO_BOT_Y, LOOK.ink);
-    segment(pixels, stride, METRO_CX - METRO_TOP_HALF, METRO_TOP_Y,
-            METRO_CX - METRO_BOT_HALF, METRO_BOT_Y, LOOK.ink);
-    segment(pixels, stride, METRO_CX - METRO_BOT_HALF, METRO_BASE_TOP_Y,
-            METRO_CX - METRO_BASE_BOT_HALF, METRO_BASE_BOT_Y, LOOK.ink);
-    segment(pixels, stride, METRO_CX + METRO_BOT_HALF, METRO_BASE_TOP_Y,
-            METRO_CX + METRO_BASE_BOT_HALF, METRO_BASE_BOT_Y, LOOK.ink);
-    segment(pixels, stride, METRO_CX - METRO_BASE_BOT_HALF, METRO_BASE_BOT_Y,
-            METRO_CX + METRO_BASE_BOT_HALF, METRO_BASE_BOT_Y, LOOK.ink);
+    stroke(pixels, stride, METRO_CX - METRO_TOP_HALF, METRO_TOP_Y,
+           METRO_CX + METRO_TOP_HALF, METRO_TOP_Y, 1, LOOK.ink);
+    stroke(pixels, stride, METRO_CX + METRO_TOP_HALF, METRO_TOP_Y,
+           METRO_CX + METRO_BOT_HALF, METRO_BOT_Y, 1, LOOK.ink);
+    stroke(pixels, stride, METRO_CX - METRO_TOP_HALF, METRO_TOP_Y,
+           METRO_CX - METRO_BOT_HALF, METRO_BOT_Y, 1, LOOK.ink);
+    stroke(pixels, stride, METRO_CX - METRO_BOT_HALF, METRO_BASE_TOP_Y,
+           METRO_CX - METRO_BASE_BOT_HALF, METRO_BASE_BOT_Y, 1, LOOK.ink);
+    stroke(pixels, stride, METRO_CX + METRO_BOT_HALF, METRO_BASE_TOP_Y,
+           METRO_CX + METRO_BASE_BOT_HALF, METRO_BASE_BOT_Y, 1, LOOK.ink);
+    stroke(pixels, stride, METRO_CX - METRO_BASE_BOT_HALF, METRO_BASE_BOT_Y,
+           METRO_CX + METRO_BASE_BOT_HALF, METRO_BASE_BOT_Y, 1, LOOK.ink);
     /* Pendulum: at rest it hangs vertical; running, it swings at the
      * beat. The weight rides on the current BPM's scale mark. */
     const MetronomeState *m = &app->extra.metro;
@@ -2550,7 +2554,7 @@ static void draw_metronome(const struct app *app, uint32_t *pixels, unsigned str
     metro_rod_dir(angle, &sx, &cy);
     int tip_x = METRO_CX + (int)(METRO_ROD_LEN * sx);
     int tip_y = METRO_PIVOT_Y - (int)(METRO_ROD_LEN * cy);
-    rod(pixels, stride, METRO_CX, METRO_PIVOT_Y, tip_x, tip_y, 0xb9bec4);
+    stroke(pixels, stride, METRO_CX, METRO_PIVOT_Y, tip_x, tip_y, 4.9f, 0xb9bec4);
     disc(pixels, stride, tip_x, tip_y, 3, METRO_GOLD);
     double dist = metro_weight_dist(m->bpm);
     double wx = METRO_CX + dist * sx, wy = METRO_PIVOT_Y - dist * cy;
@@ -2564,7 +2568,7 @@ static void draw_metronome(const struct app *app, uint32_t *pixels, unsigned str
     fill_quad(pixels, stride, wcx[0], wcy[0], wcx[1], wcy[1],
               wcx[2], wcy[2], wcx[3], wcy[3], METRO_GOLD_BRIGHT);
     for (int i = 0; i < 4; ++i)
-        segment(pixels, stride, wcx[i], wcy[i], wcx[(i + 1) % 4], wcy[(i + 1) % 4], LOOK.ink);
+        stroke(pixels, stride, wcx[i], wcy[i], wcx[(i + 1) % 4], wcy[(i + 1) % 4], 1, LOOK.ink);
     disc(pixels, stride, METRO_CX, METRO_PIVOT_Y, 4, LOOK.ink);
     disc(pixels, stride, METRO_CX, METRO_PIVOT_Y, 2, METRO_GOLD);
 }
@@ -2937,7 +2941,7 @@ static void draw_currency(const struct app *app,uint32_t *pixels,unsigned stride
         currency_rate_text(number,sizeof number,rate);
         snprintf(text,sizeof text,"1 %s = %s %s",currency_code(s->from),number,currency_code(s->to));
     } else snprintf(text,sizeof text,F("No Rate for %s"),currency_code(app->currency.rates.rate[s->from]>0?s->to:s->from));
-    line(pixels,stride,SMALL,65,text,LOOK.quiet);
+    line(pixels,stride,SMALL,66,text,LOOK.quiet);
 }
 
 static const char *card_name(const struct app *app,int i,char *text,size_t size)
@@ -3075,7 +3079,7 @@ static void watch_dial(uint32_t *pixels,unsigned stride,int cx,int cy,int r,int 
         if(big && i%10==0) {
             char text[16];
             snprintf(text,sizeof text,"%d",i?i:60);
-            watch_point(cx,cy,r-24,i,&x,&y);
+            watch_point(cx,cy,r-28,i,&x,&y); /* clear of its mark */
             label(pixels,stride,SMALL,CENTRE,x-15,y-11,30,22,text,LOOK.ink);
         }
     }
@@ -3145,28 +3149,28 @@ static void draw_clip(struct app *app,uint32_t *pixels,unsigned stride)
     }
     snprintf(text,sizeof text,"%d:%02d",app->clip_duration/60,app->clip_duration%60);
     line(pixels,stride,SMALL,70,text,LOOK.quiet);
-    int left=15+(int)((int64_t)345*app->clip_start/app->clip_duration);
-    int right=15+(int)((int64_t)345*(app->clip_start+app->clip_length)/app->clip_duration);
-    if(right-left<3) right=left+3;
-    if(right>360) { right=360; if(left>357) left=357; }
-    /* Both regions share the same rounded mask, including at song ends. */
-    for(int y=0;y<112;y++) for(int x=0;x<345;x++)
-        plot(pixels,stride,x+15,y+87,x+15>=left&&x+15<right?LOOK.lit:LOOK.rest,round_alpha(x,y,345,112,12));
+    int left,right,end_x=SONG_X+SONG_W;
+    bool stacked=song_edges(app,&left,&right);
+    /* Both regions share the same rounded mask. At a song end the part goes on to the card's edge. */
+    int from=left>SONG_X?left-14:0, to=right<end_x?right-14:347;
+    for(int y=0;y<112;y++) for(int x=0;x<347;x++)
+        plot(pixels,stride,x+14,y+87,x>=from&&x<to?LOOK.lit:LOOK.rest,round_alpha(x,y,347,112,12));
     if(app->clip_wave_ready) {
-        for(int i=0;i<75;i++) {
-            int x=16+i*345/75; /* the part's scale: a sound is drawn where it is chosen */
+        enum { BAR=5, BARS=SONG_W/BAR };
+        for(int i=0;i<BARS;i++) {
+            int x=SONG_X+1+i*BAR; /* the part's scale: a sound is drawn where it is chosen */
             unsigned peak=0;
-            int first=i*320/75,last=(i+1)*320/75;
+            int first=i*320/BARS,last=(i+1)*320/BARS;
             for(int j=first;j<last;j++) if(app->clip_wave[j]>peak) peak=app->clip_wave[j];
             int height=3+(int)peak*86/255;
             round_fill(pixels,stride,x,143-height/2,3,height,1,
                        x+1>=left&&x+1<right?LOOK.lit_ink:LOOK.quiet);
         }
     }
-    int lx=clip_clamp(left-4,15,350),rx=clip_clamp(right-5,15,350);
+    int lx=left-4,rx=right-6; /* a mirror image: right is the first dot after the part */
     /* Separate vertically when a very short selection makes handles overlap. */
     int ly=129,ry=129;
-    if(rx-lx<10) { ly=111; ry=151; }
+    if(stacked) { ly=111; ry=151; }
     for(int i=0;i<2;i++) {
         int x=i?rx:lx,y=i?ry:ly;
         round_fill(pixels,stride,x-1,y-1,12,30,6,LOOK.page);
