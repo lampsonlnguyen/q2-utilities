@@ -1705,6 +1705,9 @@ static void check_values(void)
     assert(f && fputs("25 30 /mnt/mmc/Music/A song.mp3\n", f) >= 0 && !fclose(f));
     pressed_meanwhile = back;
     assert(run("ringtone", nobody) == 0 && !applies && loads == 1);
+    closed_meanwhile = true; /* Return is queued when the player also asks the tool to stop. */
+    assert(run("ringtone", nobody) == 0 && !applies && loads == 1);
+    closed_meanwhile = false;
     pressed_meanwhile = NULL;
     from = 25; /* kept until it was shown */
     length = 30;
