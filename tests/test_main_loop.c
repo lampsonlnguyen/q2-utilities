@@ -32,6 +32,7 @@
 #include "worldclock.h"
 
 #define ROOT "build/host/main-loop"
+#define LENGTH_FILE ROOT "/length"
 #define PAUSED ROOT "/paused" /* what is left of a paused timer */
 static unsigned line; /* pixels a row, of which HEIGHT are shown */
 
@@ -41,6 +42,7 @@ static struct fb_fix_screeninfo memory_info;
 static int no_screen /* below 0: it opens, but cannot be mapped */, no_settings, no_pan, no_bind, pans, private;
 static int screen_open(const char *path, int flags, ...)
 {
+    if (!strcmp(path, LENGTH_FILE)) return open(path, flags);
     assert(!strcmp(path, "/dev/fb0") && (flags & O_CLOEXEC));
     if (no_screen > 0) return -1;
     int fd = memfd_create("screen", MFD_CLOEXEC);
@@ -257,7 +259,16 @@ bool menu_screen(const char *uri, enum screen *out)
 static volatile sig_atomic_t told; /* the signal that a ringtone being saved knows of */
 void browse_stop(int sig) { told = sig; }
 int menu_serve(void) { assert(no_new_rights == 1); ++served; return 7; }
-void alarm_deadline(int64_t due) { ++alarms; alarm_due = due; }
+static bool expect_length_link;
+void alarm_deadline(int64_t due)
+{
+    if (expect_length_link) {
+        struct stat st;
+        assert(due && !lstat(LENGTH_FILE, &st) && S_ISLNK(st.st_mode)); /* alarm first */
+    }
+    ++alarms;
+    alarm_due = due;
+}
 static int song_seconds = 60;
 static bool ringtone_there = true, closed_meanwhile;
 static const char *const *pressed_meanwhile;
@@ -600,8 +611,19 @@ static const char *no_alarm(int at, int wait)
 }
 static void check_pending_alarm(void)
 {
+    /* A failed cache replacement cannot stop the alarm. */
+    assert(!unlink(LENGTH_FILE) || errno == ENOENT);
+    assert(!mkdir(LENGTH_FILE, 0700));
     assert(run("timer", set_and_end) == 0 && turn == 2 && alarms == 1 && alarm_due == now_ms + 600000);
+    assert(!rmdir(LENGTH_FILE));
+    put("untouched", "keep me");
+    assert(!symlink("untouched", LENGTH_FILE));
+    expect_length_link = true;
     assert(run("timer", set_and_leave) == 0 && turn == 2 && alarms == 1 && alarm_due == now_ms + 600000);
+    expect_length_link = false;
+    struct stat st;
+    assert(!strcmp(says(ROOT "/untouched"), "keep me"));
+    assert(!lstat(LENGTH_FILE, &st) && S_ISREG(st.st_mode) && !(st.st_mode & 077));
     rings_at = alarm_due;
     set_length = 600000;
     char text[80];
@@ -614,10 +636,19 @@ static void check_pending_alarm(void)
     /* What is kept is for the alarm that was resumed: of this one, and with a damaged file, only what is left is known. */
     set_length = (rings_at - now_ms + 999) / 1000 * 1000;
     assert(run("timer", cancel_alarm) == 0 && turn == 3 && alarms == 1);
-    static const char *const lengths[] = { "", "%lld\n", "%lld 1000\n", "%lld 600500\n", "%lld 86400000\n", "%lld -600000\n", "%lld long\n" };
+    /* Ignore a link even to plausible data, and never wait for a pipe. */
+    snprintf(text, sizeof text, "%lld 600000\n", (long long)rings_at);
+    put("other", text);
+    assert(!unlink(LENGTH_FILE) && !symlink("other", LENGTH_FILE));
+    assert(run("timer", look_again) == 0 && turn == 5);
+    assert(!unlink(LENGTH_FILE) && !mkfifo(LENGTH_FILE, 0600));
+    assert(run("timer", look_again) == 0 && turn == 5);
+    assert(!unlink(LENGTH_FILE));
+    static const char *const lengths[] = { "", "%lld\n", "%lld 1000\n", "%lld 600500\n", "%lld 86400000\n", "%lld -600000\n", "%lld long\n",
+                                           "%lld 600000extra\n", "%lld 99999999999999999999\n" };
     for (unsigned i = 0; i < sizeof lengths / sizeof *lengths; ++i) {
         snprintf(text, sizeof text, lengths[i], (long long)rings_at);
-        write_there("/tmp/q2-utilities.length", text);
+        write_there(LENGTH_FILE, text);
         assert(run("timer", look_again) == 0 && turn == 5);
     }
     assert(run("timer", wait_for_alarm) == 0 && turn == 2 && !alarms);
