@@ -23,7 +23,7 @@ for line in (root/'zone.tab').read_text().splitlines():
 rows.sort()
 q=json.dumps
 out=['/* Generated from IANA zone.tab; UTC transitions 2020–2050. */']
-entries=[]; transitions=[]; spans=[]
+entries=[]; transitions=[]; spans=[]; known={}
 for i,(name,country,lat,lon) in enumerate(rows):
     z=ZoneInfo(name)
     old=state(z,start)
@@ -42,7 +42,9 @@ for i,(name,country,lat,lon) in enumerate(rows):
             transitions.append((hi,*new))
             old=new
         t=nxt
-    spans.append((first,len(transitions)-first))
+    mine=tuple(transitions[first:])
+    if mine in known: del transitions[first:] # zones with the same clock changes share one list
+    spans.append(known.setdefault(mine,(first,len(mine))))
     off,_,abbr=state(z,start)
     label=name.split('/')[-1].replace('_',' ')
     entries.append('{'+','.join([q(name),q(label),q(name),str(off),'NULL',str(lat),str(lon),q(country),q(abbr),'NULL'])+'},')
