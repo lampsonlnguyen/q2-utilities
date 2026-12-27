@@ -24,7 +24,7 @@ Open **Library → Utilities** to access the following tools.
 | Binary Calculator | 16-bit whole numbers without a sign, in binary, decimal or hexadecimal, all shown at once. AND, OR, XOR, NOT, shifts by one, + − × ÷, in the order entered; what goes past 16 bits is dropped. |
 | Engineering | Ohm's law (voltage and power from resistance and current), voltage divider, and ideal battery life. Resistors turn through the E24 values, the rest through two figures. |
 | Event Counter | Four tally counters, saved in `.utilities/counters.tsv` on the SD card. Reset asks first. "Not Loaded" means that the file is damaged or could not be read: it stays as it is, and no count is saved until the tool is opened again and can read it. If it keeps saying so, delete `counters.tsv` with a computer to start again; [World Clock](#world-clock) says where the folder is. |
-| Random Generator | A number between two ends (0 to 9999), one or two dice, or a coin with a count of both sides. Not for passwords or cryptography. |
+| Random Generator | A number between two ends (0 to 9999), one or two dice, or a coin with a count of both sides. A roll takes a third of a second; with Q2 Pod’s Reduce Motion the result is there at once. Not for passwords or cryptography. |
 
 <!-- q2-readme-screenshots:start -->
 ## Screenshots

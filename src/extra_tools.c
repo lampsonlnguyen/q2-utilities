@@ -362,7 +362,7 @@ void converter_key(ConverterState *s,int code) {
         if(n<15){s->entry[n]=ch;s->entry[n+1]=0;}
     }
 }
-static void random_action(RandomState *s,int code) {
+void random_action(RandomState *s,int code) {
     if(code==1) s->dice=3-s->dice;
     if(code>=10 && code<10+RANDOM_KINDS) s->kind=code-10;
     if(code!=0) return;

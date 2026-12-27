@@ -2105,6 +2105,23 @@ static void check_waiting_input(void)
     remove("/tmp/q2-utilities.metronome");
     assert(run("timer", start_and_pause) == 0);
 }
+/* A roll is five pictures, and then the page rests; with Reduce Motion it does at once. */
+static bool still; /* as the app had it */
+static const char *roll(int at, int wait)
+{
+    still = shown->still;
+    if (!at) { assert(wait == 1000); return "k u 218"; }
+    assert(wait == (at <= 5 && !shown->still ? 64 : 1000));
+    return at < 7 ? NULL : "k u 170";
+}
+static void check_roll(void)
+{
+    assert(run("random", roll) == 0 && turn == 8 && !still);
+    put("config.ini", "[Q2POD]\nREDUCEMOTION=1\n");
+    assert(run("random", roll) == 0 && turn == 8 && still);
+    assert(!remove(ROOT "/config.ini"));
+}
+
 int main(void)
 {
     assert(!system("rm -rf " ROOT " && mkdir -p " ROOT));
@@ -2128,6 +2145,7 @@ int main(void)
     check_settings();
     check_running();
     check_typed();
+    check_roll();
     check_values();
     check_set_time();
     check_map();

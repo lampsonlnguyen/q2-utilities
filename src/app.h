@@ -26,11 +26,13 @@ struct app {
     int focus, home_focus, wheel, wheel_units;
     int64_t wheel_at;
     bool quit;
+    bool still; /* Q2 Pod's Reduce Motion: nothing moves by itself */
     int touch_button, touch_y, touch_top;
     int list_top; /* To-Do List, World Clock: the first row shown */
     int confirm; /* what the pop-up asks, confirm_act on the act rather than Cancel */
     bool confirm_act;
     int64_t confirm_at; /* when it was asked */
+    int64_t rolled_until; /* Random Generator: when the last roll comes to rest */
     struct {
         ConverterState keys; /* its kind is not used */
         CurrencyRates rates;
@@ -85,6 +87,8 @@ struct app {
 };
 
 void app_wheel_config(struct app *app, const char *config);
+/* Random Generator: how long the picture stays as it is while a roll is on its way, 0 at rest. */
+int app_rolling(const struct app *app, int64_t now);
 void app_theme(const char *config, const char *card, const char *popup, int minute);
 /* The time as Q2 Pod writes it, in 12 or 24 hours. */
 void app_time(char *text, size_t size, int hour, int min);
