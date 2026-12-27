@@ -312,7 +312,11 @@ static void check_alarm(void)
     now_ms = 1000;
     alarm_deadline(61000);
     assert(!strcmp(text(deadline), "61000\n")); /* the next Timer page reads this too, and takes nothing else */
-    alarm_poll();
+    full = ".state"; /* the deadline was saved but the request to stay awake cannot be written */
+    assert(alarm_poll() == 250 && !there(state) && there(deadline));
+    now_ms += 250;
+    full = NULL;
+    assert(alarm_poll() == 30000);
     assert(!strcmp(text(state), "hold=1\n") && silent()); /* the player stays awake */
     now_ms = 60999;
     alarm_poll();
@@ -331,7 +335,9 @@ static void check_alarm(void)
     assert(silent() && !there(state));
     now_ms = 81499;
     alarm_deadline(81500);
-    alarm_poll();
+    full = ".state";
+    assert(alarm_poll() == 1 && !there(state)); /* a retry must not delay a nearer alarm */
+    full = NULL;
     assert(silent());
     now_ms = 81500;
     alarm_poll();

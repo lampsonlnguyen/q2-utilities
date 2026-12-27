@@ -483,8 +483,10 @@ static int alarm_poll(void)
         unlink(STATE);
         return LOOK_AGAIN;
     }
-    if(access(STATE,F_OK)) put(STATE,"hold=1\n");
-    return due-now<LOOK_AGAIN?(int)(due-now):LOOK_AGAIN;
+    /* Until the player knows to stay awake, retry soon, or sooner if the alarm is due. */
+    int wait=LOOK_AGAIN;
+    if(access(STATE,F_OK) && !put(STATE,"hold=1\n")) wait=250;
+    return due-now<wait?(int)(due-now):wait;
 }
 static void escaped(FILE *out,const char *s)
 {
