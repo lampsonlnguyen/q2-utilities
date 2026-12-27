@@ -55,6 +55,14 @@ static int64_t monotonic_ms(void)
     return (int64_t)ts.tv_sec * 1000 + ts.tv_nsec / 1000000;
 }
 
+/* Until just after the next second begins: a clock that waits a whole second each time leaves one out now and then. */
+static int next_second_ms(void)
+{
+    struct timespec at;
+    clock_gettime(CLOCK_REALTIME, &at);
+    return 1020 - (int)(at.tv_nsec / 1000000);
+}
+
 static int input_socket(void)
 {
     int fd = socket(AF_UNIX, SOCK_DGRAM | SOCK_CLOEXEC, 0);
@@ -423,6 +431,7 @@ int main(int argc, char **argv)
     int theme_minute = -1;
     error = "Q2 Pod input socket stopped responding";
     while (!stopping && !app.quit) {
+        int second = next_second_ms(); /* before the page takes the time: one that begins meanwhile is not left out */
         time_t date = time(NULL);
         struct tm today = local_day(date);
         if (theme_minute != today.tm_hour * 60 + today.tm_min) {
@@ -546,10 +555,10 @@ int main(int argc, char **argv)
             int64_t left = app.extra.pomo.due_ms - now;
             timeout = left <= 0 ? 1 : (int)((left - 1) % 1000 + 1);
         }
-        if (app.screen == METRONOME && app.extra.metro.running) {
-            /* Animate at 25 FPS; the pendulum phase uses monotonic time. */
-            timeout = 40;
-        }
+        if (app.screen == METRONOME && app.extra.metro.running)
+            timeout = 20; /* showing a page ends with one of the screen's 60 pictures a second: with this wait, with every other one */
+        if (app.screen == WC_DETAIL)
+            timeout = second;
         if ((selected == CURRENCY && app.currency.status == CURRENCY_FETCH_BUSY) || (selected == CALENDAR && app.calendar_status == CAL_SYNC_BUSY))
             timeout = 250;
         struct pollfd poll_input = {.fd = sock, .events = POLLIN};
