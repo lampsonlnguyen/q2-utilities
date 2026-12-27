@@ -228,6 +228,23 @@ static void timer_take_pause(struct app *app)
     app->focus=4;
 }
 
+/* How long a running timer was, for the ring of its next page: its alarm's file says only when it ends. */
+#define LENGTH_FILE "/tmp/q2-utilities.length"
+static void timer_keep_length(const CountdownState *t)
+{
+    char text[48];
+    snprintf(text, sizeof text, "%lld %lld\n", (long long)t->due_ms, (long long)t->preset_ms);
+    write_text(LENGTH_FILE, text);
+}
+static int64_t timer_length(int64_t due, int64_t left)
+{
+    char text[48];
+    long long same, whole;
+    read_text(LENGTH_FILE, text, sizeof text);
+    if (sscanf(text, "%lld %lld", &same, &whole) == 2 && same == due && whole >= left && whole <= 86399 * 1000 && whole % 1000 == 0) return whole;
+    return (left + 999) / 1000 * 1000; /* whole seconds, as the pickers have: the ring starts full */
+}
+
 /* The alarm of an earlier Timer page, which alarm_deadline() left for the menu service, goes on in this one. */
 static void timer_resume(struct app *app, int64_t now)
 {
@@ -239,7 +256,7 @@ static void timer_resume(struct app *app, int64_t now)
     if((*end && strcmp(end,"\n")) || due<=now || due-now>86399*1000) return;
     CountdownState *t=&app->extra.countdown;
     t->due_ms=due;
-    t->preset_ms=(due-now+999)/1000*1000; /* whole seconds, as the pickers have; the file does not say how long it was: the bar starts full */
+    t->preset_ms=timer_length(due,due-now);
     t->running=app->timer_started=true;
     app->focus=4;
 }
@@ -555,8 +572,10 @@ int main(int argc, char **argv)
                 }
                 if (!waking || *msg != 't') app_input(&app, msg, touched, &today);
                 if (selected == POMODORO || selected == STOPWATCH) session_save(&app, selected, session);
-                if(selected==COUNTDOWN && (was_running!=app.extra.countdown.running || old_due!=app.extra.countdown.due_ms))
+                if(selected==COUNTDOWN && (was_running!=app.extra.countdown.running || old_due!=app.extra.countdown.due_ms)) {
+                    if(app.extra.countdown.running) timer_keep_length(&app.extra.countdown);
                     alarm_deadline(app.extra.countdown.running?app.extra.countdown.due_ms:0);
+                }
                 if (was_alarm && !app.timer_alarm) { /* Dismiss or Done */
                     alarm_deadline(0); /* the menu service may not have looked yet */
                     if (alarm_rang(song)) { /* Q2 Pod's sleep timer, due now, pauses it */

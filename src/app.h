@@ -27,6 +27,7 @@ struct app {
     int64_t wheel_at;
     bool quit;
     int touch_button, touch_y, touch_top;
+    int finger_x, finger_y; /* where the finger was last */
     int list_top; /* To-Do List, World Clock: the first row shown */
     int confirm; /* what the pop-up asks, confirm_act on the act rather than Cancel */
     bool confirm_act;

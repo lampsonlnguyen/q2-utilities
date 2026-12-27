@@ -140,7 +140,7 @@ static void check_timer(void)
     tap(280, 240);
     assert(t->running && t->due_ms == 601000 && app.focus == 4);
     now = 1999;
-    assert(shows("00:10:00") && shows("Running") && hides("Hours"));
+    assert(shows("10:00") && shows("Running") && hides("Hours"));
     for (int i = 0; i < 6; ++i) does(UP);
     assert(app.focus == 3); /* the numbers are not to be turned now */
     tap(187, 60);
@@ -150,16 +150,16 @@ static void check_timer(void)
     assert(t->running);
     now = 301000;
     tap(280, 240);
-    assert(!t->running && t->remaining_ms == 300000 && shows("00:05:00") && shows("Paused"));
+    assert(!t->running && t->remaining_ms == 300000 && shows("05:00") && shows("Paused"));
     now = 900000;
-    assert(shows("00:05:00"));
+    assert(shows("05:00"));
     does(DOWN);
     does(CENTRE_PRESS);
     assert(t->running && t->due_ms == 1200000);
     now = 1199001;
-    assert(shows("00:00:01") && !app.timer_alarm);
+    assert(shows("00:01") && !app.timer_alarm);
     now = 1200000;
-    assert(shows("Time's Up") && shows("00:00:00") && app.timer_alarm && app.focus == 4);
+    assert(shows("Time's Up") && shows("00:00") && app.timer_alarm && app.focus == 4);
     now = 1300000;
     does(CENTRE_PRESS);
     assert(!app.timer_alarm && !app.timer_started && !app.focus && set_to(0, 10, 0) && shows("Hours"));
@@ -495,19 +495,39 @@ static void check_times(void)
 
 /* The list's rows on New Year's Eve, at a month's end and on a leap day, worked out by hand. Beside a mark the weekday
  * is shown only where there is room for it. */
+/* A pixel of the sign before a row's text, from the sign's middle. */
+static uint32_t sign(int code, int right, int down)
+{
+    struct layout layout;
+    make_layout(&app, &layout);
+    for (int i = 0; i < layout.count; ++i)
+        if (layout.items[i].code == code)
+            return colour_at(23 + right, layout.items[i].y + (app.screen == TODO ? layout.items[i].h / 2 : 4 + 16) + down);
+    assert(!"on the page");
+    return 0;
+}
+/* Whether a task has the tick; the others have an open circle. */
+static bool ticked(int code)
+{
+    draw();
+    const uint32_t inside = sign(code, -2, -3), back = app.focus == code ? LOOK.row : LOOK.page;
+    assert(inside == back || inside == (app.focus == code ? LOOK.row_ink : LOOK.lit));
+    assert(sign(code, -7, 0) != back);
+    return inside != back;
+}
 static void check_rows(void)
 {
     static const struct { const char *city; time_t at; int year, month, day; const char *time, *date, *zone, *mark; } known[] = {
-        { "Mumbai", 1798763400, 2026, 12, 31, "06:00", "1 Jan", "UTC+5:30" DOT "Day", "+1 Day" }, /* New Year's Eve in New York, 19:30 */
-        { "Karachi", 1798763400, 2026, 12, 31, "05:30", "1 Jan", "UTC+5" DOT "Night", "+1 Day" },
-        { "Denver", 1798763400, 2026, 12, 31, "17:30", "Thu 31 Dec", "UTC-7" DOT "Day", NULL },
-        { "Chicago", 1798763400, 2027, 1, 1, "18:30", "31 Dec", "UTC-6" DOT "Night", "-1 Day" }, /* the same moment, seen from Tokyo */
-        { "Tokyo", 1798763400, 2027, 1, 1, "09:30", "Fri 1 Jan", "UTC+9" DOT "Day", NULL },
-        { "Tokyo", 1801450800, 2027, 1, 31, "12:00", "Mon 1 Feb", "UTC+9" DOT "Day", "+1 Day" },
-        { "Tokyo", 1835483400, 2028, 2, 29, "09:30", "1 Mar", "UTC+9" DOT "Day", "+1 Day" },
-        { "Sydney", 1797946200, 2026, 12, 22, "00:30", "23 Dec", "UTC+11 DST" DOT "Night", "+1 Day" }, /* the longest kind of row */
-        { "Los Angeles", 1779859800, 2026, 5, 27, "22:30", "26 May", "UTC-7 DST" DOT "Night", "-1 Day" },
-        { "Los Angeles", 1835483400, 2028, 2, 29, "16:30", "Tue 29 Feb", "UTC-8" DOT "Day", NULL },
+        { "Mumbai", 1798763400, 2026, 12, 31, "06:00", "1 Jan", "UTC+5:30", "+1 Day" }, /* New Year's Eve in New York, 19:30 */
+        { "Karachi", 1798763400, 2026, 12, 31, "05:30", "1 Jan", "UTC+5", "+1 Day" },
+        { "Denver", 1798763400, 2026, 12, 31, "17:30", "Thu 31 Dec", "UTC-7", NULL },
+        { "Chicago", 1798763400, 2027, 1, 1, "18:30", "31 Dec", "UTC-6", "-1 Day" }, /* the same moment, seen from Tokyo */
+        { "Tokyo", 1798763400, 2027, 1, 1, "09:30", "Fri 1 Jan", "UTC+9", NULL },
+        { "Tokyo", 1801450800, 2027, 1, 31, "12:00", "Mon 1 Feb", "UTC+9", "+1 Day" },
+        { "Tokyo", 1835483400, 2028, 2, 29, "09:30", "1 Mar", "UTC+9", "+1 Day" },
+        { "Sydney", 1797946200, 2026, 12, 22, "00:30", "23 Dec", "UTC+11 DST", "+1 Day" }, /* the longest kind of row */
+        { "Los Angeles", 1779859800, 2026, 5, 27, "22:30", "26 May", "UTC-7 DST", "-1 Day" },
+        { "Los Angeles", 1835483400, 2028, 2, 29, "16:30", "Tue 29 Feb", "UTC-8", NULL },
     };
     for (unsigned i = 0; i < sizeof known / sizeof *known; ++i) {
         const struct tm home = { .tm_year = known[i].year - 1900, .tm_mon = known[i].month - 1, .tm_mday = known[i].day };
@@ -522,6 +542,10 @@ static void check_rows(void)
             if (strstr(text, "UTC")) row = text; /* the last one is cut to the room there is, as on the screen */
         assert(row && strstr(row, known[i].date) && strstr(row, known[i].zone));
         assert(known[i].mark ? strstr(row, known[i].mark) != NULL : !strstr(row, "1 Day"));
+        /* The sun from six to six, else the moon, which is open to the upper right. */
+        const int hour = atoi(known[i].time);
+        assert(sign(0, 0, 0) == (hour >= 6 && hour < 18 ? LOOK.row_ink : LOOK.row));
+        assert(sign(0, -5, 2) == (hour >= 6 && hour < 18 ? LOOK.row : LOOK.row_quiet));
     }
 }
 
@@ -627,16 +651,26 @@ static void check_refused(void)
             app.task_count = count;
             app.tasks[1].done = true;
             list_open(&app, TODO, 1);
-            assert(shows("Done\nTask 1") && hides("Not Saved") && hides("New Task") == !!k);
+            assert(ticked(1) && !ticked(2) && hides("Not Saved") && hides("New Task") == !!k);
+            if (!k) assert(sign(count, 0, 0) == LOOK.ink && sign(count, -4, 0) == LOOK.ink && sign(count, 0, 4) == LOOK.ink && sign(count, -4, 4) == LOOK.page); /* a plus */
             does(CENTRE_PRESS);
             if (act) { does(DOWN); does(CENTRE_PRESS); does(DOWN); }
             does(CENTRE_PRESS);
-            assert(app.screen == TODO && app.task_count == count && app.tasks[1].done && only("Not Saved", "Task 1"));
+            assert(app.screen == TODO && app.task_count == count && app.tasks[1].done && ticked(1) && only("Not Saved", "Task 1"));
+            int plain = 0; /* it is no part of what is done: in full ink */
+            for (int x = 230; x < 312; ++x)
+                for (int y = LOOK.bar_h; y < HEIGHT; ++y) plain += colour_at(x, y) == LOOK.row_ink;
+            assert(plain > 20);
             /* It is about the last change: not about a task that is only looked at. */
             does(DOWN); does(CENTRE_PRESS);
             assert(app.screen == TASK_ACTIONS && app.task_index == 2);
             does(RETURN_PRESS);
-            assert(app.screen == TODO && app.focus == 2 && hides("Not Saved") && shows("Done\nTask 1"));
+            assert(app.screen == TODO && app.focus == 2 && hides("Not Saved") && ticked(1));
+            const int row = LOOK.bar_h + (1 - app.list_top) * LOOK.row_h;
+            int full = 0, soft = 0; /* what is done steps back */
+            for (int x = LOOK.text_x; x < 200; ++x)
+                for (int y = row; y < row + LOOK.row_h; ++y) { full += colour_at(x, y) == LOOK.ink; soft += colour_at(x, y) == LOOK.second; }
+            assert(!full && soft > 20);
         }
     /* A new one: on the keypad and, when that is left, beside New Task. */
     open_tool(TODO);
@@ -1316,6 +1350,119 @@ static void check_shapes(void)
     }
 }
 
+/* Every control answers the finger that is on it, at once, alone, and until it leaves. */
+static void check_touched(const char *theme)
+{
+    app_theme(theme, "", NULL, 12);
+    static const int screens[] = { HOME, STOPWATCH, METRONOME, COUNTDOWN, CONVERTER, CURRENCY, POMODORO, RANDOMIZER, DATE_CALC, ENGINEERING,
+        EVENT_COUNTER, BINARY, CALCULATOR, CALENDAR, CAL_SETTINGS, TODO, TASK_ACTIONS, EDIT_TASK, WORLD_CLOCK, WC_DETAIL };
+    static uint32_t before[WIDTH * HEIGHT];
+    for (unsigned s = 0; s < sizeof screens / sizeof *screens; ++s) {
+        struct layout layout;
+        open_tool(screens[s]);
+        if (screens[s] == CALENDAR) app_open_calendar(&app, &today);
+        make_layout(&app, &layout);
+        for (int i = 0; i < layout.count; ++i) {
+            const struct button b = layout.items[i];
+            draw();
+            memcpy(before, pixels, sizeof before);
+            touch('d', b.x + b.w / 2, b.y + b.h / 2);
+            draw();
+            int in = 0, out = 0;
+            for (int x = 0; x < WIDTH; ++x)
+                for (int y = 0; y < HEIGHT; ++y)
+                    if (pixels[x * HEIGHT + HEIGHT - 1 - y] != before[x * HEIGHT + HEIGHT - 1 - y])
+                        ++*(x >= b.x && x < b.x + b.w && y >= b.y - 1 && y <= b.y + b.h ? &in : &out); /* a pill may be 1 px over its item */
+            assert(in && !out);
+            touch('m', 5000, b.y + b.h / 2);
+            draw();
+            assert(!memcmp(before, pixels, sizeof before));
+            touch('u', 5000, b.y + b.h / 2);
+        }
+    }
+    /* An event today is seen on today's grey too. */
+    open_tool(CALENDAR);
+    app_open_calendar(&app, &today);
+    app.focus = today.tm_mday == 1;
+    app.calendar_counts[today.tm_mday] = 1;
+    draw();
+    struct layout days;
+    make_layout(&app, &days);
+    assert(shade(days.items[today.tm_mday - 1].x + 24, days.items[today.tm_mday - 1].y + 21) == LOOK.ink);
+    /* A question over the page: its row closes it, and the button that asked is not left shaded under it. */
+    open_tool(TASK_ACTIONS);
+    strcpy(app.tasks[app.task_count++].text, "Task");
+    draw();
+    memcpy(before, pixels, sizeof before);
+    struct layout layout;
+    make_layout(&app, &layout);
+    ask(&app, CONFIRM_DELETE, now);
+    app.touch_button = 0;
+    app.finger_x = layout.items[0].x + 20;
+    app.finger_y = layout.items[0].y + 20;
+    draw();
+    assert(held == INT_MIN);
+    does(RETURN_PRESS);
+    draw();
+    assert(!app.confirm && app.touch_button < 0 && !memcmp(before, pixels, sizeof before));
+}
+
+static uint32_t key_tone(const char *name)
+{
+    struct layout layout;
+    make_layout(&app, &layout);
+    draw();
+    for (int i = 0; i < layout.count; ++i)
+        if (!strcmp(layout.items[i].label, name)) return shade(layout.items[i].x + 5, layout.items[i].y + layout.items[i].h / 2);
+    assert(!"a key");
+    return 0;
+}
+static double brightness(uint32_t colour) /* as the contrast rules for web pages have it */
+{
+    static const double share[] = { 0.0722, 0.7152, 0.2126 };
+    double sum = 0.05;
+    for (int i = 0; i < 3; ++i) {
+        double part = (colour >> 8 * i & 255) / 255.0;
+        sum += share[i] * (part <= 0.04045 ? part / 12.92 : pow((part + 0.055) / 1.055, 2.4));
+    }
+    return sum;
+}
+/* The main button's text is easy to read with every accent, on black and on a card theme's dark pages. */
+static void check_main_button(void)
+{
+    static const char *const pages[] = { "", "1e1226", "202020", "2e3440", "464646" };
+    for (unsigned p = 0; p < sizeof pages / sizeof *pages; ++p)
+        for (int accent = 0; accent < 11; ++accent) {
+            char config[64], card[64] = "";
+            sprintf(config, "[IPOD]\nTHEME=0\nMINIMAL_ACCENT=%d\n", accent);
+            if (*pages[p]) sprintf(card, "q2theme 1\ncolor bg #%s\nend\n", pages[p]);
+            app_theme(config, card, NULL, 12);
+            assert(LOOK.page == strtoul(*pages[p] ? pages[p] : "0", NULL, 16));
+            open_tool(CALCULATOR);
+            assert(key_tone("=") != LOOK.rest && brightness(LOOK.ink) >= 4.5 * brightness(key_tone("=")));
+        }
+    app_theme("", "", NULL, 12);
+}
+/* On a keypad what is typed is plain, what works on it stands apart, and = stands out. */
+static void check_key_tones(void)
+{
+    static const struct { int screen; const char *typed, *works; } pads[] = {
+        { CALCULATOR, "8 0 .", GLYPH_DIVIDE " " GLYPH_TIMES " + Del" }, { CONVERTER, "7 8 0 .", "Del AC Swap" }, { CURRENCY, "7 000 .", "Del AC Swap" },
+        { BINARY, "0 1 9 A C F", "OR XOR NOT << >> + AC Del Hex" } };
+    const uint32_t works = blend(LOOK.rest, LOOK.ink, 24);
+    for (unsigned p = 0; p < sizeof pads / sizeof *pads; ++p) {
+        char names[80];
+        open_tool(pads[p].screen);
+        if (app.screen == BINARY) app.extra.binary.base = 16;
+        strcpy(names, pads[p].typed);
+        for (char *key = strtok(names, " "); key; key = strtok(NULL, " ")) assert(key_tone(key) == LOOK.rest);
+        strcpy(names, pads[p].works);
+        for (char *key = strtok(names, " "); key; key = strtok(NULL, " ")) assert(key_tone(key) == works);
+        if (app.screen == CALCULATOR) assert(key_tone(calculator_label('C')) == works); /* no digit there */
+        if (app.screen == BINARY || app.screen == CALCULATOR) assert(key_tone("=") == blend(LOOK.rest, LOOK.lit, 110));
+    }
+}
+
 /* What the tools show beside their numbers: the lit card, arrows only while the wheel turns it, dots, hands and laps. */
 static void check_marks(void)
 {
@@ -1325,7 +1472,7 @@ static void check_marks(void)
     assert(shade(150, 266) == LOOK.lit && shade(20, 134) == LOOK.rest); /* Start, not the focus card */
     turn(-2);
     draw();
-    assert(shade(301, 134) == LOOK.lit && shade(150, 266) == LOOK.rest); /* the break's card, x 295 to 360 */
+    assert(shade(301, 134) == LOOK.lit && shade(150, 266) == blend(LOOK.rest, LOOK.lit, 110) && shade(50, 266) == LOOK.rest); /* the break's card, x 295 to 360; Start still leads */
     for (int edit = 0; edit < 2; ++edit) {
         for (int x = 322; x <= 334; x += 12) /* an arrow's feet, both sides of the card's middle, over and under it */
             assert(shade(x, 96) == (edit ? LOOK.lit : LOOK.page) && shade(x, 171) == (edit ? LOOK.lit : LOOK.page));
@@ -1338,7 +1485,11 @@ static void check_marks(void)
         app.extra.pomo.phase = rows[i].rest;
         app.extra.pomo.sessions = rows[i].done;
         draw();
-        for (int k = 0; k < 4; ++k) lit += shade(157 + k * 20, 178) == LOOK.lit;
+        for (int k = 0; k < 4; ++k) {
+            lit += shade(157 + k * 20, 178) == LOOK.lit;
+            assert(shade(154 + k * 20, 178) == (k < rows[i].dots ? LOOK.lit : tab_tone())); /* an open one is hollow */
+            assert(shade(157 + k * 20, 178) == (k < rows[i].dots ? LOOK.lit : LOOK.page));
+        }
         assert(lit == rows[i].dots && shade(237, 178) == LOOK.page);
     }
 
@@ -1425,13 +1576,18 @@ static void check_marks(void)
         draw();
     }
     tap(280, 240);
-    assert(shows("01:00:00"));
+    assert(shows("1:00\n00")); /* from an hour on, the seconds are under it */
+    now += 1;
+    assert(shows("1:00\n00"));
+    now += 999;
+    assert(shows("59:59") && hides("59"));
+    now -= 1000;
     for (int i = 0; i < 6; ++i) does(UP);
     draw();
-    assert(shade(30, 245) == LOOK.lit && shade(215, 245) == LOOK.rest);
-    now += 1800000; /* half the hour is left, and half of the bar */
+    assert(shade(30, 266) == LOOK.lit && shade(210, 266) == blend(LOOK.rest, LOOK.lit, 110));
+    now += 1800000; /* half the hour is left, and half of the ring */
     draw();
-    assert(shade(100, 193) == LOOK.lit && shade(250, 193) == LOOK.rest);
+    assert(shade(283, 134) == LOOK.lit && shade(91, 134) == LOOK.rest);
 
     open_tool(RINGTONE);
     clip_at(20, 10, 120); /* 345 dots are 120 seconds: the handles stand at 72 and 101 */
@@ -1802,6 +1958,12 @@ int main(void)
     check_currency();
     check_shapes();
     check_marks();
+    check_touched("[IPOD]\nTHEME=1\n");
+    check_touched("[IPOD]\nTHEME=2\nLIGHT=1\n");
+    check_touched("[IPOD]\nTHEME=3\n");
+    check_touched("");
+    check_key_tones();
+    check_main_button();
     check_places();
     check_words();
     check_caret();

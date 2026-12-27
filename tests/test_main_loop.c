@@ -553,12 +553,12 @@ static void check_silent_timer(void)
     }
     assert(page[0] != page[1]);
 }
-static int64_t rings_at;
+static int64_t rings_at, set_length;
 static void still_running(void)
 {
     const CountdownState *t = &shown->extra.countdown;
     assert(t->running && shown->timer_started && t->due_ms == rings_at && !alarms);
-    assert(t->preset_ms >= rings_at - now_ms && t->preset_ms <= 600000); /* what the bar shows it against */
+    assert(t->preset_ms == set_length); /* what the ring shows it against */
 }
 static const char *look_again(int at, int wait)
 {
@@ -603,14 +603,23 @@ static void check_pending_alarm(void)
     assert(run("timer", set_and_end) == 0 && turn == 2 && alarms == 1 && alarm_due == now_ms + 600000);
     assert(run("timer", set_and_leave) == 0 && turn == 2 && alarms == 1 && alarm_due == now_ms + 600000);
     rings_at = alarm_due;
-    char text[32];
+    set_length = 600000;
+    char text[80];
     snprintf(text, sizeof text, "%lld\n", (long long)rings_at);
     put("timer", text);
     assert(run("timer", cancel_alarm) == 0 && turn == 3 && alarms == 1); /* at once: never offers more than was set */
     now_ms += 99750;
     assert(run("timer", look_again) == 0 && turn == 5 && !alarms && unlinked == 2); /* its own socket, not the alarm */
     assert(run("timer", pause_and_resume) == 0 && turn == 3 && alarms == 2);
+    /* What is kept is for the alarm that was resumed: of this one, and with a damaged file, only what is left is known. */
+    set_length = (rings_at - now_ms + 999) / 1000 * 1000;
     assert(run("timer", cancel_alarm) == 0 && turn == 3 && alarms == 1);
+    static const char *const lengths[] = { "", "%lld\n", "%lld 1000\n", "%lld 600500\n", "%lld 86400000\n", "%lld -600000\n", "%lld long\n" };
+    for (unsigned i = 0; i < sizeof lengths / sizeof *lengths; ++i) {
+        snprintf(text, sizeof text, lengths[i], (long long)rings_at);
+        write_there("/tmp/q2-utilities.length", text);
+        assert(run("timer", look_again) == 0 && turn == 5);
+    }
     assert(run("timer", wait_for_alarm) == 0 && turn == 2 && !alarms);
     assert(run("timer", no_alarm) == 0 && !alarms); /* it is over */
     static const char *const damaged[] = { "", "soon\n", "0\n", "-5\n", "36000000oops\n", "9223372036854775807\n" };
@@ -1909,6 +1918,7 @@ static void check_set_time(void)
     rings_at = now_ms + 600000;
     snprintf(text, sizeof text, "%lld\n", (long long)rings_at);
     put("timer", text);
+    set_length = 600000;
     assert(run("timer", cancel_alarm) == 0 && turn == 3 && access(SET, F_OK)); /* the alarm goes on, and the time is used up */
     remove(ROOT "/timer");
     for (unsigned i = 0; i <= sizeof damaged / sizeof *damaged; ++i) {
