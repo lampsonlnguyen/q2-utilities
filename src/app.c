@@ -1479,6 +1479,12 @@ void typed_read(struct app *app, char *text)
     } else if (extra_read(&app->extra, tool_kind(app), text) && app->screen == BINARY)
         tool_focus(app, 1); /* another base has other keys */
 }
+enum { ROLL_MS=320, ROLL_STEP=64 };
+int app_rolling(const struct app *app,int64_t now)
+{
+    int64_t left=app->screen==RANDOMIZER?app->rolled_until-now:0;
+    return left>0?(int)((left-1)%ROLL_STEP)+1:0;
+}
 static void tool_action(struct app *app,const struct button *item,int64_t now,const struct tm *today)
 {
     if(is_card(item)) {
@@ -1497,6 +1503,7 @@ static void tool_action(struct app *app,const struct button *item,int64_t now,co
         return;
     }
     extra_action(&app->extra,tool_kind(app),item->code,now,today);
+    if(app->screen==RANDOMIZER) app->rolled_until=item->code || app->still?0:now+ROLL_MS;
     if(app->screen==BINARY && item->code==BIN_BASE) tool_focus(app,BIN_BASE); /* the keys before it changed */
 }
 static int tool_adjust(struct app *app,int card,int steps,int64_t now)
@@ -2905,6 +2912,19 @@ static void die(uint32_t *pixels,unsigned stride,int x,int face)
     for(int i=0;i<9;i++)
         if(spots[face-1]>>i&1) disc(pixels,stride,x+24+i%3*26,112+i/3*26,8,LOOK.page);
 }
+/* What a roll shows on its way: with the same number twice, nothing would seem to have happened. */
+static RandomState on_its_way(RandomState r,int steps)
+{
+    RandomState other=r;
+    other.seed=~r.seed; /* not what the next press will bring */
+    for(int i=0;i<steps;i++) random_action(&other,0);
+    r.result=other.result;
+    memcpy(r.face,other.face,sizeof r.face);
+    *(r.heads?&r.heads_count:&r.tails_count)-=1; /* it is not down yet */
+    r.heads=r.heads==(steps%2==0);
+    return r;
+}
+
 static void draw_random(const RandomState *r,uint32_t *pixels,unsigned stride)
 {
     char text[160];
@@ -3105,7 +3125,12 @@ static void draw_tool(const struct app *app,uint32_t *pixels,unsigned stride,con
     switch(app->screen) {
     case POMODORO: draw_pomodoro(&t->pomo,pixels,stride,now); break;
     case METRONOME: draw_metronome(app,pixels,stride,now); break;
-    case RANDOMIZER: draw_random(&t->random,pixels,stride); break;
+    case RANDOMIZER: {
+        RandomState shown=t->random;
+        if(app_rolling(app,now)) shown=on_its_way(shown,(int)((app->rolled_until-now-1)/ROLL_STEP)+1);
+        draw_random(&shown,pixels,stride);
+        break;
+    }
     case DATE_CALC: draw_date(&t->date,pixels,stride,today); break;
     case ENGINEERING: draw_engineering(&t->engineering,pixels,stride); break;
     case EVENT_COUNTER: draw_counter(&t->counter,pixels,stride); break;

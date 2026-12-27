@@ -611,6 +611,8 @@ int main(int argc, char **argv)
             continue;
         }
         int timeout = app.screen == STOPWATCH && app.running ? 50 : 1000;
+        if (app_rolling(&app, now))
+            timeout = app_rolling(&app, now);
         if (app.screen == COUNTDOWN && app.extra.countdown.running) {
             /* The display shows whole seconds: redraw at the next boundary. */
             int64_t left = app.extra.countdown.due_ms - now;

@@ -139,6 +139,7 @@ int engineering_fields(const EngineeringState *s);
 bool extra_save(ExtraTools *tools);
 void extra_action(ExtraTools *tools, ToolKind kind, int code, int64_t now,
                   const struct tm *today);
+void random_action(RandomState *s, int code); /* 0 rolls */
 int extra_button_count(ToolKind kind);
 const char *extra_button_label(const ExtraTools *tools, ToolKind kind, int button);
 #endif

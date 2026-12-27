@@ -1647,6 +1647,12 @@ static void check_marks(void)
     app_open_tool(&app, RANDOMIZER);
     tap_at(290, 50);
     tap_at(187, 265);
+    /* The coin turns over five times before it lies, and is counted then. */
+    const bool heads = app.extra.random.heads;
+    for (int turns = 5; turns; --turns, now += 64)
+        assert(app_rolling(&app, now) == 64 && app_rolling(&app, now + 63) == 1 &&
+               shows((turns % 2 ? !heads : heads) ? "Heads" : "Tails") && shows("Heads 0" DOT "Tails 0"));
+    assert(!app_rolling(&app, now));
     assert(shows(app.extra.random.heads_count ? "Heads 1" DOT "Tails 0" : "Heads 0" DOT "Tails 1") && shows(app.extra.random.heads_count ? "Heads" : "Tails"));
     assert(shade(38, 51) == LOOK.rest && shade(144, 51) == LOOK.rest && shade(250, 51) != LOOK.rest); /* only the open tab has the lighter pill */
     tap_at(187, 50);
@@ -1654,6 +1660,24 @@ static void check_marks(void)
     int rolls = 0;
     do tap_at(144, 265); while (app.extra.random.face[0] == face && ++rolls < 100);
     assert(rolls < 100 && app.extra.random.dice == dice); /* Roll rolls, and as many dice as before */
+    /* Numbers go by, none of them the one that the next press brings; another button, or Reduce Motion, ends it. */
+    tap_at(60, 50);
+    app.extra.random.hi = 9999;
+    app.extra.random.seed = 1; /* else an equal number goes by, once in some hundred runs */
+    tap_at(187, 265);
+    char number[8], next[8];
+    RandomState after = app.extra.random;
+    random_action(&after, 0);
+    sprintf(number, "%d", app.extra.random.result);
+    sprintf(next, "%d", after.result);
+    for (int turns = 5; turns; --turns, now += 64) assert(hides(number) && hides(next));
+    assert(shows(number));
+    tap_at(187, 265);
+    tap_at(187, 50);
+    assert(!app_rolling(&app, now));
+    app.still = true;
+    tap_at(144, 265);
+    assert(!app_rolling(&app, now));
 
     app_open_tool(&app, ENGINEERING);
     for (int mode = ENG_OHM; mode <= ENG_DIVIDER; ++mode) { /* the battery's wires are whole, up to the gap between its plates */
