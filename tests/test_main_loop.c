@@ -163,7 +163,7 @@ static int no_dumps(int option, unsigned long a, unsigned long b, unsigned long 
     return 0;
 }
 static struct tm marked; /* what the page takes for today */
-static void draw(struct app *app, uint32_t *pixels, unsigned stride, int64_t at, time_t utc, const struct tm *day)
+static void watch(struct app *app, uint32_t *pixels, unsigned stride, int64_t at, time_t utc, const struct tm *day)
 {
     shown = app;
     marked = *day;
@@ -172,7 +172,31 @@ static void draw(struct app *app, uint32_t *pixels, unsigned stride, int64_t at,
     /* Never into the page that is on the screen, while there are two. */
     if (memory_info.smem_len >= 2 * WIDTH * line * 4 && !no_pan && app->clip_status != 2)
         assert(pixels == screen + (mode.yoffset ? 0 : WIDTH) * line);
+}
+static void draw(struct app *app, uint32_t *pixels, unsigned stride, int64_t at, time_t utc, const struct tm *day)
+{
+    watch(app, pixels, stride, at, utc, day);
     app_draw(app, pixels, stride, at, utc, day);
+}
+/* Whether a page has all that one drawn in full has. */
+static bool complete(struct app *app, const uint32_t *pixels, int64_t at, time_t utc, const struct tm *day)
+{
+    static uint32_t full[WIDTH * (HEIGHT + 8)];
+    app_draw(app, full, line, at, utc, day);
+    for (int x = 0; x < WIDTH; ++x)
+        if (memcmp(full + (unsigned)x * line, pixels + (unsigned)x * line, HEIGHT * sizeof *full)) return false;
+    return true;
+}
+static bool part; /* of the last page only the rows that move were drawn */
+static void draw_running(struct app *app, uint32_t *pixels, unsigned stride, int64_t at, time_t utc, const struct tm *day, int *whole)
+{
+    watch(app, pixels, stride, at, utc, day);
+    uint32_t corner = *pixels; /* in the last row; what is drawn is never 0 */
+    *pixels = 0;
+    app_draw_running(app, pixels, stride, at, utc, day, whole);
+    part = !*pixels;
+    if (part) *pixels = corner;
+    assert(complete(app, pixels, at, utc, day));
 }
 
 /* Whether the page on the screen says that there never was a sync. */
@@ -314,6 +338,7 @@ static int language(const char *data, const char *files)
 #define recv input_recv
 #define prctl no_dumps
 #define app_draw draw
+#define app_draw_running draw_running
 #define METRO_AUDIO
 #define _exit(code) return ended = 1, (code)
 #define main app_main
@@ -324,6 +349,8 @@ static int language(const char *data, const char *files)
 #undef unlink
 #undef time
 #undef fopen
+#undef app_draw
+#undef app_draw_running
 
 static int open_files(void)
 {
@@ -1534,6 +1561,82 @@ static void check_settings(void)
     assert(!remove(ROOT "/config.ini"));
     assert(run("calendar", speak_english) == 0 && turn == 2);
 }
+/* While time runs, only what moves is drawn, once both pages are whole: after input, a new minute's look, and with one page. */
+static int face;
+static const char *let_it_run(int at, int wait)
+{
+    static const struct { const char *message; int ms; bool part; } pages[] = {
+        { "k u 218", 0, false }, { NULL, 0, false }, { NULL, 0, false }, { NULL, 3599900, true },  /* Start; then for an hour */
+        { "t d 60 280", 0, true }, { "t u 60 280", 0, false }, { NULL, 0, false }, { NULL, 0, false }, /* Lap */
+        { NULL, 0, true }, { NULL, 0, false }, { NULL, 0, false }, { NULL, 0, true }, { NULL, 0, true }, /* 8: light, 11: one page */
+        { "w 28", 0, true }, { NULL, 0, false }, { NULL, 0, false }, { "k u 218", 0, true }, { NULL, 0, false }, { NULL, 0, false } };
+    bool metronome = shown->screen == METRONOME, runs = metronome ? shown->extra.metro.running : shown->running;
+    if (at == (int)(sizeof pages / sizeof *pages)) return "k u 170";
+    if (metronome && at > 16) return pages[at].message; /* the wheel has chosen another button for Centre */
+    assert(part == pages[at].part && runs == (at > 0 && at < 17));
+    assert(!runs || wait == (metronome ? 40 : 50));
+    if (!at) shown->stopwatch_mode = face;
+    if (at == 8) { put("config.ini", "[IPOD]\nTHEME=2\nLIGHT=1\n"); wall += 60; }
+    if (at == 11) no_pan = 1;
+    now_ms += pages[at].ms;
+    return pages[at].message;
+}
+static void check_running(void)
+{
+    for (face = 0; face < 4; ++face) {
+        healthy();
+        assert(run(face < 3 ? "stopwatch" : "metronome", let_it_run) == 0 && turn == 20);
+        assert(!remove(ROOT "/config.ini"));
+        remove(STOPWATCH_KEPT);
+    }
+    healthy();
+    remove(SOUND);
+    remove(IN_USE);
+    /* No language and no look has anything that moves in the other rows. */
+    static uint32_t page[WIDTH * (HEIGHT + 8)];
+    static struct app app;
+    struct tm day = { .tm_year = 126, .tm_mon = 11, .tm_mday = 21 };
+    int languages = 0;
+    DIR *files = opendir("lang");
+    for (struct dirent *file; (file = readdir(files));) {
+        const char *end = strchr(file->d_name, '.');
+        if (!end || strcmp(end, ".q2l")) continue;
+        char text[320], name[320]; /* a file's name has at most 255 letters */
+        int size = (int)(end - file->d_name);
+        snprintf(text, sizeof text, "[Q2POD]\nLANG=%.*s\n", size, file->d_name);
+        put("config.ini", text);
+        snprintf(name, sizeof name, "q2-lang-%.*s.tsv", size, file->d_name);
+        put(name, "");
+        q2l_init("/mnt/data", "lang");
+        languages += q2l_on();
+        for (int look = languages % 2; look < 8; look += 2)
+            for (int view = 0; view < 5; ++view) { /* the three faces, laps, the metronome */
+                snprintf(text, sizeof text, "[IPOD]\nTHEME=%d\nLIGHT=%d\n", look / 2, languages / 2 % 2);
+                app_theme(text, "", NULL, 12);
+                app_init(&app, ROOT "/none.tsv");
+                app_open_tool(&app, view < 4 ? STOPWATCH : METRONOME);
+                app.stopwatch_mode = view % 3;
+                app.lap_count = view == 2 || view == 3 ? 3 : 0;
+                app.laps[0] = 5000, app.laps[1] = 61000, app.laps[2] = 3700000;
+                app.running = app.extra.metro.running = true;
+                app.extra.metro.muted = true;
+                app.extra.metro.bpm = 30 + (languages * 8 + look) * 45 % 271;
+                int whole = 2;
+                for (int64_t at = 3599000; at < 3599000 + 7 * 30500; at += 30500) { /* the second hand up and down too */
+                    app_draw_running(&app, page, line, at, wall, &day, &whole);
+                    assert(complete(&app, page, at, wall, &day));
+                }
+                assert(!whole);
+            }
+        snprintf(text, sizeof text, ROOT "/%.280s", name);
+        remove(text);
+    }
+    closedir(files);
+    assert(languages > 25);
+    assert(!remove(ROOT "/config.ini"));
+    q2l_init("/mnt/data", "lang");
+    assert(!q2l_on());
+}
 static void close_and_open(const char *song, int seconds, int start, int size)
 {
     setenv("Q2_CONTEXT", "/mnt/mmc/Music/A song.mp3", 1);
@@ -1840,6 +1943,7 @@ int main(void)
     check_calendar();
     check_currency();
     check_settings();
+    check_running();
     check_typed();
     check_values();
     check_set_time();

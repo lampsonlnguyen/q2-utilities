@@ -366,7 +366,7 @@ int main(int argc, char **argv)
     int view_year=-1,view_month=-1,view_day=-1,view_page=-1,view_status=-99;
     int64_t next_sync=0;
     app.calendar_auto=true;
-    int theme_minute = -1;
+    int theme_minute = -1, whole = 2;
     error = "Q2 Pod input socket stopped responding";
     while (!stopping && !app.quit) {
         time_t date = time(NULL);
@@ -377,6 +377,7 @@ int main(int argc, char **argv)
         if (theme_minute != today.tm_hour * 60 + today.tm_min) {
             theme_minute = today.tm_hour * 60 + today.tm_min;
             load_config(&app, theme_minute);
+            whole = 2;
         }
         int64_t now = monotonic_ms();
         if(app.screen==CALENDAR || app.screen==CAL_SETTINGS || app.screen==CAL_AGENDA) {
@@ -449,7 +450,7 @@ int main(int argc, char **argv)
         }
         if (can_pan) {
             unsigned back = visible ? 0 : WIDTH;
-            app_draw(&app, memory + back * stride, stride, now, date, &today);
+            app_draw_running(&app, memory + back * stride, stride, now, date, &today, &whole);
             var.yoffset = back;
             if (ioctl(fb, FBIOPAN_DISPLAY, &var) == 0)
                 visible = back;
@@ -457,7 +458,7 @@ int main(int argc, char **argv)
                 can_pan = false;
         }
         if (!can_pan)
-            app_draw(&app, memory + visible * stride, stride, now, date, &today);
+            app_draw_running(&app, memory + visible * stride, stride, now, date, &today, &whole);
         if (selected == POMODORO) session_save(&app, selected, session); /* drawing moves it on to the next part */
         int timeout = app.screen == STOPWATCH && app.running ? 50 : 1000;
         if (app.screen == COUNTDOWN && app.extra.countdown.running) {
@@ -496,6 +497,7 @@ int main(int argc, char **argv)
 #endif
             if (n > 0) {
                 touched = now;
+                whole = 2;
                 bool was_running=app.extra.countdown.running, was_alarm=app.timer_alarm;
                 int64_t old_due=app.extra.countdown.due_ms;
                 msg[n] = '\0';
