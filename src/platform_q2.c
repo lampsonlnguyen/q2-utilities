@@ -275,7 +275,7 @@ int main(int argc, char **argv)
     /* Nothing started from here, as FFmpeg and Weather, ever gets more rights than this program has, not even by starting
      * one that is marked to run as root. */
     prctl(PR_SET_NO_NEW_PRIVS, 1, 0, 0, 0);
-    if (argc > 1 && !strcmp(argv[1], "--menu"))
+    if (argc > 1 && !strcmp(argv[1], "--menu")) /* the run of 2.3.3 and before, which a cut update may have left */
         return menu_serve();
     const char *uri = getenv("Q2_URI");
     enum screen selected = HOME;

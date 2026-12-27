@@ -127,7 +127,7 @@ make
 Use the full path to the stock ZIP if it is outside the checkout. If you already
 have a Q2 sysroot, run `make SYSROOT=/actual/sysroot/location`.
 
-1. Install the latest release through the Q2 Pod App Store, or extract the release ZIP (or locally built `dist/.utilities.zip`) at the root of the SD card. Keep the complete `.utilities/` directory, including the Utilities and Weather executables, manifest, run script and assets. The leading dot may hide the folder in your file browser.
+1. Install the latest release through the Q2 Pod App Store, or extract the release ZIP (or locally built `dist/.utilities.zip`) at the root of the SD card. Keep the complete `.utilities/` directory, including the Utilities, menu service and Weather executables, manifest, run script and assets. The leading dot may hide the folder in your file browser.
 2. Eject the card and open **Library → Utilities**, above Games, in a Q2 Pod build containing [Library card-app placement](https://github.com/DiamondBond/q2-pod/commit/41b18ffa1979acaeeb98f49b7dd921d7d321b1ce).
 
 The manifest uses `name=Utilities`, `row=library`, `audio=2`, `stop=1`, and `needs=vault`. Use a compatible Q2 Pod firmware with native card pages and screen rows, and the Vault dependency.
@@ -136,7 +136,7 @@ When upgrading from 2.1.8 or earlier, install the new card and launch it once be
 
 For upgrades, overwrite the shipped files without deleting saved data in `.utilities/`. Reboot after installing so the RAM-copied service and Weather worker are replaced.
 
-The store derives the app ID `utilities` from this repository name. The ZIP must contain `.utilities/q2app` and `.utilities/q2-utilities`; the native menu service listens on `/tmp/q2-utilities.browse.sock`; full-screen tools use the input socket.
+The store derives the app ID `utilities` from this repository name. The ZIP must contain `.utilities/q2app` and `.utilities/q2-utilities`; the native menu service, `.utilities/q2-utilities-menu`, runs from RAM and listens on `/tmp/q2-utilities.browse.sock`; full-screen tools use the input socket.
 
 `make check` runs the host checks with a C compiler. It exercises the on-screen touch targets, wheel and Centre navigation, lap and pause timing, a leap-day calendar, to-do persistence, calculator error recovery, and World Clock navigation plus its DST transitions (US/EU spring-forward and fall-back, Sydney/Auckland reversed seasons, leap-day rollover, half-hour Mumbai) and the world map picker (longitude order, nearest-city taps including across the date line, Centre adding the city to the list, its detail view, Return back to the list).
 
