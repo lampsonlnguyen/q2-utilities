@@ -2,17 +2,26 @@
  * World Clock checks. Expected offsets were cross-checked against
  * Python's zoneinfo (IANA tzdata) for 2026 before writing them here.
  */
+#define _GNU_SOURCE /* tm_zone */
 #include "worldclock.h"
 
 #include <assert.h>
 #include <stdio.h>
+#include <stdlib.h>
 #include <string.h>
+#include <time.h>
+
+struct wc_transition { int64_t utc; int offset; bool dst; const char *abbr; };
+struct wc_span { int first, count; };
+#include "worldclock_data.inc"
 
 static int64_t utc(int year, int month, int day, int hour, int min)
 {
     return wc_days_from_civil(year, (unsigned)month, (unsigned)day) * 86400 +
            (int64_t)hour * 3600 + (int64_t)min * 60;
 }
+
+#define ZONES ((int)(sizeof wc_spans / sizeof *wc_spans)) /* at the end of the catalogue, from tzdata */
 
 static const struct wc_city *find(const char *code)
 {
@@ -52,9 +61,55 @@ static void check_rules(void)
     assert(pairs >= 14);
 }
 
+/* Each zone of the catalogue shows the time and the name that this computer has for it, from the tzdata both are made from:
+ * once a week, and before and after every clock change. */
+static void check_zone(const struct wc_city *city, time_t at)
+{
+    struct tm here;
+    assert(localtime_r(&at, &here));
+    bool same = wc_offset_minutes(city, at) * 60 == here.tm_gmtoff && !strcmp(wc_abbreviation(city, at), here.tm_zone);
+    if (!same) fprintf(stderr, "%s is wrong at %lld\n", city->zone, (long long)at);
+    assert(same);
+}
+static void check_zones(void)
+{
+    for (int i = 0; i < ZONES; ++i) {
+        const struct wc_city *city = &WC_CITIES[WC_CITY_COUNT - ZONES + i];
+        assert(!setenv("TZ", city->zone, 1));
+        tzset();
+        for (int64_t at = utc(2020, 1, 1, 0, 0); at < utc(2051, 1, 1, 0, 0); at += 7 * 86400) check_zone(city, at);
+        for (int n = 1; n < wc_spans[i].count; ++n)
+            for (int before = 0; before < 2; ++before) check_zone(city, wc_transitions[wc_spans[i].first + n].utc - before);
+    }
+    unsetenv("TZ");
+}
+/* Zones with the same clock changes share one list, and the table has nothing else: a list for each zone took 143 KB more. */
+static void check_shared(void)
+{
+    size_t used = 0;
+    for (int i = 0; i < ZONES; ++i) {
+        const struct wc_span a = wc_spans[i];
+        bool known = false;
+        for (int k = 0; k < i; ++k) {
+            const struct wc_span b = wc_spans[k];
+            bool same = a.count == b.count;
+            for (int n = 0; same && n < a.count; ++n) {
+                const struct wc_transition *x = &wc_transitions[a.first + n], *y = &wc_transitions[b.first + n];
+                same = x->utc == y->utc && x->offset == y->offset && x->dst == y->dst && !strcmp(x->abbr, y->abbr);
+            }
+            assert(!same || a.first == b.first);
+            known |= same;
+        }
+        if (!known) used += (size_t)a.count;
+    }
+    assert(used == sizeof wc_transitions / sizeof *wc_transitions);
+}
+
 int main(void)
 {
     check_rules();
+    check_zones();
+    check_shared();
     /* The catalogue includes the original 16 cities plus fixed-offset and
      * generated IANA entries; its size is intentionally extensible. */
     assert(WC_CITY_COUNT >= 16);
