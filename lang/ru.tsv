@@ -109,7 +109,9 @@ Time's Up	Time's Up	Время вышло
 Digital	Digital	Цифровые
 Analog	Analog	Стрелочные
 Hybrid	Hybrid	Гибридные
-That did not work	That did not work	Не получилось
+Couldn't clear the ringtone	Couldn't clear the ringtone	Не удалось убрать мелодию
+Couldn't save the ringtone	Couldn't save the ringtone	Не удалось сохранить мелодию
+Couldn't play the preview	Couldn't play the preview	Не удалось воспроизвести мелодию
 Playing the preview	Playing the preview	Прослушивание
 Preparing audio	Preparing audio	Подготовка звука
 No waveform	No waveform	Нет волны
@@ -119,6 +121,7 @@ Working	Working	Выполняется
 Synced	Synced	Синхронизировано
 Authorize on Your Phone	Authorize on Your Phone	Разрешите на телефоне
 Beats	Beats	Доли
+Beat %d of %d	Beat %d of %d	Доля %d из %d
 Tap	Tap	Такт
 Mute	Mute	Без звука
 Unmute	Unmute	Включить звук
@@ -132,7 +135,7 @@ My Location	My Location	Моё место
 Add a City	Add a City	Добавить город
 Update Now	Update Now	Обновить
 Humidity	Humidity	Влажность
-Could not search	Could not search	Не удалось выполнить поиск
+Couldn't search	Couldn't search	Не удалось выполнить поиск
 No place has that name	No place has that name	Нет места с таким названием
 Check the spelling	Check the spelling	Проверьте написание
 Search for a place by name	Search for a place by name	Поиск места по названию
@@ -197,7 +200,7 @@ Divider	Divider	Делитель
 Cleared	Cleared	Мелодия убрана
 Connect Google Calendar	Connect Google Calendar	Подключить Google Календарь
 Ringtone Editor	Ringtone Editor	Изменить мелодию
-Not readable, or shorter than 5 seconds	Not readable, or shorter than 5 seconds	Короче 5 секунд или не читается
+This song can't be read or is under 5 seconds	This song can't be read or is under 5 seconds	Песня не читается или короче 5 секунд
 Time elapsed	Time elapsed	Время вышло
 Updating…	Updating…	Обновление…
 Working…	Working…	Выполняется…
@@ -229,12 +232,12 @@ Turn on Wi-Fi to search	Turn on Wi-Fi to search	Wi-Fi выключен
 Refresh forecasts	Refresh forecasts	Прогнозы
 Try again	Try again	Повторить
 Cities not loaded	Cities not loaded	Не загружено
-Weather shows what it last got	Weather shows what it last got	Последнее обновление не удалось
+Showing the last forecast	Showing the last forecast	Показан последний прогноз
 Search again: the results changed	Search again: the results changed	Не удалось выполнить поиск
-Can't save that place	Can't save that place	Не сохранено
-Can't remove the Saved City	Can't remove the Saved City	Не удалось удалить сохранённый город
-Can't change the Home City	Can't change the Home City	Не удалось изменить ваш город
-Could not save temperature units	Could not save temperature units	Не сохранено
+Couldn't save that place	Couldn't save that place	Не сохранено
+Couldn't remove the Saved City	Couldn't remove the Saved City	Не удалось удалить сохранённый город
+Couldn't change the Home City	Couldn't change the Home City	Не удалось изменить ваш город
+Couldn't save temperature units	Couldn't save temperature units	Не сохранено
 Saved City removed	Saved City removed	Нет сохранённого города
 Finding your location	Finding your location	Поиск…
 %.60s is your %s	%.60s is your %s	%.60s: %s

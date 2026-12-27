@@ -109,7 +109,9 @@ Time's Up	Time's Up	Laikas baigėsi
 Digital	Digital	Skaitmeninis
 Analog	Analog	Rodyklinis
 Hybrid	Hybrid	Mišrus
-That did not work	That did not work	Nepavyko
+Couldn't clear the ringtone	Couldn't clear the ringtone	Nepavyko pašalinti melodijos
+Couldn't save the ringtone	Couldn't save the ringtone	Nepavyko išsaugoti melodijos
+Couldn't play the preview	Couldn't play the preview	Nepavyko paleisti melodijos
 Playing the preview	Playing the preview	Grojama peržiūra
 Preparing audio	Preparing audio	Ruošiamas garsas
 No waveform	No waveform	Nėra bangos
@@ -118,7 +120,8 @@ Not Connected	Not Connected	Neprisijungta
 Working	Working	Vykdoma
 Synced	Synced	Sinchronizuota
 Authorize on Your Phone	Authorize on Your Phone	Leiskite telefone
-Beats	Beats	Taktai
+Beats	Beats	Dūžiai
+Beat %d of %d	Beat %d of %d	Dūžis %d iš %d
 Tap	Tap	Bakst.
 Mute	Mute	Nutildyti
 Unmute	Unmute	Įjungti garsą
@@ -132,7 +135,7 @@ My Location	My Location	Mano vieta
 Add a City	Add a City	Pridėti miestą
 Update Now	Update Now	Atnaujinti
 Humidity	Humidity	Drėgmė
-Could not search	Could not search	Paieška nepavyko
+Couldn't search	Couldn't search	Paieška nepavyko
 No place has that name	No place has that name	Tokios vietos nėra
 Check the spelling	Check the spelling	Patikrinkite rašybą
 Search for a place by name	Search for a place by name	Ieškoti vietos pagal pavadinimą
@@ -197,7 +200,7 @@ Divider	Divider	Daliklis
 Cleared	Cleared	Melodija pašalinta
 Connect Google Calendar	Connect Google Calendar	Prijungti Google Calendar
 Ringtone Editor	Ringtone Editor	Keisti melodiją
-Not readable, or shorter than 5 seconds	Not readable, or shorter than 5 seconds	Trumpiau nei 5 s arba neskaitoma
+This song can't be read or is under 5 seconds	This song can't be read or is under 5 seconds	Daina neskaitoma arba trumpesnė nei 5 s
 Time elapsed	Time elapsed	Laikas baigėsi
 Updating…	Updating…	Atnaujinama…
 Working…	Working…	Vykdoma…
@@ -229,12 +232,12 @@ Turn on Wi-Fi to search	Turn on Wi-Fi to search	Wi-Fi išjungtas
 Refresh forecasts	Refresh forecasts	Prognozės
 Try again	Try again	Bandyti dar kartą
 Cities not loaded	Cities not loaded	Neįkelta
-Weather shows what it last got	Weather shows what it last got	Paskutinis atnaujinimas nepavyko
+Showing the last forecast	Showing the last forecast	Rodoma paskutinė prognozė
 Search again: the results changed	Search again: the results changed	Paieška nepavyko
-Can't save that place	Can't save that place	Neišsaugota
-Can't remove the Saved City	Can't remove the Saved City	Nepavyko pašalinti išsaugoto miesto
-Can't change the Home City	Can't change the Home City	Nepavyko pakeisti jūsų miesto
-Could not save temperature units	Could not save temperature units	Neišsaugota
+Couldn't save that place	Couldn't save that place	Neišsaugota
+Couldn't remove the Saved City	Couldn't remove the Saved City	Nepavyko pašalinti išsaugoto miesto
+Couldn't change the Home City	Couldn't change the Home City	Nepavyko pakeisti jūsų miesto
+Couldn't save temperature units	Couldn't save temperature units	Neišsaugota
 Saved City removed	Saved City removed	Nėra išsaugoto miesto
 Finding your location	Finding your location	Ieškoma…
 %.60s is your %s	%.60s is your %s	%.60s: %s

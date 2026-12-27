@@ -109,7 +109,9 @@ Time's Up	Time's Up	Tiempo terminado
 Digital	Digital	Digital
 Analog	Analog	Analógico
 Hybrid	Hybrid	Híbrido
-That did not work	That did not work	No ha funcionado
+Couldn't clear the ringtone	Couldn't clear the ringtone	No se pudo quitar el tono
+Couldn't save the ringtone	Couldn't save the ringtone	No se pudo guardar el tono
+Couldn't play the preview	Couldn't play the preview	No se pudo reproducir el tono
 Playing the preview	Playing the preview	Reproduciendo el tono
 Preparing audio	Preparing audio	Preparando el audio
 No waveform	No waveform	Sin forma de onda
@@ -119,6 +121,7 @@ Working	Working	En curso
 Synced	Synced	Sincronizado
 Authorize on Your Phone	Authorize on Your Phone	Autoriza en tu móvil
 Beats	Beats	Tiempos
+Beat %d of %d	Beat %d of %d	Tiempo %d de %d
 Tap	Tap	Marcar
 Mute	Mute	Silenciar
 Unmute	Unmute	Activar sonido
@@ -132,7 +135,7 @@ My Location	My Location	Mi ubicación
 Add a City	Add a City	Añadir ciudad
 Update Now	Update Now	Actualizar ahora
 Humidity	Humidity	Humedad
-Could not search	Could not search	No se pudo buscar
+Couldn't search	Couldn't search	No se pudo buscar
 No place has that name	No place has that name	Ningún lugar se llama así
 Check the spelling	Check the spelling	Revisa la ortografía
 Search for a place by name	Search for a place by name	Busca un lugar por su nombre
@@ -197,7 +200,7 @@ Divider	Divider	Divisor
 Cleared	Cleared	Tono quitado
 Connect Google Calendar	Connect Google Calendar	Conectar Google Calendar
 Ringtone Editor	Ringtone Editor	Editar tono
-Not readable, or shorter than 5 seconds	Not readable, or shorter than 5 seconds	Menos de 5 segundos, o ilegible
+This song can't be read or is under 5 seconds	This song can't be read or is under 5 seconds	No se puede leer o dura menos de 5 segundos
 Time elapsed	Time elapsed	Tiempo agotado
 Updating…	Updating…	Actualizando…
 Working…	Working…	En curso…
@@ -229,12 +232,12 @@ Turn on Wi-Fi to search	Turn on Wi-Fi to search	El Wi-Fi está apagado
 Refresh forecasts	Refresh forecasts	Pronósticos
 Try again	Try again	Reintentar
 Cities not loaded	Cities not loaded	No cargado
-Weather shows what it last got	Weather shows what it last got	Falló la última actualización
+Showing the last forecast	Showing the last forecast	Se muestra el último pronóstico
 Search again: the results changed	Search again: the results changed	No se pudo buscar
-Can't save that place	Can't save that place	No guardado
-Can't remove the Saved City	Can't remove the Saved City	No se pudo quitar la ciudad guardada
-Can't change the Home City	Can't change the Home City	No se pudo cambiar tu ciudad
-Could not save temperature units	Could not save temperature units	No guardado
+Couldn't save that place	Couldn't save that place	No guardado
+Couldn't remove the Saved City	Couldn't remove the Saved City	No se pudo quitar la ciudad guardada
+Couldn't change the Home City	Couldn't change the Home City	No se pudo cambiar tu ciudad
+Couldn't save temperature units	Couldn't save temperature units	No guardado
 Saved City removed	Saved City removed	Sin ciudad guardada
 Finding your location	Finding your location	Buscando…
 %.60s is your %s	%.60s is your %s	%.60s: %s

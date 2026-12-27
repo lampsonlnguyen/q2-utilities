@@ -508,7 +508,7 @@ static void check_menu(void)
         "action\tpreview\tPreview Ringtone\t\t\t\nlist\tclear\tClear Ringtone\t\t\t\n"));
     assert(is(page("clear", "", ""), OK "info\t\tTimer Ringtone\tSaved\t\t\naction\tclearnow\tClear Ringtone\t\t\t\n") && there(in_app("alarm.mp3")));
     write_protected = true; /* as Linux makes a damaged card: the ringtone is still there, and still rings */
-    assert(is(page("clearnow", "", ""), "Q2SPOT/1\n7\tok\tThat did not work\t\n") && there(in_app("alarm.mp3")) && there(in_app("alarm-song")));
+    assert(is(page("clearnow", "", ""), "Q2SPOT/1\n7\tok\tCouldn't clear the ringtone\t\n") && there(in_app("alarm.mp3")) && there(in_app("alarm-song")));
     write_protected = false;
     assert(is(page("clearnow", "", ""), "Q2SPOT/1\n7\tok\tCleared\t\n"));
     assert(!there(in_app("alarm.mp3")) && !there(in_app("alarm-song")) && !there(in_app("alarm-offset")) && there(SONG));

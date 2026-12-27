@@ -10,6 +10,7 @@
 #define _GNU_SOURCE
 #include <glob.h>
 #include <stdint.h>
+#include "calendar_sync.h"
 #include "q2_lang.h"
 
 /* The words of what is drawn: only small letters, as another number, or what the owner typed, makes no other page. */
@@ -64,6 +65,7 @@ static void set_page(enum screen screen, int state, bool more)
     app.laps[1] = 35000;
     app.calendar_day = 21;
     app.calendar_status = screen == CAL_SETTINGS ? state - 1 : 0;
+    app.calendar_connected = app.calendar_status == CAL_SYNC_OK || app.calendar_status == CAL_SYNC_CONNECTED;
     app.calendar_agenda_count = state ? 7 : 0; /* one more than a page has room for */
     for (int i = 0; i < 6; ++i) snprintf(app.calendar_agenda[i], sizeof app.calendar_agenda[i], "%d:30 Event %d", 8 + i, i);
     app.task_count = 1;

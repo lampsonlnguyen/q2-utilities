@@ -109,7 +109,9 @@ Time's Up	Time's Up	S’ha acabat el temps
 Digital	Digital	Digital
 Analog	Analog	Analògic
 Hybrid	Hybrid	Híbrid
-That did not work	That did not work	No ha funcionat
+Couldn't clear the ringtone	Couldn't clear the ringtone	No s’ha pogut llevar el to
+Couldn't save the ringtone	Couldn't save the ringtone	No s’ha pogut guardar el to
+Couldn't play the preview	Couldn't play the preview	No s’ha pogut reproduir el to
 Playing the preview	Playing the preview	Reproduint el to
 Preparing audio	Preparing audio	Preparant l’àudio
 No waveform	No waveform	Sense forma d’ona
@@ -119,6 +121,7 @@ Working	Working	En curs
 Synced	Synced	Sincronitzat
 Authorize on Your Phone	Authorize on Your Phone	Autoritza-ho al mòbil
 Beats	Beats	Temps
+Beat %d of %d	Beat %d of %d	Temps %d de %d
 Tap	Tap	Marca
 Mute	Mute	Silencia
 Unmute	Unmute	Activa el so
@@ -132,7 +135,7 @@ My Location	My Location	La meua ubicació
 Add a City	Add a City	Afig una ciutat
 Update Now	Update Now	Actualitza ara
 Humidity	Humidity	Humitat
-Could not search	Could not search	No s’ha pogut cercar
+Couldn't search	Couldn't search	No s’ha pogut cercar
 No place has that name	No place has that name	Cap lloc té aquest nom
 Check the spelling	Check the spelling	Comprova l’ortografia
 Search for a place by name	Search for a place by name	Cerca un lloc pel nom
@@ -197,7 +200,7 @@ Divider	Divider	Divisor
 Cleared	Cleared	To tret
 Connect Google Calendar	Connect Google Calendar	Connecta Google Calendar
 Ringtone Editor	Ringtone Editor	Edita el to
-Not readable, or shorter than 5 seconds	Not readable, or shorter than 5 seconds	Menys de 5 segons, o no llegible
+This song can't be read or is under 5 seconds	This song can't be read or is under 5 seconds	No es pot llegir o dura menys de 5 segons
 Time elapsed	Time elapsed	Temps acabat
 Updating…	Updating…	S’està actualitzant…
 Working…	Working…	En curs…
@@ -229,12 +232,12 @@ Turn on Wi-Fi to search	Turn on Wi-Fi to search	El Wi-Fi està apagat
 Refresh forecasts	Refresh forecasts	Previsions
 Try again	Try again	Torna-ho a intentar
 Cities not loaded	Cities not loaded	No carregat
-Weather shows what it last got	Weather shows what it last got	Ha fallat l’última actualització
+Showing the last forecast	Showing the last forecast	Es mostra l’última previsió
 Search again: the results changed	Search again: the results changed	No s’ha pogut cercar
-Can't save that place	Can't save that place	No desat
-Can't remove the Saved City	Can't remove the Saved City	No s’ha pogut llevar la ciutat desada
-Can't change the Home City	Can't change the Home City	No s’ha pogut canviar la ciutat principal
-Could not save temperature units	Could not save temperature units	No desat
+Couldn't save that place	Couldn't save that place	No desat
+Couldn't remove the Saved City	Couldn't remove the Saved City	No s’ha pogut llevar la ciutat desada
+Couldn't change the Home City	Couldn't change the Home City	No s’ha pogut canviar la ciutat principal
+Couldn't save temperature units	Couldn't save temperature units	No desat
 Saved City removed	Saved City removed	Cap ciutat desada
 Finding your location	Finding your location	S’està cercant…
 %.60s is your %s	%.60s is your %s	%.60s: %s

@@ -109,7 +109,9 @@ Time's Up	Time's Up	Час вийшов
 Digital	Digital	Цифровий
 Analog	Analog	Стрілковий
 Hybrid	Hybrid	Гібридний
-That did not work	That did not work	Не вдалося
+Couldn't clear the ringtone	Couldn't clear the ringtone	Не вдалося прибрати мелодію
+Couldn't save the ringtone	Couldn't save the ringtone	Не вдалося зберегти мелодію
+Couldn't play the preview	Couldn't play the preview	Не вдалося відтворити мелодію
 Playing the preview	Playing the preview	Прослуховування
 Preparing audio	Preparing audio	Підготовка звуку
 No waveform	No waveform	Немає хвилі
@@ -119,6 +121,7 @@ Working	Working	Виконується
 Synced	Synced	Синхронізовано
 Authorize on Your Phone	Authorize on Your Phone	Дозвольте на телефоні
 Beats	Beats	Долі
+Beat %d of %d	Beat %d of %d	Доля %d з %d
 Tap	Tap	Такт
 Mute	Mute	Без звуку
 Unmute	Unmute	Увімкнути звук
@@ -132,7 +135,7 @@ My Location	My Location	Моє місце
 Add a City	Add a City	Додати місто
 Update Now	Update Now	Оновити
 Humidity	Humidity	Вологість
-Could not search	Could not search	Не вдалося знайти
+Couldn't search	Couldn't search	Не вдалося знайти
 No place has that name	No place has that name	Немає місця з такою назвою
 Check the spelling	Check the spelling	Перевірте написання
 Search for a place by name	Search for a place by name	Пошук місця за назвою
@@ -197,7 +200,7 @@ Divider	Divider	Дільник
 Cleared	Cleared	Мелодію прибрано
 Connect Google Calendar	Connect Google Calendar	Підключити Google Календар
 Ringtone Editor	Ringtone Editor	Змінити мелодію
-Not readable, or shorter than 5 seconds	Not readable, or shorter than 5 seconds	Коротше 5 секунд або не читається
+This song can't be read or is under 5 seconds	This song can't be read or is under 5 seconds	Пісня не читається або коротша за 5 секунд
 Time elapsed	Time elapsed	Час вийшов
 Updating…	Updating…	Оновлення…
 Working…	Working…	Виконується…
@@ -229,12 +232,12 @@ Turn on Wi-Fi to search	Turn on Wi-Fi to search	Wi-Fi вимкнено
 Refresh forecasts	Refresh forecasts	Прогнози
 Try again	Try again	Повторити
 Cities not loaded	Cities not loaded	Не завантажено
-Weather shows what it last got	Weather shows what it last got	Останнє оновлення не вдалося
+Showing the last forecast	Showing the last forecast	Показано останній прогноз
 Search again: the results changed	Search again: the results changed	Не вдалося знайти
-Can't save that place	Can't save that place	Не збережено
-Can't remove the Saved City	Can't remove the Saved City	Не вдалося видалити збережене місто
-Can't change the Home City	Can't change the Home City	Не вдалося змінити ваше місто
-Could not save temperature units	Could not save temperature units	Не збережено
+Couldn't save that place	Couldn't save that place	Не збережено
+Couldn't remove the Saved City	Couldn't remove the Saved City	Не вдалося видалити збережене місто
+Couldn't change the Home City	Couldn't change the Home City	Не вдалося змінити ваше місто
+Couldn't save temperature units	Couldn't save temperature units	Не збережено
 Saved City removed	Saved City removed	Немає збереженого міста
 Finding your location	Finding your location	Пошук…
 %.60s is your %s	%.60s is your %s	%.60s: %s

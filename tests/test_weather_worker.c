@@ -285,7 +285,9 @@ static void check_pages(void)
     assert(rt.error == WEATHER_GEO && !calls);
     assert(shows(page("menu", "", NULL), "\tMy Location\tChoose your Home City\t0\t") && shows(page("settings", "", NULL), "info\t\tLast update failed\t.q2/apps/utilities/weather/weather.log\t"));
     wifi(0);
-    assert(shows(page("settings", "", NULL), "info\t\tWi-Fi is off\tWeather shows what it last got\t"));
+    assert(shows(page("settings", "", NULL), "info\t\tWi-Fi is off\tTurn on Wi-Fi to get the weather\t")); /* there is none to show */
+    rt.app.locations[1].updated_at = wall;
+    assert(shows(page("settings", "", NULL), "info\t\tWi-Fi is off\tShowing the last forecast\t"));
 
     /* A city whose weather has not come: on its way, no Wi-Fi, no answer. */
     fresh();
@@ -489,7 +491,7 @@ static void check_choice(void)
     assert(shows(page("cities", "1", "Paris"), "action\twx-savecity\tParis\tRegion, Land\t1 48.000000 0.000000\t") && shows(page("cities", "1", "Paris"), "\tParis\tLand\t1 1.000000 0.000000\t"));
     assert(shows(page("savecity", "1 47.000000 0.000000", NULL), "Search again: the results changed"));
     assert(shows(page("savecity", "2 48.000000 0.000000", NULL), "Search again: the results changed"));
-    assert(shows(page("savecity", "1 2.000000 0.000000", NULL), "Can't save that place") && !rt.app.locations[1].used); /* a name the card's list cannot hold */
+    assert(shows(page("savecity", "1 2.000000 0.000000", NULL), "Couldn't save that place") && !rt.app.locations[1].used); /* a name the card's list cannot hold */
     meanwhile = choose_paris;
     refresh();
     WeatherLocation *paris = &rt.app.locations[1];
@@ -503,7 +505,7 @@ static void check_choice(void)
     /* A home chosen by hand is not looked for again. */
     page("cities", "0", "Oslo");
     no_sync = 1; /* the card does not take it */
-    assert(shows(page("savecity", "0 48.000000 0.000000", NULL), "Can't save that place") && strstr(text(HOME "/weather/state"), "0|1|Bergen|") && !there(HOME "/weather/state.tmp"));
+    assert(shows(page("savecity", "0 48.000000 0.000000", NULL), "Couldn't save that place") && strstr(text(HOME "/weather/state"), "0|1|Bergen|") && !there(HOME "/weather/state.tmp"));
     no_sync = 0;
     assert(shows(page("savecity", "0 48.000000 0.000000", NULL), "Oslo is your Home City"));
     looks = 0;
@@ -512,7 +514,7 @@ static void check_choice(void)
     assert(!rename(HOME "/weather", HOME "/away")); /* nor while the card is out, and it is still Oslo when it is back */
     refresh();
     assert(!looks && !strcmp(rt.app.locations[0].name, "Oslo"));
-    assert(shows(page("autohome", "", NULL), "Can't change the Home City") && !looks); /* it cannot, and says so */
+    assert(shows(page("autohome", "", NULL), "Couldn't change the Home City") && !looks); /* it cannot, and says so */
     assert(!rename(HOME "/away", HOME "/weather"));
     refresh();
     assert(!looks && strstr(text(HOME "/weather/state"), "0|1|Oslo|48.000000|"));

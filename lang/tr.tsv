@@ -109,7 +109,9 @@ Time's Up	Time's Up	Süre Doldu
 Digital	Digital	Dijital
 Analog	Analog	Analog
 Hybrid	Hybrid	Karma
-That did not work	That did not work	Olmadı
+Couldn't clear the ringtone	Couldn't clear the ringtone	Ses kaldırılamadı
+Couldn't save the ringtone	Couldn't save the ringtone	Ses kaydedilemedi
+Couldn't play the preview	Couldn't play the preview	Önizleme çalınamadı
 Playing the preview	Playing the preview	Önizleme çalıyor
 Preparing audio	Preparing audio	Ses hazırlanıyor
 No waveform	No waveform	Dalga biçimi yok
@@ -119,6 +121,7 @@ Working	Working	Çalışıyor
 Synced	Synced	Eşitlendi
 Authorize on Your Phone	Authorize on Your Phone	Telefonunuzda izin verin
 Beats	Beats	Vuruşlar
+Beat %d of %d	Beat %d of %d	Vuruş %d / %d
 Tap	Tap	Dokun
 Mute	Mute	Sessiz
 Unmute	Unmute	Sesi Aç
@@ -132,7 +135,7 @@ My Location	My Location	Konumum
 Add a City	Add a City	Şehir Ekle
 Update Now	Update Now	Şimdi Güncelle
 Humidity	Humidity	Nem
-Could not search	Could not search	Arama yapılamadı
+Couldn't search	Couldn't search	Arama yapılamadı
 No place has that name	No place has that name	Bu adda bir yer yok
 Check the spelling	Check the spelling	Yazımı denetleyin
 Search for a place by name	Search for a place by name	Ada göre yer ara
@@ -197,7 +200,7 @@ Divider	Divider	Gerilim Bölücü
 Cleared	Cleared	Ses kaldırıldı
 Connect Google Calendar	Connect Google Calendar	Google Takvim’i Bağla
 Ringtone Editor	Ringtone Editor	Sesi Düzenle
-Not readable, or shorter than 5 seconds	Not readable, or shorter than 5 seconds	5 saniyeden kısa ya da okunamıyor
+This song can't be read or is under 5 seconds	This song can't be read or is under 5 seconds	5 saniyeden kısa ya da okunamıyor
 Time elapsed	Time elapsed	Süre doldu
 Updating…	Updating…	Güncelleniyor…
 Working…	Working…	Çalışıyor…
@@ -229,12 +232,12 @@ Turn on Wi-Fi to search	Turn on Wi-Fi to search	Wi-Fi kapalı
 Refresh forecasts	Refresh forecasts	Tahminler
 Try again	Try again	Yeniden Dene
 Cities not loaded	Cities not loaded	Yüklenmedi
-Weather shows what it last got	Weather shows what it last got	Son güncelleme başarısız
+Showing the last forecast	Showing the last forecast	Son alınan tahmin gösteriliyor
 Search again: the results changed	Search again: the results changed	Arama yapılamadı
-Can't save that place	Can't save that place	Kaydedilmedi
-Can't remove the Saved City	Can't remove the Saved City	Kayıtlı şehir kaldırılamadı
-Can't change the Home City	Can't change the Home City	Şehriniz değiştirilemedi
-Could not save temperature units	Could not save temperature units	Kaydedilmedi
+Couldn't save that place	Couldn't save that place	Kaydedilmedi
+Couldn't remove the Saved City	Couldn't remove the Saved City	Kayıtlı şehir kaldırılamadı
+Couldn't change the Home City	Couldn't change the Home City	Şehriniz değiştirilemedi
+Couldn't save temperature units	Couldn't save temperature units	Kaydedilmedi
 Saved City removed	Saved City removed	Kayıtlı Şehir Yok
 Finding your location	Finding your location	Aranıyor…
 %.60s is your %s	%.60s is your %s	%.60s: %s

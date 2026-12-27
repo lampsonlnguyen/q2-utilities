@@ -109,7 +109,9 @@ Time's Up	Time's Up	Hết giờ
 Digital	Digital	Số
 Analog	Analog	Kim
 Hybrid	Hybrid	Kết hợp
-That did not work	That did not work	Không thành công
+Couldn't clear the ringtone	Couldn't clear the ringtone	Không xóa được nhạc chuông
+Couldn't save the ringtone	Couldn't save the ringtone	Không lưu được nhạc chuông
+Couldn't play the preview	Couldn't play the preview	Không phát thử được
 Playing the preview	Playing the preview	Đang phát thử
 Preparing audio	Preparing audio	Đang chuẩn bị âm thanh
 No waveform	No waveform	Không có dạng sóng
@@ -119,6 +121,7 @@ Working	Working	Đang xử lý
 Synced	Synced	Đã đồng bộ
 Authorize on Your Phone	Authorize on Your Phone	Cho phép trên điện thoại
 Beats	Beats	Nhịp
+Beat %d of %d	Beat %d of %d	Nhịp thứ %d trên %d
 Tap	Tap	Gõ
 Mute	Mute	Tắt tiếng
 Unmute	Unmute	Bật tiếng
@@ -132,7 +135,7 @@ My Location	My Location	Vị trí của tôi
 Add a City	Add a City	Thêm thành phố
 Update Now	Update Now	Cập nhật ngay
 Humidity	Humidity	Độ ẩm
-Could not search	Could not search	Không tìm được
+Couldn't search	Couldn't search	Không tìm được
 No place has that name	No place has that name	Không có nơi nào tên như vậy
 Check the spelling	Check the spelling	Hãy kiểm tra chính tả
 Search for a place by name	Search for a place by name	Tìm nơi theo tên
@@ -197,7 +200,7 @@ Divider	Divider	Chia áp
 Cleared	Cleared	Đã xóa nhạc chuông
 Connect Google Calendar	Connect Google Calendar	Kết nối Google Lịch
 Ringtone Editor	Ringtone Editor	Sửa nhạc chuông
-Not readable, or shorter than 5 seconds	Not readable, or shorter than 5 seconds	Ngắn hơn 5 giây, hoặc không đọc được
+This song can't be read or is under 5 seconds	This song can't be read or is under 5 seconds	Bài hát này không đọc được hoặc dưới 5 giây
 Time elapsed	Time elapsed	Đã hết giờ
 Updating…	Updating…	Đang cập nhật…
 Working…	Working…	Đang xử lý…
@@ -229,12 +232,12 @@ Turn on Wi-Fi to search	Turn on Wi-Fi to search	Wi-Fi đang tắt
 Refresh forecasts	Refresh forecasts	Dự báo
 Try again	Try again	Thử lại
 Cities not loaded	Cities not loaded	Chưa tải được
-Weather shows what it last got	Weather shows what it last got	Lần cập nhật trước thất bại
+Showing the last forecast	Showing the last forecast	Đang hiển thị dự báo đã tải gần nhất
 Search again: the results changed	Search again: the results changed	Không tìm được
-Can't save that place	Can't save that place	Chưa lưu
-Can't remove the Saved City	Can't remove the Saved City	Không xóa được thành phố đã lưu
-Can't change the Home City	Can't change the Home City	Không đổi được thành phố của bạn
-Could not save temperature units	Could not save temperature units	Chưa lưu
+Couldn't save that place	Couldn't save that place	Chưa lưu
+Couldn't remove the Saved City	Couldn't remove the Saved City	Không xóa được thành phố đã lưu
+Couldn't change the Home City	Couldn't change the Home City	Không đổi được thành phố của bạn
+Couldn't save temperature units	Couldn't save temperature units	Chưa lưu
 Saved City removed	Saved City removed	Chưa lưu thành phố
 Finding your location	Finding your location	Đang tìm…
 %.60s is your %s	%.60s is your %s	%.60s: %s

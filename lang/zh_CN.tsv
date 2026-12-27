@@ -109,7 +109,9 @@ Time's Up	Time's Up	时间到
 Digital	Digital	数字
 Analog	Analog	指针
 Hybrid	Hybrid	混合
-That did not work	That did not work	未成功
+Couldn't clear the ringtone	Couldn't clear the ringtone	无法清除铃声
+Couldn't save the ringtone	Couldn't save the ringtone	无法保存铃声
+Couldn't play the preview	Couldn't play the preview	无法试听
 Playing the preview	Playing the preview	正在试听
 Preparing audio	Preparing audio	正在准备音频
 No waveform	No waveform	无波形
@@ -119,6 +121,7 @@ Working	Working	处理中
 Synced	Synced	已同步
 Authorize on Your Phone	Authorize on Your Phone	请在手机上授权
 Beats	Beats	拍数
+Beat %d of %d	Beat %d of %d	第 %d 拍，共 %d 拍
 Tap	Tap	轻点
 Mute	Mute	静音
 Unmute	Unmute	取消静音
@@ -132,7 +135,7 @@ My Location	My Location	我的位置
 Add a City	Add a City	添加城市
 Update Now	Update Now	立即更新
 Humidity	Humidity	湿度
-Could not search	Could not search	无法搜索
+Couldn't search	Couldn't search	无法搜索
 No place has that name	No place has that name	没有这个地名
 Check the spelling	Check the spelling	请检查拼写
 Search for a place by name	Search for a place by name	按名称搜索地点
@@ -197,7 +200,7 @@ Divider	Divider	分压
 Cleared	Cleared	已清除铃声
 Connect Google Calendar	Connect Google Calendar	连接 Google 日历
 Ringtone Editor	Ringtone Editor	编辑铃声
-Not readable, or shorter than 5 seconds	Not readable, or shorter than 5 seconds	短于 5 秒，或无法读取
+This song can't be read or is under 5 seconds	This song can't be read or is under 5 seconds	无法读取此歌曲，或歌曲短于 5 秒
 Time elapsed	Time elapsed	时间已到
 Updating…	Updating…	正在更新…
 Working…	Working…	处理中…
@@ -229,12 +232,12 @@ Turn on Wi-Fi to search	Turn on Wi-Fi to search	Wi-Fi 已关闭
 Refresh forecasts	Refresh forecasts	预报
 Try again	Try again	重试
 Cities not loaded	Cities not loaded	未载入
-Weather shows what it last got	Weather shows what it last got	上次更新失败
+Showing the last forecast	Showing the last forecast	显示的是上次获取的预报
 Search again: the results changed	Search again: the results changed	无法搜索
-Can't save that place	Can't save that place	未保存
-Can't remove the Saved City	Can't remove the Saved City	无法移除已保存的城市
-Can't change the Home City	Can't change the Home City	无法更改你的城市
-Could not save temperature units	Could not save temperature units	未保存
+Couldn't save that place	Couldn't save that place	未保存
+Couldn't remove the Saved City	Couldn't remove the Saved City	无法移除已保存的城市
+Couldn't change the Home City	Couldn't change the Home City	无法更改你的城市
+Couldn't save temperature units	Couldn't save temperature units	未保存
 Saved City removed	Saved City removed	没有已保存的城市
 Finding your location	Finding your location	正在搜索…
 %.60s is your %s	%.60s is your %s	%.60s: %s

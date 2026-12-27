@@ -210,7 +210,7 @@ static ToolKind kind;
 static void tool(void)
 {
     static ExtraTools tools;
-    char line[200], again[200], shown[3][200];
+    char line[200], again[200];
     double value;
     extra_init(&tools, "");
     if (!extra_read(&tools, kind, text)) return;
@@ -218,7 +218,6 @@ static void tool(void)
     assert(extra_write(&tools, kind, line, sizeof line) && strlen(line) < sizeof line - 1);
     line[strcspn(line, "\n")] = 0;
     assert(extra_read(&tools, kind, line) && extra_write(&tools, kind, again, sizeof again) && !strncmp(line, again, strlen(line)));
-    extra_display(&tools, kind, 0, &(struct tm){ .tm_year = 126, .tm_mon = 11, .tm_mday = 26 }, shown[0], 200, shown[1], 200, shown[2], 200);
     if (kind == TOOL_CONVERTER) converter_result(&tools.converter, &value);
     for (int i = 0; kind == TOOL_ENGINEERING && i < 3; ++i) assert(engineering_value(&tools.engineering, i) >= 0);
     assert(tools.metro.bpm >= 30 && tools.metro.bpm <= 300 && tools.random.lo <= tools.random.hi && tools.random.hi <= RANDOM_LIMIT);

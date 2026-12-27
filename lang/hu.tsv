@@ -109,7 +109,9 @@ Time's Up	Time's Up	Lejárt az idő
 Digital	Digital	Digitális
 Analog	Analog	Analóg
 Hybrid	Hybrid	Hibrid
-That did not work	That did not work	Ez nem sikerült
+Couldn't clear the ringtone	Couldn't clear the ringtone	A hang törlése nem sikerült
+Couldn't save the ringtone	Couldn't save the ringtone	A hang mentése nem sikerült
+Couldn't play the preview	Couldn't play the preview	Az előnézet lejátszása nem sikerült
 Playing the preview	Playing the preview	Előnézet lejátszása
 Preparing audio	Preparing audio	Hang előkészítése
 No waveform	No waveform	Nincs hullámforma
@@ -119,6 +121,7 @@ Working	Working	Folyamatban
 Synced	Synced	Szinkronizálva
 Authorize on Your Phone	Authorize on Your Phone	Engedélyezd a telefonon
 Beats	Beats	Ütések
+Beat %d of %d	Beat %d of %d	Ütés: %d / %d
 Tap	Tap	Koppints
 Mute	Mute	Némítás
 Unmute	Unmute	Hang be
@@ -132,7 +135,7 @@ My Location	My Location	Helyzetem
 Add a City	Add a City	Város hozzáadása
 Update Now	Update Now	Frissítés most
 Humidity	Humidity	Páratartalom
-Could not search	Could not search	A keresés nem sikerült
+Couldn't search	Couldn't search	A keresés nem sikerült
 No place has that name	No place has that name	Nincs ilyen nevű hely
 Check the spelling	Check the spelling	Ellenőrizd az írásmódot
 Search for a place by name	Search for a place by name	Hely keresése név szerint
@@ -197,7 +200,7 @@ Divider	Divider	Feszültségosztó
 Cleared	Cleared	Hang törölve
 Connect Google Calendar	Connect Google Calendar	Google Naptár csatlakoztatása
 Ringtone Editor	Ringtone Editor	Hang szerkesztése
-Not readable, or shorter than 5 seconds	Not readable, or shorter than 5 seconds	5 mp-nél rövidebb vagy olvashatatlan
+This song can't be read or is under 5 seconds	This song can't be read or is under 5 seconds	5 mp-nél rövidebb vagy olvashatatlan
 Time elapsed	Time elapsed	Lejárt az idő
 Updating…	Updating…	Frissítés…
 Working…	Working…	Folyamatban…
@@ -229,12 +232,12 @@ Turn on Wi-Fi to search	Turn on Wi-Fi to search	A Wi-Fi ki van kapcsolva
 Refresh forecasts	Refresh forecasts	Előrejelzések
 Try again	Try again	Újra
 Cities not loaded	Cities not loaded	Nincs betöltve
-Weather shows what it last got	Weather shows what it last got	Az utolsó frissítés nem sikerült
+Showing the last forecast	Showing the last forecast	Legutóbb letöltött előrejelzés
 Search again: the results changed	Search again: the results changed	A keresés nem sikerült
-Can't save that place	Can't save that place	Nincs mentve
-Can't remove the Saved City	Can't remove the Saved City	A mentett város törlése nem sikerült
-Can't change the Home City	Can't change the Home City	A saját város módosítása nem sikerült
-Could not save temperature units	Could not save temperature units	Nincs mentve
+Couldn't save that place	Couldn't save that place	Nincs mentve
+Couldn't remove the Saved City	Couldn't remove the Saved City	A mentett város törlése nem sikerült
+Couldn't change the Home City	Couldn't change the Home City	A saját város módosítása nem sikerült
+Couldn't save temperature units	Couldn't save temperature units	Nincs mentve
 Saved City removed	Saved City removed	Nincs mentett város
 Finding your location	Finding your location	Keresés…
 %.60s is your %s	%.60s is your %s	%.60s: %s

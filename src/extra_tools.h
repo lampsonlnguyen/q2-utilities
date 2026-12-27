@@ -108,6 +108,7 @@ void extra_tick(ExtraTools *tools, int64_t now);
 #define METRO_CLICK_FRAMES 960
 void metro_click_pcm(int16_t *stereo, bool accent);
 int64_t metro_beat_index(const MetronomeState *m, int64_t now);
+int metro_beat(const MetronomeState *m, int64_t now); /* of its bar, from 1; 1 when stopped */
 /* The wheel's tempo. The beat stays where it is: from the start again at every step, there would be a click for each. */
 void metronome_turn(MetronomeState *m, int steps, int64_t now);
 double metro_pendulum_angle_deg(int bpm, int64_t elapsed_ms);
@@ -137,7 +138,4 @@ void extra_action(ExtraTools *tools, ToolKind kind, int code, int64_t now,
                   const struct tm *today);
 int extra_button_count(ToolKind kind);
 const char *extra_button_label(const ExtraTools *tools, ToolKind kind, int button);
-void extra_display(const ExtraTools *tools, ToolKind kind, int64_t now,
-                   const struct tm *today, char *line1, size_t size1,
-                   char *line2, size_t size2, char *line3, size_t size3);
 #endif

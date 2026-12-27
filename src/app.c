@@ -560,6 +560,7 @@ static const char *calculator_label(char key)
     case '*': return GLYPH_TIMES;
     case '-': return GLYPH_MINUS;
     case '<': return "Del";
+    case 'C': return "AC"; /* as on the other number pads */
     default: one[0] = key; return one;
     }
 }
@@ -845,7 +846,7 @@ static void make_layout(const struct app *app, struct layout *layout)
             button(layout,221,274,140,36,1,"Next");
         break;
     case CAL_SETTINGS:
-        button(layout,0,LOOK.bar_h,WIDTH,LOOK.tall_h,1,"Connect Google Calendar");
+        button(layout,0,LOOK.bar_h,WIDTH,LOOK.tall_h,1,app->calendar_connected?"Google Calendar":"Connect Google Calendar");
         button(layout,0,LOOK.bar_h+LOOK.tall_h,WIDTH,LOOK.tall_h,3,"Sync Now");
         button(layout,0,LOOK.bar_h+2*LOOK.tall_h,WIDTH,LOOK.row_h,5,"Disconnect");
         break;
@@ -2498,12 +2499,11 @@ enum {
 
 static void draw_metronome(const struct app *app, uint32_t *pixels, unsigned stride, int64_t now)
 {
-    char beat[96], unused[96];
-    extra_display(&app->extra, TOOL_METRONOME, now, NULL, beat, sizeof beat, unused, sizeof unused, unused, 0);
-    char *muted = q2l_on() ? strstr(beat, "Muted") : NULL;
-    if (muted)
-        snprintf(muted, sizeof beat - (size_t)(muted - beat), "%s", T("Muted"));
-    line(pixels, stride, BODY, 43, beat, LOOK.ink);
+    char beat[300];
+    int n = snprintf(beat, sizeof beat, F("Beat %d of %d"), metro_beat(&app->extra.metro, now), app->extra.metro.beats_per_bar);
+    if (app->extra.metro.muted)
+        snprintf(beat + n, sizeof beat - (size_t)n, "   %s", T("Muted"));
+    line(pixels, stride, BODY, 41, beat, LOOK.ink); /* a g or a p ends above the body */
     /* Body, then the inset face. */
     fill_quad(pixels, stride,
               METRO_CX - METRO_TOP_HALF, METRO_TOP_Y,
@@ -3151,7 +3151,7 @@ static void draw_clip(struct app *app,uint32_t *pixels,unsigned stride)
     line(pixels,stride,BODY,48,app->clip_title,LOOK.ink);
     verbatim=false;
     if(app->clip_duration<5) {
-        line(pixels,stride,SMALL,74,app->clip_status==2?preparing:"Not readable, or shorter than 5 seconds",LOOK.quiet);
+        line(pixels,stride,SMALL,74,app->clip_status==2?preparing:"This song can't be read or is under 5 seconds",LOOK.quiet);
         return;
     }
     snprintf(text,sizeof text,"%d:%02d",app->clip_duration/60,app->clip_duration%60);
@@ -3193,7 +3193,7 @@ static void draw_clip(struct app *app,uint32_t *pixels,unsigned stride)
         if(on) round_fill(pixels,stride,chip[i].x,205,chip[i].w,28,14,lit?LOOK.lit:LOOK.rest);
         label(pixels,stride,BODY,CENTRE,chip[i].x,205,chip[i].w,28,text,lit?LOOK.lit_ink:LOOK.ink);
     }
-    line(pixels,stride,SMALL,245,app->clip_status<0?app->clip_error[0]?app->clip_error:"That did not work":
+    line(pixels,stride,SMALL,245,app->clip_status<0&&app->clip_error[0]?app->clip_error:
          app->clip_status==1?"Playing the preview":app->clip_status==2?preparing:
          app->clip_wave_ready?"":"No waveform",LOOK.quiet);
     for(int i=0;i<2;i++)

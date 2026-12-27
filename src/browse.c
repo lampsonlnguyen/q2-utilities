@@ -411,7 +411,7 @@ bool ringtone_load(struct app *app,const char *context)
 bool ringtone_apply(struct app *app,bool save)
 {
     char value[48],song[PATH_SIZE]="",offset[PATH_SIZE]="";
-    app->clip_error[0]=0;
+    snprintf(app->clip_error,sizeof app->clip_error,"%s",save?"Couldn't save the ringtone":"Couldn't play the preview"); /* where nothing better is known */
     if(!valid_path(app->clip_path,false)||app->clip_start<0||app->clip_length<5||
        app->clip_length>30||app->clip_start>app->clip_duration-app->clip_length) return false;
     if(!save) {
@@ -419,9 +419,9 @@ bool ringtone_apply(struct app *app,bool save)
         unlink(PREVIEW);
         card_settle(PREVIEW);
         if(!make_clip(app->clip_path,app->clip_start,app->clip_length,PREVIEW,NULL,app->clip_error,sizeof app->clip_error)) return false;
-        if(play_path(PREVIEW,PREVIEW_QUEUE)) return true;
-        snprintf(app->clip_error,sizeof app->clip_error,"Cannot request playback");
-        return false;
+        if(!play_path(PREVIEW,PREVIEW_QUEUE)) return false;
+        app->clip_error[0]=0;
+        return true;
     }
     /* Write everything before replacing anything: a failed encoding or a full card
      * leaves the old ringtone, its song and its start as they were. */
@@ -436,7 +436,6 @@ bool ringtone_apply(struct app *app,bool save)
        (!beside&&!list_song(QUEUE,clip))||rename(candidate,clip)||(beside&&!list_song(QUEUE,clip))) {
         if(beside&&access(candidate,F_OK)) unlink(clip); /* only one that this save put there */
         unlink(song); unlink(offset); unlink(candidate);
-        snprintf(app->clip_error,sizeof app->clip_error,"Cannot save ringtone on SD card");
         return false;
     }
     /* The new clip plays from here on: a song or start that cannot follow it is
@@ -446,6 +445,7 @@ bool ringtone_apply(struct app *app,bool save)
     unlink(other);
     unlink(ERROR_LOG);
     card_settle(clip); card_settle(SONG_FILE); card_settle(OFFSET);
+    app->clip_error[0]=0;
     return true;
 }
 bool alarm_play(void)
@@ -645,7 +645,7 @@ static void reply(int fd)
     } else if(!strcmp(op,"clearnow")) {
         unlink(SONG_FILE); unlink(CLIP); unlink(OLD_CLIP); unlink(OFFSET);
         card_settle(CLIP);
-        header(out,id,q2l_text(ringtone_saved()?"That did not work":"Cleared"),"");
+        header(out,id,q2l_text(ringtone_saved()?"Couldn't clear the ringtone":"Cleared"),"");
     } else if(!strcmp(op,"folder")) {
         char *arg=request+9;
         arg=strchr(arg,'\t');

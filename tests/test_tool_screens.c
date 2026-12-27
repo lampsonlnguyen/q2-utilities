@@ -220,10 +220,10 @@ static void check_clip(void)
     clip_at(0, 0, 4); /* nothing to edit: only Return works */
     does(DOWN); does(CENTRE_PRESS); tap(280, 270);
     assert(!app.clip_focus && !app.clip_edit && !app.clip_request && !app.quit);
-    assert(shows("Not readable, or shorter than 5 seconds"));
+    assert(shows("This song can't be read or is under 5 seconds"));
     clip_at(0, 0, 0);
     app.clip_status = 2; /* until the song is open */
-    assert(shows("Preparing audio" GLYPH_ELLIPSIS) && hides("Not readable, or shorter than 5 seconds"));
+    assert(shows("Preparing audio" GLYPH_ELLIPSIS) && hides("This song can't be read or is under 5 seconds"));
     does(RETURN_PRESS);
     assert(app.quit);
     app.quit = false;
@@ -335,8 +335,8 @@ static void check_clip(void)
     assert(shows("No waveform"));
     app.clip_status = 2;
     assert(shows("Preparing audio" GLYPH_ELLIPSIS));
-    app.clip_status = -1;
-    assert(shows("That did not work"));
+    app.clip_status = -1; /* the song opened, but not its picture */
+    assert(shows("No waveform"));
     strcpy(app.clip_error, "SD card full");
     assert(shows("SD card full"));
     clip_at(86395, 5, 86400);
@@ -803,6 +803,10 @@ static void check_calendar_steps(void)
     for (int i = 0; i < count; ++i) {
         app.calendar_status = steps[i].now;
         assert(shows(steps[i].says));
+        app.calendar_connected = true; /* nothing asks to connect what is connected */
+        assert(hides("Connect Google Calendar"));
+        app.calendar_connected = false;
+        assert(shows("Connect Google Calendar"));
         for (int k = 0; k < count; ++k) assert(k == 1 || !strcmp(steps[k].says, steps[i].says) || hides(steps[k].says)); /* "Working" is always got ready */
     }
 
@@ -872,15 +876,15 @@ static void check_cards(void)
 
     /* Metronome opens on Start; the card before it is the tempo, which the wheel turns without a new bar. */
     app_open_tool(&app, METRONOME);
-    assert(shows("120") && shows("BPM") && shows("1/4") && shows("Start"));
+    assert(shows("120") && shows("BPM") && shows("Beat 1 of 4") && shows("Start"));
     does(CENTRE_PRESS);
     now += 1250;
-    assert(t->metro.running && shows("Stop") && shows("3/4"));
+    assert(t->metro.running && shows("Stop") && shows("Beat 3 of 4"));
     does(UP);
     does(CENTRE_PRESS);
     assert(app.tool_edit);
     for (int i = 0; i < 4; ++i) does(DOWN);
-    assert(t->metro.bpm == 124 && t->metro.running && shows("124") && shows("3/4"));
+    assert(t->metro.bpm == 124 && t->metro.running && shows("124") && shows("Beat 3 of 4"));
     turn(-4);
     assert(t->metro.bpm == 120);
     for (int i = 0; i < 20; ++i) { now += 20; does(DOWN); } /* fast */
@@ -900,11 +904,18 @@ static void check_cards(void)
     tap_at(62, 238);
     assert(!t->metro.running && shows("Start"));
     tap_at(146, 238);
-    assert(t->metro.beats_per_bar == 6 && shows("1/6"));
+    assert(t->metro.beats_per_bar == 6 && shows("Beat 1 of 6"));
     tap_at(314, 238);
-    assert(t->metro.muted && shows("1/6   Muted") && shows("Unmute"));
+    assert(t->metro.muted && shows("Beat 1 of 6   Muted") && shows("Unmute"));
     does(RETURN_PRESS);
     assert(app.screen == HOME);
+
+    static const enum screen pads[] = { CALCULATOR, CONVERTER, CURRENCY, BINARY }; /* all clear with the same key */
+    for (int i = 0; i < 4; ++i) {
+        open_tool(pads[i]);
+        assert(shows("AC"));
+    }
+    open_tool(HOME);
 
     app_open_tool(&app, RANDOMIZER);
     does(CENTRE_PRESS);

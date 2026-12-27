@@ -109,7 +109,9 @@ Time's Up	Time's Up	انتهى الوقت
 Digital	Digital	رقمية
 Analog	Analog	تناظرية
 Hybrid	Hybrid	مزدوجة
-That did not work	That did not work	لم ينجح ذلك
+Couldn't clear the ringtone	Couldn't clear the ringtone	تعذّرت إزالة النغمة
+Couldn't save the ringtone	Couldn't save the ringtone	تعذّر حفظ النغمة
+Couldn't play the preview	Couldn't play the preview	تعذّر تشغيل المعاينة
 Playing the preview	Playing the preview	تشغيل المعاينة
 Preparing audio	Preparing audio	جارٍ تجهيز الصوت
 No waveform	No waveform	لا شكل موجي
@@ -119,6 +121,7 @@ Working	Working	قيد العمل
 Synced	Synced	تمت المزامنة
 Authorize on Your Phone	Authorize on Your Phone	وافق على هاتفك
 Beats	Beats	النبضات
+Beat %d of %d	Beat %d of %d	النبضة %d من %d
 Tap	Tap	انقر
 Mute	Mute	كتم
 Unmute	Unmute	تشغيل الصوت
@@ -132,7 +135,7 @@ My Location	My Location	موقعي
 Add a City	Add a City	إضافة مدينة
 Update Now	Update Now	تحديث الآن
 Humidity	Humidity	الرطوبة
-Could not search	Could not search	تعذّر البحث
+Couldn't search	Couldn't search	تعذّر البحث
 No place has that name	No place has that name	لا مكان بهذا الاسم
 Check the spelling	Check the spelling	تحقق من الإملاء
 Search for a place by name	Search for a place by name	ابحث عن مكان بالاسم
@@ -197,7 +200,7 @@ Divider	Divider	مقسّم الجهد
 Cleared	Cleared	أزيلت النغمة
 Connect Google Calendar	Connect Google Calendar	ربط تقويم Google
 Ringtone Editor	Ringtone Editor	تعديل النغمة
-Not readable, or shorter than 5 seconds	Not readable, or shorter than 5 seconds	أقصر من 5 ثوانٍ أو غير مقروء
+This song can't be read or is under 5 seconds	This song can't be read or is under 5 seconds	الأغنية غير مقروءة أو أقصر من 5 ثوانٍ
 Time elapsed	Time elapsed	انتهى الوقت
 Updating…	Updating…	جارٍ التحديث…
 Working…	Working…	قيد العمل…
@@ -229,12 +232,12 @@ Turn on Wi-Fi to search	Turn on Wi-Fi to search	Wi-Fi متوقف
 Refresh forecasts	Refresh forecasts	التوقعات
 Try again	Try again	أعد المحاولة
 Cities not loaded	Cities not loaded	لم يُحمّل
-Weather shows what it last got	Weather shows what it last got	فشل آخر تحديث
+Showing the last forecast	Showing the last forecast	تُعرض آخر توقعات تم جلبها
 Search again: the results changed	Search again: the results changed	تعذّر البحث
-Can't save that place	Can't save that place	لم يُحفظ
-Can't remove the Saved City	Can't remove the Saved City	تعذّرت إزالة المدينة المحفوظة
-Can't change the Home City	Can't change the Home City	تعذّر تغيير مدينتك
-Could not save temperature units	Could not save temperature units	لم يُحفظ
+Couldn't save that place	Couldn't save that place	لم يُحفظ
+Couldn't remove the Saved City	Couldn't remove the Saved City	تعذّرت إزالة المدينة المحفوظة
+Couldn't change the Home City	Couldn't change the Home City	تعذّر تغيير مدينتك
+Couldn't save temperature units	Couldn't save temperature units	لم يُحفظ
 Saved City removed	Saved City removed	لا مدينة محفوظة
 Finding your location	Finding your location	يبحث…
 %.60s is your %s	%.60s is your %s	%.60s: %s

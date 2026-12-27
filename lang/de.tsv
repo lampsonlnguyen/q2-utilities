@@ -109,7 +109,9 @@ Time's Up	Time's Up	Zeit abgelaufen
 Digital	Digital	Digital
 Analog	Analog	Analog
 Hybrid	Hybrid	Hybrid
-That did not work	That did not work	Das hat nicht geklappt
+Couldn't clear the ringtone	Couldn't clear the ringtone	Klingelton nicht entfernt
+Couldn't save the ringtone	Couldn't save the ringtone	Klingelton nicht gespeichert
+Couldn't play the preview	Couldn't play the preview	Vorschau nicht abspielbar
 Playing the preview	Playing the preview	Vorschau läuft
 Preparing audio	Preparing audio	Audio wird vorbereitet
 No waveform	No waveform	Keine Wellenform
@@ -119,6 +121,7 @@ Working	Working	In Arbeit
 Synced	Synced	Synchronisiert
 Authorize on Your Phone	Authorize on Your Phone	Auf dem Handy erlauben
 Beats	Beats	Schläge
+Beat %d of %d	Beat %d of %d	Schlag %d von %d
 Tap	Tap	Tippen
 Mute	Mute	Stumm
 Unmute	Unmute	Ton an
@@ -132,7 +135,7 @@ My Location	My Location	Mein Standort
 Add a City	Add a City	Stadt hinzufügen
 Update Now	Update Now	Jetzt aktualisieren
 Humidity	Humidity	Luftfeuchtigkeit
-Could not search	Could not search	Suche fehlgeschlagen
+Couldn't search	Couldn't search	Suche fehlgeschlagen
 No place has that name	No place has that name	Kein Ort heißt so
 Check the spelling	Check the spelling	Schreibweise prüfen
 Search for a place by name	Search for a place by name	Ort nach Namen suchen
@@ -197,7 +200,7 @@ Divider	Divider	Spannungsteiler
 Cleared	Cleared	Klingelton entfernt
 Connect Google Calendar	Connect Google Calendar	Google Kalender verbinden
 Ringtone Editor	Ringtone Editor	Klingelton bearbeiten
-Not readable, or shorter than 5 seconds	Not readable, or shorter than 5 seconds	Kürzer als 5 Sekunden oder nicht lesbar
+This song can't be read or is under 5 seconds	This song can't be read or is under 5 seconds	Kürzer als 5 Sekunden oder nicht lesbar
 Time elapsed	Time elapsed	Zeit abgelaufen
 Updating…	Updating…	Aktualisierung…
 Working…	Working…	In Arbeit…
@@ -229,12 +232,12 @@ Turn on Wi-Fi to search	Turn on Wi-Fi to search	WLAN ist aus
 Refresh forecasts	Refresh forecasts	Vorhersagen
 Try again	Try again	Erneut versuchen
 Cities not loaded	Cities not loaded	Nicht geladen
-Weather shows what it last got	Weather shows what it last got	Letzte Aktualisierung fehlgeschlagen
+Showing the last forecast	Showing the last forecast	Zuletzt geladene Vorhersage
 Search again: the results changed	Search again: the results changed	Suche fehlgeschlagen
-Can't save that place	Can't save that place	Nicht gespeichert
-Can't remove the Saved City	Can't remove the Saved City	Gespeicherte Stadt nicht entfernt
-Can't change the Home City	Can't change the Home City	Heimatstadt nicht geändert
-Could not save temperature units	Could not save temperature units	Nicht gespeichert
+Couldn't save that place	Couldn't save that place	Nicht gespeichert
+Couldn't remove the Saved City	Couldn't remove the Saved City	Gespeicherte Stadt nicht entfernt
+Couldn't change the Home City	Couldn't change the Home City	Heimatstadt nicht geändert
+Couldn't save temperature units	Couldn't save temperature units	Nicht gespeichert
 Saved City removed	Saved City removed	Keine gespeicherte Stadt
 Finding your location	Finding your location	Suche…
 %.60s is your %s	%.60s is your %s	%.60s: %s
