@@ -177,6 +177,7 @@ static void load_config(struct app *app, int minute)
     read_text(LOOK_CARD, card, sizeof card);
     app_theme(config, card, getenv("Q2_POPUP"), minute);
     app_wheel_config(app, config);
+    app->still = look_value(config, "Q2POD", "REDUCEMOTION", 2, 0);
 }
 
 /* Q2 Pod closes a tool left alone for two minutes, and a focus is longer: the session is kept in RAM, by
@@ -343,16 +344,34 @@ static struct {
     unsigned stride, visible;
     bool can_pan;
     int whole; /* for app_draw_running() */
+    int fade; /* the pictures that a change still takes to come in */
 } panel;
 
-/* The page as it is now, drawn and shown. */
+/* Half of the way back to the page that is shown; whether there was any. */
+static bool soften(uint32_t *to, const uint32_t *from, size_t n)
+{
+    bool changed = false;
+    for (size_t i = 0; i < n; ++i) {
+        uint32_t a = to[i], b = from[i];
+        if (a == b) continue;
+        to[i] = 0xff000000u | (((a ^ b) >> 1 & 0x7f7f7f) + (a & b & 0xffffff));
+        changed = true;
+    }
+    return changed;
+}
+
+/* The page as it is now, drawn and shown. Showing it waits for the screen, 60 times a second: that is the pace of a change. */
 static void picture(struct app *app)
 {
+    if (app->still || !panel.can_pan || (app->screen == METRONOME && app->extra.metro.running) || (app->screen == STOPWATCH && app->running))
+        panel.fade = 0; /* what moves by itself would leave a trail */
     time_t date = time(NULL);
     struct tm today = local_day(date);
     unsigned back = !panel.can_pan ? panel.visible : panel.visible ? 0 : WIDTH;
     app_draw_running(app, panel.memory + back * panel.stride, panel.stride, monotonic_ms(), date, &today, &panel.whole);
     if (!panel.can_pan) return;
+    if (panel.fade && --panel.fade && !soften(panel.memory + back * panel.stride, panel.memory + panel.visible * panel.stride, (size_t)WIDTH * panel.stride))
+        panel.fade = 0;
     panel.var.yoffset = back;
     if (ioctl(panel.fb, FBIOPAN_DISPLAY, &panel.var) == 0)
         panel.visible = back;
@@ -360,6 +379,13 @@ static void picture(struct app *app)
         panel.can_pan = false;
         picture(app);
     }
+}
+
+/* All at once, because what comes next takes a while. */
+static void picture_now(struct app *app)
+{
+    panel.fade = 0;
+    picture(app);
 }
 
 int main(int argc, char **argv)
@@ -425,7 +451,8 @@ int main(int argc, char **argv)
     bool rates_asked = false;
     bool opening_clip = selected == RINGTONE;
     app_init(&app, TASK_FILE);
-    app.show = picture;
+    app.show = picture_now;
+    panel.fade = opening_clip ? 0 : 5;
     if (uri) {
         app_open_tool(&app, selected);
         if (selected == POMODORO || selected == STOPWATCH) session_load(&app, selected, monotonic_ms(), session);
@@ -549,8 +576,8 @@ int main(int argc, char **argv)
         bool other_pair = selected == CURRENCY && !app.tool_edit && (pair_from != app.currency.keys.from || pair_to != app.currency.keys.to);
         picture(&app);
         /* The card can take a while: what is saved there is on the screen first. */
-        if (extra_save(&app.extra)) continue; /* it says now whether that failed */
-        if (other_pair) {
+        if (!panel.fade && extra_save(&app.extra)) continue; /* it says now whether that failed */
+        if (!panel.fade && other_pair) {
             pair_from = app.currency.keys.from; /* one try: a full card is no reason to write at every turn */
             pair_to = app.currency.keys.to;
             currency_pair_save(pair_file, pair_from, pair_to);
@@ -599,6 +626,8 @@ int main(int argc, char **argv)
             timeout = second;
         if ((selected == CURRENCY && app.currency.status == CURRENCY_FETCH_BUSY) || (selected == CALENDAR && app.calendar_status == CAL_SYNC_BUSY))
             timeout = 250;
+        if (panel.fade)
+            timeout = 0;
         struct pollfd poll_input = {.fd = sock, .events = POLLIN};
         int events = poll(&poll_input, 1, timeout);
         if (events < 0 && errno != EINTR)
@@ -631,6 +660,10 @@ int main(int argc, char **argv)
                     unlink(DIM_FILE);
                     dimmed = false;
                 }
+                /* A finger is answered at once, and moves things itself. The wheel's next step does not wait for the last one. */
+                if (*msg == 'w') panel.fade = 3;
+                else if (!strncmp(msg + 1, " u", 2)) panel.fade = 5;
+                else if (!strncmp(msg, "t d", 3)) panel.fade = 0;
                 if (!waking || *msg != 't') app_input(&app, msg, touched, &today);
                 if (selected == POMODORO || selected == STOPWATCH) session_save(&app, selected, session);
                 if(selected==COUNTDOWN && (was_running!=app.extra.countdown.running || old_due!=app.extra.countdown.due_ms)) {
@@ -648,7 +681,7 @@ int main(int argc, char **argv)
                 if(selected==RINGTONE && app.clip_request) {
                     bool save=app.clip_request==2;
                     app.clip_status=2;
-                    picture(&app);
+                    picture_now(&app);
                     bool ok=ringtone_apply(&app,save);
                     app.clip_request=0;
                     app.clip_status=ok?1:-1;

@@ -26,6 +26,7 @@ struct app {
     int focus, home_focus, wheel, wheel_units;
     int64_t wheel_at;
     bool quit;
+    bool still; /* Q2 Pod's Reduce Motion: nothing moves by itself */
     int touch_button, touch_y, touch_top;
     int finger_x, finger_y; /* where the finger was last */
     int list_top; /* To-Do List, World Clock: the first row shown */
