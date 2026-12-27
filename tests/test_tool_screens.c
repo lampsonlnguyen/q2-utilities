@@ -1465,6 +1465,69 @@ static void check_key_tones(void)
     }
 }
 
+/* A number turns while the finger moves, by as much as a finger that is only looked at when it leaves; out and back is no tap. */
+static void check_turned_by_finger(void)
+{
+    static const struct { int screen, code; } cards[] = { { POMODORO, CARD + 1 }, { METRONOME, CARD }, { RANDOMIZER, CARD }, { DATE_CALC, CARD + 1 },
+        { ENGINEERING, CARD }, { CONVERTER, CARD + 1 }, { CONVERTER, CARD + 2 }, { CURRENCY, CARD + 1 }, { CURRENCY, CARD + 2 }, { COUNTDOWN, 1 } };
+    static const int ways[] = { 13, 24, 40, -13, -36, -50 };
+    static struct app begin, once;
+    static uint32_t before[WIDTH * HEIGHT];
+    for (unsigned c = 0; c < sizeof cards / sizeof *cards; ++c) {
+        struct layout layout;
+        int x = 0, y = 0;
+        open_tool(cards[c].screen);
+        make_layout(&app, &layout);
+        for (int i = 0; i < layout.count; ++i)
+            if (layout.items[i].code == cards[c].code) { x = layout.items[i].x + 20; y = layout.items[i].y + layout.items[i].h / 2; }
+        assert(x);
+        draw();
+        memcpy(before, pixels, sizeof before);
+        begin = app;
+        for (unsigned i = 0; i < sizeof ways / sizeof *ways; ++i) {
+            app = begin;
+            touch('d', x, y);
+            touch('u', x, y - ways[i]);
+            once = app;
+            app = begin;
+            touch('d', x, y);
+            for (int way = 0; way != ways[i]; way += ways[i] > 0 ? 1 : -1) touch('m', x, y - way);
+            touch('m', x, y - ways[i]);
+            struct app moved = app; /* it is there before the finger leaves */
+            once.extra.metro.turns = moved.extra.metro.turns; /* only in how many steps it came there */
+            assert(!memcmp(&moved.extra, &once.extra, sizeof once.extra) && !memcmp(&moved.currency.keys, &once.currency.keys, sizeof once.currency.keys));
+            draw();
+            assert(held == INT_MIN && memcmp(before, pixels, sizeof before)); /* it is lit, not pressed */
+            touch('u', x, y - ways[i]);
+            assert(!memcmp(&app.extra, &once.extra, sizeof once.extra) && !memcmp(&app.currency.keys, &once.currency.keys, sizeof once.currency.keys));
+            assert(app.focus == once.focus && !app.tool_edit && !app.timer_edit);
+        }
+        app = begin;
+        touch('d', x, y);
+        touch('m', x, y - 13);
+        touch('m', x, y);
+        touch('u', x, y);
+        assert(!app.tool_edit && !app.timer_edit);
+    }
+    /* A category is not passed through: the units chosen in this one stay. */
+    open_tool(CONVERTER);
+    struct layout layout;
+    make_layout(&app, &layout);
+    const struct button category = layout.items[0];
+    assert(category.code == CARD);
+    app.extra.converter.from = 2;
+    app.focus = 1;
+    begin = app;
+    touch('d', 187, category.y + 5);
+    touch('m', 187, category.y + 45);
+    assert(app.focus == 0 && app.touch_turned); /* but it is lit: leaving will turn it */
+    touch('m', 187, category.y + 5);
+    touch('m', 187, category.y + 10);
+    assert(!memcmp(&app.extra.converter, &begin.extra.converter, sizeof begin.extra.converter));
+    touch('u', 187, category.y + 45);
+    assert(app.extra.converter.kind != begin.extra.converter.kind);
+}
+
 /* What the tools show beside their numbers: the lit card, arrows only while the wheel turns it, dots, hands and laps. */
 static void check_marks(void)
 {
@@ -1966,6 +2029,7 @@ int main(void)
     check_touched("");
     check_key_tones();
     check_main_button();
+    check_turned_by_finger();
     check_places();
     check_words();
     check_caret();

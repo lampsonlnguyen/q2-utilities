@@ -1501,6 +1501,16 @@ static const char *no_thread(int at, int wait)
     assert(!at && wait == 1000 && shown->currency.status == CURRENCY_FETCH_FAILED);
     return "k u 170";
 }
+/* A finger that turns a currency passes others: only the one it stops at is saved. */
+static const char *drag_currency(int at, int wait)
+{
+    static const char *const moves[] = { "t d 60 100", "t m 60 80", "t m 60 60", "t m 60 40" };
+    static int from;
+    (void)wait;
+    if (!at) from = shown->currency.keys.from;
+    if (at < 5) assert(!strcmp(says(ROOT "/currency-pair.txt"), "VND AUD\n") && (at < 2) == (shown->currency.keys.from == from));
+    return at < 4 ? moves[at] : at == 4 ? "t u 60 40" : "k u 170";
+}
 static void check_currency(void)
 {
     fetches = fetch_stops = 0;
@@ -1508,6 +1518,8 @@ static void check_currency(void)
     fetches = 0;
     assert(run("currency", kept_rates) == 0);
     assert(run("currency", end_currency) == 0 && !strcmp(says(ROOT "/currency-pair.txt"), "VND AUD\n"));
+    assert(run("currency", drag_currency) == 0 && strcmp(says(ROOT "/currency-pair.txt"), "VND AUD\n"));
+    put("currency-pair.txt", "VND AUD\n");
     wall += 2 * 86400;
     assert(run("currency", old_rates) == 0 && fetching == CURRENCY_FETCH_IDLE);
     no_worker = 1;
