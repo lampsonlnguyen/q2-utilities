@@ -180,7 +180,12 @@ static snd_pcm_sframes_t listen(const int16_t *samples, snd_pcm_uframes_t frames
     }
     if (frame >= change_at) {
         bool again = next.running && (!current.running || next.start_ms != current.start_ms || next.bpm != current.bpm || next.beats_per_bar != current.beats_per_bar);
-        if (again) restarted = frame;
+        if (again && current.running && next.turns != current.turns && next.beats_per_bar == current.beats_per_bar) {
+            /* The wheel: as if it had always been at the new tempo, and were as far in the bar. */
+            uint64_t beats = (frame - restarted) * (unsigned)current.bpm;
+            assert(beats % (unsigned)next.bpm == 0);
+            restarted = frame - beats / (unsigned)next.bpm;
+        } else if (again) restarted = frame;
         current = next;
         change_at = UINT64_MAX;
         metro_worker_update(&next);
@@ -222,7 +227,15 @@ static void check_beats(void)
     changed = on; changed.bpm = 101; perform(on, changed, 100000, 400000);
     changed = on; changed.beats_per_bar = 3; perform(on, changed, 100000, 400000);
     changed = on; changed.start_ms = 2; perform(on, changed, 100000, 400000);
+    /* The wheel's tempo keeps the beat it finds, early in one or late, but not in another bar, nor what was stopped. */
+    changed = on; changed.turns = 1; changed.start_ms = 77;
+    for (uint64_t at = 90000; at < 120000; at += 2500) {
+        changed.bpm = 200; perform(on, changed, at, 400000);
+        changed.bpm = 50; perform(on, changed, at, 400000);
+    }
+    changed.beats_per_bar = 3; perform(on, changed, 100000, 400000);
     changed = on; changed.running = false; perform(on, changed, 100000, 200000);
+    changed.turns = 1; perform(changed, on, 100000, 400000);
     perform(changed, on, 100000, 400000);
     /* Nothing that is no tempo is played. */
     changed = on; changed.bpm = 29; perform(changed, changed, UINT64_MAX, 200000);

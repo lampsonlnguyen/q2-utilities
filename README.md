@@ -64,10 +64,11 @@ Turn the clickwheel to highlight an item, press Centre to select, or tap the
 screen. Return goes back; holding Return is handled by Q2 Pod.
 
 The full-screen tools follow the Q2 theme and wheel sensitivity. In Pomodoro,
-Date Calculator, Engineering and Random Generator, a value on a card is changed
-as in Timer: press Centre on it, turn the wheel, and press Centre again. A
-finger can also drag it up or down. Values with a long way to go speed up when
-the wheel is turned fast.
+Metronome, Date Calculator, Engineering and Random Generator, a value on a card
+is changed as in Timer: press Centre on it, turn the wheel, and press Centre
+again. A finger can also drag it up or down. Values with a long way to go speed
+up when the wheel is turned fast. A running metronome keeps its beat while you
+change the tempo this way.
 
 Timer and metronome features use device timing rather than frame counting.
 Physical audio output and behavior during firmware idle/termination depend on

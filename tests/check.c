@@ -806,7 +806,10 @@ static void metronome_classic(void)
     assert(at(146, 120) == 0x87452d && at(228, 120) == 0x87452d && at(138, 120) == 0xffffff && at(236, 120) == 0xffffff);
     assert(at(143, 120) == 0 && at(231, 120) == 0); /* and a line along each */
     /* The page is bare beside the pyramid, which is 124 px wide at its base, and under the two rows of keys. */
-    assert(count(0xffffff, 260, 60, 110, 138) == 110 * 138 && count(0xffffff, 5, 60, 110, 138) == 110 * 138 && count(0xffffff, 0, 292, 375, 28) == 375 * 28);
+    assert(count(0xffffff, 260, 60, 110, 138) == 110 * 138 && count(0xffffff, 0, 292, 375, 28) == 375 * 28);
+    /* On its left is the tempo's card, from 14 to 80 and from 100 to 168, and nothing else. */
+    assert(count(0xffffff, 5, 60, 110, 40) == 110 * 40 && count(0xffffff, 5, 168, 110, 30) == 110 * 30);
+    assert(count(0xffffff, 5, 100, 9, 68) == 9 * 68 && count(0xffffff, 80, 100, 35, 68) == 35 * 68 && count(0xffffff, 14, 100, 66, 68) < 200);
     assert((pixels[187 * HEIGHT + HEIGHT - 1 - 100] & 0xffffff) == 0xb9bec4);
     assert(gold_near(187, 127, 10)); /* weight on the 120 BPM mark */
     uint32_t face = pixels[160 * HEIGHT + HEIGHT - 1 - 100];

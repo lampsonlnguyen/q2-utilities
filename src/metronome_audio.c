@@ -121,8 +121,9 @@ static void *render_worker(void *unused)
         MetronomeState m = settings;
         pthread_mutex_unlock(&lock);
         if (!run) break;
-        if (m.running && (!previous.running || m.start_ms != previous.start_ms ||
-                          m.bpm != previous.bpm || m.beats_per_bar != previous.beats_per_bar)) {
+        bool turned = m.turns != previous.turns; /* by the wheel: the beat goes on */
+        if (m.running && (!previous.running || m.beats_per_bar != previous.beats_per_bar ||
+                          (!turned && (m.start_ms != previous.start_ms || m.bpm != previous.bpm)))) {
             phase = 0;
             beat = 0;
             pos = 0;

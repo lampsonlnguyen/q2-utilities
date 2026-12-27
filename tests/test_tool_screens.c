@@ -829,7 +829,7 @@ static void tap_at(int x, int y)
 }
 static void check_cards(void)
 {
-    const ExtraTools *t = &app.extra;
+    ExtraTools *t = &app.extra;
     /* Pomodoro opens on Start; the break's card is two before it. */
     app_open_tool(&app, POMODORO);
     assert(shows("Focus") && shows("25:00") && shows("Start"));
@@ -849,6 +849,42 @@ static void check_cards(void)
     turn(1);
     does(CENTRE_PRESS); /* Skip */
     assert(t->pomo.phase == 1 && shows("Break") && shows("08:00") && shows("Start"));
+    does(RETURN_PRESS);
+    assert(app.screen == HOME);
+
+    /* Metronome opens on Start; the card before it is the tempo, which the wheel turns without a new bar. */
+    app_open_tool(&app, METRONOME);
+    assert(shows("120") && shows("BPM") && shows("1/4") && shows("Start"));
+    does(CENTRE_PRESS);
+    now += 1250;
+    assert(t->metro.running && shows("Stop") && shows("3/4"));
+    does(UP);
+    does(CENTRE_PRESS);
+    assert(app.tool_edit);
+    for (int i = 0; i < 4; ++i) does(DOWN);
+    assert(t->metro.bpm == 124 && t->metro.running && shows("124") && shows("3/4"));
+    turn(-4);
+    assert(t->metro.bpm == 120);
+    for (int i = 0; i < 20; ++i) { now += 20; does(DOWN); } /* fast */
+    assert(t->metro.bpm > 150);
+    does(RETURN_PRESS);
+    assert(!app.tool_edit && app.screen == METRONOME);
+    t->metro.bpm = 100;
+    does("t d 47 150"); does("t u 47 110");
+    assert(t->metro.bpm == 100 + 40 / TOUCH_SLOP && !app.tool_edit);
+    /* Under the four others the tempo's buttons, from the most down to the most up. */
+    t->metro.bpm = 100;
+    static const int by[] = { -10, -1, 1, 10 };
+    for (int i = 0, bpm = 100; i < 4; ++i) {
+        tap_at(62 + i * 84, 274);
+        assert(t->metro.bpm == (bpm += by[i]));
+    }
+    tap_at(62, 238);
+    assert(!t->metro.running && shows("Start"));
+    tap_at(146, 238);
+    assert(t->metro.beats_per_bar == 6 && shows("1/6"));
+    tap_at(314, 238);
+    assert(t->metro.muted && shows("1/6   Muted") && shows("Unmute"));
     does(RETURN_PRESS);
     assert(app.screen == HOME);
 

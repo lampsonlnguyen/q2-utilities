@@ -21,6 +21,7 @@ typedef struct {
 typedef struct {
     int bpm, beats_per_bar;
     int64_t start_ms, last_tap_ms;
+    unsigned turns; /* of the tempo by the wheel: start_ms moved with it, and the bar goes on */
     bool running, muted;
 } MetronomeState;
 
@@ -106,6 +107,8 @@ void extra_tick(ExtraTools *tools, int64_t now);
 #define METRO_CLICK_FRAMES 960
 void metro_click_pcm(int16_t *stereo, bool accent);
 int64_t metro_beat_index(const MetronomeState *m, int64_t now);
+/* The wheel's tempo. The beat stays where it is: from the start again at every step, there would be a click for each. */
+void metronome_turn(MetronomeState *m, int steps, int64_t now);
 double metro_pendulum_angle_deg(int bpm, int64_t elapsed_ms);
 double metro_weight_dist(int bpm); /* pivot -> weight, px (40..115) */
 int metro_scale_y(int bpm, int pivot_y); /* y of a tempo mark on the face */
