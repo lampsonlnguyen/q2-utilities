@@ -699,7 +699,7 @@ static void currency_layout(const struct app *app,struct layout *layout)
         app->currency.status==CURRENCY_FETCH_FAILED?DOT:"",app->currency.status==CURRENCY_FETCH_FAILED?T("Try Again"):"");
     else if(app->currency.status==CURRENCY_FETCH_FAILED) snprintf(text,sizeof text,"%s" DOT "%s",T("Offline"),day);
     else snprintf(text,sizeof text,F("Rates of %s"),day);
-    button(layout,82,31,211,24,REFRESH,text);
+    button(layout,14,31,347,24,REFRESH,text); /* as wide as both cards: "No Connection, Try Again" is long in many languages */
     currency_group(text,sizeof text,s->entry);
     card(layout,14,74,170,58,1,text);
     if(currency_convert(r,s->from,s->to,strtod(s->entry,NULL),&value)) currency_amount_text(text,sizeof text,value,r->rate[s->to]);
