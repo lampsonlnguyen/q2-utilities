@@ -2311,8 +2311,10 @@ static void check_waiting_input(void)
 static bool still; /* as the app had it */
 static const char *roll(int at, int wait)
 {
+    static int before;
     still = shown->still;
-    if (!at) { assert(wait == 1000); return "k u 218"; }
+    if (!at) { before = faded; assert(wait == 1000); return "k u 218"; }
+    assert(faded == before); /* no full-screen fades over the roll's own pictures */
     assert(wait == (at <= 5 && !shown->still ? 64 : 1000));
     return at < 7 ? NULL : "k u 170";
 }

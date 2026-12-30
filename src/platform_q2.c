@@ -363,12 +363,14 @@ static bool soften(uint32_t *to, const uint32_t *from, size_t n)
 /* The page as it is now, drawn and shown. Showing it waits for the screen, 60 times a second: that is the pace of a change. */
 static void picture(struct app *app)
 {
-    if (app->still || !panel.can_pan || (app->screen == METRONOME && app->extra.metro.running) || (app->screen == STOPWATCH && app->running))
+    int64_t now = monotonic_ms();
+    if (app->still || !panel.can_pan || app_rolling(app, now) ||
+        (app->screen == METRONOME && app->extra.metro.running) || (app->screen == STOPWATCH && app->running))
         panel.fade = 0; /* what moves by itself would leave a trail */
     time_t date = time(NULL);
     struct tm today = local_day(date);
     unsigned back = !panel.can_pan ? panel.visible : panel.visible ? 0 : WIDTH;
-    app_draw_running(app, panel.memory + back * panel.stride, panel.stride, monotonic_ms(), date, &today, &panel.whole);
+    app_draw_running(app, panel.memory + back * panel.stride, panel.stride, now, date, &today, &panel.whole);
     if (!panel.can_pan) return;
     if (panel.fade && --panel.fade && !soften(panel.memory + back * panel.stride, panel.memory + panel.visible * panel.stride, (size_t)WIDTH * panel.stride))
         panel.fade = 0;
