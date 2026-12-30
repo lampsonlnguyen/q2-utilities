@@ -16,6 +16,13 @@ all: dist/.utilities.zip
 
 .PHONY: check-ringtone
 check: check-ringtone
+
+ifeq (,$(findstring -fsanitize,$(CFLAGS)))
+.PHONY: check-draw-evidence
+check: check-draw-evidence
+check-draw-evidence: src/worldclock_data.inc
+	timeout -k 10s 240s python3 -u tests/draw_evidence.py
+endif
 check-ringtone: build/host/test_ringtone_probe
 	./build/host/test_ringtone_probe
 

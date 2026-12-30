@@ -1,0 +1,22 @@
+diff --git a/src/platform_q2.c b/src/platform_q2.c
+index a5adc4a..5a433d3 100644
+--- a/src/platform_q2.c
++++ b/src/platform_q2.c
+@@ -366 +366,3 @@ static void picture(struct app *app)
+-    if (app->still || !panel.can_pan || (app->screen == METRONOME && app->extra.metro.running) || (app->screen == STOPWATCH && app->running))
++    int64_t now = monotonic_ms();
++    if (app->still || !panel.can_pan || app_rolling(app, now) ||
++        (app->screen == METRONOME && app->extra.metro.running) || (app->screen == STOPWATCH && app->running))
+@@ -371 +373 @@ static void picture(struct app *app)
+-    app_draw_running(app, panel.memory + back * panel.stride, panel.stride, monotonic_ms(), date, &today, &panel.whole);
++    app_draw_running(app, panel.memory + back * panel.stride, panel.stride, now, date, &today, &panel.whole);
+diff --git a/tests/test_main_loop.c b/tests/test_main_loop.c
+index 896c32b..d4dfa2a 100644
+--- a/tests/test_main_loop.c
++++ b/tests/test_main_loop.c
+@@ -2313,0 +2314 @@ static const char *roll(int at, int wait)
++    static int before;
+@@ -2315 +2316,2 @@ static const char *roll(int at, int wait)
+-    if (!at) { assert(wait == 1000); return "k u 218"; }
++    if (!at) { before = faded; assert(wait == 1000); return "k u 218"; }
++    assert(faded == before); /* no full-screen fades over the roll's own pictures */
