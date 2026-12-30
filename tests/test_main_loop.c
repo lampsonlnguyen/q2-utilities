@@ -2316,11 +2316,55 @@ static const char *roll(int at, int wait)
     assert(wait == (at <= 5 && !shown->still ? 64 : 1000));
     return at < 7 ? NULL : "k u 170";
 }
+/* Two real presses, then Q2 Pod closes the tool before the second roll settles.
+ * A copy that never draws frames gives the results of just those two presses. */
+static RandomState expected_roll;
+static const char *interrupt_roll(int at, int wait)
+{
+    (void)wait;
+    RandomState *r = &shown->extra.random;
+    switch (at) {
+    case 0:
+        assert(r->kind == RANDOM_NUMBER && !r->before_count);
+        r->result = 42;
+        r->seed = 1;
+        expected_roll = *r;
+        random_action(&expected_roll, 0);
+        return "k u 218";
+    case 1:
+        assert(r->result == expected_roll.result && r->before_count == 1);
+        assert(!!app_rolling(shown, now_ms) == !shown->still);
+        random_action(&expected_roll, 0);
+        behind[0] = "t u 187 265";
+        return "t d 187 265";
+    default:
+        assert(at == 2 && r->result == expected_roll.result && r->before_count == 2);
+        assert(!!app_rolling(shown, now_ms) == !shown->still);
+        raise(SIGTERM);
+        return INTERRUPTED;
+    }
+}
+static const char *resume_roll(int at, int wait)
+{
+    (void)wait;
+    const RandomState *r = &shown->extra.random;
+    assert(!at && !app_rolling(shown, now_ms));
+    assert(r->result == expected_roll.result && r->before_count == 2);
+    assert(r->before[0] == expected_roll.before[0] && r->before[1] == expected_roll.before[1]);
+    return "k u 170";
+}
+static void check_interrupted_roll(void)
+{
+    assert(run("random", interrupt_roll) == 0 && turn == 3);
+    assert(run("random", resume_roll) == 0 && turn == 1);
+}
 static void check_roll(void)
 {
     assert(run("random", roll) == 0 && turn == 8 && !still);
+    check_interrupted_roll();
     put("config.ini", "[Q2POD]\nREDUCEMOTION=1\n");
     assert(run("random", roll) == 0 && turn == 8 && still);
+    check_interrupted_roll();
     assert(!remove(ROOT "/config.ini"));
 }
 
