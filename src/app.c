@@ -2111,11 +2111,11 @@ static void put_ink(void *context, int x, int y, unsigned alpha)
 }
 static int q2l_cap(int size) { return size >= 28 ? 20 : size * 3 / 4; }
 
-/* Text in a box, centred in its height and cut to its width. */
-static void label(uint32_t *pixels, unsigned stride, enum role role, enum align align,
+/* Text in a box, centred in its height and cut to its width. Return the spare width after fitting. */
+static int label(uint32_t *pixels, unsigned stride, enum role role, enum align align,
                   int x, int y, int w, int h, const char *text, uint32_t color)
 {
-    if (y - 24 >= end_row || y + h + 24 <= first_row) return; /* a letter may be taller than its field */
+    if (y - 24 >= end_row || y + h + 24 <= first_row) return 0; /* a letter may be taller than its field */
     char phrase[PHRASE_SIZE], own[PHRASE_SIZE];
     if (verbatim) {
         readable(own, sizeof own, text);
@@ -2127,13 +2127,49 @@ static void label(uint32_t *pixels, unsigned stride, enum role role, enum align 
         /* its capitals on the rows of the face's own */
         q2l_draw(phrase, size, size, x + (align == LEFT ? 0 : align == CENTRE ? room / 2 : room),
                  y + (h - face(role)->height) / 2 + face(role)->height / 2 - q2l_cap(size) / 2, WIDTH, put_ink, &ink);
-        return;
+        return room;
     }
     char cut[176];
     fit_text(cut, sizeof cut, role, text, w, false);
     int room = w - text_width(role, cut);
     draw_text(pixels, stride, role, x + (align == LEFT ? 0 : align == CENTRE ? room / 2 : room),
               y + (h - face(role)->height) / 2, cut, color);
+    return room;
+}
+
+/* One bit per pixel, high bit on the left. A tool keeps its sign on its other pages. */
+static void heading(uint32_t *pixels, unsigned stride, enum screen screen, const char *title)
+{
+    static const uint16_t signs[sizeof titles / sizeof *titles][16] = {
+        [STOPWATCH]   = {0x07e0,0x07e0,0x0186,0x0ffc,0x1c38,0x318c,0x6186,0x6186,0x6186,0x6006,0x6006,0x6006,0x300c,0x1c38,0x0ff0,0x03c0},
+        [CALENDAR]    = {0x0c30,0x0c30,0x7ffe,0xffff,0xcc33,0xc003,0xffff,0xffff,0xc003,0xcc33,0xcc33,0xc003,0xcc33,0xcc33,0xffff,0x7ffe},
+        [TODO]        = {0,0x0400,0x0c00,0x99ff,0xf1ff,0x6000,0,0x6000,0x61ff,0x01ff,0,0,0x6000,0x61ff,0x01ff,0},
+        [CALCULATOR]  = {0x3ffc,0x7ffe,0x6006,0x6006,0x7ffe,0x7ffe,0x6006,0x6db6,0x6006,0x6db6,0x6006,0x6db6,0x6006,0x6db6,0x7ffe,0x3ffc},
+        [WORLD_CLOCK] = {0x07e0,0x1ff8,0x399c,0x33cc,0x6246,0x6246,0xc423,0xffff,0xffff,0xc423,0x6246,0x6246,0x33cc,0x399c,0x1ff8,0x07e0},
+        [POMODORO]    = {0x0180,0x19b0,0x0ff0,0x0180,0x3ffc,0x7ffe,0xe007,0xc603,0xcc03,0xc803,0xc003,0xc003,0x6006,0x700e,0x3ffc,0x0ff0},
+        [METRONOME]   = {0x03c0,0x07e0,0x0660,0x0663,0x0c36,0x0c3c,0x0c38,0x1878,0x18d8,0x1998,0x318c,0x300c,0x3ffc,0x6006,0x7ffe,0x7ffe},
+        [COUNTDOWN]   = {0x7ffe,0x7ffe,0x300c,0x300c,0x1ff8,0x0ff0,0x0660,0x03c0,0x03c0,0x0660,0x0c30,0x1998,0x33cc,0x37ec,0x7ffe,0x7ffe},
+        [CONVERTER]   = {0,0x0018,0x000c,0x7ffe,0x7ffe,0x000c,0x0018,0,0,0x1800,0x3000,0x7ffe,0x7ffe,0x3000,0x1800,0},
+        [RANDOMIZER]  = {0x3ffc,0x7ffe,0xe007,0xd803,0xd803,0xc003,0xc003,0xc183,0xc183,0xc003,0xc003,0xc01b,0xc01b,0xe007,0x7ffe,0x3ffc},
+        [DATE_CALC]   = {0x0c30,0x0c30,0x7ffe,0xffff,0xcc33,0xc003,0xffff,0xffff,0xc003,0xc183,0xc183,0xc7e3,0xc183,0xc183,0xffff,0x7ffe},
+        [ENGINEERING] = {0x0030,0x0070,0x00e0,0x01c0,0x0380,0x0700,0x0e00,0x1ff8,0x1ff8,0x0070,0x00e0,0x01c0,0x0380,0x0700,0x0e00,0x0c00},
+        [EVENT_COUNTER] = {0,0,0x6666,0x6666,0x6666,0x6667,0x667f,0x67fe,0x7fe6,0xfe66,0xe666,0x6666,0x6666,0x6666,0,0},
+        [BINARY]      = {0,0,0x3c18,0x7e38,0x6678,0x6618,0x6618,0x6618,0x6618,0x6618,0x6618,0x6618,0x7e7e,0x3c7e,0,0},
+        [CURRENCY]    = {0,0,0x7ffe,0xffff,0xf00f,0xe3c7,0xc663,0xc423,0xc423,0xc663,0xe3c7,0xf00f,0xffff,0x7ffe,0,0},
+        [RINGTONE]    = {0,0x0180,0x0180,0x0180,0x0198,0x1998,0x1998,0xdbdb,0xdbdb,0x1998,0x1998,0x0198,0x0180,0x0180,0x0180,0}
+    };
+    int room = label(pixels, stride, TITLE, CENTRE, 18, 0, WIDTH - 36, LOOK.bar_h, title, LOOK.ink);
+    /* Leave the title where it is, even for a long translation or a save warning. */
+    int top = (LOOK.bar_h - 16) / 2;
+    if (first_row >= top + 16 || 18 + room / 2 < 14 + 16 + 8 || screen == HOME) return;
+    if (screen == CAL_SETTINGS || screen == CAL_AGENDA) screen = CALENDAR;
+    if (screen == WC_DETAIL || screen == WC_MAP) screen = WORLD_CLOCK;
+    if (screen == EDIT_TASK || screen == TASK_ACTIONS) screen = TODO;
+    uint32_t color = blend(LOOK.ink, LOOK.lit, 104);
+    for (int y = 0; y < 16; ++y)
+        for (int x = 0; x < 16; ++x)
+            if (signs[screen][y] & (0x8000u >> x))
+                plot(pixels, stride, 14 + x, top + y, color, 255);
 }
 
 /* A line of text centred on the screen, y its middle. */
@@ -3402,7 +3438,7 @@ void app_draw(struct app *app, uint32_t *pixels, unsigned stride, int64_t now, t
         snprintf(title, sizeof title, "%s", WC_CITIES[app->wc_selected].name);
     else
         snprintf(title, sizeof title, "%s", titles[app->screen]);
-    label(pixels, stride, TITLE, CENTRE, 18, 0, WIDTH - 36, LOOK.bar_h, title, LOOK.ink);
+    heading(pixels, stride, app->screen, title);
     char value[160];
     if(app->screen==RINGTONE) { draw_clip(app,pixels,stride); return; }
     if(app->screen==COUNTDOWN) { draw_timer(app,pixels,stride,&layout,now); return; }
