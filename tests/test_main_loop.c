@@ -2174,6 +2174,40 @@ static const char *tick_again(int at, int wait)
     assert(answer.screen == TODO && !answer.tasks[0].done && !strcmp(card_then, "1\tMilk\n1\tCall Kim\n"));
     return "k u 170";
 }
+/* One failed batch stays visible. The next successful edit, even to another counter, saves it too. */
+static const char *recover_counts(int at, int wait)
+{
+    (void)wait;
+    const EventCounterState *c = &shown->extra.counter;
+    switch (at) {
+    case 0:
+        /* The old file can still be read, but neither write attempt can open its replacement. */
+        assert(!mkdir(ROOT "/counters.tsv.tmp", 0700));
+        behind[0] = "k u 218";
+        return "k u 218";
+    case 1:
+        assert(c->save_error && c->values[0] == 5 && c->values[1] == 7);
+        assert(!strcmp(says(ROOT "/counters.tsv"), "3\n7\n0\n12\n"));
+        assert(!rmdir(ROOT "/counters.tsv.tmp"));
+        behind[0] = "t u 144 60";
+        return "t d 144 60"; /* switch to B */
+    case 2:
+        assert(c->selected == 1 && c->values[0] == 5 && c->save_error);
+        behind[0] = "t u 187 265";
+        return "t d 187 265"; /* +1 */
+    default:
+        assert(at == 3 && !c->save_error && c->values[0] == 5 && c->values[1] == 8);
+        return "k u 170";
+    }
+}
+static const char *reopen_counts(int at, int wait)
+{
+    (void)wait;
+    const EventCounterState *c = &shown->extra.counter;
+    assert(!at && !c->load_failed && !c->save_error);
+    assert(c->values[0] == 5 && c->values[1] == 8 && !c->values[2] && c->values[3] == 12);
+    return "k u 170";
+}
 /* After an update the tools open what the owner has, and go on writing to the same files. */
 static void check_saved_before(void)
 {
@@ -2192,6 +2226,10 @@ static void check_saved_before(void)
     assert(run("todo", tick_again) == 0 && !strcmp(says(card_file), "0\tMilk\n1\tCall Kim\n"));
     card_file = "";
     assert(!strcmp(says(ROOT "/tasks.tsv.clocks"), "TYO\nZ05\n"));
+    put("counters.tsv", "3\n7\n0\n12\n");
+    assert(run("counter", recover_counts) == 0 && turn == 4);
+    assert(!strcmp(says(ROOT "/counters.tsv"), "5\n8\n0\n12\n"));
+    assert(run("counter", reopen_counts) == 0 && turn == 1);
 }
 /* Several messages are there at once: each one counts, and one page shows what came of them. */
 static int messages, single; /* how many the wheel sends; each in a turn of its own */
@@ -2311,16 +2349,62 @@ static void check_waiting_input(void)
 static bool still; /* as the app had it */
 static const char *roll(int at, int wait)
 {
+    static int before;
     still = shown->still;
-    if (!at) { assert(wait == 1000); return "k u 218"; }
+    if (!at) { before = faded; assert(wait == 1000); return "k u 218"; }
+    assert(faded == before); /* no full-screen fades over the roll's own pictures */
     assert(wait == (at <= 5 && !shown->still ? 64 : 1000));
     return at < 7 ? NULL : "k u 170";
+}
+/* Two real presses, then Q2 Pod closes the tool before the second roll settles.
+ * A copy that never draws frames gives the results of just those two presses. */
+static RandomState expected_roll;
+static const char *interrupt_roll(int at, int wait)
+{
+    (void)wait;
+    RandomState *r = &shown->extra.random;
+    switch (at) {
+    case 0:
+        assert(r->kind == RANDOM_NUMBER && !r->before_count);
+        r->result = 42;
+        r->seed = 1;
+        expected_roll = *r;
+        random_action(&expected_roll, 0);
+        return "k u 218";
+    case 1:
+        assert(r->result == expected_roll.result && r->before_count == 1);
+        assert(!!app_rolling(shown, now_ms) == !shown->still);
+        random_action(&expected_roll, 0);
+        behind[0] = "t u 187 265";
+        return "t d 187 265";
+    default:
+        assert(at == 2 && r->result == expected_roll.result && r->before_count == 2);
+        assert(!!app_rolling(shown, now_ms) == !shown->still);
+        raise(SIGTERM);
+        return INTERRUPTED;
+    }
+}
+static const char *resume_roll(int at, int wait)
+{
+    (void)wait;
+    const RandomState *r = &shown->extra.random;
+    assert(!at && !app_rolling(shown, now_ms));
+    assert(r->result == expected_roll.result && r->before_count == 2);
+    assert(r->before[0] == expected_roll.before[0] && r->before[1] == expected_roll.before[1]);
+    return "k u 170";
+}
+static void check_interrupted_roll(void)
+{
+    assert(run("random", interrupt_roll) == 0 && turn == 3);
+    assert(run("random", resume_roll) == 0 && turn == 1);
 }
 static void check_roll(void)
 {
     assert(run("random", roll) == 0 && turn == 8 && !still);
+    check_interrupted_roll();
     put("config.ini", "[Q2POD]\nREDUCEMOTION=1\n");
     assert(run("random", roll) == 0 && turn == 8 && still);
+    check_interrupted_roll();
     assert(!remove(ROOT "/config.ini"));
 }
 

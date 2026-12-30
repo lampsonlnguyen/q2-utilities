@@ -289,6 +289,37 @@ static void check_cities(void)
     assert(app.screen == WC_MAP && app.wc_map == city("TYO"));
 }
 
+static void check_city_retry(void)
+{
+    /* The map knows four cities. The other two belong to another version of the app. */
+    static const char before[] = "HNL\nEurope/Old_Name\nTYO\nLON\nAsia/New_Name\nLAX\n";
+    static const char after[] = "HNL\nLON\nLAX\nEurope/Old_Name\nAsia/New_Name\n";
+    const int saved[] = { WC_MAP_ORDER[city("HNL")], WC_MAP_ORDER[city("TYO")],
+                          WC_MAP_ORDER[city("LON")], WC_MAP_ORDER[city("LAX")] };
+    for (int failure = NO_TEMP; failure < FAILURES; ++failure) {
+        fresh(NULL);
+        put(CLOCKS, before, sizeof before - 1);
+        app_init(&app, TASKS);
+        assert(!app.wc_load_failed && app.wc_count == 4);
+        app.wc_selected = saved[1];
+        fails = failure;
+        wc_remove(&app);
+        assert(app.wc_save_failed && app.wc_count == 4 && app.focus == 1);
+        for (int i = 0; i < 4; ++i) assert(app.wc_saved[i] == saved[i]);
+        assert(holds(CLOCKS, before, sizeof before - 1, 1));
+
+        /* Retry from the same list. Reloading first would hide a bad rollback. */
+        fails = NOTHING;
+        does("k u 218");
+        assert(app.screen == WC_DETAIL && app.wc_selected == saved[1]);
+        wc_remove(&app);
+        assert(!app.wc_save_failed && app.wc_count == 3 && holds(CLOCKS, after, sizeof after - 1, 1));
+        app_init(&app, TASKS);
+        assert(!app.wc_load_failed && app.wc_count == 3);
+        assert(app.wc_saved[0] == saved[0] && app.wc_saved[1] == saved[2] && app.wc_saved[2] == saved[3]);
+    }
+}
+
 /* A city that only an older or a newer version has is not shown. It stays in the file for that one, whatever is added or removed here. */
 static void check_unknown_cities(void)
 {
@@ -532,6 +563,7 @@ int main(void)
     check_damage();
     check_cities();
     check_unknown_cities();
+    check_city_retry();
     check_many_cities();
     check_power_cuts();
     check_private_lists();

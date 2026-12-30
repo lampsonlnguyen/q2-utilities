@@ -438,6 +438,35 @@ static void pin(const char *name)
     app.wc_selected = WC_MAP_ORDER[app.wc_map];
 }
 static uint32_t colour_at(int x, int y) { return pixels[x * HEIGHT + HEIGHT - 1 - y] & 0xffffff; }
+
+/* Compare with the same fitted text alone. No part of a translation or warning has to move. */
+static void check_headings(void)
+{
+    static uint32_t plain[WIDTH][30];
+    const char *themes[] = { "[IPOD]\nTHEME=1\nLIGHT=1\n", "[IPOD]\nTHEME=2\n", "" };
+    for (int t = 0; t < 3; ++t) {
+        app_theme(themes[t], "", NULL, 12);
+        for (unsigned s = 0; s < sizeof titles / sizeof *titles; ++s) {
+            for (int wide = 0; wide < 2; ++wide) {
+                const char *title = wide ? "WWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWW" : titles[s];
+                fill(pixels, HEIGHT, 0, 0, WIDTH, LOOK.bar_h, LOOK.bar);
+                label(pixels, HEIGHT, TITLE, CENTRE, 18, 0, WIDTH - 36, LOOK.bar_h, title, LOOK.ink);
+                for (int x = 0; x < WIDTH; ++x)
+                    for (int y = 0; y < LOOK.bar_h; ++y) plain[x][y] = colour_at(x, y);
+                fill(pixels, HEIGHT, 0, 0, WIDTH, LOOK.bar_h, LOOK.bar);
+                heading(pixels, HEIGHT, s, title);
+                int changed = 0;
+                for (int x = 0; x < WIDTH; ++x)
+                    for (int y = 0; y < LOOK.bar_h; ++y) {
+                        if (colour_at(x, y) == plain[x][y]) continue;
+                        assert(x >= 14 && x < 30 && plain[x][y] == LOOK.bar);
+                        ++changed;
+                    }
+                assert(!!changed == (!wide && s != HOME));
+            }
+        }
+    }
+}
 /* The land on the map is where it is on Earth: the bays are sea, and what is between them is not. */
 static void check_land(void)
 {
@@ -2167,6 +2196,7 @@ int main(void)
     check_antarctica();
     check_currency();
     check_shapes();
+    check_headings();
     check_marks();
     check_touched("[IPOD]\nTHEME=1\n");
     check_touched("[IPOD]\nTHEME=2\nLIGHT=1\n");
