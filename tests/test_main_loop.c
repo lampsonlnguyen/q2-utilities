@@ -2174,6 +2174,40 @@ static const char *tick_again(int at, int wait)
     assert(answer.screen == TODO && !answer.tasks[0].done && !strcmp(card_then, "1\tMilk\n1\tCall Kim\n"));
     return "k u 170";
 }
+/* One failed batch stays visible. The next successful edit, even to another counter, saves it too. */
+static const char *recover_counts(int at, int wait)
+{
+    (void)wait;
+    const EventCounterState *c = &shown->extra.counter;
+    switch (at) {
+    case 0:
+        /* The old file can still be read, but neither write attempt can open its replacement. */
+        assert(!mkdir(ROOT "/counters.tsv.tmp", 0700));
+        behind[0] = "k u 218";
+        return "k u 218";
+    case 1:
+        assert(c->save_error && c->values[0] == 5 && c->values[1] == 7);
+        assert(!strcmp(says(ROOT "/counters.tsv"), "3\n7\n0\n12\n"));
+        assert(!rmdir(ROOT "/counters.tsv.tmp"));
+        behind[0] = "t u 144 60";
+        return "t d 144 60"; /* switch to B */
+    case 2:
+        assert(c->selected == 1 && c->values[0] == 5 && c->save_error);
+        behind[0] = "t u 187 265";
+        return "t d 187 265"; /* +1 */
+    default:
+        assert(at == 3 && !c->save_error && c->values[0] == 5 && c->values[1] == 8);
+        return "k u 170";
+    }
+}
+static const char *reopen_counts(int at, int wait)
+{
+    (void)wait;
+    const EventCounterState *c = &shown->extra.counter;
+    assert(!at && !c->load_failed && !c->save_error);
+    assert(c->values[0] == 5 && c->values[1] == 8 && !c->values[2] && c->values[3] == 12);
+    return "k u 170";
+}
 /* After an update the tools open what the owner has, and go on writing to the same files. */
 static void check_saved_before(void)
 {
@@ -2192,6 +2226,10 @@ static void check_saved_before(void)
     assert(run("todo", tick_again) == 0 && !strcmp(says(card_file), "0\tMilk\n1\tCall Kim\n"));
     card_file = "";
     assert(!strcmp(says(ROOT "/tasks.tsv.clocks"), "TYO\nZ05\n"));
+    put("counters.tsv", "3\n7\n0\n12\n");
+    assert(run("counter", recover_counts) == 0 && turn == 4);
+    assert(!strcmp(says(ROOT "/counters.tsv"), "5\n8\n0\n12\n"));
+    assert(run("counter", reopen_counts) == 0 && turn == 1);
 }
 /* Several messages are there at once: each one counts, and one page shows what came of them. */
 static int messages, single; /* how many the wheel sends; each in a turn of its own */
